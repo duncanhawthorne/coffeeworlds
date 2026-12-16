@@ -1,9 +1,17 @@
 from __future__ import division, absolute_import, print_function
-from six.moves import range
-from six.moves import input
 
-import os, pygame, math, time, sys, socket, select, six.moves._thread, colorsys, random
+import colorsys
+import math
+import os
+import pygame
+import random
+import select
+import socket
+import sys
+import time
 from pygame.locals import *
+from six.moves import input
+from six.moves import range
 
 sys.path.append(os.path.split(sys.path[0])[0])
 from Net import *
@@ -13,10 +21,7 @@ if not pygame.font:
 if not pygame.mixer:
     print("Warning, sound disabled")
 from utils import *
-import game_state
-from ob import Ob
 from sound import *
-from a import A
 
 
 def dealwithdata():
@@ -89,7 +94,7 @@ def dealwithdata():
                                     },
                                 ],
                             )
-                            trash = ReceiveData(client_server_sock)
+                            ReceiveData(client_server_sock)
                         # flag.flagtaken = 0
                         # flag.holder = None
                         item.x = item.init.x
@@ -110,7 +115,7 @@ def dealwithdata():
                         SendData(
                             client_server_sock, ["update", "*", {"name": item.name}]
                         )
-                        trash = ReceiveData(client_server_sock)
+                        ReceiveData(client_server_sock)
                         gotlife.play(distance(game_state.man, item))
 
         if botcontinue == 1:
@@ -394,7 +399,7 @@ def transferdata():
                 },
             ],
         )  # "-"#will be ignored by server for addding score
-        trash = ReceiveData(client_server_sock)
+        ReceiveData(client_server_sock)
         game_state.listofdeaths.remove(item)
 
     for (
@@ -432,7 +437,7 @@ def transferdata():
                         SendData(
                             client_server_sock, ["update", "^", {"name": item.name}]
                         )  # should be based on scale fixme
-                        trash = ReceiveData(client_server_sock)
+                        ReceiveData(client_server_sock)
                         heartpiece.fullstate = 0
                         heartpiece.timesincelasthealth = 0
     for player in game_state.home:  # ie man and all bots
@@ -447,18 +452,18 @@ def transferdata():
                     client_server_sock,
                     ["update", "FC", {"name": flag.parent.name, "by": player.name}],
                 )
-                trash = ReceiveData(client_server_sock)
+                ReceiveData(client_server_sock)
             player.captured = 0
         if player.returned == 1:
             SendData(client_server_sock, ["update", "FR", {"name": player.name}])
-            trash = ReceiveData(client_server_sock)
+            ReceiveData(client_server_sock)
             player.returned = 0
         for item in player.capturedlist:
             SendData(
                 client_server_sock,
                 ["update", "FO", {"name": item, "taker": player.name}],
             )
-            trash = ReceiveData(client_server_sock)
+            ReceiveData(client_server_sock)
             player.capturedlist.remove(item)
 
 
@@ -481,14 +486,14 @@ def masstransfer():
                                 {"name": flag.parent.name, "where": [homer.x, homer.y]},
                             ],
                         )  # fixme could go wrong if someone is freefalling when they legitimately quit
-                        trash = ReceiveData(client_server_sock)
+                        ReceiveData(client_server_sock)
 
                 # SendData(client_server_sock,["update","-",(man.name, "empty")]) #why is this necesary!, put it here instead of other thread
                 # trash = ReceiveData(client_server_sock)
 
                 for item in game_state.home:
                     SendData(client_server_sock, ["update", "-", {"name": item.name}])
-                    trash = ReceiveData(client_server_sock)
+                    ReceiveData(client_server_sock)
             except Exception as error:
                 print("Could not complete server cleanup: {}".format(error))
             finally:
