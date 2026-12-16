@@ -1,13 +1,17 @@
 from __future__ import print_function
-class Bob():	
-	pass
-		
+
+
+class Bob:
+    pass
+
+
 def pyname(self):
-	result = []
-	for item in globals():
-		if globals()[item] is self:
-			result.append(item)		
-	return result
+    result = []
+    for item in globals():
+        if globals()[item] is self:
+            result.append(item)
+    return result
+
 
 bob = "fred"
 fred = Bob()

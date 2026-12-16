@@ -2,12 +2,16 @@ from __future__ import division, absolute_import, print_function
 from six.moves import range
 from six.moves import input
 
-import os, pygame, math, time, sys, socket,select, six.moves._thread, colorsys, random
+import os, pygame, math, time, sys, socket, select, six.moves._thread, colorsys, random
 from pygame.locals import *
+
 sys.path.append(os.path.split(sys.path[0])[0])
 from Net import *
-if not pygame.font: print('Warning, fonts disabled')
-if not pygame.mixer: print('Warning, sound disabled')
+
+if not pygame.font:
+    print("Warning, fonts disabled")
+if not pygame.mixer:
+    print("Warning, sound disabled")
 from utils import *
 import game_state
 from ob import Ob
@@ -34,10 +38,12 @@ def dealwithdata():
                 if c == item.name:  # stuff for me
                     botcontinue = 1
                     # if c[8][1] == "r":
-                    #	SendData(client_server_sock,["update","FR",(name, "empty"), (man.init.x, man.init.y)])
+                    # 	SendData(client_server_sock,["update","FR",(name, "empty"), (man.init.x, man.init.y)])
 
                     flagowner = 0
-                    for opponent2 in game_state.opponents + game_state.bots + [game_state.man]:
+                    for opponent2 in (
+                        game_state.opponents + game_state.bots + [game_state.man]
+                    ):
                         if not opponent2 is item:  # not checking itself#unecessary
                             if opponent2.name == game_state.Chat[c]["flag"]["owner"]:
                                 item.flag.holder = opponent2
@@ -72,8 +78,17 @@ def dealwithdata():
 
                         for flag in item.flagbag:
                             item.flagbag.remove(flag)
-                            SendData(client_server_sock,
-                                     ["update", "FD", {"name": flag.parent.name, "where": [item.x, item.y]}])
+                            SendData(
+                                client_server_sock,
+                                [
+                                    "update",
+                                    "FD",
+                                    {
+                                        "name": flag.parent.name,
+                                        "where": [item.x, item.y],
+                                    },
+                                ],
+                            )
                             trash = ReceiveData(client_server_sock)
                         # flag.flagtaken = 0
                         # flag.holder = None
@@ -89,10 +104,12 @@ def dealwithdata():
                         item.scale = 30
                         item.b.hashit = 1
 
-                        item.scalel = 0;
+                        item.scalel = 0
                         item.rcolorl = 0  # little hack to make colors update
 
-                        SendData(client_server_sock, ["update", "*", {"name": item.name}])
+                        SendData(
+                            client_server_sock, ["update", "*", {"name": item.name}]
+                        )
                         trash = ReceiveData(client_server_sock)
                         gotlife.play(distance(game_state.man, item))
 
@@ -104,11 +121,19 @@ def dealwithdata():
             if opponent.name == c:
                 opponent.scroll = game_state.Chat[c]["gun"]
                 if opponent.scroll != opponent.lastscroll:
-                    opponent.gun = opponent.gunlist[opponent.scroll % len(opponent.gunlist)][0]
-                    opponent.b = opponent.gunlist[opponent.scroll % len(opponent.gunlist)][1][0]
-                    game_state.dspritelist[game_state.dspritelist.index(
-                        opponent.gunlist[(opponent.lastscroll) % len(opponent.gunlist)][0])] = \
-                    opponent.gunlist[opponent.scroll % len(opponent.gunlist)][0]
+                    opponent.gun = opponent.gunlist[
+                        opponent.scroll % len(opponent.gunlist)
+                    ][0]
+                    opponent.b = opponent.gunlist[
+                        opponent.scroll % len(opponent.gunlist)
+                    ][1][0]
+                    game_state.dspritelist[
+                        game_state.dspritelist.index(
+                            opponent.gunlist[
+                                (opponent.lastscroll) % len(opponent.gunlist)
+                            ][0]
+                        )
+                    ] = opponent.gunlist[opponent.scroll % len(opponent.gunlist)][0]
                 opponent.lastscroll = opponent.scroll
 
                 flagowner = 0
@@ -149,7 +174,11 @@ def dealwithdata():
                                 # print i
                                 # print array[i]
                                 opponent.sound.array[i][0] = int(
-                                    4000 * math.sin(i / 220 * 2 * math.pi / opponent.scale * 240))
+                                    4000
+                                    * math.sin(
+                                        i / 220 * 2 * math.pi / opponent.scale * 240
+                                    )
+                                )
                                 opponent.sound.array[i][1] = opponent.sound.array[i][0]
                             # print 1/220*2*math.pi/man.scale*120
 
@@ -168,8 +197,10 @@ def dealwithdata():
                 opponent.timesinceupdate = 0
 
                 if game_state.Chat[c]["clonestate"] == 0:
-                    if (game_state.Chat[c]["velocity"]["bullet"][0] != 0 or game_state.Chat[c]["velocity"]["bullet"][
-                        1] != 0) and opponent.b.hashit == 1:  # send out bullet
+                    if (
+                        game_state.Chat[c]["velocity"]["bullet"][0] != 0
+                        or game_state.Chat[c]["velocity"]["bullet"][1] != 0
+                    ) and opponent.b.hashit == 1:  # send out bullet
                         fire.play(distance(game_state.man, opponent))
 
                         if opponent.b.hashit == 1:
@@ -181,10 +212,12 @@ def dealwithdata():
                             opponent.b.modifiedx = 1
                             opponent.b.modifiedy = 1
                             opponent.b.explosive = game_state.Chat[c]["explosive"]
-                #			break
+                # 			break
 
-                if game_state.Chat[c]["velocity"]["bullet"][0] == 0 and game_state.Chat[c]["velocity"]["bullet"][
-                    1] == 0:  # it must be back
+                if (
+                    game_state.Chat[c]["velocity"]["bullet"][0] == 0
+                    and game_state.Chat[c]["velocity"]["bullet"][1] == 0
+                ):  # it must be back
                     None
                     opponent.b.hashit = 1  # should cause a place reset
 
@@ -205,8 +238,10 @@ def dealwithdata():
                     if not opponent.clone in game_state.dspritelist:
                         game_state.dspritelist.append(opponent.clone)
                         game_state.dspritelist.append(opponent.clone.hook)
-                    opponent.clone.x, opponent.clone.y = game_state.Chat[c]["position"]["clone"][0], \
-                    game_state.Chat[c]["position"]["clone"][1]
+                    opponent.clone.x, opponent.clone.y = (
+                        game_state.Chat[c]["position"]["clone"][0],
+                        game_state.Chat[c]["position"]["clone"][1],
+                    )
                     opponent.clone.scale = game_state.Chat[c]["clonescale"]
 
                     if game_state.Chat[c]["clonehook"] == 1:
@@ -237,8 +272,11 @@ def dealwithdata():
                 opponent.lastscale = opponent.scale
                 opponent.timesinceupdate = 0
                 game_state.grounds.append(
-                    opponent)  # want this first;want test for movable object to hook onto to hook the person before the gun and bullet if possible
-                opponent.array = pygame.surfarray.array2d(opponent.image)  # could move to where opponent created
+                    opponent
+                )  # want this first;want test for movable object to hook onto to hook the person before the gun and bullet if possible
+                opponent.array = pygame.surfarray.array2d(
+                    opponent.image
+                )  # could move to where opponent created
                 opponent.gun = opponent.gunlist[0][0]  # redundant fixme
                 opponent.b = opponent.gunlist[0][1][0]
 
@@ -266,7 +304,9 @@ def dealwithdata():
         continue  # redundant
 
     for ground in game_state.grounds:  # to need to remove an opponent
-        if ground in game_state.opponents:  # this comes up with supposedly alive opponents (ie drawn opponents)
+        if (
+            ground in game_state.opponents
+        ):  # this comes up with supposedly alive opponents (ie drawn opponents)
             found = 0  # because i dont know how to break out of 2 nested loops
             for c in game_state.Chat:
                 if c == ground.name:
@@ -282,7 +322,9 @@ def dealwithdata():
                     if i != 4:  # remove the clone
                         for item in ground.gunlist[i][1]:
                             game_state.dspritelist.remove(item)  # ie the bullets
-                game_state.dspritelist.remove(ground.gunlist[ground.scroll % len(ground.gunlist)][0])
+                game_state.dspritelist.remove(
+                    ground.gunlist[ground.scroll % len(ground.gunlist)][0]
+                )
                 game_state.dspritelist.remove(ground)
 
                 #####################
@@ -304,36 +346,62 @@ def dealwithdata():
 
 def transferdata():
     for item in game_state.bots + [game_state.man]:  # sends all the data to the server
-        SendData(client_server_sock, ["update", "=", {"name": item.name, "position": {"man": [int(item.x), int(item.y)],
-                                                                                      "bullet": [int(item.b.x),
-                                                                                                 int(item.b.y)],
-                                                                                      "hook": [int(item.cross.x),
-                                                                                               int(item.cross.y)],
-                                                                                      "clone": [int(item.clone.x),
-                                                                                                int(item.clone.y)],
-                                                                                      "clonehook": [
-                                                                                          int(item.clone.cross.x),
-                                                                                          int(item.clone.cross.y)]},
-                                                      "scale": int(item.scale), "clonescale": int(item.clone.scale),
-                                                      "velocity": {"man": [int(item.xvlast), int(item.yvlast)],
-                                                                   "bullet": [int(item.b.xvlast), int(item.b.yvlast)]},
-                                                      "angle": item.gun.angle, "explosive": item.b.explosive,
-                                                      "clonestate": item.clone.state, "gun": item.scroll,
-                                                      "flame": item.gun3.flame.on, "laser": item.gun2.laser0.on,
-                                                      "hook": item.hook.firingstate,
-                                                      "clonehook": item.clone.hook.firingstate}])  # send your position
+        SendData(
+            client_server_sock,
+            [
+                "update",
+                "=",
+                {
+                    "name": item.name,
+                    "position": {
+                        "man": [int(item.x), int(item.y)],
+                        "bullet": [int(item.b.x), int(item.b.y)],
+                        "hook": [int(item.cross.x), int(item.cross.y)],
+                        "clone": [int(item.clone.x), int(item.clone.y)],
+                        "clonehook": [int(item.clone.cross.x), int(item.clone.cross.y)],
+                    },
+                    "scale": int(item.scale),
+                    "clonescale": int(item.clone.scale),
+                    "velocity": {
+                        "man": [int(item.xvlast), int(item.yvlast)],
+                        "bullet": [int(item.b.xvlast), int(item.b.yvlast)],
+                    },
+                    "angle": item.gun.angle,
+                    "explosive": item.b.explosive,
+                    "clonestate": item.clone.state,
+                    "gun": item.scroll,
+                    "flame": item.gun3.flame.on,
+                    "laser": item.gun2.laser0.on,
+                    "hook": item.hook.firingstate,
+                    "clonehook": item.clone.hook.firingstate,
+                },
+            ],
+        )  # send your position
         game_state.Chat = ReceiveData(client_server_sock)  # get data from server
 
     dealwithdata()  # create a new ground setup basically
 
     for item in game_state.listofdeaths:  # process the deaths from the isblack function
-        SendData(client_server_sock, ["update", "!", {"name": item[0].name, "killerscale": item[1].scale,
-                                                      "killername": item[
-                                                          1].name}])  # "-"#will be ignored by server for addding score
+        SendData(
+            client_server_sock,
+            [
+                "update",
+                "!",
+                {
+                    "name": item[0].name,
+                    "killerscale": item[1].scale,
+                    "killername": item[1].name,
+                },
+            ],
+        )  # "-"#will be ignored by server for addding score
         trash = ReceiveData(client_server_sock)
         game_state.listofdeaths.remove(item)
 
-    for heartpiece in game_state.hearts:  # not really the right place for this to go in the data transfer thread, but it has the nice use of telling me when this thread has died, as the hearts dont change state
+    for (
+        heartpiece
+    ) in (
+        game_state.hearts
+    ):  # not really the right place for this to go in the data transfer thread, but it has the nice use of telling me when this thread has died, as the hearts dont change state
 
         if heartpiece.timesincelasthealth < 900:
             heartpiece.timesincelasthealth += 1
@@ -346,18 +414,24 @@ def transferdata():
                 heartpiece.fullstate = 1
             if heartpiece.fullstate == 1:
                 for item in game_state.home:
-                    if distance(item, heartpiece) <= heartpiece.width() / 2 + item.scale / 2:
+                    if (
+                        distance(item, heartpiece)
+                        <= heartpiece.width() / 2 + item.scale / 2
+                    ):
                         if heartpiece.catchcount == 0:
                             gotlife.play(0)
                             if item is game_state.man:
                                 game_state.blur = 0  # hacky
                             heartpiece.catchcount = 1
-                        heartpiece.image3 = heartpiece.image  # doesnt work with scaling, shoudl replace original#fixme
+                        heartpiece.image3 = (
+                            heartpiece.image
+                        )  # doesnt work with scaling, shoudl replace original#fixme
                         heartpiece.image = heartpiece.image2
                         heartpiece.image2 = heartpiece.image3
                         heartpiece.timesincelasthealth = 0
-                        SendData(client_server_sock,
-                                 ["update", "^", {"name": item.name}])  # should be based on scale fixme
+                        SendData(
+                            client_server_sock, ["update", "^", {"name": item.name}]
+                        )  # should be based on scale fixme
                         trash = ReceiveData(client_server_sock)
                         heartpiece.fullstate = 0
                         heartpiece.timesincelasthealth = 0
@@ -369,7 +443,10 @@ def transferdata():
                     # returnedflag.play(distance(player, focused))#soudns awful
                     amountcaptured = 1
                 player.flagbag.remove(flag)
-                SendData(client_server_sock, ["update", "FC", {"name": flag.parent.name, "by": player.name}])
+                SendData(
+                    client_server_sock,
+                    ["update", "FC", {"name": flag.parent.name, "by": player.name}],
+                )
                 trash = ReceiveData(client_server_sock)
             player.captured = 0
         if player.returned == 1:
@@ -377,7 +454,10 @@ def transferdata():
             trash = ReceiveData(client_server_sock)
             player.returned = 0
         for item in player.capturedlist:
-            SendData(client_server_sock, ["update", "FO", {"name": item, "taker": player.name}])
+            SendData(
+                client_server_sock,
+                ["update", "FO", {"name": item, "taker": player.name}],
+            )
             trash = ReceiveData(client_server_sock)
             player.capturedlist.remove(item)
 
@@ -393,8 +473,14 @@ def masstransfer():
                 client_server_sock.settimeout(5)
                 for homer in game_state.home:
                     for flag in homer.flagbag:
-                        SendData(client_server_sock, ["update", "FD", {"name": flag.parent.name, "where": [homer.x,
-                                                                                                           homer.y]}])  # fixme could go wrong if someone is freefalling when they legitimately quit
+                        SendData(
+                            client_server_sock,
+                            [
+                                "update",
+                                "FD",
+                                {"name": flag.parent.name, "where": [homer.x, homer.y]},
+                            ],
+                        )  # fixme could go wrong if someone is freefalling when they legitimately quit
                         trash = ReceiveData(client_server_sock)
 
                 # SendData(client_server_sock,["update","-",(man.name, "empty")]) #why is this necesary!, put it here instead of other thread
@@ -413,11 +499,13 @@ def masstransfer():
             return
         else:
             transferdata()
+
+
 # except:
-#	#print "SOMETHING HAS GONE HORRIBLY HORRIBLY WRONG, WILL TRY RECONNECTING" #fix me. what to do when the thread dies?
-#	#client_server_sock.disconnect(("2tt.dyndns.org",6317))
-#	#connect()
-#	masstransfer()#so if something goes wrong, it will just start it up again..... #except it doesnt work
+# 	#print "SOMETHING HAS GONE HORRIBLY HORRIBLY WRONG, WILL TRY RECONNECTING" #fix me. what to do when the thread dies?
+# 	#client_server_sock.disconnect(("2tt.dyndns.org",6317))
+# 	#connect()
+# 	masstransfer()#so if something goes wrong, it will just start it up again..... #except it doesnt work
 
 client_server_sock = connect()
 game_state.Chat = []
