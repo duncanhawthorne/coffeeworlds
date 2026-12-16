@@ -38,7 +38,6 @@ def last(
             if item in memory:
                 bob = memory[item]
                 memory[item] = globals()[item]
-                found = 1
                 return bob  # ie return old value
             else:
                 memory[item] = globals()[item]

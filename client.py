@@ -77,7 +77,7 @@ def readinput(events):
                         data.client_server_sock,
                         ["update", "FR", {"name": flag.parent.name}],
                     )
-                    trash = ReceiveData(data.client_server_sock)
+                    ReceiveData(data.client_server_sock)
                 gotlife.play(0)
                 man.x = man.init.x
                 man.y = man.init.y

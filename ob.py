@@ -41,14 +41,12 @@ class Ob:
     def __len__(self):
         # return 2
         count = 0
-        a = True
-        while a:
+        while True:
             # print self[count]
             if self[count] != "garbage" and self[count] is not None:
                 # self[count]
                 count += 1
             else:
-                a = False
                 return count
         return count
 
