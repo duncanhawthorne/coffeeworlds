@@ -103,6 +103,7 @@ class Man(A):
         self.gun3.gunnumber = 3
 
     def setGun4(self, image):
+        from bot import Bot
 
         self.gun4 = Gun(image)
         self.gun4.image2, self.gun4.rect2 = load_image(image[0:-4] + "variable.png", None)

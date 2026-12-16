@@ -16,6 +16,7 @@ from a import A
 from bullet import Bullet
 from laser import Laser
 from flame import Flame
+from sound import *
 
 
 
