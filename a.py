@@ -241,38 +241,62 @@ class A(pygame.sprite.Sprite, Ob):
             self.scaledifference = 0
         self.scale *= game_state.masterscale
 
-        self.lastscale = self.scale
+        self.lastscale = self.scale  # fixme, move to end of update?
         self.scale = self.scale * (100 + self.scaleincrement) / 100
+
         self.scaledifference = self.scale - self.lastscale
 
+        # add forces together
+        # variable forces already added in, so these must be adding not absolute!
         if self in game_state.home or self in game_state.clones:
-            self.yf += -self.yvc * self.mu / 5
-            self.xf += -self.xvc * self.mu
+            self.yf += -self.yvc * self.mu / 5  # /10   # friction, based on velocity
+            if self.hashitlastb == 0:
+                self.xf += -self.xvc * self.mu
+            else:
+                self.xf += -self.xvc * self.mu  # more friction if you are running on the bottom#possible
 
+        # calculate new velocity based on acceleration
         self.xvc += 2 * self.xf * self.t
         self.yvc += 2 * self.yf * self.t
 
+        # apply non physical absolute velocties
         if self.modifiedx == 1:
             self.xvc = self.xv
         if self.modifiedy == 1:
             self.yvc = self.yv
 
-        self.maxfrac = int(max(math.fabs(self.xvc), math.fabs(self.yvc)) / 20) + 1
+        self.maxfrac = int(max(math.fabs(self.xvc), math.fabs(
+            self.yvc)) / 20) + 1  # plus 1 to stop zero division#the faster you go, the more it will stop you going through walls. (can still go through really thin walls though)
+        # print self.maxfrac
 
         game_state.hitter = self
-        if self is game_state.man or (self.title == "bullet" and self.hashit == 0) or self in game_state.bots or self in game_state.clones:
+        if self is game_state.man or (
+                self.title == "bullet" and self.hashit == 0) or self in game_state.bots or self in game_state.clones:  # correct line
+            # if self is man:
+            ########
             for frac in range(0, self.maxfrac + 1):
-                if isblack(*scrpos(self.x + self.scale / 2 + self.xvc * self.t * (frac / self.maxfrac), self.y)) or isblack(*scrpos(self.x + self.scale / 2 + self.xvc * self.t * (frac / self.maxfrac), self.y - self.height() / 4.0)) or isblack(*scrpos(self.x + self.scale / 2 + self.xvc * self.t * (frac / self.maxfrac), self.y + self.height() / 4.0)):
+                # is these isblack test come back true, no action taken, ie dont move the man
+                if isblack(*scrpos(self.x + self.scale / 2 + self.xvc * self.t * (frac / self.maxfrac),
+                                   self.y)) or isblack(
+                        *scrpos(self.x + self.scale / 2 + self.xvc * self.t * (frac / self.maxfrac),
+                                self.y - self.height() / (4.0))) or isblack(
+                        *scrpos(self.x + self.scale / 2 + self.xvc * self.t * (frac / self.maxfrac),
+                                self.y + self.height() / (4.0))):
                     self.hashit = 1
                     self.hashitr = 1
                     if self.xvc >= 0:
                         self.xvc *= frac / self.maxfrac
                     break
-            if self.xvc >= 0:
+            if self.xvc >= 0:  # so we dont end up moving twice
                 self.x += self.xvc * self.t
-
+            ########
             for frac in range(0, self.maxfrac + 1):
-                if isblack(*scrpos(self.x - self.scale / 2 + self.xvc * self.t * (frac / self.maxfrac), self.y)) or isblack(*scrpos(self.x - self.scale / 2 + self.xvc * self.t * (frac / self.maxfrac), self.y - self.height() / 4.0)) or isblack(*scrpos(self.x - self.scale / 2 + self.xvc * self.t * (frac / self.maxfrac), self.y + self.height() / 4.0)):
+                if isblack(*scrpos(self.x - self.scale / 2 + self.xvc * self.t * (frac / self.maxfrac),
+                                   self.y)) or isblack(
+                        *scrpos(self.x - self.scale / 2 + self.xvc * self.t * (frac / self.maxfrac),
+                                self.y - self.height() / (4.0))) or isblack(
+                        *scrpos(self.x - self.scale / 2 + self.xvc * self.t * (frac / self.maxfrac),
+                                self.y + self.height() / (4.0))):
                     self.hashit = 1
                     self.hashitl = 1
                     if self.xvc <= 0:
@@ -280,37 +304,55 @@ class A(pygame.sprite.Sprite, Ob):
                     break
             if self.xvc <= 0:
                 self.x += self.xvc * self.t
-
+            ########
             for frac in range(0, self.maxfrac + 1):
-                if isblack(*scrpos(self.x, self.y + self.height() / 2 + self.yvc * (frac / self.maxfrac) * self.t)) or isblack(*scrpos(self.x - self.scale / 4.0, self.y + self.height() / 2 + self.yvc * (frac / self.maxfrac) * self.t)) or isblack(*scrpos(self.x + self.scale / 4.0, self.y + self.height() / 2 + self.yvc * (frac / self.maxfrac) * self.t)):
+                if isblack(*scrpos(self.x,
+                                   self.y + self.height() / 2 + self.yvc * (frac / self.maxfrac) * self.t)) or isblack(
+                        *scrpos(self.x - self.scale / (4.0),
+                                self.y + self.height() / 2 + self.yvc * (frac / self.maxfrac) * self.t)) or isblack(
+                        *scrpos(self.x + self.scale / (4.0),
+                                self.y + self.height() / 2 + self.yvc * (frac / self.maxfrac) * self.t)):
                     self.hashit = 1
                     self.hashitb = 1
-                    self.jumpcount = 0
+                    self.jumpcount = 0  # say it has
                     if self.yvc >= 0:
-                        self.yvc *= frac / self.maxfrac
+                        self.yvc *= frac / self.maxfrac  # slow it down
                     break
             if self.yvc >= 0:
                 self.y += self.yvc * self.t
-
+            #########
             for frac in range(0, self.maxfrac + 1):
-                if isblack(*scrpos(self.x, self.y - self.height() / 2 + self.yvc * (frac / self.maxfrac) * self.t)) or isblack(*scrpos(self.x - self.scale / 4.0, self.y - self.height() / 2 + self.yvc * (frac / self.maxfrac) * self.t)) or isblack(*scrpos(self.x + self.scale / 4.0, self.y - self.height() / 2 + self.yvc * (frac / self.maxfrac) * self.t)):
+                if isblack(*scrpos(self.x,
+                                   self.y - self.height() / 2 + self.yvc * (frac / self.maxfrac) * self.t)) or isblack(
+                        *scrpos(self.x - self.scale / (4.0),
+                                self.y - self.height() / 2 + self.yvc * (frac / self.maxfrac) * self.t)) or isblack(
+                        *scrpos(self.x + self.scale / (4.0),
+                                self.y - self.height() / 2 + self.yvc * (frac / self.maxfrac) * self.t)):
                     self.hashit = 1
                     self.hashitt = 1
+                    # if self is bot:
+                    #	print "touchin top"
                     if self.yvc <= 0:
                         self.yvc *= frac / self.maxfrac
             if self.yvc <= 0:
                 self.y += self.yvc * self.t
+
+
+
         else:
             self.x += self.xvc * self.t
             self.y += self.yvc * self.t
 
         if self.title == "bullet":
-            if self.hashit == 1:
+            if self.hashit == 1:  # ie if it is a bullet, which has hit an object, ie ignore complicated bit above, and override
                 if self.explodecount == 0:
                     self.explode.play(distance(self, game_state.man))
                     self.explodecount = 1
+
                     if self.explosive == 1:
+                        # need to abstract into setblack, for many backgrounds
                         game_state.destroy(self.x, self.y, self)
+
                 self.x = self.parent.x
                 self.y = self.parent.y
                 self.xvc = 0
@@ -318,11 +360,13 @@ class A(pygame.sprite.Sprite, Ob):
             else:
                 self.explodecount = 0
 
-        if self.title == "bullet":
+        # non phyiscal things
+        if self.title == "bullet":  # ie if it is a bullet
             self.angle = math.pi + math.atan2(self.xvc, self.yvc)
 
+        # this could be the thing blocking shooting when you are stuck between walls
         if self in game_state.home or self in game_state.clones:
-            if self.hashitb == 1 and self.hashitt == 1:
+            if self.hashitb == 1 and self.hashitt == 1:  # not perfect, it should check if expanding is going to make it collide, rather than whether t is colliding already
                 if self.scaledifference > 0:
                     self.scale = self.lastscale
                     self.scaledifference = 0
@@ -330,22 +374,34 @@ class A(pygame.sprite.Sprite, Ob):
                 if self.scaledifference > 0:
                     self.scale = self.lastscale
                     self.scaledifference = 0
+            else:
+                None
 
-        if self.scaledifference > 0:
+        if self.scaledifference > 0:  # so when you shrink, just shrinks to the center
             if self.hashitb == 1:
-                if not isblack(*scrpos(self.x, self.y - (self.scale + self.scaledifference) * self.height() / self.width() / 2)):
-                    self.y -= self.scaledifference * self.height() / (self.width() * 2)
+                if isblack(*scrpos(self.x, self.y - (
+                        self.scale + self.scaledifference) * self.height() / self.width() / 2)):  # odd code#shouldnt this just have self.scale, as difference is already added
+                    None
+                else:
+                    self.y -= (self.scaledifference * self.height() / (self.width() * 2))
             if self.hashitt == 1:
-                if not isblack(*scrpos(self.x, self.y + (self.scale + self.scaledifference) * self.height() / self.width() / 2)):
-                    self.y += self.scaledifference * self.height() / (self.width() * 2)
+                if isblack(*scrpos(self.x,
+                                   self.y + (self.scale + self.scaledifference) * self.height() / self.width() / 2)):
+                    None
+                else:
+                    self.y += (self.scaledifference * self.height() / (self.width() * 2))
             if self.hashitl == 1:
-                if not isblack(*scrpos(self.x + self.scale + self.scaledifference, self.y)):
-                    self.x += self.scaledifference / 2
+                if isblack(*scrpos(self.x + (self.scale + self.scaledifference), self.y)):
+                    None
+                else:
+                    self.x += (self.scaledifference / 2)
             if self.hashitr == 1:
-                if not isblack(*scrpos(self.x - (self.scale + self.scaledifference), self.y)):
-                    self.x -= self.scaledifference / 2
+                if isblack(*scrpos(self.x - (self.scale + self.scaledifference), self.y)):
+                    None
+                else:
+                    self.x -= (self.scaledifference / 2)
 
-        if self is game_state.man:
+        if self is game_state.man:  # opponents dont use this routine :(
             self.squishsoundcount = 0
             if self.hashitt == 1 and self.hashitlastt == 0:
                 self.squishsoundcount = 1
@@ -361,18 +417,24 @@ class A(pygame.sprite.Sprite, Ob):
         try:
             self.updatecolor()
         except:
-            pass
+            None
 
         if self.redraw() or game_state.whilecount <= 10:
             self.image = self.original
-            if self in game_state.home and self not in game_state.clones:
-                pygame.draw.circle(self.image, (self.rcolor, self.gcolor, self.bcolor), (int(self.origwidth / 2), int(self.origheight / 2)), int(self.origwidth * 0.4 + 1), 0)
 
-            self.image = pygame.transform.scale(self.image, (int(self.scale), int(self.height())))
+            if self in game_state.home and not self in game_state.clones:
+                pygame.draw.circle(self.image, (self.rcolor, self.gcolor, self.bcolor),
+                                   (int(self.origwidth / 2), int(self.origheight / 2)), int(self.origwidth * 0.4 + 1),
+                                   0)  # could draw this circle onto a blank surface and then render that at subpixel places
+
+            self.image = pygame.transform.scale(self.image, (int(self.scale),
+                                                             int(self.height())))  # line seems redundant, but somehow isnt
+
             if self.title == "bullet":
                 self.image2 = self.original2
                 self.image2 = pygame.transform.scale(self.image2, (int(self.scale), int(self.height())))
-                self.image2.fill((255 - self.parent.rcolor, 255 - self.parent.gcolor, 255 - self.parent.bcolor), None, BLEND_RGB_SUB)
+                self.image2.fill((255 - self.parent.rcolor, 255 - self.parent.gcolor, 255 - self.parent.bcolor), None,
+                                 BLEND_RGB_SUB)
                 self.image.blit(self.image2, (0, 0))
             self.image = pygame.transform.scale(self.image, (int(self.scale), int(self.height())))
             self.image = pygame.transform.rotate(self.image, math.degrees(self.angle))
@@ -390,6 +452,7 @@ class A(pygame.sprite.Sprite, Ob):
         self.xflast = self.xf
         self.yflast = self.yf
 
+        # reset
         self.xv = 0
         self.yv = 0
         self.xf = 0
