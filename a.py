@@ -11,6 +11,7 @@ from utils import *
 import game_state
 from ob import Ob
 from sound import Sound
+import utils
 
 
 class A(pygame.sprite.Sprite, Ob):
@@ -351,7 +352,7 @@ class A(pygame.sprite.Sprite, Ob):
 
                     if self.explosive == 1:
                         # need to abstract into setblack, for many backgrounds
-                        game_state.destroy(self.x, self.y, self)
+                        utils.destroy(self.x, self.y, self)
 
                 self.x = self.parent.x
                 self.y = self.parent.y
