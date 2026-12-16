@@ -1523,6 +1523,7 @@ pressingd=0
 pressingbutton3=0
 tmpcount=0
 goingdownforquit=0
+cleanupcomplete=0
 fullscreen = 0	
 
 def readinput(events):
@@ -1548,16 +1549,17 @@ def readinput(events):
 			smallresolution = event.size
 			screen = pygame.display.set_mode(smallresolution, pygame.RESIZABLE)#event.size gives the size of the resized window as a rect
 		if event.type == QUIT or (event.type == KEYDOWN and event.key == K_q) or (event.type == KEYDOWN and event.key == K_ESCAPE):
-			goingdownforquit=1 #signal to the other thread
-			time.sleep(1) #wait for the other thread to send the quit message to the server
-			sys.exit() #then really close
+			goingdownforquit = 1
+			return
 		if event.type == KEYDOWN:
 			if event.key == K_f:
 				if fullscreen == 0:
 					fullscreen = 1
+					pygame.event.set_grab(1)
 					screen = pygame.display.set_mode(resolution, pygame.FULLSCREEN)
 				else:
 					fullscreen = 0
+					pygame.event.set_grab(0)
 					screen = pygame.display.set_mode(smallresolution, pygame.RESIZABLE)
 			if event.key == K_r: #reset key
 				for flag in man.flagbag:
@@ -2248,25 +2250,34 @@ def transferdata():
 			 
 	
 def masstransfer():
+		global cleanupcomplete
 	#try:
 		while 1:
 			clock.tick(20)
 			#clock.tick(60) #maybe there should be some sort of ticking, but just thought try as fast as possible
 			#time.sleep(0.016)
 			if goingdownforquit == 1:
-				for homer in home:
-					for flag in homer.flagbag:
-						SendData(client_server_sock,["update","FD",{"name":flag.parent.name, "where":[homer.x, homer.y]}])#fixme could go wrong if someone is freefalling when they legitimately quit
+				try:
+					client_server_sock.settimeout(5)
+					for homer in home:
+						for flag in homer.flagbag:
+							SendData(client_server_sock,["update","FD",{"name":flag.parent.name, "where":[homer.x, homer.y]}])#fixme could go wrong if someone is freefalling when they legitimately quit
+							trash = ReceiveData(client_server_sock)
+
+					#SendData(client_server_sock,["update","-",(man.name, "empty")]) #why is this necesary!, put it here instead of other thread
+					#trash = ReceiveData(client_server_sock)
+
+					for item in home:
+						SendData(client_server_sock,["update","-",{"name":item.name}])
 						trash = ReceiveData(client_server_sock)
-				
-				#SendData(client_server_sock,["update","-",(man.name, "empty")]) #why is this necesary!, put it here instead of other thread
-				#trash = ReceiveData(client_server_sock)
-				
-				for item in home:
-					SendData(client_server_sock,["update","-",{"name":item.name}])
-					trash = ReceiveData(client_server_sock)
-				pygame.quit()
-				sys.exit()
+				except Exception as error:
+					print("Could not complete server cleanup: {}".format(error))
+				finally:
+					try:
+						client_server_sock.close()
+					finally:
+						cleanupcomplete = 1
+				return
 			else:
 				transferdata()
 	#except:
@@ -2288,25 +2299,16 @@ def setup_pygame():
 	random.seed()
 	pygame.init()
 	whilecount = 0
-	pygame.event.set_grab(1)
 	try:
-		smallresolution = (int(pygame.display.Info().current_w*2/3), int(pygame.display.Info().current_h*2/3))
+		display = pygame.display.Info()
+		resolution = (int(display.current_w), int(display.current_h))
+		scale = min(2.0 / 3.0, 1280.0 / resolution[0], 720.0 / resolution[1])
+		smallresolution = (int(resolution[0] * scale), int(resolution[1] * scale))
 	except:
 		print("requires pygame 1.8.1")
 		sys.exit()
-	resolution = (int(pygame.display.Info().current_w), int(pygame.display.Info().current_h))#current screen resolution
-	try:
-		#1/0
-		#screen = pygame.display.set_mode((0, 0)) #0.0 is default ie current screen resolution. would be ncie to get the resolution somehow
-		##(0,0) bugs on dual screen setup
-		#resolution = (0,0)
-		screen = pygame.display.set_mode(smallresolution)#a hack so that when you leave fullscreeen you dont have a window over the whole screeen, but the iamge in jsut the top left, but rather revert back to this screen size
-		screen = pygame.display.set_mode(resolution, pygame.FULLSCREEN)##change back to 0,0 fror publishing fixme
-		fullscreen = 1
-	except:
-		print("get a newer version of pygame")
-		screen = pygame.display.set_mode((640, 480))
-		fullscreen = 0
+	screen = pygame.display.set_mode(smallresolution, pygame.RESIZABLE)
+	fullscreen = 0
 
 	os.system("unset SDL_VIDEO_CENTERED")#sadly doesnt work (dont want it to be centered)
 	#os.environ["SDL_VIDEO_CENTERED"] = "" #hacky#dont need it to be centered from now on
@@ -2755,6 +2757,12 @@ if __name__ == "__main__":
 	
 
 		readinput(pygame.event.get())
+		if goingdownforquit:
+			while not cleanupcomplete:
+				pygame.event.pump()
+				time.sleep(0.05)
+			pygame.quit()
+			sys.exit()
 
 
 	
@@ -2824,7 +2832,3 @@ if __name__ == "__main__":
 	#updating : 0.8
 	#blitting: 0.1
 	#flipping: 0.1	
-
-
-
-
