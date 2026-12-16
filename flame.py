@@ -13,6 +13,7 @@ import game_state
 from ob import Ob
 from sound import Sound
 from a import A
+from sound import *
 
 
 class Flame(A):
