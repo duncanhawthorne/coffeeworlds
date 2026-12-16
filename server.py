@@ -3,7 +3,7 @@ from __future__ import absolute_import
 from __future__ import print_function
 print("---MASTERMIND SERVER---")
 #before dictionary switch 151
-import os,sys
+import os,sys,signal
 sys.path.append(os.path.split(sys.path[0])[0])
 from Net import *
 class ServerHandler(Server):
@@ -41,7 +41,7 @@ class ServerHandler(Server):
 			try:#as on first connect of new guy there is no name sent
 				if data[2]["name"] in self.potentialcrashers:
 					self.potentialcrashers.remove(data[2]["name"])
-			except:
+			except Exception:
 				None
 				
 		if self.warninglightscount > 30:
@@ -143,6 +143,15 @@ class ServerHandler(Server):
 def main():
 	server = ServerHandler()
 	server.connect("localhost",6317)
-	server.serve_forever()
-	server.quit()
+	def stop_server(signum,frame):
+		server.looping = False
+		print("\nShutting down server...")
+	previous_sigint = signal.signal(signal.SIGINT,stop_server)
+	try:
+		server.serve_forever()
+	except KeyboardInterrupt:
+		print("\nShutting down server...")
+	finally:
+		signal.signal(signal.SIGINT,previous_sigint)
+		server.quit()
 if __name__ == '__main__': main()

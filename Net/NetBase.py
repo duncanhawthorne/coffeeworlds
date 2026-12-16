@@ -6,6 +6,10 @@ from .Communicate import SendData, ReceiveData
 class Server():
     def __init__(self):
         self.sending_socket = None
+        self.unconnected_socket = None
+        self.connected_sockets = []
+        self.socketaddresses = {}
+        self.looping = False
 
     def input_func(self,sock,host,port,address):pass
     def output_func(self,sock,host,port,address):pass
@@ -22,20 +26,25 @@ class Server():
             self.unconnected_socket.bind((self.host,self.port))
             self.unconnected_socket.listen(5)
             self.connect_func(self.unconnected_socket,self.host,self.port)
-        except:
-            self.unconnected_socket.close()
+        except Exception:
+            if self.unconnected_socket is not None:
+                self.unconnected_socket.close()
             raise ServerError("Only one instance of the server on port "+str(self.port)+" may run at one time!")
         self.connected_sockets = []
         self.socketaddresses = {}
-
-    def remove_socket(self,sock):
-        address = self.socketaddresses[sock]
-        self.client_disconnect_func(sock,self.host,self.port,address)
-        self.connected_sockets.remove(sock)
-    def serve_forever(self):
         self.looping = True
+    def remove_socket(self,sock):
+        address = self.socketaddresses.pop(sock, None)
+        if sock in self.connected_sockets:
+            self.connected_sockets.remove(sock)
+        sock.close()
+        if address is None:
+            return
+        self.client_disconnect_func(sock,self.host,self.port,address)
+    def serve_forever(self):
         while self.looping:
-            input_ready,output_ready,except_ready = select.select([self.unconnected_socket]+self.connected_sockets,[],[])
+            input_ready,output_ready,except_ready = select.select(
+                [self.unconnected_socket]+self.connected_sockets, [], [], 1.0)
             for sock in input_ready:
                 if sock == self.unconnected_socket:
                     #init socket
@@ -48,7 +57,7 @@ class Server():
                         data = ReceiveData(sock)
                         address = self.socketaddresses[sock]
                         self.input_func(sock,self.host,self.port,address)
-                    except:
+                    except Exception:
                         data = "client quit"
                     if data != None:
                         if data == "client quit":
@@ -64,12 +73,18 @@ class Server():
             SendData(self.sending_socket,data)
             address = self.socketaddresses[self.sending_socket]
             self.input_func(self.sending_socket,self.host,self.port,address)
-        except:
+        except Exception:
             self.remove_socket(self.sending_socket)
             
     def quit(self):
-        for s in self.connected_sockets: s.close()
-        self.quit_func(self.host,self.port)
+        self.looping = False
+        for s in self.connected_sockets[:]:
+            self.remove_socket(s)
+        if self.unconnected_socket is not None:
+            self.unconnected_socket.close()
+            self.unconnected_socket = None
+        if hasattr(self, "host") and hasattr(self, "port"):
+            self.quit_func(self.host,self.port)
         
 class Client:
     def __init__(self):
@@ -80,7 +95,7 @@ class Client:
         try:
             self.sock = socket.socket()
             self.sock.connect((self.host,self.port))
-        except:
+        except Exception:
             self.sock.close()
             raise SocketError("The connection could not be opened.  It must be created first with a server object.")
         

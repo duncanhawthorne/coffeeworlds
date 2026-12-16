@@ -1,7 +1,7 @@
 from __future__ import absolute_import
 from .Errors import *
 try:    import six.moves.cPickle as pickle
-except: import pickle as pickle
+except Exception: import pickle as pickle
 
 class Packet:
     def __init__(self,data):
@@ -12,13 +12,13 @@ def SendData(sock,data):
     try:
         data = pickle.dumps(Packet(data))
         data = str(len(data)).encode("ascii")+b"||"+data
-    except:
+    except Exception:
         sock.close()
         raise PickleError("The data could not be pickled.")
     #send data
     try:
         sock.sendall(data)
-    except:
+    except Exception:
         sock.close()
         raise SocketError("Connection is broken; data could not be sent!")
 def ReceiveData(sock):
@@ -43,13 +43,13 @@ def ReceiveData(sock):
             chunks.append(chunk)
             remaining -= len(chunk)
         buf = b"".join(chunks)
-    except:
+    except Exception:
         sock.close()
         raise SocketError("Connection is broken; data could not be received!")
     #unpickle data
     try:
         data = pickle.loads(buf).data
         return data
-    except:
+    except Exception:
         sock.close()
         raise PickleError("The data could not be unpickled.")
