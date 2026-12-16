@@ -534,8 +534,7 @@ if __name__ == "__main__":
 	heart5= Ground("heart.png", "heartempty.png")
 	heart6= Ground("heart.png", "heartempty.png")
 	heart7= Ground("heart.png", "heartempty.png")
-	hearts = [heart0, heart1, heart2, heart3, heart4, heart5, heart6, heart7]
-	game_state.hearts = hearts
+	game_state.hearts = [heart0, heart1, heart2, heart3, heart4, heart5, heart6, heart7]
 
 
 	cursor = Cross("cross.png")
@@ -549,7 +548,7 @@ if __name__ == "__main__":
 	##start
 
 	game_state.dspritelist = [game_state.front]
-	for heart in hearts:
+	for heart in game_state.hearts:
 		game_state.dspritelist.append(heart)
 
 	
@@ -612,7 +611,7 @@ if __name__ == "__main__":
 		
 
 	game_state.spritelist.append(game_state.front)
-	for heart in hearts:
+	for heart in game_state.hearts:
 		game_state.spritelist.append(heart)
 	
 	game_state.spritelist.append(cursor)	
@@ -650,7 +649,7 @@ if __name__ == "__main__":
 		item.init.x, item.init.y = findempty(game_state.front)
 		item.x = item.init.x; item.y = item.init.y
 
-	for heartpiece in hearts:
+	for heartpiece in game_state.hearts:
 		heartpiece.x, heartpiece.y = findempty(game_state.front)
 
 
