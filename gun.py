@@ -13,10 +13,10 @@ import game_state
 from ob import Ob
 from sound import Sound
 from a import A
-from man import Man
 
 
-class Gun(Man):
+
+class Gun(A):
     def update(self):
         self.original2 = ultimateman.originallist[self.gunnumber % len(ultimateman.gunlist)]  # hack
 
