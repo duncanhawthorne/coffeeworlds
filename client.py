@@ -17,90 +17,10 @@ if not pygame.font: print('Warning, fonts disabled')
 if not pygame.mixer: print('Warning, sound disabled')
 from utils import *
 import game_state
+from ob import Ob
+from sound import Sound
 
 
-
-
-
-class Sound():
-	def __init__(self, name):
-		self.sound = load_sound(name)
-		self.on = 0
-		self.onlast = 0
-	def play(self, dist):
-		None
-		#self.sound.set_volume(math.exp(-dist/400))
-		#self.channel = self.sound.play() #by doing it through channel, should hopefully mean same sound from different players at different volumes
-		self.sound.set_volume(math.exp(-dist/400))
-		self.sound.play()#comment this line out to turn off sounds
-	def stop(self):
-		None
-		self.sound.stop()
-	def update(self):
-		if self.on == 1 and self.onlast == 0:
-			self.play()
-		if self.on == 0 and self.onlast == 1:
-			self.stop()
-		self.onlast = self.on
-		#need to set self.on to be zero when sound has finished playing
-	def setArray(self):
-		self.sound = pygame.sndarray.make_sound(self.array)
-		
-	
-
-
-
-
-
-class Ob():
-	def __init__(self, x =0, y =0):
-		self.x = x
-		self.y = y
-	def __getitem__(self, number):
-		if number == 0:
-			return self.x
-		if number == 1:
-			return self.y  	
-		if number == 2:
-			try:
-				self.z
-				return self.z
-			except:
-				#print "fail"
-				return "garbage"
-			#return self.z
-		if number >2:
-			return "garbage"#need to learn how to raise errors
-	def __setitem__(self, number, result):
-		if number == 0:
-			self.x = result
-		if number == 1:
-			self.y = result
-		if number == 2:
-			self.z = result
-	def __len__(self):
-		#return 2
-		count = 0
-		a = True
-		while a == True:
-			#print self[count]
-			if self[count] != "garbage" and self[count] != None:
-				#self[count]
-				count +=1
-			else:
-				a = False
-				return count
-		return count
-	#	count = 0
-	#	try:
-	#		while True:
-	#			self[count]
-	#			count +=1
-	#	except:
-	#		return count
-				
-
-	
 
 
 class A(pygame.sprite.Sprite, Ob):
