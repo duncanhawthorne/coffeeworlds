@@ -54,15 +54,6 @@ def last(
 # None
 
 
-def connect():
-    client_server_sock = socket.socket()
-    try:
-        client_server_sock.connect(("localhost", 6317))
-    except OSError:
-        client_server_sock.close()
-        raise
-    return client_server_sock
-
 
 def related(a, b):
     try:

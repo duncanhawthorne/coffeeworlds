@@ -13,7 +13,6 @@ pressingd = 0
 pressingbutton3 = 0
 tmpcount = 0
 goingdownforquit = 0
-cleanupcomplete = 0
 fullscreen = 0
 smallresolution = None
 resolution = None

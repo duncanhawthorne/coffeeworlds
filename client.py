@@ -371,7 +371,7 @@ if __name__ == "__main__":
 
         readinput.readinput(pygame.event.get())
         if game_state.goingdownforquit:
-            while not game_state.cleanupcomplete:
+            while not data.cleanupcomplete:
                 pygame.event.pump()
                 time.sleep(0.05)
             pygame.quit()

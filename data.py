@@ -25,6 +25,15 @@ from utils import *
 from sound import *
 
 
+def connect():
+    client_server_sock = socket.socket()
+    try:
+        client_server_sock.connect(("localhost", 6317))
+    except OSError:
+        client_server_sock.close()
+        raise
+    return client_server_sock
+
 def dealwithdata():
     botcontinue = 0
     game_state.numberofplayers = len(game_state.Chat)
@@ -499,7 +508,7 @@ def masstransfer():
                 try:
                     client_server_sock.close()
                 finally:
-                    game_state.cleanupcomplete = 1
+                    cleanupcomplete = 1
             return
         else:
             transferdata()
@@ -569,6 +578,8 @@ def initialandongoingtransfer():
     transferdata()  # one head start of data transfer, probably not necessary
     six.moves._thread.start_new_thread(masstransfer, ())  # type: ignore[protected-member]
 
+cleanupcomplete = 0
+
 try:
     client_server_sock = connect()
 except OSError:
@@ -577,11 +588,12 @@ except OSError:
 game_state.Chat = []
 
 if client_server_sock is None:
+    print("server.py not running")
     name = "offline-" + "".join(
         random.choice("abcdefghijklmnopqrstuvwxyz0123456789") for _ in range(12)
     )
+    cleanupcomplete = 1
 else:
-    print("server.py not running")
     SendData(
         client_server_sock, ["update", "nomessage"]
     )  # empty unused message just to connect
