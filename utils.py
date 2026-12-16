@@ -10,7 +10,8 @@ if not pygame.font: print('Warning, fonts disabled')
 if not pygame.mixer: print('Warning, sound disabled')
 from utils import *
 
-
+mpx, mpy = 0, 0
+hitter = 0
 
 memory = {}
 
@@ -46,6 +47,11 @@ def connect():
     client_server_sock = socket.socket()
     client_server_sock.connect(("localhost", 6317))
     return client_server_sock
+
+
+def set_mouse_position(x, y):
+    global mpx, mpy
+    mpx, mpy = x, y
 
 
 def distance(p1, p2):
@@ -150,7 +156,7 @@ def realpos(value0, value1):
     return (realpos2(value0, "x"), realpos2(value1, "y"))
 
 
-def findempty():
+def findempty(front):
     global hitter
     random.seed()
     count = 0
@@ -301,3 +307,46 @@ def chooseclock(self):
         else:
             plus = 0
     self.anticlockwise = plus
+
+
+isblackobject = 0
+
+
+def isblack(x, y):
+    try:
+        if hitter.title == "bullet" and hitter.parent in home:  # local players bullets
+            firing = 1
+        else:
+            firing = 0
+    except:
+        firing = 0
+
+    by = hitter
+
+    x = int(x);
+    y = int(y)
+    global isblackobject
+    (rx, ry) = realpos(x, y)  # needs top left to be at 0,0 to work
+    for item in grounds:
+        if not related(item, by):
+            # fixme, for speed, should only do perpixel test on back in grounds, for everything else, just do rectcollide test
+            if item.rect.collidepoint(x, y):  # makes sure that the later pixel test is really on the image
+                (imagex, imagey) = (int((item.origwidth / item.width()) * (rx - realpos2(item.rect.left, "x"))),
+                                    int((item.origheight / item.height()) * (ry - realpos2(item.rect.top,
+                                                                                           "y"))))  # gets coords on image, relative to image
+
+                try:  # i cant work out why, but sometimes the rect.collidepoint test doesnt give me what i expect so i still put this inside a try test
+                    # if not item.image.get_at((imagex , imagey)) == (255, 255, 255, 255): #the test to use if no array but just want to test image
+                    # if item.array[int(imagex)][int(imagey)] != 0:
+                    if item.array[int(imagex)][int(imagey)] != 16777215:  # isnt white
+                        # if not item.array[int(imagex)][int(imagey)] == [255, 255, 255]:
+                        if firing == 1:
+                            if item in opponents or item is man or item in bots:  # stuff abut the shooting switch
+                                if not [item, hitter.parent] in listofdeaths:  # only add new deaths.
+                                    listofdeaths.append([item,
+                                                         hitter.parent])  # not really appropriate place in a test for an action to take place#needs parent as it is a bullet
+                        isblackobject = item
+                        return True  # first true deserves a return
+                except:
+                    return False
+    return False  # if youve got through it all without a return

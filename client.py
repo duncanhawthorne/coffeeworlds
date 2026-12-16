@@ -16,6 +16,7 @@ from Net import *
 if not pygame.font: print('Warning, fonts disabled')
 if not pygame.mixer: print('Warning, sound disabled')
 from utils import *
+import utils
 
 
 
@@ -869,7 +870,7 @@ class Gun(Man):
 		self.y = self.parent.y
 		
 		if self.parent == man and focused == man:
-			self.angle = math.pi + math.atan2(mpx - scrpos2(self.x, "x"), mpy - scrpos2(self.y, "y"))
+			self.angle = math.pi + math.atan2(utils.mpx - scrpos2(self.x, "x"), utils.mpy - scrpos2(self.y, "y"))
 		
 		if self.rescale() or self.recolor():# or True:	
 			self.image = self.original
@@ -975,7 +976,7 @@ class Cross(A):
 				self.x = man.x
 				self.y = man.y
 		if self.title == "cursor":
-			(self.x, self.y) = realpos(mpx, mpy)
+			(self.x, self.y) = realpos(utils.mpx, utils.mpy)
 			self.scale = focused.scale/2#could cause problems with the two threads, due to setting scale somewhere in the middle....(mastersclae type problem)
 		self.scale *=masterscale
 		
@@ -1254,7 +1255,6 @@ def readinput(events):
 	global focused
 	man = focused
 	
-	global mpx, mpy
 	global pressinga
 	global pressingd
 	global pressingbutton3
@@ -1262,7 +1262,7 @@ def readinput(events):
 	global goingdownforquit
 	global hitter
 	hitter = man
-	(mpx, mpy) = pygame.mouse.get_pos()
+	utils.set_mouse_position(*pygame.mouse.get_pos())
 	if man.scale < 5:#provides minimum scaling
 		man.scaleincrement = 0
 	for event in events:
@@ -1453,7 +1453,7 @@ def readinput(events):
 					focused.gunlist[3][0].flame.on = 0#cant just check man, but man only gets updated at top of this routine
 	if pressingbutton3 == 1:
 		if tmpcount == 0: #set it up, one time only, but on every click
-			tmpangle = findangle(man.x, man.y, *realpos(mpx, mpy))#*to turn into tuple
+			tmpangle = findangle(man.x, man.y, *realpos(utils.mpx, utils.mpy))#*to turn into tuple
 			for i in range(0, int(70*man.scale/32*masterscale)):
 				hookfire.play(0)
 				if isblack(*scrpos(man.x + math.sin(tmpangle)*i*5, man.y +math.cos(tmpangle)*i*5)):
@@ -1533,42 +1533,8 @@ def related(a,b):
 
 listofdeaths = []
 
-hitter = 0
-isblackobject = 0
-def isblack(x, y):
-	try:
-		if hitter.title == "bullet" and hitter.parent in home:#local players bullets
-			firing = 1
-		else:
-			firing = 0
-	except:
-		firing = 0
 
-	by = hitter
-			
-	x = int(x); y = int(y)
-	global isblackobject
-	(rx, ry) = realpos(x,y) #needs top left to be at 0,0 to work
-	for item in grounds:
-		if not related(item, by):	
-			#fixme, for speed, should only do perpixel test on back in grounds, for everything else, just do rectcollide test
-			if item.rect.collidepoint(x,y): #makes sure that the later pixel test is really on the image
-				(imagex,imagey)=(int((item.origwidth/item.width())*(rx - realpos2(item.rect.left, "x"))), int((item.origheight/item.height())*(ry - realpos2(item.rect.top, "y")))) #gets coords on image, relative to image
 
-				try: #i cant work out why, but sometimes the rect.collidepoint test doesnt give me what i expect so i still put this inside a try test
-					#if not item.image.get_at((imagex , imagey)) == (255, 255, 255, 255): #the test to use if no array but just want to test image
-					#if item.array[int(imagex)][int(imagey)] != 0:
-					if item.array[int(imagex)][int(imagey)] != 16777215: #isnt white			
-					#if not item.array[int(imagex)][int(imagey)] == [255, 255, 255]:
-						if firing == 1:
-							if item in opponents or item is man or item in bots: #stuff abut the shooting switch
-								if not [item, hitter.parent] in listofdeaths: #only add new deaths.
-									listofdeaths.append([item, hitter.parent]) #not really appropriate place in a test for an action to take place#needs parent as it is a bullet 								
-						isblackobject = item
-						return True #first true deserves a return
-				except:
-					return False
-	return False #if youve got through it all without a return
 	
 	
 def destroy(x, y, self):
@@ -2356,8 +2322,8 @@ if __name__ == "__main__":
 	gunformotiontracking.xrectfixed, gunformotiontracking.yrectfixed = gunformotiontracking.rect.center
 
 
-	mpx, mpy = pygame.mouse.get_pos()
-	man.init.x, man.init.y = findempty()
+	utils.set_mouse_position(*pygame.mouse.get_pos())
+	man.init.x, man.init.y = findempty(front)
 	man.x = man.init.x; man.y = man.init.y
 
 	man.fixed.x = man.x; man.fixed.y = man.y
@@ -2371,11 +2337,11 @@ if __name__ == "__main__":
 	
 	
 	for item in home:	
-		item.init.x, item.init.y = findempty()
+		item.init.x, item.init.y = findempty(front)
 		item.x = item.init.x; item.y = item.init.y
 
 	for heartpiece in hearts:
-		heartpiece.x, heartpiece.y = findempty()
+		heartpiece.x, heartpiece.y = findempty(front)
 
 
 
@@ -2411,7 +2377,7 @@ if __name__ == "__main__":
 	
 	
 	
-		#print mpx
+		#print utils.mpx
 		#print area.width
 		#print pygame.display.Info().current_w
 		#print pygame.display.Info().current_h
