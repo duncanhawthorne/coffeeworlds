@@ -711,7 +711,7 @@ def setup_pygame():
 	game_state.screen = pygame.display.set_mode(game_state.smallresolution, pygame.RESIZABLE)
 	game_state.fullscreen = 0
 
-	os.system("unset SDL_VIDEO_CENTERED")#sadly doesnt work (dont want it to be centered)
+	os.environ.pop("SDL_VIDEO_CENTERED", None)
 	#os.environ["SDL_VIDEO_CENTERED"] = "" #hacky#dont need it to be centered from now on
 	#area = game_state.screen.get_rect()
 	pygame.display.set_caption(game)
