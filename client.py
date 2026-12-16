@@ -2683,6 +2683,7 @@ if __name__ == "__main__":
 	#print man.rect
 
 	lag = 0
+	gameclock = pygame.time.Clock()
 	whilecount = 0
 	while 1:
 	
@@ -2700,7 +2701,7 @@ if __name__ == "__main__":
 		#print masterscale
 	
 		#transferdata()
-		#clock.tick(60)#with this commented, runs as fast as it can, still too slow.
+		gameclock.tick(60)
 	
 	
 	
