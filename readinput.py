@@ -45,7 +45,6 @@ from sound import *
 import data
 
 
-
 def readinput(events):
     man = game_state.focused
     game_state.hitter = man

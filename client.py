@@ -38,21 +38,12 @@ A 2D sidescrolling shooter written in pygame
 """
 
 
-
 if __name__ == "__main__":
     game = "coffeeworlds"
 
     game_state.whilecount = 0
 
 
-
-
-    SendData(
-        data.client_server_sock, ["update", "nomessage"]
-    )  # empty unused message just to connect
-    game_state.Chat = ReceiveData(data.client_server_sock)  # get data from server
-
-    name = data.setname()
 
     setup_pygame.setup_pygame()
 
@@ -96,24 +87,24 @@ if __name__ == "__main__":
     game_state.man = Man("man.png")
     game_state.focused = game_state.man
     game_state.man.scale = 30  # or man.scale/6
-    game_state.man.name = name
+    game_state.man.name = data.name
     game_state.man.title = game_state.man
 
     bot0 = Bot("man.png")
     bot0.scale = 50
-    bot0.name = name + "bot-"
+    bot0.name = data.name + "bot-"
 
     bot1 = Bot("man.png")
     bot1.scale = 50
-    bot1.name = name + "bot1"
+    bot1.name = data.name + "bot1"
 
     bot2 = Bot("man.png")
     bot2.scale = 50
-    bot2.name = name + "bot2"
+    bot2.name = data.name + "bot2"
 
     bot3 = Bot("man.png")
     bot3.scale = 50
-    bot3.name = name + "bot3"
+    bot3.name = data.name + "bot3"
 
     game_state.home = [game_state.man]
     if botson == "y":  # ie bots turned on
@@ -279,30 +270,7 @@ if __name__ == "__main__":
     for heartpiece in game_state.hearts:
         heartpiece.x, heartpiece.y = findempty(game_state.front)
 
-    for player in game_state.home:
-        # join the server
-        SendData(
-            data.client_server_sock, ["update", "+", {"name": player.name}]
-        )  # empty data to turn it into a tuple, should be able to use a *
-        ReceiveData(data.client_server_sock)
-
-        SendData(data.client_server_sock, ["update", None])
-        ReceiveData(data.client_server_sock)
-
-    for player in game_state.home:
-        SendData(
-            data.client_server_sock,
-            [
-                "update",
-                "Fsetstart",
-                {"name": player.name, "init": [player.init.x, player.init.y]},
-            ],
-        )
-        ReceiveData(data.client_server_sock)
-
-    game_state.whilecount = 0  # need this!
-    data.transferdata()  # one head start of data transfer, probably not necessary
-    six.moves._thread.start_new_thread(data.masstransfer, ())  # type: ignore[protected-member]
+    data.initialandongoingtransfer() # get initial data from server, including other players
 
     # focused = clone
 

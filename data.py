@@ -12,6 +12,7 @@ import time
 from pygame.locals import *
 from six.moves import input
 from six.moves import range
+import six
 
 sys.path.append(os.path.split(sys.path[0])[0])
 from Net import *
@@ -510,12 +511,14 @@ def masstransfer():
 # 	#connect()
 # 	masstransfer()#so if something goes wrong, it will just start it up again..... #except it doesnt work
 
+
 def setname():
     nametmp = ""
     namecount = 0
     namelist = []
     while (namecount == 0) or (
-        namecount == 1 and (nametmp in namelist or nametmp == "-" or nametmp == "returnable")
+        namecount == 1
+        and (nametmp in namelist or nametmp == "-" or nametmp == "returnable")
     ):
         cont = True
 
@@ -537,5 +540,38 @@ def setname():
     return nametmp
 
 
+def initialandongoingtransfer():
+    for player in game_state.home:
+        # join the server
+        SendData(
+            client_server_sock, ["update", "+", {"name": player.name}]
+        )  # empty data to turn it into a tuple, should be able to use a *
+        ReceiveData(client_server_sock)
+
+        SendData(client_server_sock, ["update", None])
+        ReceiveData(client_server_sock)
+
+    for player in game_state.home:
+        SendData(
+            client_server_sock,
+            [
+                "update",
+                "Fsetstart",
+                {"name": player.name, "init": [player.init.x, player.init.y]},
+            ],
+        )
+        ReceiveData(client_server_sock)
+
+    game_state.whilecount = 0  # need this!
+    transferdata()  # one head start of data transfer, probably not necessary
+    six.moves._thread.start_new_thread(masstransfer, ())  # type: ignore[protected-member]
+
 client_server_sock = connect()
 game_state.Chat = []
+
+
+SendData(
+    client_server_sock, ["update", "nomessage"]
+)  # empty unused message just to connect
+game_state.Chat = ReceiveData(client_server_sock)  # get data from server
+name = setname()
