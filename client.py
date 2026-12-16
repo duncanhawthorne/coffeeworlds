@@ -701,7 +701,7 @@ if __name__ == "__main__":
 
     game_state.whilecount = 0  # need this!
     data.transferdata()  # one head start of data transfer, probably not necessary
-    six.moves._thread.start_new_thread(data.masstransfer, ())
+    six.moves._thread.start_new_thread(data.masstransfer, ())  # type: ignore[protected-member]
 
     # focused = clone
 

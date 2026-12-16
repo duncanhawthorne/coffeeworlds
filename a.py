@@ -319,7 +319,7 @@ class A(pygame.sprite.Sprite, Ob):
                             self.x
                             + self.scale / 2
                             + self.xvc * self.t * (frac / self.maxfrac),
-                            self.y - self.height() / (4.0),
+                            self.y - self.height() / 4.0,
                         )
                     )
                     or isblack(
@@ -327,7 +327,7 @@ class A(pygame.sprite.Sprite, Ob):
                             self.x
                             + self.scale / 2
                             + self.xvc * self.t * (frac / self.maxfrac),
-                            self.y + self.height() / (4.0),
+                            self.y + self.height() / 4.0,
                         )
                     )
                 ):
@@ -354,7 +354,7 @@ class A(pygame.sprite.Sprite, Ob):
                             self.x
                             - self.scale / 2
                             + self.xvc * self.t * (frac / self.maxfrac),
-                            self.y - self.height() / (4.0),
+                            self.y - self.height() / 4.0,
                         )
                     )
                     or isblack(
@@ -362,7 +362,7 @@ class A(pygame.sprite.Sprite, Ob):
                             self.x
                             - self.scale / 2
                             + self.xvc * self.t * (frac / self.maxfrac),
-                            self.y + self.height() / (4.0),
+                            self.y + self.height() / 4.0,
                         )
                     )
                 ):
@@ -386,7 +386,7 @@ class A(pygame.sprite.Sprite, Ob):
                     )
                     or isblack(
                         *scrpos(
-                            self.x - self.scale / (4.0),
+                            self.x - self.scale / 4.0,
                             self.y
                             + self.height() / 2
                             + self.yvc * (frac / self.maxfrac) * self.t,
@@ -394,7 +394,7 @@ class A(pygame.sprite.Sprite, Ob):
                     )
                     or isblack(
                         *scrpos(
-                            self.x + self.scale / (4.0),
+                            self.x + self.scale / 4.0,
                             self.y
                             + self.height() / 2
                             + self.yvc * (frac / self.maxfrac) * self.t,
@@ -422,7 +422,7 @@ class A(pygame.sprite.Sprite, Ob):
                     )
                     or isblack(
                         *scrpos(
-                            self.x - self.scale / (4.0),
+                            self.x - self.scale / 4.0,
                             self.y
                             - self.height() / 2
                             + self.yvc * (frac / self.maxfrac) * self.t,
@@ -430,7 +430,7 @@ class A(pygame.sprite.Sprite, Ob):
                     )
                     or isblack(
                         *scrpos(
-                            self.x + self.scale / (4.0),
+                            self.x + self.scale / 4.0,
                             self.y
                             - self.height() / 2
                             + self.yvc * (frac / self.maxfrac) * self.t,

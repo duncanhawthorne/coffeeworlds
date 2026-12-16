@@ -135,8 +135,8 @@ def dealwithdata():
                     game_state.dspritelist[
                         game_state.dspritelist.index(
                             opponent.gunlist[
-                                (opponent.lastscroll) % len(opponent.gunlist)
-                            ][0]
+                                opponent.lastscroll % len(opponent.gunlist)
+                                ][0]
                         )
                     ] = opponent.gunlist[opponent.scroll % len(opponent.gunlist)][0]
                 opponent.lastscroll = opponent.scroll

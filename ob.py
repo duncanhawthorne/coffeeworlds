@@ -44,7 +44,7 @@ class Ob:
         a = True
         while a == True:
             # print self[count]
-            if self[count] != "garbage" and self[count] != None:
+            if self[count] != "garbage" and self[count] is not None:
                 # self[count]
                 count += 1
             else:

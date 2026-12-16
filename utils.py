@@ -139,7 +139,7 @@ def scrpos2(value, coord):
         else:
             centerx = newpos
         returnvalue = (
-            ((value - centerx) * game_state.masterscale + centerx) - (centerx)
+                              ((value - centerx) * game_state.masterscale + centerx) - centerx
         ) + area.width / 2
         return returnvalue
     else:
@@ -198,11 +198,11 @@ def realpos2(value, coord):
 
 
 def scrpos(value0, value1):
-    return (scrpos2(value0, "x"), scrpos2(value1, "y"))
+    return scrpos2(value0, "x"), scrpos2(value1, "y")
 
 
 def realpos(value0, value1):
-    return (realpos2(value0, "x"), realpos2(value1, "y"))
+    return realpos2(value0, "x"), realpos2(value1, "y")
 
 
 def findempty(front):
@@ -223,7 +223,7 @@ def findempty(front):
                 if isblack(*scrpos(x + i, y + j)):
                     foundstart = False
                     break
-    return (x, y)
+    return x, y
 
 
 def debugdraw(a, b):

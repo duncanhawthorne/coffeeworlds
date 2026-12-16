@@ -3,7 +3,7 @@ import socket,select,sys,time
 from .Errors import *
 from .Communicate import SendData, ReceiveData
     
-class Server():
+class Server:
     def __init__(self):
         self.sending_socket = None
         self.unconnected_socket = None
@@ -59,7 +59,7 @@ class Server():
                         self.input_func(sock,self.host,self.port,address)
                     except Exception:
                         data = "client quit"
-                    if data != None:
+                    if data is not None:
                         if data == "client quit":
                             self.remove_socket(sock)
                             continue
