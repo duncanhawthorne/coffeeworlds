@@ -42,7 +42,7 @@ class Ob:
         # return 2
         count = 0
         a = True
-        while a == True:
+        while a:
             # print self[count]
             if self[count] != "garbage" and self[count] is not None:
                 # self[count]

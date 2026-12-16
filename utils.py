@@ -211,7 +211,7 @@ def findempty(front):
     foundstart = False
     game_state.hitter = 0
     x, y = 0, 0
-    while foundstart == False:
+    while not foundstart:
         count += 1
         x = random.randint(int(-front.scale / 2), int(front.scale / 2))
         y = random.randint(
@@ -286,7 +286,7 @@ def findnext(self):
     count = 1
     circlefrac = 1 / 32
     a, b = self.x, self.y
-    while found == False:
+    while not found:
         if self.anticlockwise == 1:
             tmpangle += 2 * math.pi * circlefrac
         else:

@@ -85,8 +85,8 @@ def readinput(events):
                 man.b.modifiedx = 1
                 man.b.modifiedy = 1
 
-                for item in man.gunlist[0][1]:
-                    item.hashit = 1
+                for itemtmp in man.gunlist[0][1]:
+                    itemtmp.hashit = 1
 
                 man.gun1.b.hashit = 1
 
@@ -160,14 +160,14 @@ def readinput(events):
 
                     ultimateman.clone.hook.weregoing = 0
                     ultimateman.clone.hook.pressingbutton3 = 0
-                    for player in game_state.opponents + game_state.home:
+                    for playertmp in game_state.opponents + game_state.home:
                         if (
-                            distance(player, ultimateman.clone) <= 80
+                            distance(playertmp, ultimateman.clone) <= 80
                         ):  # so no advantage to scaling
                             if (
-                                not [player, ultimateman] in game_state.listofdeaths
+                                not [playertmp, ultimateman] in game_state.listofdeaths
                             ):  # only add new deaths.
-                                game_state.listofdeaths.append([player, ultimateman])
+                                game_state.listofdeaths.append([playertmp, ultimateman])
                     game_state.dspritelist.remove(ultimateman.clone)
                     game_state.dspritelist.remove(ultimateman.clone.hook)
                     game_state.focused = ultimateman
@@ -175,8 +175,8 @@ def readinput(events):
 
                 if man is ultimateman:
                     if man.scroll % len(man.gunlist) == 0:
-                        for item in man.gunlist[0][1]:
-                            man.b = item
+                        for itemtmp in man.gunlist[0][1]:
+                            man.b = itemtmp
                             if man.b.hashit == 1:  # make sure in sync
 
                                 man.b.explodecount = 0
@@ -286,20 +286,20 @@ def readinput(events):
             tmpangle = findangle(
                 man.x, man.y, *realpos(game_state.mpx, game_state.mpy)
             )  # *to turn into tuple
-            for i in range(0, int(70 * man.scale / 32 * game_state.masterscale)):
+            for itmp in range(0, int(70 * man.scale / 32 * game_state.masterscale)):
 
                 hookfire.play(0)
                 if isblack(
                     *scrpos(
-                        man.x + math.sin(tmpangle) * i * 5,
-                        man.y + math.cos(tmpangle) * i * 5,
+                        man.x + math.sin(tmpangle) * itmp * 5,
+                        man.y + math.cos(tmpangle) * itmp * 5,
                     )
                 ):
                     man.hook.weregoing = 1
 
                     (man.cross.x, man.cross.y) = (
-                        man.x + math.sin(tmpangle) * i * 5,
-                        man.y + math.cos(tmpangle) * i * 5,
+                        man.x + math.sin(tmpangle) * itmp * 5,
+                        man.y + math.cos(tmpangle) * itmp * 5,
                     )
                     man.cross.hookedobject = (
                         game_state.isblackobject
@@ -314,8 +314,8 @@ def readinput(events):
                 else:
                     man.hook.weregoing = 0
                     (man.cross.x, man.cross.y) = (
-                        man.x + math.sin(tmpangle) * i * 5,
-                        man.y + math.cos(tmpangle) * i * 5,
+                        man.x + math.sin(tmpangle) * itmp * 5,
+                        man.y + math.cos(tmpangle) * itmp * 5,
                     )
 
             game_state.tmpcount = 1  # so we dont redo the setup
@@ -376,7 +376,7 @@ game_state.listofdeaths = []
 
 
 def setup_pygame():
-    game = "bob"
+    gametmp = "bob"
     None
 
     os.environ["SDL_VIDEO_CENTERED"] = "1"  # hacky
@@ -404,7 +404,7 @@ def setup_pygame():
     os.environ.pop("SDL_VIDEO_CENTERED", None)
     # os.environ["SDL_VIDEO_CENTERED"] = "" #hacky#dont need it to be centered from now on
     # area = game_state.screen.get_rect()
-    pygame.display.set_caption(game)
+    pygame.display.set_caption(gametmp)
 
     pygame.mouse.set_pos(
         pygame.display.get_surface().get_rect().width / 2,
