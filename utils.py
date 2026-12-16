@@ -6,15 +6,10 @@ import os, pygame, math, time, sys, socket,select, six.moves._thread, colorsys, 
 from pygame.locals import *
 sys.path.append(os.path.split(sys.path[0])[0])
 from Net import *
+import game_state
 if not pygame.font: print('Warning, fonts disabled')
 if not pygame.mixer: print('Warning, sound disabled')
 from utils import *
-
-mpx, mpy = 0, 0
-hitter = 0
-front = back = man = focused = gunformotiontracking = None
-grounds = home = bots = opponents = players = listofdeaths = []
-isblackobject = None
 
 memory = {}
 
@@ -71,7 +66,7 @@ def related(a, b):
     except AttributeError:
         pass
 
-    return b in bots and a in players
+    return b in game_state.bots and a in game_state.players
 
 
 def distance(p1, p2):
@@ -116,56 +111,56 @@ def scrpos2(value, coord):
     area = pygame.display.get_surface().get_rect()
     if coord == "x":
         # this causes a problem i havent been able to work through due to circularity of ideas. means you can move the mouse and move the guy#done
-        tmpdist = (mpx - gunformotiontracking.xrectfixed) / 4  # so it moves with the mouse
+        tmpdist = (game_state.mpx - game_state.gunformotiontracking.xrectfixed) / 4  # so it moves with the mouse
         # tmpdist = (mpx - man.x)/4
-        newpos = focused.fixed.x + tmpdist
-        if -(newpos - back.rect.width / 2) <= area.width / 2:  # so it is block from going off the map
-            centerx = back.rect.width / 2 - area.width / 2
-        elif newpos - (-back.rect.width / 2) <= area.width / 2:
-            centerx = (-back.rect.width / 2) + area.width / 2
+        newpos = game_state.focused.fixed.x + tmpdist
+        if -(newpos - game_state.back.rect.width / 2) <= area.width / 2:  # so it is block from going off the map
+            centerx = game_state.back.rect.width / 2 - area.width / 2
+        elif newpos - (-game_state.back.rect.width / 2) <= area.width / 2:
+            centerx = (-game_state.back.rect.width / 2) + area.width / 2
         else:
             centerx = newpos
-        returnvalue = (((value - centerx) * masterscale + centerx) - (centerx)) + area.width / 2
+        returnvalue = (((value - centerx) * game_state.masterscale + centerx) - (centerx)) + area.width / 2
         return returnvalue
     else:
-        tmpdist = (mpy - gunformotiontracking.yrectfixed) / 4
+        tmpdist = (game_state.mpy - game_state.gunformotiontracking.yrectfixed) / 4
         # tmpdist = (mpy - man.y)/4
-        newpos = focused.fixed.y + tmpdist
-        if -(newpos - back.rect.height / 2) <= area.height / 2:
-            centery = back.rect.height / 2 - area.height / 2
-        elif newpos - (-back.rect.height / 2) <= area.height / 2:
-            centery = (-back.rect.height / 2) + area.height / 2
+        newpos = game_state.focused.fixed.y + tmpdist
+        if -(newpos - game_state.back.rect.height / 2) <= area.height / 2:
+            centery = game_state.back.rect.height / 2 - area.height / 2
+        elif newpos - (-game_state.back.rect.height / 2) <= area.height / 2:
+            centery = (-game_state.back.rect.height / 2) + area.height / 2
         else:
             centery = newpos
-        return (((value - centery) * masterscale + centery) - centery) + area.height / 2
+        return (((value - centery) * game_state.masterscale + centery) - centery) + area.height / 2
 
 
 def realpos2(value, coord):
     area = pygame.display.get_surface().get_rect()
     if coord == "x":
         # tmpdist = 0
-        tmpdist = (mpx - gunformotiontracking.xrectfixed) / 4
+        tmpdist = (game_state.mpx - game_state.gunformotiontracking.xrectfixed) / 4
         # tmpdist = (mpx - man.x)/4
-        newpos = focused.fixed.x + tmpdist
-        if -(newpos - back.rect.width / 2) <= area.width / 2:
-            centerx = back.rect.width / 2 - area.width / 2
-        elif newpos - (-back.rect.width / 2) <= area.width / 2:
-            centerx = (-back.rect.width / 2) + area.width / 2
+        newpos = game_state.focused.fixed.x + tmpdist
+        if -(newpos - game_state.back.rect.width / 2) <= area.width / 2:
+            centerx = game_state.back.rect.width / 2 - area.width / 2
+        elif newpos - (-game_state.back.rect.width / 2) <= area.width / 2:
+            centerx = (-game_state.back.rect.width / 2) + area.width / 2
         else:
             centerx = newpos
-        return (((value - scrpos2(centerx, "x")) / masterscale + scrpos2(centerx, "x")) + centerx) - area.width / 2
+        return (((value - scrpos2(centerx, "x")) / game_state.masterscale + scrpos2(centerx, "x")) + centerx) - area.width / 2
     else:
         # tmpdist = 0
-        tmpdist = (mpy - gunformotiontracking.yrectfixed) / 4
+        tmpdist = (game_state.mpy - game_state.gunformotiontracking.yrectfixed) / 4
         # tmpdist = (mpy - man.y)/4
-        newpos = focused.fixed.y + tmpdist
-        if -(newpos - back.rect.height / 2) <= area.height / 2:
-            centery = back.rect.height / 2 - area.height / 2
-        elif newpos - (-back.rect.height / 2) <= area.height / 2:
-            centery = (-back.rect.height / 2) + area.height / 2
+        newpos = game_state.focused.fixed.y + tmpdist
+        if -(newpos - game_state.back.rect.height / 2) <= area.height / 2:
+            centery = game_state.back.rect.height / 2 - area.height / 2
+        elif newpos - (-game_state.back.rect.height / 2) <= area.height / 2:
+            centery = (-game_state.back.rect.height / 2) + area.height / 2
         else:
             centery = newpos
-        return (((value - scrpos2(centery, "y")) / masterscale + scrpos2(centery, "y")) + centery) - area.height / 2
+        return (((value - scrpos2(centery, "y")) / game_state.masterscale + scrpos2(centery, "y")) + centery) - area.height / 2
 
 
 def scrpos(value0, value1):
@@ -177,11 +172,10 @@ def realpos(value0, value1):
 
 
 def findempty(front):
-    global hitter
     random.seed()
     count = 0
     foundstart = False
-    hitter = 0  # possible thread issue fixme, as both use global hitter variable
+    game_state.hitter = 0
     while foundstart == False:
         count += 1
         x = random.randint(int(-front.scale / 2), int(front.scale / 2))
@@ -195,18 +189,14 @@ def findempty(front):
     return (x, y)
 
 
-masterscale = 1
-
-
 def debugdraw(a, b):
-    global whilecount
-    pygame.draw.circle(front.image, (0, 0, 0), (int(a + front.scale / 2), int(b + front.height())), 2, 0)
+    pygame.draw.circle(game_state.front.image, (0, 0, 0), (int(a + game_state.front.scale / 2), int(b + game_state.front.height())), 2, 0)
 
 
 def get_alphaed(surf, alpha):  # thanks claudio canepa
     global tmpsurf
     try:
-        if front.scale != front.scalelast or 1 == 1:
+        if game_state.front.scale != game_state.front.scalelast or 1 == 1:
             tmpsurf = pygame.transform.scale(tmpsurf, (int(surf.scale), int(surf.height())))
         print("sucessful try")
     # if tmpsurf.hopingforacrash == 1:
@@ -246,7 +236,6 @@ def collidepoint(self):
 
 # anticlockwise = 1
 def findnext(self):
-    global hitter
     found = False
     tmpangle = math.pi + findangle(self.x, self.y, *collidepoint(self))
     count = 1
@@ -258,7 +247,7 @@ def findnext(self):
             tmpangle -= 2 * math.pi * circlefrac
         a, b = collidepoint(self)[0] + count * self.scale * math.sin(tmpangle), collidepoint(self)[
             1] + count * self.scale * math.cos(tmpangle)  # fixme, needs origwidth trciks
-        hitter = self
+        game_state.hitter = self
         if isblack(*scrpos(a, b)):
             found = True
         count += circlefrac / 8
@@ -331,20 +320,19 @@ def chooseclock(self):
 
 def isblack(x, y):
     try:
-        if hitter.title == "bullet" and hitter.parent in home:  # local players bullets
+        if game_state.hitter.title == "bullet" and game_state.hitter.parent in game_state.home:  # local players bullets
             firing = 1
         else:
             firing = 0
     except AttributeError:
         firing = 0
 
-    by = hitter
+    by = game_state.hitter
 
     x = int(x);
     y = int(y)
-    global isblackobject
     (rx, ry) = realpos(x, y)  # needs top left to be at 0,0 to work
-    for item in grounds:
+    for item in game_state.grounds:
         if not related(item, by):
             # fixme, for speed, should only do perpixel test on back in grounds, for everything else, just do rectcollide test
             if item.rect.collidepoint(x, y):  # makes sure that the later pixel test is really on the image
@@ -358,11 +346,11 @@ def isblack(x, y):
                     if item.array[int(imagex)][int(imagey)] != 16777215:  # isnt white
                         # if not item.array[int(imagex)][int(imagey)] == [255, 255, 255]:
                         if firing == 1:
-                            if item in opponents or item is man or item in bots:  # stuff abut the shooting switch
-                                if not [item, hitter.parent] in listofdeaths:  # only add new deaths.
-                                    listofdeaths.append([item,
-                                                         hitter.parent])  # not really appropriate place in a test for an action to take place#needs parent as it is a bullet
-                        isblackobject = item
+                            if item in game_state.opponents or item is game_state.man or item in game_state.bots:  # stuff abut the shooting switch
+                                if not [item, game_state.hitter.parent] in game_state.listofdeaths:  # only add new deaths.
+                                    game_state.listofdeaths.append([item,
+                                                                    game_state.hitter.parent])  # not really appropriate place in a test for an action to take place#needs parent as it is a bullet
+                        game_state.isblackobject = item
                         return True  # first true deserves a return
                 except:
                     return False

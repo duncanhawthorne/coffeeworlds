@@ -16,7 +16,7 @@ from Net import *
 if not pygame.font: print('Warning, fonts disabled')
 if not pygame.mixer: print('Warning, sound disabled')
 from utils import *
-import utils
+import game_state
 
 
 
@@ -279,7 +279,7 @@ class A(pygame.sprite.Sprite, Ob):
 		self.returned = 0
 		
 		try:
-			self.target = utils.man.init
+			self.target = game_state.man.init
 		except:
 			self.target = Ob()
 		self.touchingcount = 0
@@ -298,9 +298,9 @@ class A(pygame.sprite.Sprite, Ob):
 		
 
 	
-		if self in utils.home and not self in clones:
-			for opponent in utils.players:
-				if opponent in utils.grounds or opponent in utils.bots:
+		if self in game_state.home and not self in clones:
+			for opponent in game_state.players:
+				if opponent in game_state.grounds or opponent in game_state.bots:
 					if (not opponent is self) and opponent.name != self.name:#so bot  cant pick up network image of self
 						if opponent.flag.flagtaken == 0:#grab a flag
 							if distance(opponent.flag,self)<self.scale/1 + opponent.flag.height()/2:
@@ -321,7 +321,7 @@ class A(pygame.sprite.Sprite, Ob):
 		if self.title == "bullet":
 			self.scale = self.parent.scale/290*75
 			self.scaledifference = 0
-		self.scale *=utils.masterscale
+		self.scale *=game_state.masterscale
 
 		self.lastscale = self.scale#fixme, move to end of update?
 		self.scale = self.scale * (100 + self.scaleincrement)/100
@@ -333,7 +333,7 @@ class A(pygame.sprite.Sprite, Ob):
 	
 		#add forces together
 		#variable forces already added in, so these must be adding not absolute!
-		if self  in utils.home or self in clones:
+		if self  in game_state.home or self in clones:
 			self.yf += -self.yvc*self.mu/5#/10   # friction, based on velocity
 			if self.hashitlastb == 0:
 				self.xf += -self.xvc*self.mu
@@ -357,8 +357,8 @@ class A(pygame.sprite.Sprite, Ob):
 
 		
 				
-		utils.hitter = self
-		if self is utils.man or (self.title == "bullet" and self.hashit == 0) or self in utils.bots or self in clones: #correct line
+		game_state.hitter = self
+		if self is game_state.man or (self.title == "bullet" and self.hashit == 0) or self in game_state.bots or self in clones: #correct line
 		#if self is man:
 			########
 			for frac in  range(0,self.maxfrac+1):
@@ -415,7 +415,7 @@ class A(pygame.sprite.Sprite, Ob):
 		if self.title == "bullet": 
 			if self.hashit == 1: #ie if it is a bullet, which has hit an object, ie ignore complicated bit above, and override
 				if self.explodecount == 0:
-					self.explode.play(distance(self, utils.man))
+					self.explode.play(distance(self, game_state.man))
 					self.explodecount = 1
 
 					if self.explosive == 1:
@@ -437,7 +437,7 @@ class A(pygame.sprite.Sprite, Ob):
 			self.angle = math.pi + math.atan2(self.xvc, self.yvc)
 		
 		#this could be the thing blocking shooting when you are stuck between walls
-		if self in utils.home or self in clones:
+		if self in game_state.home or self in clones:
 			if self.hashitb == 1 and self.hashitt == 1: #not perfect, it should check if expanding is going to make it collide, rather than whether t is colliding already
 				if self.scaledifference > 0:
 				
@@ -474,7 +474,7 @@ class A(pygame.sprite.Sprite, Ob):
 				else:	
 					self.x -= (self.scaledifference/2)
 					
-		if self is utils.man:#opponents dont use this routine :(
+		if self is game_state.man:#opponents dont use this routine :(
 			self.squishsoundcount = 0
 			if self.hashitt == 1 and self.hashitlastt ==0:
 				self.squishsoundcount = 1
@@ -497,7 +497,7 @@ class A(pygame.sprite.Sprite, Ob):
 		if self.redraw() or whilecount <=10:
 			self.image = self.original
 		
-			if self in utils.home and not self in clones:
+			if self in game_state.home and not self in clones:
 				
 				pygame.draw.circle(self.image, (self.rcolor, self.gcolor, self.bcolor), (int(self.origwidth/2), int(self.origheight/2)), int(self.origwidth*0.4 + 1), 0)#could draw this circle onto a blank surface and then render that at subpixel places
 
@@ -542,7 +542,7 @@ class A(pygame.sprite.Sprite, Ob):
 		self.hashitb = 0
 		self.hashitl = 0
 		self.hashitr = 0
-		self.scale /=utils.masterscale
+		self.scale /=game_state.masterscale
 
 		
 
@@ -744,7 +744,7 @@ class Bot(Man):
 		if self.targetfound == 0:# and 1==2:
 
 			possibles = [[],[]]
-			for player in utils.players:
+			for player in game_state.players:
 				if not player is self:
 					possibles[0].append(player)
 					possibles[0].append(player.flag)
@@ -757,8 +757,8 @@ class Bot(Man):
 				if order (possibles[1][i], possibles[1]) == 1:
 					self.target = possibles[0][i]
 				
-			if self.target == utils.man:#bodge safety
-				self.target = utils.man.fixed
+			if self.target == game_state.man:#bodge safety
+				self.target = game_state.man.fixed
 					
 			self.targetfound = 1
 			self.touching = 2
@@ -834,21 +834,21 @@ class Bot(Man):
 		
 		
 		self.gun.angle = math.pi + findangle(self.x, self.y, self.c, self.d)
-		self.b.yf += 22*utils.man.scale/100*utils.masterscale
+		self.b.yf += 22*game_state.man.scale/100*game_state.masterscale
 
-		if self.target in utils.players:
+		if self.target in game_state.players:
 			if whilecount // 10 - whilecount / 10 == 0:#not such rapid firing
 				if self.b.hashit == 1:#make sure in sync
 						self.b.explodecount = 0
 						self.b.explosive = 0
-						pistolfire.play(distance(self, utils.man))
+						pistolfire.play(distance(self, game_state.man))
 						self.b.hashit = 0
 						self.b.angle = self.gun.angle
 						self.b.x = int(self.x)
 						self.b.y = int(self.y)
-						self.b.xv = int(500*-math.sin(self.gun.angle)*(self.scale/100))*utils.masterscale + self.xvlast
+						self.b.xv = int(500*-math.sin(self.gun.angle)*(self.scale/100))*game_state.masterscale + self.xvlast
 
-						self.b.yv = int(500*-math.cos(self.gun.angle)*(self.scale/100))*utils.masterscale + self.yvlast#possible fix me, changed from self.b.scale
+						self.b.yv = int(500*-math.cos(self.gun.angle)*(self.scale/100))*game_state.masterscale + self.yvlast#possible fix me, changed from self.b.scale
 
 						self.b.modifiedx = 1
 						self.b.modifiedy = 1
@@ -866,15 +866,15 @@ class Gun(Man):
 		self.original2 = ultimateman.originallist[self.gunnumber % len(ultimateman.gunlist)]#hack
 
 		self.scale = self.parent.scale*1.5
-		self.scale *=utils.masterscale
+		self.scale *=game_state.masterscale
 
 		
 		
 		self.x = self.parent.x
 		self.y = self.parent.y
 		
-		if self.parent == utils.man and utils.focused == utils.man:
-			self.angle = math.pi + math.atan2(utils.mpx - scrpos2(self.x, "x"), utils.mpy - scrpos2(self.y, "y"))
+		if self.parent == game_state.man and game_state.focused == game_state.man:
+			self.angle = math.pi + math.atan2(game_state.mpx - scrpos2(self.x, "x"), game_state.mpy - scrpos2(self.y, "y"))
 		
 		if self.rescale() or self.recolor():# or True:	
 			self.image = self.original
@@ -899,7 +899,7 @@ class Gun(Man):
 		
 		self.rect = self.image.get_rect()
 		self.rect.center = scrpos(self.x,self.y)
-		self.scale /=utils.masterscale
+		self.scale /=game_state.masterscale
 
 
 class Flag(A):
@@ -945,20 +945,20 @@ class Flag(A):
 					self.image = pygame.transform.flip(self.image, 1, 0)#this will bug, due to flipping
 					self.flipstate = 1
 	
-		self.scale *=utils.masterscale
+		self.scale *=game_state.masterscale
 
 
 		self.scalelast = self.scale
 		
 		self.rect = self.image.get_rect()
 		self.rect.center = scrpos(self.x,self.y)#	
-		self.scale /=utils.masterscale
+		self.scale /=game_state.masterscale
 
 	
 class Ground(A):
 	def update(self):
 		#blurring stuff	
-		if self is utils.front:#more general needed for more fronts#general fixme on thihs point#ie if self in fronts
+		if self is game_state.front:#more general needed for more fronts#general fixme on thihs point#ie if self in fronts
 				if blur == 2:
 					if needsmask == 0:
 						self.image = self.image3
@@ -966,7 +966,7 @@ class Ground(A):
 					if needsmask == 0:
 						self.image = self.image1				
 		
-		self.scale *=utils.masterscale
+		self.scale *=game_state.masterscale
 
 		if self.redraw():#we dont want to have to redo scaling images for these big images everytime
 			self.image1 = pygame.transform.scale(self.original1, (int(self.scale), int(self.height())))
@@ -975,32 +975,32 @@ class Ground(A):
 		
 			self.rect = self.image.get_rect()#can be tabbed, as this only changes if the image changes, ie needs a redraw (FIXME, ie put me everywhere)
 		self.rect.center = scrpos(self.x,self.y)#	
-		self.scale /=utils.masterscale
+		self.scale /=game_state.masterscale
 
 		
 class Cross(A):
 	def update(self):
-		if self is utils.man.cross:#fixme, cross should stop being a sprite soon
+		if self is game_state.man.cross:#fixme, cross should stop being a sprite soon
 			if self.parent.hook.firingstate == 0:
-				self.x = utils.man.x
-				self.y = utils.man.y
+				self.x = game_state.man.x
+				self.y = game_state.man.y
 		if self.title == "cursor":
-			(self.x, self.y) = realpos(utils.mpx, utils.mpy)
-			self.scale = utils.focused.scale/2#could cause problems with the two threads, due to setting scale somewhere in the middle....(mastersclae type problem)
-		self.scale *=utils.masterscale
+			(self.x, self.y) = realpos(game_state.mpx, game_state.mpy)
+			self.scale = game_state.focused.scale/2#could cause problems with the two threads, due to setting scale somewhere in the middle....(mastersclae type problem)
+		self.scale *=game_state.masterscale
 
 		
 		if self.redraw():
 			self.image = self.original
 			self.image = pygame.transform.scale(self.image, (int(self.scale), int(self.height())))		
 			if self.title == "cursor":
-				self.image.fill((255-utils.focused.rcolor, 255-utils.focused.gcolor, 255-utils.focused.bcolor), None, BLEND_RGB_SUB)#awesome, just changes the non transparent colors#
+				self.image.fill((255-game_state.focused.rcolor, 255-game_state.focused.gcolor, 255-game_state.focused.bcolor), None, BLEND_RGB_SUB)#awesome, just changes the non transparent colors#
 				
 		
 		
 		self.rect = self.image.get_rect()
 		self.rect.center = scrpos(self.x,self.y)#	
-		self.scale /=utils.masterscale
+		self.scale /=game_state.masterscale
 
 	
 framecount = 1
@@ -1008,7 +1008,7 @@ framecount = 1
 class Hook(A):
 	def update(self):
 		if (self.weregoing == 1 or (self.weregoing == 0 and self.framecount < self.maxframe)) and self.pressingbutton3 == 1:
-			self.scale *=utils.masterscale
+			self.scale *=game_state.masterscale
 
 			self.firingstate = 1
 			self.endx = self.parent.x + (self.framecount/self.maxframe)*(self.parent.cross.x - self.parent.x)
@@ -1029,7 +1029,7 @@ class Hook(A):
 			if self.redraw():
 				self.image = self.original
 				try:
-					self.image = pygame.transform.scale(self.image, (int(math.fabs(int(self.otherscale*(self.parent.scale*5*utils.masterscale/self.parent.origheight))+1)), int(math.fabs(self.scale))))
+					self.image = pygame.transform.scale(self.image, (int(math.fabs(int(self.otherscale*(self.parent.scale*5*game_state.masterscale/self.parent.origheight))+1)), int(math.fabs(self.scale))))
 
 				except:
 					self.image = pygame.transform.scale(self.image, (50, math.fabs(self.scale))) #pygame crash if you scale too big
@@ -1047,13 +1047,13 @@ class Hook(A):
 			if self.framecount == self.maxframe:
 				if self.parent.hookhitcount == 1:
 					hookfire.stop()
-					hookhit.play(distance(self, utils.man))
+					hookhit.play(distance(self, game_state.man))
 					self.parent.hookhitcount =2
 				if self.parent.hookhitcount ==0:
 					self.parent.hookhitcount=1
 
 				
-			self.scale /=utils.masterscale
+			self.scale /=game_state.masterscale
 
 		else:
 			self.parent.hookhitcount =0
@@ -1071,7 +1071,7 @@ class Laser(A):
 			
 			self.start = Ob()
 			if self.lasercount == 0:
-				laserfire.play(distance(self, utils.focused))
+				laserfire.play(distance(self, game_state.focused))
 				self.start.x = self.parent.x; self.start.y = self.parent.y
 				self.tmpangle = math.pi + self.parent.gun.angle
 				self.secondfirecount = 0
@@ -1095,7 +1095,7 @@ class Laser(A):
 					print("this shoudnt have happened")
 					self.tmpangle = math.pi / 2
 									
-			for i in range(0, int(70*self.parent.scale/32*utils.masterscale * 1.5)):
+			for i in range(0, int(70*self.parent.scale/32*game_state.masterscale * 1.5)):
 
 	
 				self.weregoing = 0
@@ -1116,7 +1116,7 @@ class Laser(A):
 
 		if (self.weregoing == 1 or (self.weregoing == 0 and self.framecount < self.maxframe + 1)):# and self.pressingbutton1 == 1:
 
-			self.scale *=utils.masterscale
+			self.scale *=game_state.masterscale
 
 			self.firingstate = 1
 			self.endx = self.start.x + (self.framecount/self.maxframe)*(self.lasercross.x - self.start.x)
@@ -1137,11 +1137,11 @@ class Laser(A):
 			if self.framecount < self.maxframe +1:
 				self.framecount += 1
 			else:#can never get here? fixme#we must be able to, as it runs this bit, but how?
-				utils.hitter = self.parent
+				game_state.hitter = self.parent
 				isblack(*scrpos(self.endx, self.endy)) #should be true#just here to get isblackobject output
-				if utils.isblackobject in utils.bots or utils.isblackobject in utils.opponents:
-					if not [utils.isblackobject, self.parent] in utils.listofdeaths: #only add new deaths.
-						utils.listofdeaths.append([utils.isblackobject, self.parent])
+				if game_state.isblackobject in game_state.bots or game_state.isblackobject in game_state.opponents:
+					if not [game_state.isblackobject, self.parent] in game_state.listofdeaths: #only add new deaths.
+						game_state.listofdeaths.append([game_state.isblackobject, self.parent])
 
 			
 			if self.redraw():
@@ -1154,7 +1154,7 @@ class Laser(A):
 				self.rect = self.image.get_rect()
 				self.rect.center = scrpos(self.x,self.y)
 
-			self.scale /=utils.masterscale
+			self.scale /=game_state.masterscale
 
 		else:
 			self.parent.hookhitcount =0
@@ -1179,10 +1179,10 @@ class Flame(A):
 
 		if (self.weregoing == 1 or (self.weregoing == 0 and self.framecount < self.maxframe)) and self.pressingbutton1 == 1:
 			if whilecount % 5 == 0:
-				saber.play(distance(utils.focused, self))
+				saber.play(distance(game_state.focused, self))
 		
 			tmpangle = math.pi + self.parent.gun3.angle#findangle(man.x, man.y, *realpos(mpx, mpy))#*to turn into tuple
-			for i in range(0, int(70*self.parent.scale/32*utils.masterscale /2)):
+			for i in range(0, int(70*self.parent.scale/32*game_state.masterscale /2)):
 
 
 				(self.parent.gun3.flamecross.x, self.parent.gun3.flamecross.y) = (self.parent.x + math.sin(tmpangle)*i*5, self.parent.y +math.cos(tmpangle)*i*5)
@@ -1191,7 +1191,7 @@ class Flame(A):
 					#saberhit.play(distance(focused,self))#doesnt work nicely fixme
 					break		
 
-			self.scale *=utils.masterscale
+			self.scale *=game_state.masterscale
 
 			self.firingstate = 1
 			self.endx = self.parent.x + (self.framecount/self.maxframe)*(self.parent.gun3.flamecross.x - self.parent.x)
@@ -1206,11 +1206,11 @@ class Flame(A):
 			if self.framecount < self.maxframe:
 				self.framecount += 1
 			else:
-				utils.hitter = self.parent
+				game_state.hitter = self.parent
 				isblack(*scrpos(self.endx, self.endy)) #should be true#just here to get isblackobject output
-				if utils.isblackobject in utils.bots or utils.isblackobject in utils.opponents:
-					if not [utils.isblackobject, self.parent] in utils.listofdeaths: #only add new deaths.
-						utils.listofdeaths.append([utils.isblackobject, self.parent])
+				if game_state.isblackobject in game_state.bots or game_state.isblackobject in game_state.opponents:
+					if not [game_state.isblackobject, self.parent] in game_state.listofdeaths: #only add new deaths.
+						game_state.listofdeaths.append([game_state.isblackobject, self.parent])
 
 			
 			if self.redraw():
@@ -1224,7 +1224,7 @@ class Flame(A):
 			self.rect = self.image.get_rect()
 			self.rect.center = scrpos(self.x,self.y)
 				
-			self.scale /=utils.masterscale
+			self.scale /=game_state.masterscale
 
 		else:
 			self.parent.hookhitcount =0
@@ -1238,7 +1238,7 @@ class Flame(A):
 #
 class Otherplayer(Man):
 	def update(self): 
-		self.scale *=utils.masterscale#could cause problems with the two threads, due to setting scale somewhere in the middle....
+		self.scale *=game_state.masterscale#could cause problems with the two threads, due to setting scale somewhere in the middle....
 
 		
 		self.updatecolor()
@@ -1258,7 +1258,7 @@ class Otherplayer(Man):
 		self.timesinceupdate += 1
 		self.rect = self.image.get_rect()
 		self.rect.center = scrpos(self.x,self.y)#
-		self.scale /=utils.masterscale
+		self.scale /=game_state.masterscale
 
 
 
@@ -1274,15 +1274,15 @@ fullscreen = 0
 def readinput(events):
 	global screen
 	global fullscreen
-	man = utils.focused
+	man = game_state.focused
 	
 	global pressinga
 	global pressingd
 	global pressingbutton3
 	global tmpcount
 	global goingdownforquit
-	utils.hitter = man
-	utils.mpx, utils.mpy = pygame.mouse.get_pos()
+	game_state.hitter = man
+	game_state.mpx, game_state.mpy = pygame.mouse.get_pos()
 	if man.scale < 5:#provides minimum scaling
 		man.scaleincrement = 0
 	for event in events:
@@ -1352,10 +1352,10 @@ def readinput(events):
 					jump.play(0)
 					man.modifiedy = 1
 					if man.yvc >=0: #ie going down#to allow double jumping
-						man.yv = -220*(man.scale/100)*utils.masterscale
+						man.yv = -220*(man.scale/100)*game_state.masterscale
 
 					else:
-						man.yv += -220*(man.scale/100)*utils.masterscale
+						man.yv += -220*(man.scale/100)*game_state.masterscale
 
 					man.jumpcount += 1
 		elif event.type == MOUSEBUTTONDOWN:
@@ -1375,7 +1375,7 @@ def readinput(events):
 					dspritelist[dspritelist.index(man.gunlist[(man.scroll + 1)% len(man.gunlist)][0])] = man.gunlist[man.scroll % len(man.gunlist)][0]
 			if event.button == 1:
 			
-				if utils.focused == ultimateman.clone:#needs to above where it is set to be man.clone
+				if game_state.focused == ultimateman.clone:#needs to above where it is set to be man.clone
 					cursor.parent = ultimateman
 					cursor.scalel = 0#hack to make colors update
 					explode.play(0)
@@ -1384,14 +1384,14 @@ def readinput(events):
 					
 					ultimateman.clone.hook.weregoing = 0
 					ultimateman.clone.hook.pressingbutton3 = 0
-					for player in utils.opponents + utils.home:
+					for player in game_state.opponents + game_state.home:
 						if distance(player, ultimateman.clone) <= 80: #so no advantage to scaling
-							if not [player, ultimateman] in utils.listofdeaths: #only add new deaths.
-								utils.listofdeaths.append([player, ultimateman])
+							if not [player, ultimateman] in game_state.listofdeaths: #only add new deaths.
+								game_state.listofdeaths.append([player, ultimateman])
 					dspritelist.remove(ultimateman.clone)
 					dspritelist.remove(ultimateman.clone.hook)
-					utils.focused = ultimateman
-					utils.gunformotiontracking.parent = utils.focused
+					game_state.focused = ultimateman
+					game_state.gunformotiontracking.parent = game_state.focused
 					
 					
 				if man is ultimateman:
@@ -1407,9 +1407,9 @@ def readinput(events):
 								man.b.angle = man.gun.angle
 								man.b.x = int(man.x)
 								man.b.y = int(man.y)
-								man.b.xv = int(500*-math.sin(man.gun.angle)*(man.scale/100))*utils.masterscale + man.xvlast
+								man.b.xv = int(500*-math.sin(man.gun.angle)*(man.scale/100))*game_state.masterscale + man.xvlast
 
-								man.b.yv = int(500*-math.cos(man.gun.angle)*(man.scale/100))*utils.masterscale + man.yvlast
+								man.b.yv = int(500*-math.cos(man.gun.angle)*(man.scale/100))*game_state.masterscale + man.yvlast
 
 								man.b.modifiedx = 1
 								man.b.modifiedy = 1
@@ -1425,9 +1425,9 @@ def readinput(events):
 							man.b.angle = man.gun.angle
 							man.b.x = int(man.x)
 							man.b.y = int(man.y)
-							man.b.xv = int(200*-math.sin(man.gun.angle)*(man.scale/100))*utils.masterscale + man.xvlast
+							man.b.xv = int(200*-math.sin(man.gun.angle)*(man.scale/100))*game_state.masterscale + man.xvlast
 
-							man.b.yv = int(200*-math.cos(man.gun.angle)*(man.scale/100))*utils.masterscale + man.yvlast
+							man.b.yv = int(200*-math.cos(man.gun.angle)*(man.scale/100))*game_state.masterscale + man.yvlast
 
 							man.b.modifiedx = 1
 							man.b.modifiedy = 1
@@ -1452,8 +1452,8 @@ def readinput(events):
 						man.hook.weregoing = 0
 						man.hook.pressingbutton3 = 0
 						man.scaleincrement = 0
-						utils.gunformotiontracking.parent = man.clone
-						utils.focused = man.clone
+						game_state.gunformotiontracking.parent = man.clone
+						game_state.focused = man.clone
 			if event.button == 3:
 				pressingbutton3=1
 				man.hook.pressingbutton3 = 1
@@ -1475,21 +1475,21 @@ def readinput(events):
 				man.hook.pressingbutton3 = 0
 				
 			if event.button == 1:
-				if utils.focused is ultimateman:
-					utils.focused.gunlist[3][0].flame.on = 0#cant just check man, but man only gets updated at top of this routine
+				if game_state.focused is ultimateman:
+					game_state.focused.gunlist[3][0].flame.on = 0#cant just check man, but man only gets updated at top of this routine
 	if pressingbutton3 == 1:
 		if tmpcount == 0: #set it up, one time only, but on every click
-			tmpangle = findangle(man.x, man.y, *realpos(utils.mpx, utils.mpy))#*to turn into tuple
-			for i in range(0, int(70*man.scale/32*utils.masterscale)):
+			tmpangle = findangle(man.x, man.y, *realpos(game_state.mpx, game_state.mpy))#*to turn into tuple
+			for i in range(0, int(70*man.scale/32*game_state.masterscale)):
 
 				hookfire.play(0)
 				if isblack(*scrpos(man.x + math.sin(tmpangle)*i*5, man.y +math.cos(tmpangle)*i*5)):
 					man.hook.weregoing = 1
 					
 					(man.cross.x, man.cross.y) = (man.x + math.sin(tmpangle)*i*5, man.y +math.cos(tmpangle)*i*5)
-					man.cross.hookedobject = utils.isblackobject #this is useful is the object moves, so the hook can stay stuck to the relative part
-					man.cross.relativex = man.cross.x - utils.isblackobject.x
-					man.cross.relativey = man.cross.y - utils.isblackobject.y
+					man.cross.hookedobject = game_state.isblackobject #this is useful is the object moves, so the hook can stay stuck to the relative part
+					man.cross.relativex = man.cross.x - game_state.isblackobject.x
+					man.cross.relativey = man.cross.y - game_state.isblackobject.y
 					(man.cross.x, man.cross.y) = (man.cross.relativex + man.cross.hookedobject.x, man.cross.relativey + man.cross.hookedobject.y)
 					break
 				else:
@@ -1501,9 +1501,9 @@ def readinput(events):
 		if man.hook.weregoing == 1 and man.hook.framecount == man.maxframe: #check this every click, every fraction of hold, but only act on good clikcs
 			(man.cross.x, man.cross.y) = (man.cross.relativex + man.cross.hookedobject.x, man.cross.relativey + man.cross.hookedobject.y) #in case hookedobject has moved
 			man.hook.distance = distance(man, man.cross)
-			man.yf +=  0.4*man.hook.distance*math.cos(man.hook.angle)*(man.scale/100)*utils.masterscale #not perfect, should be hookdistance-man.width. ie hook from closest side of man, not from center
+			man.yf +=  0.4*man.hook.distance*math.cos(man.hook.angle)*(man.scale/100)*game_state.masterscale #not perfect, should be hookdistance-man.width. ie hook from closest side of man, not from center
 
-			man.xf += 0.4*man.hook.distance*math.sin(man.hook.angle)*(man.scale/100)*utils.masterscale
+			man.xf += 0.4*man.hook.distance*math.sin(man.hook.angle)*(man.scale/100)*game_state.masterscale
 
 
 	else: #ie stopped pressing button3
@@ -1512,42 +1512,42 @@ def readinput(events):
 		man.hook.framecount = 1
 	if pressinga == 1:
 		if man.xvc >=0:#moving right
-			man.xf += -200*(man.scale/100)*utils.masterscale
+			man.xf += -200*(man.scale/100)*game_state.masterscale
 
 		else:#moving left
-			if man.xvc >= -10.0*(man.scale/100)*utils.masterscale:
+			if man.xvc >= -10.0*(man.scale/100)*game_state.masterscale:
 
-				man.xf += -200*(man.scale/100)*utils.masterscale
+				man.xf += -200*(man.scale/100)*game_state.masterscale
 
 			else: #maximum speed
-				man.xf += -20*(man.scale/100)*utils.masterscale
+				man.xf += -20*(man.scale/100)*game_state.masterscale
 
 	if pressingd == 1:
 		if man.xvc <=0:#moving left		
-			man.xf += 200*(man.scale/100)*utils.masterscale
+			man.xf += 200*(man.scale/100)*game_state.masterscale
 
 		else:#moving right
-			if man.xvc <= 10.0*(man.scale/100)*utils.masterscale:
+			if man.xvc <= 10.0*(man.scale/100)*game_state.masterscale:
 
-				man.xf += 200*(man.scale/100)*utils.masterscale
+				man.xf += 200*(man.scale/100)*game_state.masterscale
 
 			else:
-				man.xf += 20*(man.scale/100)*utils.masterscale
+				man.xf += 20*(man.scale/100)*game_state.masterscale
 
 
 
 
 
 
-utils.listofdeaths = []
+game_state.listofdeaths = []
 
 
 
 	
 	
 def destroy(x, y, self):
-	for item in utils.grounds:
-		if not item in utils.opponents and not item is utils.man and not item in utils.bots:
+	for item in game_state.grounds:
+		if not item in game_state.opponents and not item is game_state.man and not item in game_state.bots:
 			(imagex,imagey)=(int((item.origwidth/item.width())*(x - realpos2(item.rect.left, "x"))), int((item.origheight/item.height())*(y - realpos2(item.rect.top, "y"))))
 			
 				
@@ -1600,7 +1600,7 @@ def dealwithdata():
 		scores.append(Chat[c]["score"])
 		
 	for c in Chat:
-		for item in utils.home:#fixme rename the bot2
+		for item in game_state.home:#fixme rename the bot2
 			if botcontinue == 0:
 				if c == item.name:#stuff for me
 					botcontinue = 1
@@ -1608,7 +1608,7 @@ def dealwithdata():
 					#	SendData(client_server_sock,["update","FR",(name, "empty"), (man.init.x, man.init.y)])
 			
 					flagowner = 0
-					for opponent2 in utils.opponents +utils.bots + [utils.man]:
+					for opponent2 in game_state.opponents +game_state.bots + [game_state.man]:
 						if not opponent2 is item: #not checking itself#unecessary
 							if opponent2.name == Chat[c]["flag"]["owner"]:
 								item.flag.holder = opponent2
@@ -1626,7 +1626,7 @@ def dealwithdata():
 						injure.play(0)
 						
 						if blurring:
-							if item is utils.man:
+							if item is game_state.man:
 								#front.blur = 1
 								blur = 1
 									
@@ -1636,7 +1636,7 @@ def dealwithdata():
 					item.position = order(item.score, scores)	
 			
 					if Chat[c]["health"] == 0:#ie dead
-						if item is utils.man:
+						if item is game_state.man:
 							blur = 0#hacky
 						item.targetfound = 0
 						#print "resetting position"
@@ -1663,13 +1663,13 @@ def dealwithdata():
 						
 						SendData(client_server_sock,["update","*",{"name":item.name}])
 						trash = ReceiveData(client_server_sock)
-						gotlife.play(distance(utils.man, item))
+						gotlife.play(distance(game_state.man, item))
 		
 		if botcontinue == 1:
 			botcontinue = 0
 			continue# uncomment this will turn off seeing network image of bots#not redundant				
 								
-		for opponent in utils.opponents:
+		for opponent in game_state.opponents:
 			if opponent.name == c:
 				opponent.scroll = Chat[c]["gun"]
 				if opponent.scroll != opponent.lastscroll:
@@ -1681,7 +1681,7 @@ def dealwithdata():
 
 			
 				flagowner = 0
-				for opponent2 in utils.opponents:#and man?
+				for opponent2 in game_state.opponents:#and man?
 					if opponent2.name == Chat[c]["flag"]["owner"]:
 						opponent.flag.holder = opponent2
 						opponent.flag.flagtaken = 1
@@ -1689,7 +1689,7 @@ def dealwithdata():
 				
 				if flagowner == 0:
 					if name == Chat[c]["flag"]["owner"]:
-						opponent.flag.holder = utils.man
+						opponent.flag.holder = game_state.man
 						opponent.flag.flagtaken = 1
 						flagowner = 1	
 						
@@ -1702,11 +1702,11 @@ def dealwithdata():
 				opponent.score = Chat[c]["score"]
 				opponent.position = order(opponent.score, scores)	
 				if Chat[c]["health"] < opponent.lasthealth:
-					injure.play(distance(utils.man, opponent))
+					injure.play(distance(game_state.man, opponent))
 				
 				
 				if Chat[c]["health"] > opponent.lasthealth:
-					gotlife.play(distance(utils.man, opponent))
+					gotlife.play(distance(game_state.man, opponent))
 					
 				opponent.lasthealth = Chat[c]["health"]	
 				
@@ -1725,7 +1725,7 @@ def dealwithdata():
 								#print 1/220*2*math.pi/man.scale*120	
 				
 								opponent.sound.setArray()
-								opponent.sound.play(distance(opponent, utils.man))
+								opponent.sound.play(distance(opponent, game_state.man))
 				except:
 					None				
 				opponent.lastscale = opponent.scale								
@@ -1740,7 +1740,7 @@ def dealwithdata():
 				
 				if Chat[c]["clonestate"] == 0:
 					if (Chat[c]["velocity"]["bullet"][0] != 0 or Chat[c]["velocity"]["bullet"][1] != 0) and opponent.b.hashit == 1:#send out bullet
-						fire.play(distance(utils.man, opponent))
+						fire.play(distance(game_state.man, opponent))
 
 						if opponent.b.hashit == 1:
 							opponent.b.hashit = 0
@@ -1760,7 +1760,7 @@ def dealwithdata():
 				
 				opponent.gun.angle = Chat[c]["angle"]
 				if Chat[c]["hook"] == 1:
-					hookfire.play(distance(utils.man, opponent))
+					hookfire.play(distance(game_state.man, opponent))
 					opponent.hook.weregoing = 1 #
 					opponent.hook.pressingbutton3 = 1
 				else: # ieit is a "-"
@@ -1780,7 +1780,7 @@ def dealwithdata():
 					
 					
 					if Chat[c]["clonehook"] == 1:
-						hookfire.play(distance(utils.focused, opponent.clone))
+						hookfire.play(distance(game_state.focused, opponent.clone))
 						opponent.clone.hook.weregoing = 1 #
 						opponent.clone.hook.pressingbutton3 = 1
 					else: # ieit is a "-"
@@ -1808,7 +1808,7 @@ def dealwithdata():
 				opponent.name = c
 				opponent.lastscale = opponent.scale
 				opponent.timesinceupdate = 0		
-				utils.grounds.append(opponent) #want this first;want test for movable object to hook onto to hook the person before the gun and bullet if possible
+				game_state.grounds.append(opponent) #want this first;want test for movable object to hook onto to hook the person before the gun and bullet if possible
 				opponent.array=pygame.surfarray.array2d(opponent.image)#could move to where opponent created
 				opponent.gun = opponent.gunlist[0][0]#redundant fixme
 				opponent.b = opponent.gunlist[0][1][0]
@@ -1838,8 +1838,8 @@ def dealwithdata():
 				
 		continue #redundant
 	
-	for ground in utils.grounds:#to need to remove an opponent
-		if ground in utils.opponents: #this comes up with supposedly alive opponents (ie drawn opponents)
+	for ground in game_state.grounds:#to need to remove an opponent
+		if ground in game_state.opponents: #this comes up with supposedly alive opponents (ie drawn opponents)
 			found=0 #because i dont know how to break out of 2 nested loops
 			for c in Chat:
 				if c == ground.name:
@@ -1847,7 +1847,7 @@ def dealwithdata():
 					break
 			if found==0:
 				ground.name= 0
-				utils.grounds.remove(ground)
+				game_state.grounds.remove(ground)
 				
 
 				dspritelist.remove(ground.flag)
@@ -1883,17 +1883,17 @@ def transferdata():
 	global returned
 	global Chat
 	
-	for item in utils.bots+[utils.man]:#sends all the data to the server
+	for item in game_state.bots+[game_state.man]:#sends all the data to the server
 		SendData(client_server_sock,["update","=", {"name":item.name, "position":{"man":[int(item.x), int(item.y)], "bullet":[int(item.b.x), int(item.b.y)], "hook":[int(item.cross.x), int(item.cross.y)], "clone":[int(item.clone.x), int(item.clone.y)], "clonehook":[int(item.clone.cross.x), int(item.clone.cross.y)]}, "scale":int(item.scale), "clonescale":int(item.clone.scale), "velocity":{"man":[int(item.xvlast), int(item.yvlast)], "bullet":[int(item.b.xvlast), int(item.b.yvlast)]}, "angle":item.gun.angle, "explosive":item.b.explosive, "clonestate":item.clone.state, "gun":item.scroll, "flame":item.gun3.flame.on, "laser":item.gun2.laser0.on, "hook":item.hook.firingstate, "clonehook": item.clone.hook.firingstate}])#send your position
 		Chat = ReceiveData(client_server_sock) #get data from server	
 	
 	
 	dealwithdata() #create a new ground setup basically
 	
-	for item in utils.listofdeaths: #process the deaths from the isblack function
+	for item in game_state.listofdeaths: #process the deaths from the isblack function
 		SendData(client_server_sock,["update","!",{"name":item[0].name, "killerscale":item[1].scale, "killername":item[1].name}])#"-"#will be ignored by server for addding score
 		trash = ReceiveData(client_server_sock)
-		utils.listofdeaths.remove(item)
+		game_state.listofdeaths.remove(item)
 	
 	for heartpiece in hearts: #not really the right place for this to go in the data transfer thread, but it has the nice use of telling me when this thread has died, as the hearts dont change state
 
@@ -1908,11 +1908,11 @@ def transferdata():
 				heartpiece.image2 = heartpiece.image3
 				heartpiece.fullstate=1
 			if heartpiece.fullstate == 1:
-				for item in utils.home:
+				for item in game_state.home:
 					if distance(item, heartpiece) <= heartpiece.width()/2 + item.scale/2:
 						if heartpiece.catchcount == 0:
 							gotlife.play(0)
-							if item is utils.man:
+							if item is game_state.man:
 								global blur
 								blur = 0#hacky
 							heartpiece.catchcount = 1
@@ -1924,7 +1924,7 @@ def transferdata():
 						trash = ReceiveData(client_server_sock)
 						heartpiece.fullstate = 0
 						heartpiece.timesincelasthealth = 0
-	for player in utils.home:#ie man and all bots
+	for player in game_state.home:#ie man and all bots
 		if player.captured == 1:
 			amountcaptured = 0
 			for flag in player.flagbag:
@@ -1955,7 +1955,7 @@ def masstransfer():
 			if goingdownforquit == 1:
 				try:
 					client_server_sock.settimeout(5)
-					for homer in utils.home:
+					for homer in game_state.home:
 						for flag in homer.flagbag:
 							SendData(client_server_sock,["update","FD",{"name":flag.parent.name, "where":[homer.x, homer.y]}])#fixme could go wrong if someone is freefalling when they legitimately quit
 							trash = ReceiveData(client_server_sock)
@@ -1963,7 +1963,7 @@ def masstransfer():
 					#SendData(client_server_sock,["update","-",(man.name, "empty")]) #why is this necesary!, put it here instead of other thread
 					#trash = ReceiveData(client_server_sock)
 
-					for item in utils.home:
+					for item in game_state.home:
 						SendData(client_server_sock,["update","-",{"name":item.name}])
 						trash = ReceiveData(client_server_sock)
 				except Exception as error:
@@ -2131,25 +2131,25 @@ if __name__ == "__main__":
 		needsmask = 1#unless we are doing blurring, may as well leave as 1, but really depennds on whether front background is transparent, or a pattern. transparent needs mask
 	else:
 		needsmask = 0#hack
-	utils.front = Ground("map"+scene+"front.png")
-	utils.back = Ground("map"+scene+"back.png")
+	game_state.front = Ground("map"+scene+"front.png")
+	game_state.back = Ground("map"+scene+"back.png")
 
 	#front.blur = 1
 
-	utils.front.back = utils.back
-	utils.back.front = utils.front
+	game_state.front.back = game_state.back
+	game_state.back.front = game_state.front
 
-	utils.back.scale=4800 #remember to change the scale above, for bodge test
-	utils.front.scale=utils.back.scale
+	game_state.back.scale=4800 #remember to change the scale above, for bodge test
+	game_state.front.scale=game_state.back.scale
 	#these are 4800,6400 for map1,map2
 
 
-	utils.man = Man("man.png")
-	utils.focused = utils.man
-	ultimateman = utils.man
-	utils.man.scale = 30# or man.scale/6
-	utils.man.name = name
-	utils.man.title = utils.man
+	game_state.man = Man("man.png")
+	game_state.focused = game_state.man
+	ultimateman = game_state.man
+	game_state.man.scale = 30# or man.scale/6
+	game_state.man.name = name
+	game_state.man.title = game_state.man
 
 
 	bot0 = Bot("man.png")
@@ -2171,14 +2171,14 @@ if __name__ == "__main__":
 
 	clones = []
 
-	utils.home = [utils.man]
+	game_state.home = [game_state.man]
 	if botson == "y":#ie bots turned on
-		utils.bots = [bot0]
+		game_state.bots = [bot0]
 	else:
-		utils.bots = []
-	for bot in utils.bots:
+		game_state.bots = []
+	for bot in game_state.bots:
 		bot.title = "bot"
-		utils.home.append(bot)
+		game_state.home.append(bot)
 	
 	player1= Otherplayer("man.png")
 	player2= Otherplayer("man.png")
@@ -2187,15 +2187,15 @@ if __name__ == "__main__":
 	player5= Otherplayer("man.png")
 	
 	
-	utils.opponents = [ player1, player2, player3, player4, player5 ]
-	utils.players = []
-	for homer in utils.home:
-		utils.players.append(homer)
-	for opponent in utils.opponents:
-		utils.players.append(opponent)
+	game_state.opponents = [ player1, player2, player3, player4, player5 ]
+	game_state.players = []
+	for homer in game_state.home:
+		game_state.players.append(homer)
+	for opponent in game_state.opponents:
+		game_state.players.append(opponent)
 
 
-	for player in utils.players:
+	for player in game_state.players:
 		player.setGun0("gun0.png")
 		player.setGun1("gun1.png")
 		player.setGun2("gun2.png")
@@ -2212,15 +2212,15 @@ if __name__ == "__main__":
 		player.b = player.gunlist[0][1][0]
 	
 	
-	utils.grounds = [utils.back, utils.man]#had bot in, but now he is on the network so doesnt need to be on grounds
-	for bot in utils.bots:
-		utils.grounds.append(bot)
-	for ground in utils.grounds:
+	game_state.grounds = [game_state.back, game_state.man]#had bot in, but now he is on the network so doesnt need to be on grounds
+	for bot in game_state.bots:
+		game_state.grounds.append(bot)
+	for ground in game_state.grounds:
 		ground.array=pygame.surfarray.array2d(ground.image)
 
-	utils.gunformotiontracking= Gun("blank.png") #hack # there is inherent circularity in the way we choose the screen center, based on the mouse position, which can only be found relative to other objects by knowing the screen center. therefore we make a dummy image (hopefully drawn at the bottom) to resolve this, by being able to reference something else
-	utils.gunformotiontracking.parent = utils.man
-	utils.gunformotiontracking.gunnumber = 0
+	game_state.gunformotiontracking= Gun("blank.png") #hack # there is inherent circularity in the way we choose the screen center, based on the mouse position, which can only be found relative to other objects by knowing the screen center. therefore we make a dummy image (hopefully drawn at the bottom) to resolve this, by being able to reference something else
+	game_state.gunformotiontracking.parent = game_state.man
+	game_state.gunformotiontracking.gunnumber = 0
 	#gunformotiontracking.original2, gunformotiontracking.rect2 = load_image("blank.png", None)#dont need this as not rendered
 
 
@@ -2237,7 +2237,7 @@ if __name__ == "__main__":
 
 	cursor = Cross("cross.png")
 	cursor.title = "cursor"
-	cursor.parent = utils.man
+	cursor.parent = game_state.man
 
 
 
@@ -2245,20 +2245,20 @@ if __name__ == "__main__":
 
 	##start
 
-	dspritelist = [utils.front]
+	dspritelist = [game_state.front]
 	for heart in hearts:
 		dspritelist.append(heart)
 
 	
-	dspritelist += [utils.man.flag, utils.man.hook]
-	for i in range(len(utils.man.gunlist)):
+	dspritelist += [game_state.man.flag, game_state.man.hook]
+	for i in range(len(game_state.man.gunlist)):
 		if i != 4:#remove the clone
-			for item in utils.man.gunlist[i][1]:
+			for item in game_state.man.gunlist[i][1]:
 				dspritelist.append(item) #ie the bullets
-	dspritelist += [utils.man.gunlist[0][0]]
-	dspritelist += [utils.man]
+	dspritelist += [game_state.man.gunlist[0][0]]
+	dspritelist += [game_state.man]
 	
-	for bot in utils.bots:
+	for bot in game_state.bots:
 		dspritelist += [bot.flag]
 		for i in range(len(bot.gunlist)):
 			if i != 4:#removes the clone#hack
@@ -2276,26 +2276,26 @@ if __name__ == "__main__":
 
 	####start
 
-	spritelist = [utils.back]
-	spritelist.append(utils.gunformotiontracking)
+	spritelist = [game_state.back]
+	spritelist.append(game_state.gunformotiontracking)
 
-	spritelist += [utils.man, utils.man.flag]
-	spritelist += [utils.man.hook, utils.man.cross]
+	spritelist += [game_state.man, game_state.man.flag]
+	spritelist += [game_state.man.hook, game_state.man.cross]
 
-	for item in utils.man.gunlist:
+	for item in game_state.man.gunlist:
 		spritelist.append(item[0])#ie the guns
 
-	for i in range(len(utils.man.gunlist)):
-		for item in utils.man.gunlist[i][1]:
+	for i in range(len(game_state.man.gunlist)):
+		for item in game_state.man.gunlist[i][1]:
 			spritelist.append(item) #ie the bullets
 		
 		
 		
 
-	for bot in utils.bots:
+	for bot in game_state.bots:
 		spritelist += [bot, bot.flag]
 	
-	for bot in utils.bots:
+	for bot in game_state.bots:
 		for item in bot.gunlist:
 			spritelist.append(item[0])#ie the guns
 
@@ -2308,7 +2308,7 @@ if __name__ == "__main__":
 		
 		
 
-	spritelist.append(utils.front)
+	spritelist.append(game_state.front)
 	for heart in hearts:
 		spritelist.append(heart)
 	
@@ -2325,16 +2325,16 @@ if __name__ == "__main__":
 
 	#this needs to be done first to allow the findempty test to come up with REAL empty places
 	#########hack
-	utils.man.fixed.x = utils.man.x; utils.man.fixed.y = utils.man.y
-	utils.gunformotiontracking.xrectfixed, utils.gunformotiontracking.yrectfixed = utils.gunformotiontracking.rect.center
+	game_state.man.fixed.x = game_state.man.x; game_state.man.fixed.y = game_state.man.y
+	game_state.gunformotiontracking.xrectfixed, game_state.gunformotiontracking.yrectfixed = game_state.gunformotiontracking.rect.center
 
 
-	utils.mpx, utils.mpy = pygame.mouse.get_pos()
-	utils.man.init.x, utils.man.init.y = findempty(utils.front)
-	utils.man.x = utils.man.init.x; utils.man.y = utils.man.init.y
+	game_state.mpx, game_state.mpy = pygame.mouse.get_pos()
+	game_state.man.init.x, game_state.man.init.y = findempty(game_state.front)
+	game_state.man.x = game_state.man.init.x; game_state.man.y = game_state.man.init.y
 
-	utils.man.fixed.x = utils.man.x; utils.man.fixed.y = utils.man.y
-	utils.gunformotiontracking.xrectfixed, utils.gunformotiontracking.yrectfixed = utils.gunformotiontracking.rect.center
+	game_state.man.fixed.x = game_state.man.x; game_state.man.fixed.y = game_state.man.y
+	game_state.gunformotiontracking.xrectfixed, game_state.gunformotiontracking.yrectfixed = game_state.gunformotiontracking.rect.center
 
 	for sprite in spritelist:
 		sprite.update()
@@ -2343,16 +2343,16 @@ if __name__ == "__main__":
 	########end of hack	
 	
 	
-	for item in utils.home:
-		item.init.x, item.init.y = findempty(utils.front)
+	for item in game_state.home:
+		item.init.x, item.init.y = findempty(game_state.front)
 		item.x = item.init.x; item.y = item.init.y
 
 	for heartpiece in hearts:
-		heartpiece.x, heartpiece.y = findempty(utils.front)
+		heartpiece.x, heartpiece.y = findempty(game_state.front)
 
 
 
-	for player in utils.home:
+	for player in game_state.home:
 		#join the server
 		SendData(client_server_sock,["update","+",{"name":player.name}])#empty data to turn it into a tuple, should be able to use a *
 		trash = ReceiveData(client_server_sock)
@@ -2360,7 +2360,7 @@ if __name__ == "__main__":
 		SendData(client_server_sock,["update",None])
 		trash = ReceiveData(client_server_sock)
 	
-	for player in utils.home:
+	for player in game_state.home:
 		SendData(client_server_sock,["update", "Fsetstart", {"name":player.name, "init":[player.init.x, player.init.y]}])
 		trash = ReceiveData(client_server_sock)
 
@@ -2384,7 +2384,7 @@ if __name__ == "__main__":
 	
 	
 	
-		#print utils.mpx
+		#print game_state.mpx
 		#print area.width
 		#print pygame.display.Info().current_w
 		#print pygame.display.Info().current_h
@@ -2404,17 +2404,17 @@ if __name__ == "__main__":
 
 		try:
 			if whilecount % 2  == 0:# and 1 == 2:
-				if utils.man.modifiedscale == 1:
-					utils.man.sound.stop()
-					for i in range(len(utils.man.sound.array)):
+				if game_state.man.modifiedscale == 1:
+					game_state.man.sound.stop()
+					for i in range(len(game_state.man.sound.array)):
 						#print i
 						#print array[i]
-						utils.man.sound.array[i][0] = int(4000*math.sin(i/220*2*math.pi/utils.man.scale*240))
-						utils.man.sound.array[i][1] = utils.man.sound.array[i][0]
+						game_state.man.sound.array[i][0] = int(4000*math.sin(i/220*2*math.pi/game_state.man.scale*240))
+						game_state.man.sound.array[i][1] = game_state.man.sound.array[i][0]
 					#print 1/220*2*math.pi/man.scale*120	
 	
-					utils.man.sound.setArray()
-					utils.man.sound.play(0)
+					game_state.man.sound.setArray()
+					game_state.man.sound.play(0)
 	
 					#print array
 		except:
@@ -2426,23 +2426,23 @@ if __name__ == "__main__":
 		#time.sleep(0.016)
 	
 		#this should probably be moved inside update
-		for player in utils.opponents:
-			player.b.yf += 22*player.scale/100*utils.masterscale
+		for player in game_state.opponents:
+			player.b.yf += 22*player.scale/100*game_state.masterscale
 
 		
-		utils.man.yf += 22*utils.man.scale/100*utils.masterscale #gravity
+		game_state.man.yf += 22*game_state.man.scale/100*game_state.masterscale #gravity
 
-		utils.man.b.yf += 22*utils.man.scale/100*utils.masterscale
+		game_state.man.b.yf += 22*game_state.man.scale/100*game_state.masterscale
 
-		utils.man.clone.yf += 22*utils.man.clone.scale/100*utils.masterscale
+		game_state.man.clone.yf += 22*game_state.man.clone.scale/100*game_state.masterscale
 
 	
 		#current state, force exerted on bots, but force overridden as use absolute velocities
-		for player in utils.players:#used to be opponents, but now want to look out for "man"'s hook hitting bots#it will send a force now to the other opponents, but this will be ignored
-			if player in utils.grounds:
+		for player in game_state.players:#used to be opponents, but now want to look out for "man"'s hook hitting bots#it will send a force now to the other opponents, but this will be ignored
+			if player in game_state.grounds:
 				if player.hook.weregoing == 1 and player.hook.pressingbutton3 == 1:
 					if player.hook.framecount == player.maxframe:
-						for homer in utils.home:
+						for homer in game_state.home:
 							if not homer is player:	#so you dont hook yourself		
 								if homer.rect.collidepoint(*scrpos(player.cross.x, player.cross.y)):
 									#print "initiate force"
@@ -2468,17 +2468,17 @@ if __name__ == "__main__":
 	
 	
 	
-		utils.man.fixed.x = utils.man.x; utils.man.fixed.y = utils.man.y
-		utils.man.clone.fixed.x = utils.man.clone.x; utils.man.clone.fixed.y = utils.man.clone.y
+		game_state.man.fixed.x = game_state.man.x; game_state.man.fixed.y = game_state.man.y
+		game_state.man.clone.fixed.x = game_state.man.clone.x; game_state.man.clone.fixed.y = game_state.man.clone.y
 	
-		utils.gunformotiontracking.xrectfixed, utils.gunformotiontracking.yrectfixed = utils.gunformotiontracking.rect.center
+		game_state.gunformotiontracking.xrectfixed, game_state.gunformotiontracking.yrectfixed = game_state.gunformotiontracking.rect.center
 
 	
 		#lasttime = time.time()##########################################################
 
 
 
-		for bot in utils.bots:
+		for bot in game_state.bots:
 			bot.preupdate()
 		for sprite in spritelist:
 			#lasttime = time.time()
