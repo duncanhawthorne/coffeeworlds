@@ -13,10 +13,34 @@ import game_state
 from ob import Ob
 from sound import Sound
 from a import A
+from bullet import Bullet
+from laser import Laser
+from flame import Flame
 
 
 
 class Gun(A):
+    def setBullet(self, image):
+        self.b = Bullet(image)
+        self.b.image2, self.b.rect2 = load_image(image[0:-4] + "variable.png", None)
+        self.b.original2, self.b.rect2 = load_image(image[0:-4] + "variable.png", None)
+        self.b.parent = self.parent
+        self.b.title = "bullet"
+        self.b.explode = explode
+
+    def setLaser(self):
+        self.laser0 = Laser("hook.png")
+        self.laser0.parent = self.parent
+        self.laser0.title = "bullet"
+        self.laser1 = Laser("hook.png")
+        self.laser1.parent = self.parent
+        self.laser1.title = "bullet"
+
+    def setFlame(self):
+        self.flame = Flame("hook.png")
+        self.flame.parent = self.parent
+        self.flame.title = "bullet"
+
     def update(self):
         self.original2 = ultimateman.originallist[self.gunnumber % len(ultimateman.gunlist)]  # hack
 
