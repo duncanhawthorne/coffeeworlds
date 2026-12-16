@@ -38,6 +38,177 @@ A 2D sidescrolling shooter written in pygame
 """
 
 
+def player_size_change_sound():
+    try:
+        if game_state.whilecount % 2 == 0:  # and 1 == 2:
+            if game_state.man.modifiedscale == 1:
+                game_state.man.sound.stop()
+                for i in range(len(game_state.man.sound.array)):
+                    # print i
+                    # print array[i]
+                    game_state.man.sound.array[i][0] = int(
+                        4000
+                        * math.sin(i / 220 * 2 * math.pi / game_state.man.scale * 240)
+                    )
+                    game_state.man.sound.array[i][1] = game_state.man.sound.array[i][0]
+                # print 1/220*2*math.pi/man.scale*120
+
+                game_state.man.sound.setArray()
+                game_state.man.sound.play(0)
+
+                # print array
+    except:
+        pass  # if you dont have numeric
+
+
+def handlegravityandhookinputforces():
+    # this should probably be moved inside update
+    for player in game_state.opponents:
+        player.b.yf += 22 * player.scale / 100 * game_state.masterscale
+
+    game_state.man.yf += (
+        22 * game_state.man.scale / 100 * game_state.masterscale
+    )  # gravity
+
+    game_state.man.b.yf += 22 * game_state.man.scale / 100 * game_state.masterscale
+
+    game_state.man.clone.yf += (
+        22 * game_state.man.clone.scale / 100 * game_state.masterscale
+    )
+
+    # current state, force exerted on bots, but force overridden as use absolute velocities
+    for (
+        player
+    ) in (
+        game_state.players
+    ):  # used to be opponents, but now want to look out for "man"'s hook hitting bots#it will send a force now to the other opponents, but this will be ignored
+        if player in game_state.grounds:
+            if player.hook.weregoing == 1 and player.hook.pressingbutton3 == 1:
+                if player.hook.framecount == player.maxframe:
+                    for homer in game_state.home:
+                        if not homer is player:  # so you dont hook yourself
+                            if homer.rect.collidepoint(
+                                *scrpos(player.cross.x, player.cross.y)
+                            ):
+                                # print "initiate force"
+                                player.hook.distance = distance(player.cross, player)
+                                homer.yf -= (
+                                    0.4
+                                    * player.hook.distance
+                                    * math.cos(player.hook.angle)
+                                    * (player.scale / 100)
+                                    / (homer.scale / 100)
+                                )
+                                homer.xf -= (
+                                    0.4
+                                    * player.hook.distance
+                                    * math.sin(player.hook.angle)
+                                    * (player.scale / 100)
+                                    / (homer.scale / 100)
+                                )
+
+
+def detectandexecutequiting():
+    if game_state.goingdownforquit:
+        while data.cleanupstillinprogress():
+            pygame.event.pump()
+            time.sleep(0.05)
+        pygame.quit()
+        sys.exit()
+
+
+def globalsavelocations():
+    game_state.man.fixed.x = game_state.man.x
+    game_state.man.fixed.y = game_state.man.y
+    game_state.man.clone.fixed.x = game_state.man.clone.x
+    game_state.man.clone.fixed.y = game_state.man.clone.y
+
+    (
+        game_state.gunformotiontracking.xrectfixed,
+        game_state.gunformotiontracking.yrectfixed,
+    ) = game_state.gunformotiontracking.rect.center
+
+
+def update_game():
+    player_size_change_sound()
+
+    # time.sleep(0.016)
+
+    handlegravityandhookinputforces()
+
+    readinput.readinput(pygame.event.get())
+    detectandexecutequiting()
+
+    globalsavelocations()
+
+    # lasttime = time.time()##########################################################
+
+    for bot in game_state.bots:
+        bot.preupdate()
+    for sprite in game_state.spritelist:
+        # lasttime = time.time()
+        # print sprite.pyname()
+        sprite.update()
+        # lag = (time.time() - lasttime)*60
+        # print lag
+
+    # lag += (time.time() - lasttime)*60###############################################
+    # if game_state.whilecount % 20 == 0:
+    # 	print lag /20
+    # 	lag = 0
+
+
+def draw_frame():
+    if game_state.blur == 1:
+        game_state.blur = 2
+        game_state.blurcount = game_state.whilecount
+    if game_state.blur == 2:
+        if game_state.whilecount - game_state.blurcount > 150:
+            game_state.blur = 0
+
+    if game_state.needsmask == 1:
+        if game_state.blur == 2:
+            background.set_alpha(100)
+            game_state.screen.blit(background, (0, 0))
+        else:
+            background.set_alpha(250)
+            game_state.screen.blit(background, (0, 0))
+
+    swidth = pygame.display.get_surface().get_rect().width
+    sheight = pygame.display.get_surface().get_rect().height
+    for sprite in game_state.dspritelist:
+        # game_state.screen.blit(sprite.image, (0,0, swidth,sheight), (-sprite.rect.left,-sprite.rect.top,swidth,sheight))#only blits what is on the game_state.screen (is this necessary?)#shouldnt think so. ...so use old method
+        game_state.screen.blit(sprite.image, sprite.rect)
+
+    pygame.display.flip()  #
+
+    # pygame.display.set_caption(str(int(game_state.clock.get_fps())))
+    # print (time.time() - lasttime)*60
+
+    # print game_state.clock.get_fps()
+
+
+def run_game():
+    while True:
+
+        # print game_state.mpx
+        # print area.width
+        # print pygame.display.Info().current_w
+        # print pygame.display.Info().current_h
+        # area = game_state.screen.get_rect()
+        game_state.whilecount += 1
+        # masterscale controls the map zooming in and out.#turned off when commented out, ie leave the masterscale at 1, revert to specific case
+        # masterscale = 6/(man.scale/30 + 5)#this gives a combination of map changing size and player changing size
+        # masterscale = 1/(man.scale/30)#this makes the man always stay the same size, and jsut hte map scales
+        # print masterscale
+
+        # transferdata()
+        gameclock.tick(60)
+
+        update_game()
+        draw_frame()
+
+
 if __name__ == "__main__":
     game = "coffeeworlds"
 
@@ -277,157 +448,7 @@ if __name__ == "__main__":
     lag = 0
     gameclock = pygame.time.Clock()
     game_state.whilecount = 0
-    while 1:
-
-        # print game_state.mpx
-        # print area.width
-        # print pygame.display.Info().current_w
-        # print pygame.display.Info().current_h
-        # area = game_state.screen.get_rect()
-        game_state.whilecount += 1
-        # masterscale controls the map zooming in and out.#turned off when commented out, ie leave the masterscale at 1, revert to specific case
-        # masterscale = 6/(man.scale/30 + 5)#this gives a combination of map changing size and player changing size
-        # masterscale = 1/(man.scale/30)#this makes the man always stay the same size, and jsut hte map scales
-        # print masterscale
-
-        # transferdata()
-        gameclock.tick(60)
-
-        try:
-            if game_state.whilecount % 2 == 0:  # and 1 == 2:
-                if game_state.man.modifiedscale == 1:
-                    game_state.man.sound.stop()
-                    for i in range(len(game_state.man.sound.array)):
-                        # print i
-                        # print array[i]
-                        game_state.man.sound.array[i][0] = int(
-                            4000
-                            * math.sin(
-                                i / 220 * 2 * math.pi / game_state.man.scale * 240
-                            )
-                        )
-                        game_state.man.sound.array[i][1] = game_state.man.sound.array[
-                            i
-                        ][0]
-                    # print 1/220*2*math.pi/man.scale*120
-
-                    game_state.man.sound.setArray()
-                    game_state.man.sound.play(0)
-
-                    # print array
-        except:
-            pass  # if you dont have numeric
-
-        # time.sleep(0.016)
-
-        # this should probably be moved inside update
-        for player in game_state.opponents:
-            player.b.yf += 22 * player.scale / 100 * game_state.masterscale
-
-        game_state.man.yf += (
-            22 * game_state.man.scale / 100 * game_state.masterscale
-        )  # gravity
-
-        game_state.man.b.yf += 22 * game_state.man.scale / 100 * game_state.masterscale
-
-        game_state.man.clone.yf += (
-            22 * game_state.man.clone.scale / 100 * game_state.masterscale
-        )
-
-        # current state, force exerted on bots, but force overridden as use absolute velocities
-        for (
-            player
-        ) in (
-            game_state.players
-        ):  # used to be opponents, but now want to look out for "man"'s hook hitting bots#it will send a force now to the other opponents, but this will be ignored
-            if player in game_state.grounds:
-                if player.hook.weregoing == 1 and player.hook.pressingbutton3 == 1:
-                    if player.hook.framecount == player.maxframe:
-                        for homer in game_state.home:
-                            if not homer is player:  # so you dont hook yourself
-                                if homer.rect.collidepoint(
-                                    *scrpos(player.cross.x, player.cross.y)
-                                ):
-                                    # print "initiate force"
-                                    player.hook.distance = distance(
-                                        player.cross, player
-                                    )
-                                    homer.yf -= (
-                                        0.4
-                                        * player.hook.distance
-                                        * math.cos(player.hook.angle)
-                                        * (player.scale / 100)
-                                        / (homer.scale / 100)
-                                    )
-                                    homer.xf -= (
-                                        0.4
-                                        * player.hook.distance
-                                        * math.sin(player.hook.angle)
-                                        * (player.scale / 100)
-                                        / (homer.scale / 100)
-                                    )
-
-        readinput.readinput(pygame.event.get())
-        if game_state.goingdownforquit:
-            while data.cleanupstillinprogress():
-                pygame.event.pump()
-                time.sleep(0.05)
-            pygame.quit()
-            sys.exit()
-
-        game_state.man.fixed.x = game_state.man.x
-        game_state.man.fixed.y = game_state.man.y
-        game_state.man.clone.fixed.x = game_state.man.clone.x
-        game_state.man.clone.fixed.y = game_state.man.clone.y
-
-        (
-            game_state.gunformotiontracking.xrectfixed,
-            game_state.gunformotiontracking.yrectfixed,
-        ) = game_state.gunformotiontracking.rect.center
-
-        # lasttime = time.time()##########################################################
-
-        for bot in game_state.bots:
-            bot.preupdate()
-        for sprite in game_state.spritelist:
-            # lasttime = time.time()
-            # print sprite.pyname()
-            sprite.update()
-            # lag = (time.time() - lasttime)*60
-            # print lag
-
-        # lag += (time.time() - lasttime)*60###############################################
-        # if game_state.whilecount % 20 == 0:
-        # 	print lag /20
-        # 	lag = 0
-
-        if game_state.blur == 1:
-            game_state.blur = 2
-            game_state.blurcount = game_state.whilecount
-        if game_state.blur == 2:
-            if game_state.whilecount - game_state.blurcount > 150:
-                game_state.blur = 0
-
-        if game_state.needsmask == 1:
-            if game_state.blur == 2:
-                background.set_alpha(100)
-                game_state.screen.blit(background, (0, 0))
-            else:
-                background.set_alpha(250)
-                game_state.screen.blit(background, (0, 0))
-
-        swidth = pygame.display.get_surface().get_rect().width
-        sheight = pygame.display.get_surface().get_rect().height
-        for sprite in game_state.dspritelist:
-            # game_state.screen.blit(sprite.image, (0,0, swidth,sheight), (-sprite.rect.left,-sprite.rect.top,swidth,sheight))#only blits what is on the game_state.screen (is this necessary?)#shouldnt think so. ...so use old method
-            game_state.screen.blit(sprite.image, sprite.rect)
-
-        pygame.display.flip()  #
-
-        # pygame.display.set_caption(str(int(game_state.clock.get_fps())))
-        # print (time.time() - lasttime)*60
-
-        # print game_state.clock.get_fps()
+    run_game()
 
     # speed checks:
     # input: 0
