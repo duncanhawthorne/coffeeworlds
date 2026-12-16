@@ -1,6 +1,6 @@
 from __future__ import absolute_import
+
 from pygame.sprite import RenderClear
-from subpixelsurface import *
 
 
 # This class keeps an ordered list of sprites in addition to the dict,

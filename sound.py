@@ -1,7 +1,16 @@
+import colorsys
+import math
+import os
 import pygame
+import pygame
+import random
+import select
+import socket
+import sys
+import time
+
 import game_state
 from utils import load_sound
-import os, pygame, math, time, sys, socket, select, six.moves._thread, colorsys, random
 
 if not pygame.mixer:
     print("Warning, sound disabled")

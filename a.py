@@ -1,11 +1,18 @@
 from __future__ import division, absolute_import, print_function
 
-from six.moves import range
-import os, pygame, math, time, sys, socket, select, six.moves._thread, colorsys, random
+import colorsys
+import math
+import os
+import pygame
+import random
+import select
+import socket
+import sys
+import time
 from pygame.locals import *
+from six.moves import range
 
 sys.path.append(os.path.split(sys.path[0])[0])
-from Net import *
 
 if not pygame.font:
     print("Warning, fonts disabled")

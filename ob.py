@@ -1,4 +1,12 @@
-import os, pygame, math, time, sys, socket, select, six.moves._thread, colorsys, random
+import colorsys
+import math
+import os
+import pygame
+import random
+import select
+import socket
+import sys
+import time
 
 
 class Ob:
