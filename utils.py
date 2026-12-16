@@ -12,6 +12,7 @@ import time
 from pygame.locals import *
 from six.moves import input
 from six.moves import range
+import game_state
 
 sys.path.append(os.path.split(sys.path[0])[0])
 
@@ -139,7 +140,7 @@ def scrpos2(value, coord):
         else:
             centerx = newpos
         returnvalue = (
-                              ((value - centerx) * game_state.masterscale + centerx) - centerx
+            ((value - centerx) * game_state.masterscale + centerx) - centerx
         ) + area.width / 2
         return returnvalue
     else:

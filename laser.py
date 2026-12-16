@@ -40,11 +40,12 @@ class Laser(A):
             if self.lasercount == 1:  # for bounces
                 self.start.x = self.parent.gun2.laser0.rememberedx
                 self.start.y = self.parent.gun2.laser0.rememberedy
-                if self.parent.gun2.laser0.tmpangle % (
-                    2 * math.pi
-                ) <= math.pi + math.pi / 4 and self.parent.gun2.laser0.tmpangle % (
-                    2 * math.pi
-                ) >= math.pi - math.pi / 4:
+                if (
+                    self.parent.gun2.laser0.tmpangle % (2 * math.pi)
+                    <= math.pi + math.pi / 4
+                    and self.parent.gun2.laser0.tmpangle % (2 * math.pi)
+                    >= math.pi - math.pi / 4
+                ):
                     self.tmpangle = math.pi - (self.parent.gun2.laser0.tmpangle - 0)
                 # print "top"
                 elif (math.pi + self.parent.gun2.laser0.tmpangle) % (
