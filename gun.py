@@ -43,7 +43,7 @@ class Gun(A):
         self.flame.title = "bullet"
 
     def update(self):
-        self.original2 = ultimateman.originallist[self.gunnumber % len(ultimateman.gunlist)]  # hack
+        self.original2 = game_state.man.originallist[self.gunnumber % len(game_state.man.gunlist)]  # hack
 
         self.scale = self.parent.scale * 1.5
         self.scale *= game_state.masterscale
