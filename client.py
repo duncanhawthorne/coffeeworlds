@@ -38,38 +38,21 @@ A 2D sidescrolling shooter written in pygame
 """
 
 
+
 if __name__ == "__main__":
     game = "coffeeworlds"
 
     game_state.whilecount = 0
 
-    namecount = 0
-    name = ""
-    namelist = []
+
+
+
     SendData(
         data.client_server_sock, ["update", "nomessage"]
     )  # empty unused message just to connect
     game_state.Chat = ReceiveData(data.client_server_sock)  # get data from server
-    while (namecount == 0) or (
-        namecount == 1 and (name in namelist or name == "-" or name == "returnable")
-    ):
-        cont = True
 
-        namelist = []
-        # for i in range(0, len(game_state.Chat)):
-        # 	namelist.append(game_state.Chat[i]["name"])
-        for line in game_state.Chat:
-            namelist.append(line)
-        while cont:
-            if namecount == 0:
-                name = input("What is your screen name?  ")
-            else:
-                name = input("Sorry, name already taken. Please enter a new one: ")
-            namecount = 1
-            for char in name:
-                if char != " ":
-                    cont = False
-                    break
+    name = data.setname()
 
     setup_pygame.setup_pygame()
 

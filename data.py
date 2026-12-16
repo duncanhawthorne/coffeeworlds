@@ -510,5 +510,32 @@ def masstransfer():
 # 	#connect()
 # 	masstransfer()#so if something goes wrong, it will just start it up again..... #except it doesnt work
 
+def setname():
+    nametmp = ""
+    namecount = 0
+    namelist = []
+    while (namecount == 0) or (
+        namecount == 1 and (nametmp in namelist or nametmp == "-" or nametmp == "returnable")
+    ):
+        cont = True
+
+        namelist = []
+        # for i in range(0, len(game_state.Chat)):
+        # 	namelist.append(game_state.Chat[i]["name"])
+        for line in game_state.Chat:
+            namelist.append(line)
+        while cont:
+            if namecount == 0:
+                nametmp = input("What is your screen name?  ")
+            else:
+                nametmp = input("Sorry, name already taken. Please enter a new one: ")
+            namecount = 1
+            for char in nametmp:
+                if char != " ":
+                    cont = False
+                    break
+    return nametmp
+
+
 client_server_sock = connect()
 game_state.Chat = []
