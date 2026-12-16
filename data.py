@@ -26,13 +26,13 @@ from sound import *
 
 
 def connect():
-    client_server_sock = socket.socket()
+    client_server_sock_tmp = socket.socket()
     try:
-        client_server_sock.connect(("localhost", 6317))
+        client_server_sock_tmp.connect(("localhost", 6317))
     except OSError:
-        client_server_sock.close()
+        client_server_sock_tmp.close()
         raise
-    return client_server_sock
+    return client_server_sock_tmp
 
 def dealwithdata():
     botcontinue = 0
@@ -508,6 +508,7 @@ def masstransfer():
                 try:
                     client_server_sock.close()
                 finally:
+                    global cleanupcomplete
                     cleanupcomplete = 1
             return
         else:
