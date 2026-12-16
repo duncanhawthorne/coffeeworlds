@@ -14,6 +14,12 @@ from ob import Ob
 from sound import Sound
 from a import A
 from gun import Gun
+from bullet import Bullet
+from laser import Laser
+from flame import Flame
+from hook import Hook
+from cross import Cross
+from flag import Flag
 
 
 class Man(A):
