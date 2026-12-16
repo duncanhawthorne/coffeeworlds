@@ -702,8 +702,9 @@ def setup_pygame():
 	try:
 		display = pygame.display.Info()
 		game_state.resolution = (int(display.current_w), int(display.current_h))
-		scale = min(2.0 / 3.0, 1280.0 / game_state.resolution[0], 720.0 / game_state.resolution[1])
-		game_state.smallresolution = (int(game_state.resolution[0] * scale), int(game_state.resolution[1] * scale))
+		resolution_width, resolution_height = game_state.resolution
+		scale = min(2.0 / 3.0, 1280.0 / resolution_width, 720.0 / resolution_height)
+		game_state.smallresolution = (int(resolution_width * scale), int(resolution_height * scale))
 	except:
 		print("requires pygame 1.8.1")
 		sys.exit()
@@ -741,6 +742,8 @@ if __name__ == "__main__":
 
 
 	namecount = 0
+	name = ""
+	namelist = []
 	SendData(client_server_sock,["update","nomessage"])#empty unused message just to connect
 	game_state.Chat = ReceiveData(client_server_sock) #get data from server
 	while (namecount == 0) or (namecount == 1 and (name in namelist or name == "-" or name == "returnable")):
@@ -1042,14 +1045,14 @@ if __name__ == "__main__":
 	for player in game_state.home:
 		#join the server
 		SendData(client_server_sock,["update","+",{"name":player.name}])#empty data to turn it into a tuple, should be able to use a *
-		trash = ReceiveData(client_server_sock)
+		ReceiveData(client_server_sock)
 	
 		SendData(client_server_sock,["update",None])
-		trash = ReceiveData(client_server_sock)
+		ReceiveData(client_server_sock)
 	
 	for player in game_state.home:
 		SendData(client_server_sock,["update", "Fsetstart", {"name":player.name, "init":[player.init.x, player.init.y]}])
-		trash = ReceiveData(client_server_sock)
+		ReceiveData(client_server_sock)
 
 
 

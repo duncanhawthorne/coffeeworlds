@@ -75,7 +75,7 @@ class A(pygame.sprite.Sprite, Ob):
 
     def __init__(self, limage=0, limage2=0):
         self.parent = self  # by default, so always a parent exists. ultimately means the parent of man is man
-        pygame.sprite.Sprite.__init__(self)  # call Sprite initializer
+        super(A, self).__init__()  # call Sprite initializer
         self.image1, self.rect1 = load_image(limage, None)
         self.image, self.rect = self.image1, self.rect1
         # self.image_subpixel = SubPixelSurface(self.image)

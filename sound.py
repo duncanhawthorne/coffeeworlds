@@ -10,9 +10,11 @@ pygame.mixer.init()
 class Sound():
 	def __init__(self, name):
 		self.sound = load_sound(name)
+		self.array = None
+		self.parent = None
 		self.on = 0
 		self.onlast = 0
-	def play(self, dist):
+	def play(self, dist=0):
 		None
 		#self.sound.set_volume(math.exp(-dist/400))
 		#self.channel = self.sound.play() #by doing it through channel, should hopefully mean same sound from different players at different volumes
@@ -47,4 +49,3 @@ laserfire = Sound("laserfire.wav")
 returnedflag = Sound("returnedflag.wav")
 pistolhit = Sound("pistolhit.wav")
 clone = Sound("clone.wav")
-

@@ -32,9 +32,9 @@ def last(
         return "wasnt in list"
 
     # if globals()[item] == memory[item]
-    #	return True
+    #    return True
     # else:
-    #	return False
+    #    return False
     # result.append(item)
 
 
@@ -176,6 +176,7 @@ def findempty(front):
     count = 0
     foundstart = False
     game_state.hitter = 0
+    x, y = 0, 0
     while foundstart == False:
         count += 1
         x = random.randint(int(-front.scale / 2), int(front.scale / 2))
@@ -200,7 +201,7 @@ def get_alphaed(surf, alpha):  # thanks claudio canepa
             tmpsurf = pygame.transform.scale(tmpsurf, (int(surf.scale), int(surf.height())))
         print("sucessful try")
     # if tmpsurf.hopingforacrash == 1:
-    #	None
+    #    None
     except:
         tmpsurf = pygame.Surface(surf.get_size(), SRCALPHA, 32)
     tmpsurf.fill((255, 255, 255, alpha))
@@ -240,6 +241,7 @@ def findnext(self):
     tmpangle = math.pi + findangle(self.x, self.y, *collidepoint(self))
     count = 1
     circlefrac = 1 / 32
+    a, b = self.x, self.y
     while found == False:
         if self.anticlockwise == 1:
             tmpangle += 2 * math.pi * circlefrac
@@ -291,10 +293,10 @@ def findnext(self):
             return a - 1 * self.scale, b
 
     return a, b
-    None
 
 
 def chooseclock(self):
+    plus = getattr(self, "anticlockwise", 0)
     if self.hashitlastt == 1:
         if self.xv >= 0:
             plus = 1
@@ -358,32 +360,32 @@ def isblack(x, y):
 
 
 def destroy(x, y, self):
-	for item in game_state.grounds:
-		if not item in game_state.opponents and not item is game_state.man and not item in game_state.bots:
-			(imagex,imagey)=(int((item.origwidth/item.width())*(x - realpos2(item.rect.left, "x"))), int((item.origheight/item.height())*(y - realpos2(item.rect.top, "y"))))
+    for item in game_state.grounds:
+        if not item in game_state.opponents and not item is game_state.man and not item in game_state.bots:
+            (imagex,imagey)=(int((item.origwidth/item.width())*(x - realpos2(item.rect.left, "x"))), int((item.origheight/item.height())*(y - realpos2(item.rect.top, "y"))))
 
 
-			#valuesdone = []#this method you stop hashing lines#make it global if you want it to be perfect, but it is slow
-			for i in range(int(imagex -7*self.parent.scale/30), int(imagex +7*self.parent.scale/30)):
-				for j in range(int(imagey -7*self.parent.scale/30), int(imagey +7*self.parent.scale/30)):
-					try:
-						if distance2(imagex, imagey, i, j) <= 7*self.parent.scale/30:
-							if item.array[i][j] != 16777215:
-								item.array[i][j] = 16777215
-								for k in range(int(-(item.front.width()/item.origwidth)/2), int((item.front.width()/item.origwidth)/2)):
-									for l in range(int(-(item.front.height()/item.origheight/2)), int(item.front.height()/item.origheight/2)):
-										for imageq in [item.front.image1, item.front.image3]:
-											if imageq == item.front.image3 and not blurring:#image3 being the blur layer
-												None#little hacky to speed up when not blurring
-											else:
-												imageq.lock()
-												try:
-													y = i*item.front.width()/item.origwidth + k
-													z = j*item.front.height()/item.origheight+ l
-													r,g,b,a = imageq.get_at((int(y) ,int(z)))
-													imageq.set_at((int(y) ,int(z)), (r/1.5,g/1.5,b/1.5))#make darker is
-												except:
-													None
-												imageq.unlock()
-					except:
-						None
+            #valuesdone = []#this method you stop hashing lines#make it global if you want it to be perfect, but it is slow
+            for i in range(int(imagex -7*self.parent.scale/30), int(imagex +7*self.parent.scale/30)):
+                for j in range(int(imagey -7*self.parent.scale/30), int(imagey +7*self.parent.scale/30)):
+                    try:
+                        if distance2(imagex, imagey, i, j) <= 7*self.parent.scale/30:
+                            if item.array[i][j] != 16777215:
+                                item.array[i][j] = 16777215
+                                for k in range(int(-(item.front.width()/item.origwidth)/2), int((item.front.width()/item.origwidth)/2)):
+                                    for l in range(int(-(item.front.height()/item.origheight/2)), int(item.front.height()/item.origheight/2)):
+                                        for imageq in [item.front.image1, item.front.image3]:
+                                            if imageq == item.front.image3 and not blurring:#image3 being the blur layer
+                                                None#little hacky to speed up when not blurring
+                                            else:
+                                                imageq.lock()
+                                                try:
+                                                    y = i*item.front.width()/item.origwidth + k
+                                                    z = j*item.front.height()/item.origheight+ l
+                                                    r,g,b,a = imageq.get_at((int(y) ,int(z)))
+                                                    imageq.set_at((int(y) ,int(z)), (r/1.5,g/1.5,b/1.5))#make darker is
+                                                except:
+                                                    None
+                                                imageq.unlock()
+                    except:
+                        None
