@@ -12,6 +12,9 @@ from utils import *
 
 mpx, mpy = 0, 0
 hitter = 0
+front = back = man = focused = gunformotiontracking = None
+grounds = home = bots = opponents = players = listofdeaths = []
+isblackobject = None
 
 memory = {}
 
@@ -49,9 +52,26 @@ def connect():
     return client_server_sock
 
 
-def set_mouse_position(x, y):
-    global mpx, mpy
-    mpx, mpy = x, y
+def related(a, b):
+    try:
+        if a is b or a is b.parent or b is a.parent:
+            return True
+    except AttributeError:
+        pass
+
+    try:
+        if a.name == b.name and a.name != 0:
+            return True
+    except AttributeError:
+        pass
+
+    try:
+        if b.parent.name == a.name:
+            return True
+    except AttributeError:
+        pass
+
+    return b in bots and a in players
 
 
 def distance(p1, p2):
@@ -309,16 +329,13 @@ def chooseclock(self):
     self.anticlockwise = plus
 
 
-isblackobject = 0
-
-
 def isblack(x, y):
     try:
         if hitter.title == "bullet" and hitter.parent in home:  # local players bullets
             firing = 1
         else:
             firing = 0
-    except:
+    except AttributeError:
         firing = 0
 
     by = hitter
