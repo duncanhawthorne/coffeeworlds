@@ -10,7 +10,7 @@ from pygame.locals import *
 sys.path.append(os.path.split(sys.path[0])[0])
 from Net import *
 if not pygame.font: print('Warning, fonts disabled')
-if not pygame.mixer: print('Warning, sound disabled')
+
 from utils import *
 import game_state
 from ob import Ob
@@ -21,6 +21,7 @@ from ground import Ground
 from other_player import Otherplayer
 from cross import Cross
 from bot import Bot
+from sound import *
 
 
 """
@@ -750,7 +751,7 @@ def setup_pygame():
 	global smallresolution, resolution, screen, fullscreen, clock
 	
 	os.environ["SDL_VIDEO_CENTERED"] = "1" #hacky
-	pygame.mixer.pre_init(44100,-16,2, 1024)
+
 	random.seed()
 	pygame.init()
 	game_state.whilecount = 0
@@ -855,22 +856,7 @@ if __name__ == "__main__":
 	background.fill((250, 250, 250))
 
 
-	explode = Sound("explode.wav")
-	jump = Sound("jump.wav")
-	fire = Sound("fire.wav")
-	hookhit = Sound("hookhit.wav")
-	hookfire = Sound("hookfire.wav")
-	game_state.hitwall = Sound("hitwall.wav")
-	gotlife = Sound("gotlife.wav")
-	injure = Sound("injure.wav")
-	changegun = Sound("changegun.wav")
-	saber = Sound("saber.wav")
-	pistolfire = Sound("pistolfire.wav")
-	saberhit = Sound("saberhit.wav")
-	laserfire = Sound("laserfire.wav")
-	returnedflag = Sound("returnedflag.wav")
-	pistolhit = Sound("pistolhit.wav")
-	clone = Sound("clone.wav")
+
 
 
 	#x=0

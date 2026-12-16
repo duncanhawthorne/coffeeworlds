@@ -1,6 +1,11 @@
 import pygame
+import game_state
 from utils import load_sound
 import os, pygame, math, time, sys, socket,select, six.moves._thread, colorsys, random
+
+if not pygame.mixer: print('Warning, sound disabled')
+pygame.mixer.pre_init(44100,-16,2, 1024)
+pygame.mixer.init()
 
 class Sound():
 	def __init__(self, name):
@@ -25,3 +30,21 @@ class Sound():
 		#need to set self.on to be zero when sound has finished playing
 	def setArray(self):
 		self.sound = pygame.sndarray.make_sound(self.array)
+
+explode = Sound("explode.wav")
+jump = Sound("jump.wav")
+fire = Sound("fire.wav")
+hookhit = Sound("hookhit.wav")
+hookfire = Sound("hookfire.wav")
+game_state.hitwall = Sound("hitwall.wav")
+gotlife = Sound("gotlife.wav")
+injure = Sound("injure.wav")
+changegun = Sound("changegun.wav")
+saber = Sound("saber.wav")
+pistolfire = Sound("pistolfire.wav")
+saberhit = Sound("saberhit.wav")
+laserfire = Sound("laserfire.wav")
+returnedflag = Sound("returnedflag.wav")
+pistolhit = Sound("pistolhit.wav")
+clone = Sound("clone.wav")
+

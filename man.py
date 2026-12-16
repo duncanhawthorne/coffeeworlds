@@ -20,6 +20,7 @@ from flame import Flame
 from hook import Hook
 from cross import Cross
 from flag import Flag
+from sound import *
 
 
 class Man(A):
