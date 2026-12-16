@@ -11,7 +11,7 @@ if not pygame.mixer: print('Warning, sound disabled')
 from utils import *
 import game_state
 from ob import Ob
-from sound import Sound
+from sound import *
 from a import A
 
 
@@ -119,7 +119,7 @@ def dealwithdata():
                         flagowner = 1
 
                 if flagowner == 0:
-                    if name == game_state.Chat[c]["flag"]["owner"]:
+                    if game_state.man.name == game_state.Chat[c]["flag"]["owner"]:
                         opponent.flag.holder = game_state.man
                         opponent.flag.flagtaken = 1
                         flagowner = 1
@@ -333,7 +333,7 @@ def transferdata():
         trash = ReceiveData(client_server_sock)
         game_state.listofdeaths.remove(item)
 
-    for heartpiece in hearts:  # not really the right place for this to go in the data transfer thread, but it has the nice use of telling me when this thread has died, as the hearts dont change state
+    for heartpiece in game_state.hearts:  # not really the right place for this to go in the data transfer thread, but it has the nice use of telling me when this thread has died, as the hearts dont change state
 
         if heartpiece.timesincelasthealth < 900:
             heartpiece.timesincelasthealth += 1
@@ -355,7 +355,7 @@ def transferdata():
                         heartpiece.image3 = heartpiece.image  # doesnt work with scaling, shoudl replace original#fixme
                         heartpiece.image = heartpiece.image2
                         heartpiece.image2 = heartpiece.image3
-                        timesincelasthealth = 0
+                        heartpiece.timesincelasthealth = 0
                         SendData(client_server_sock,
                                  ["update", "^", {"name": item.name}])  # should be based on scale fixme
                         trash = ReceiveData(client_server_sock)
@@ -421,4 +421,3 @@ def masstransfer():
 
 client_server_sock = connect()
 game_state.Chat = []
-

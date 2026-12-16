@@ -46,4 +46,4 @@ bots = []
 opponents = []
 players = []
 listofdeaths = []
-
+hearts = []

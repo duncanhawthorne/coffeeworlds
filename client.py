@@ -23,7 +23,7 @@ from cross import Cross
 from bot import Bot
 from sound import *
 from gun import Gun
-from data import *
+import data
 
 
 """
@@ -64,8 +64,8 @@ def readinput(events):
 				for flag in man.flagbag:
 					#print "flag dropped"
 					man.flagbag.remove(flag)
-					SendData(client_server_sock,["update","FR",{"name":flag.parent.name}])
-					trash = ReceiveData(client_server_sock)				
+					SendData(data.client_server_sock,["update","FR",{"name":flag.parent.name}])
+					trash = ReceiveData(data.client_server_sock)
 				gotlife.play(0)
 				man.x = man.init.x
 				man.y = man.init.y
@@ -356,8 +356,8 @@ if __name__ == "__main__":
 	namecount = 0
 	name = ""
 	namelist = []
-	SendData(client_server_sock,["update","nomessage"])#empty unused message just to connect
-	game_state.Chat = ReceiveData(client_server_sock) #get data from server
+	SendData(data.client_server_sock,["update","nomessage"])#empty unused message just to connect
+	game_state.Chat = ReceiveData(data.client_server_sock) #get data from server
 	while (namecount == 0) or (namecount == 1 and (name in namelist or name == "-" or name == "returnable")):
 		cont = True
 	
@@ -535,6 +535,7 @@ if __name__ == "__main__":
 	heart6= Ground("heart.png", "heartempty.png")
 	heart7= Ground("heart.png", "heartempty.png")
 	hearts = [heart0, heart1, heart2, heart3, heart4, heart5, heart6, heart7]
+	game_state.hearts = hearts
 
 
 	cursor = Cross("cross.png")
@@ -656,21 +657,21 @@ if __name__ == "__main__":
 
 	for player in game_state.home:
 		#join the server
-		SendData(client_server_sock,["update","+",{"name":player.name}])#empty data to turn it into a tuple, should be able to use a *
-		ReceiveData(client_server_sock)
+		SendData(data.client_server_sock,["update","+",{"name":player.name}])#empty data to turn it into a tuple, should be able to use a *
+		ReceiveData(data.client_server_sock)
 	
-		SendData(client_server_sock,["update",None])
-		ReceiveData(client_server_sock)
+		SendData(data.client_server_sock,["update",None])
+		ReceiveData(data.client_server_sock)
 	
 	for player in game_state.home:
-		SendData(client_server_sock,["update", "Fsetstart", {"name":player.name, "init":[player.init.x, player.init.y]}])
-		ReceiveData(client_server_sock)
+		SendData(data.client_server_sock,["update", "Fsetstart", {"name":player.name, "init":[player.init.x, player.init.y]}])
+		ReceiveData(data.client_server_sock)
 
 
 
 	game_state.whilecount = 0#need this!
-	transferdata() #one head start of data transfer, probably not necessary
-	six.moves._thread.start_new_thread(masstransfer,())
+	data.transferdata() #one head start of data transfer, probably not necessary
+	six.moves._thread.start_new_thread(data.masstransfer,())
 
 
 
