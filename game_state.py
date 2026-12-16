@@ -1,6 +1,7 @@
 mpx, mpy = 0, 0
 masterscale = 1
 whilecount = 0
+clones = []
 
 hitter = None
 isblackobject = None

@@ -152,7 +152,7 @@ class Man(A):
 		self.gun4.clone.setHook()
 		self.gun4.clone.setCross()
 		
-		clones.append(self.gun4.clone)
+		game_state.clones.append(self.gun4.clone)
 
 		self.gunlist.append([self.gun4, [self.gun4.clone, self.gun4.clone.hook, self.gun4.clone.cross]])	
 		self.gun4.gunnumber = 4
@@ -1056,6 +1056,8 @@ def destroy(x, y, self):
 						None
 					
 
+game_state.destroy = destroy
+
 
 numberofplayers = 1
 scoreaverage = 0
@@ -1581,6 +1583,7 @@ if __name__ == "__main__":
 	hookhit = Sound("hookhit.wav")
 	hookfire = Sound("hookfire.wav")
 	hitwall = Sound("hitwall.wav")
+	game_state.hitwall = hitwall
 	gotlife = Sound("gotlife.wav")
 	injure = Sound("injure.wav")
 	changegun = Sound("changegun.wav")
@@ -1647,8 +1650,6 @@ if __name__ == "__main__":
 	bot3 = Bot("man.png")
 	bot3.scale = 50
 	bot3.name = name+"bot3"
-
-	clones = []
 
 	game_state.home = [game_state.man]
 	if botson == "y":#ie bots turned on
@@ -1869,6 +1870,7 @@ if __name__ == "__main__":
 		#print pygame.display.Info().current_h
 		#area = screen.get_rect()
 		whilecount +=1
+		game_state.whilecount = whilecount
 		#masterscale controls the map zooming in and out.#turned off when commented out, ie leave the masterscale at 1, revert to specific case
 		#masterscale = 6/(man.scale/30 + 5)#this gives a combination of map changing size and player changing size
 		#masterscale = 1/(man.scale/30)#this makes the man always stay the same size, and jsut hte map scales

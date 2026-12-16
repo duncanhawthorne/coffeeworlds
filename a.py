@@ -1,4 +1,6 @@
+from __future__ import division, absolute_import, print_function
 
+from six.moves import range
 import os, pygame, math, time, sys, socket,select, six.moves._thread, colorsys, random
 from pygame.locals import *
 sys.path.append(os.path.split(sys.path[0])[0])
@@ -16,9 +18,12 @@ class A(pygame.sprite.Sprite, Ob):
 
     def pyname(self):
         result = []
-        for item in globals():
-            if globals()[item] is self:  # thank you python, for being awesome. now vaiables know their own names
-                result.append(item)
+        for module_name in ("__main__", "client", __name__):
+            module = sys.modules.get(module_name)
+            if module is not None:
+                for item, value in vars(module).items():
+                    if value is self and item not in result:
+                        result.append(item)
         return result
 
     def width(self):
@@ -211,7 +216,7 @@ class A(pygame.sprite.Sprite, Ob):
 
     def update(self):  # man and otherss
 
-        if self in game_state.home and not self in clones:
+        if self in game_state.home and not self in game_state.clones:
             for opponent in game_state.players:
                 if opponent in game_state.grounds or opponent in game_state.bots:
                     if (
@@ -230,3 +235,170 @@ class A(pygame.sprite.Sprite, Ob):
                 if self.flag.x != self.init.x or self.flag.y != self.init.y:
                     if self.flag.flagtaken == 0:
                         self.returned = 1
+
+        if self.title == "bullet":
+            self.scale = self.parent.scale / 290 * 75
+            self.scaledifference = 0
+        self.scale *= game_state.masterscale
+
+        self.lastscale = self.scale
+        self.scale = self.scale * (100 + self.scaleincrement) / 100
+        self.scaledifference = self.scale - self.lastscale
+
+        if self in game_state.home or self in game_state.clones:
+            self.yf += -self.yvc * self.mu / 5
+            self.xf += -self.xvc * self.mu
+
+        self.xvc += 2 * self.xf * self.t
+        self.yvc += 2 * self.yf * self.t
+
+        if self.modifiedx == 1:
+            self.xvc = self.xv
+        if self.modifiedy == 1:
+            self.yvc = self.yv
+
+        self.maxfrac = int(max(math.fabs(self.xvc), math.fabs(self.yvc)) / 20) + 1
+
+        game_state.hitter = self
+        if self is game_state.man or (self.title == "bullet" and self.hashit == 0) or self in game_state.bots or self in game_state.clones:
+            for frac in range(0, self.maxfrac + 1):
+                if isblack(*scrpos(self.x + self.scale / 2 + self.xvc * self.t * (frac / self.maxfrac), self.y)) or isblack(*scrpos(self.x + self.scale / 2 + self.xvc * self.t * (frac / self.maxfrac), self.y - self.height() / 4.0)) or isblack(*scrpos(self.x + self.scale / 2 + self.xvc * self.t * (frac / self.maxfrac), self.y + self.height() / 4.0)):
+                    self.hashit = 1
+                    self.hashitr = 1
+                    if self.xvc >= 0:
+                        self.xvc *= frac / self.maxfrac
+                    break
+            if self.xvc >= 0:
+                self.x += self.xvc * self.t
+
+            for frac in range(0, self.maxfrac + 1):
+                if isblack(*scrpos(self.x - self.scale / 2 + self.xvc * self.t * (frac / self.maxfrac), self.y)) or isblack(*scrpos(self.x - self.scale / 2 + self.xvc * self.t * (frac / self.maxfrac), self.y - self.height() / 4.0)) or isblack(*scrpos(self.x - self.scale / 2 + self.xvc * self.t * (frac / self.maxfrac), self.y + self.height() / 4.0)):
+                    self.hashit = 1
+                    self.hashitl = 1
+                    if self.xvc <= 0:
+                        self.xvc *= frac / self.maxfrac
+                    break
+            if self.xvc <= 0:
+                self.x += self.xvc * self.t
+
+            for frac in range(0, self.maxfrac + 1):
+                if isblack(*scrpos(self.x, self.y + self.height() / 2 + self.yvc * (frac / self.maxfrac) * self.t)) or isblack(*scrpos(self.x - self.scale / 4.0, self.y + self.height() / 2 + self.yvc * (frac / self.maxfrac) * self.t)) or isblack(*scrpos(self.x + self.scale / 4.0, self.y + self.height() / 2 + self.yvc * (frac / self.maxfrac) * self.t)):
+                    self.hashit = 1
+                    self.hashitb = 1
+                    self.jumpcount = 0
+                    if self.yvc >= 0:
+                        self.yvc *= frac / self.maxfrac
+                    break
+            if self.yvc >= 0:
+                self.y += self.yvc * self.t
+
+            for frac in range(0, self.maxfrac + 1):
+                if isblack(*scrpos(self.x, self.y - self.height() / 2 + self.yvc * (frac / self.maxfrac) * self.t)) or isblack(*scrpos(self.x - self.scale / 4.0, self.y - self.height() / 2 + self.yvc * (frac / self.maxfrac) * self.t)) or isblack(*scrpos(self.x + self.scale / 4.0, self.y - self.height() / 2 + self.yvc * (frac / self.maxfrac) * self.t)):
+                    self.hashit = 1
+                    self.hashitt = 1
+                    if self.yvc <= 0:
+                        self.yvc *= frac / self.maxfrac
+            if self.yvc <= 0:
+                self.y += self.yvc * self.t
+        else:
+            self.x += self.xvc * self.t
+            self.y += self.yvc * self.t
+
+        if self.title == "bullet":
+            if self.hashit == 1:
+                if self.explodecount == 0:
+                    self.explode.play(distance(self, game_state.man))
+                    self.explodecount = 1
+                    if self.explosive == 1:
+                        game_state.destroy(self.x, self.y, self)
+                self.x = self.parent.x
+                self.y = self.parent.y
+                self.xvc = 0
+                self.yvc = 0
+            else:
+                self.explodecount = 0
+
+        if self.title == "bullet":
+            self.angle = math.pi + math.atan2(self.xvc, self.yvc)
+
+        if self in game_state.home or self in game_state.clones:
+            if self.hashitb == 1 and self.hashitt == 1:
+                if self.scaledifference > 0:
+                    self.scale = self.lastscale
+                    self.scaledifference = 0
+            elif self.hashitl == 1 and self.hashitr == 1:
+                if self.scaledifference > 0:
+                    self.scale = self.lastscale
+                    self.scaledifference = 0
+
+        if self.scaledifference > 0:
+            if self.hashitb == 1:
+                if not isblack(*scrpos(self.x, self.y - (self.scale + self.scaledifference) * self.height() / self.width() / 2)):
+                    self.y -= self.scaledifference * self.height() / (self.width() * 2)
+            if self.hashitt == 1:
+                if not isblack(*scrpos(self.x, self.y + (self.scale + self.scaledifference) * self.height() / self.width() / 2)):
+                    self.y += self.scaledifference * self.height() / (self.width() * 2)
+            if self.hashitl == 1:
+                if not isblack(*scrpos(self.x + self.scale + self.scaledifference, self.y)):
+                    self.x += self.scaledifference / 2
+            if self.hashitr == 1:
+                if not isblack(*scrpos(self.x - (self.scale + self.scaledifference), self.y)):
+                    self.x -= self.scaledifference / 2
+
+        if self is game_state.man:
+            self.squishsoundcount = 0
+            if self.hashitt == 1 and self.hashitlastt == 0:
+                self.squishsoundcount = 1
+            if self.hashitb == 1 and self.hashitlastb == 0:
+                self.squishsoundcount = 1
+            if self.hashitl == 1 and self.hashitlastl == 0:
+                self.squishsoundcount = 1
+            if self.hashitr == 1 and self.hashitlastr == 0:
+                self.squishsoundcount = 1
+            if self.squishsoundcount == 1:
+                game_state.hitwall.play(0)
+
+        try:
+            self.updatecolor()
+        except:
+            pass
+
+        if self.redraw() or game_state.whilecount <= 10:
+            self.image = self.original
+            if self in game_state.home and self not in game_state.clones:
+                pygame.draw.circle(self.image, (self.rcolor, self.gcolor, self.bcolor), (int(self.origwidth / 2), int(self.origheight / 2)), int(self.origwidth * 0.4 + 1), 0)
+
+            self.image = pygame.transform.scale(self.image, (int(self.scale), int(self.height())))
+            if self.title == "bullet":
+                self.image2 = self.original2
+                self.image2 = pygame.transform.scale(self.image2, (int(self.scale), int(self.height())))
+                self.image2.fill((255 - self.parent.rcolor, 255 - self.parent.gcolor, 255 - self.parent.bcolor), None, BLEND_RGB_SUB)
+                self.image.blit(self.image2, (0, 0))
+            self.image = pygame.transform.scale(self.image, (int(self.scale), int(self.height())))
+            self.image = pygame.transform.rotate(self.image, math.degrees(self.angle))
+
+        self.rect = self.image.get_rect()
+        self.rect.center = scrpos(self.x, self.y)
+
+        self.hashitlastt = self.hashitt
+        self.hashitlastb = self.hashitb
+        self.hashitlastl = self.hashitl
+        self.hashitlastr = self.hashitr
+
+        self.xvlast = self.xvc
+        self.yvlast = self.yvc
+        self.xflast = self.xf
+        self.yflast = self.yf
+
+        self.xv = 0
+        self.yv = 0
+        self.xf = 0
+        self.yf = 0
+        self.modifiedx = 0
+        self.modifiedy = 0
+
+        self.hashitt = 0
+        self.hashitb = 0
+        self.hashitl = 0
+        self.hashitr = 0
+        self.scale /= game_state.masterscale
