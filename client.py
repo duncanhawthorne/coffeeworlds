@@ -112,7 +112,6 @@ if __name__ == "__main__":
 
     game_state.man = Man("man.png")
     game_state.focused = game_state.man
-    ultimateman = game_state.man
     game_state.man.scale = 30  # or man.scale/6
     game_state.man.name = name
     game_state.man.title = game_state.man

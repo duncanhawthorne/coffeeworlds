@@ -138,7 +138,7 @@ def readinput(events):
                     man.jumpcount += 1
         elif event.type == MOUSEBUTTONDOWN:
             if event.button == 4:
-                if man is ultimateman:
+                if man is game_state.man:
                     changegun.play(0)
                     man.scroll += 1
                     man.gun = man.gunlist[man.scroll % len(man.gunlist)][0]
@@ -149,7 +149,7 @@ def readinput(events):
                         )
                     ] = man.gunlist[man.scroll % len(man.gunlist)][0]
             if event.button == 5:
-                if man is ultimateman:
+                if man is game_state.man:
                     changegun.play(0)
                     man.scroll -= 1
                     man.gun = man.gunlist[man.scroll % len(man.gunlist)][0]
@@ -162,30 +162,33 @@ def readinput(events):
             if event.button == 1:
 
                 if (
-                    game_state.focused == ultimateman.clone
+                    game_state.focused == game_state.man.clone
                 ):  # needs to above where it is set to be man.clone
-                    cursor.parent = ultimateman
+                    cursor.parent = game_state.man
                     cursor.scalel = 0  # hack to make colors update
                     explode.play(0)
-                    ultimateman.clone.scaleincrement = 0
-                    ultimateman.clone.state = 0
+                    game_state.man.clone.scaleincrement = 0
+                    game_state.man.clone.state = 0
 
-                    ultimateman.clone.hook.weregoing = 0
-                    ultimateman.clone.hook.pressingbutton3 = 0
+                    game_state.man.clone.hook.weregoing = 0
+                    game_state.man.clone.hook.pressingbutton3 = 0
                     for playertmp in game_state.opponents + game_state.home:
                         if (
-                            distance(playertmp, ultimateman.clone) <= 80
+                            distance(playertmp, game_state.man.clone) <= 80
                         ):  # so no advantage to scaling
                             if (
-                                not [playertmp, ultimateman] in game_state.listofdeaths
+                                not [playertmp, game_state.man]
+                                in game_state.listofdeaths
                             ):  # only add new deaths.
-                                game_state.listofdeaths.append([playertmp, ultimateman])
-                    game_state.dspritelist.remove(ultimateman.clone)
-                    game_state.dspritelist.remove(ultimateman.clone.hook)
-                    game_state.focused = ultimateman
+                                game_state.listofdeaths.append(
+                                    [playertmp, game_state.man]
+                                )
+                    game_state.dspritelist.remove(game_state.man.clone)
+                    game_state.dspritelist.remove(game_state.man.clone.hook)
+                    game_state.focused = game_state.man
                     game_state.gunformotiontracking.parent = game_state.focused
 
-                if man is ultimateman:
+                if man is game_state.man:
                     if man.scroll % len(man.gunlist) == 0:
                         for itemtmp in man.gunlist[0][1]:
                             man.b = itemtmp
@@ -252,7 +255,7 @@ def readinput(events):
 
                     if man.scroll % len(man.gunlist) == 4:
                         clone.play(0)
-                        cursor.parent = ultimateman.clone
+                        cursor.parent = game_state.man.clone
                         cursor.scalel = 0  # hack to make colors update
                         game_state.dspritelist.append(man.clone)
                         game_state.dspritelist.append(man.clone.hook)
@@ -288,7 +291,7 @@ def readinput(events):
                 man.hook.pressingbutton3 = 0
 
             if event.button == 1:
-                if game_state.focused is ultimateman:
+                if game_state.focused is game_state.man:
                     game_state.focused.gunlist[3][
                         0
                     ].flame.on = 0  # cant just check man, but man only gets updated at top of this routine

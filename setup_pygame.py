@@ -19,7 +19,7 @@ if not pygame.font:
     print("Warning, fonts disabled")
 if not pygame.mixer:
     print("Warning, sound disabled")
-from a import A
+
 import game_state
 
 
