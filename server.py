@@ -1,5 +1,7 @@
 #!/usr/bin/env python
-print "---MASTERMIND SERVER---"
+from __future__ import absolute_import
+from __future__ import print_function
+print("---MASTERMIND SERVER---")
 #before dictionary switch 151
 import os,sys
 sys.path.append(os.path.split(sys.path[0])[0])
@@ -10,12 +12,12 @@ class ServerHandler(Server):
 		self.chat = {}
 		self.warninglightscount = 0
 	def connect_func(self,sock,host,port):
-		print "Server successfully connected to %s on port %s!" % (host,port)
+		print("Server successfully connected to %s on port %s!" % (host,port))
 	def client_connect_func(self,sock,host,port,address):
-		print "A client, (ip: %s, code: %s) connected on port %s!" % (address[0],address[1],port)
+		print("A client, (ip: %s, code: %s) connected on port %s!" % (address[0],address[1],port))
 	def client_disconnect_func(self,sock,host,port,address):
-		print "A client, (ip: %s, code: %s) disconnected from port %s!" % (address[0],address[1],port)
-		print "warning lights going on"
+		print("A client, (ip: %s, code: %s) disconnected from port %s!" % (address[0],address[1],port))
+		print("warning lights going on")
 		self.warninglightscount = 1
 		#if len(self.chat) == 1 or len(self.chat)==0:#the zero case is a legitimate last person leaving
 		#	self.chat=[]#blank it because it wont update by itself
@@ -34,7 +36,7 @@ class ServerHandler(Server):
 		
 		#crash detection##still sucks if sveral disconnect at once
 		if self.warninglightscount != 0:
-			print self.warninglightscount
+			print(self.warninglightscount)
 			self.warninglightscount +=1
 			try:#as on first connect of new guy there is no name sent
 				if data[2]["name"] in self.potentialcrashers:
@@ -53,7 +55,7 @@ class ServerHandler(Server):
 						self.chat[item]["flag"]["current"][1] = self.chat[item]["flag"]["init"][1]		 				
 								   					  	
 			self.warninglightscount = 0
-			print "warning lights going off"
+			print("warning lights going off")
 		 #crash detection#################	
 						
 	
@@ -61,7 +63,7 @@ class ServerHandler(Server):
 		self.wantdataback = 0
 		if data[1] == "=":
 			self.wantdataback = 1
-			print self.chat
+			print(self.chat)
 			#fixme this should all be automatic, based on what data is sent		
 					
 			self.chat[data[2]["name"]]["position"]["man"][0]=data[2]["position"]["man"][0]
@@ -103,7 +105,7 @@ class ServerHandler(Server):
 				self.chat[data[2]["name"]]["health"] = 1
 		elif data[1] == "+":
 			self.chat[data[2]["name"]] = {"position":{"man":[0.0, 0.0], "bullet":[0.0, 0.0], "hook":[0.0, 0.0], "clone":[0.0, 0.0], "clonehook":[0.0,0.0]}, "health":1, "scale":0.0, "velocity":{"man":[0.0, 0.0], "bullet":[0.0, 0.0]}, "angle":0, "score":0, "explosive":0, "flag":{"current":[0,0], "owner":0, "init":[0,0]}, "clonestate":0, "gun":0, "flame":0, "laser":0, "hook":0, "clonehook":0, "clonescale":0}#name, position, health, scale, velocity, angle, score, explosive, flag
-			print self.chat
+			print(self.chat)
 		elif data[1] == "-":
 			del self.chat[data[2]["name"]] 
 		elif data[1] == "FO":

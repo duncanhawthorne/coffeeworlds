@@ -1,3 +1,4 @@
+from __future__ import print_function
 class Bob():	
 	pass
 		
@@ -12,6 +13,6 @@ bob = "fred"
 fred = Bob()
 james = 1
 barry = 1
-print pyname(bob)
-print pyname(fred)
-print pyname(james)
+print(pyname(bob))
+print(pyname(fred))
+print(pyname(james))

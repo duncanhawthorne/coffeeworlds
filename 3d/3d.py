@@ -1,5 +1,6 @@
 #/usr/bin/env python
 from __future__ import division #to give true division
+from six.moves import range
 
 
 """
@@ -8,7 +9,9 @@ A 3D explorer
 
 
 
-import os, pygame, math, time, sys, socket,select, thread, colorsys, random
+from __future__ import absolute_import
+from __future__ import print_function
+import os, pygame, math, time, sys, socket,select, six.moves._thread, colorsys, random
 #from pygame.locals import *
 sys.path.append(os.path.split(sys.path[0])[0])
 from Net import *
@@ -385,7 +388,7 @@ def setup_pygame():
 	try:
 		smallresolution = (int(pygame.display.Info().current_w*2/3), int(pygame.display.Info().current_h*2/3))
 	except:
-		print "requires pygame 1.8.1"
+		print("requires pygame 1.8.1")
 		sys.exit()
 	resolution = (int(pygame.display.Info().current_w), int(pygame.display.Info().current_h))#current screen resolution
 	try:
@@ -397,7 +400,7 @@ def setup_pygame():
 		screen = pygame.display.set_mode(resolution, pygame.FULLSCREEN)##change back to 0,0 fror publishing fixme
 		fullscreen = 1
 	except:
-		print "get a newer version of pygame"
+		print("get a newer version of pygame")
 		screen = pygame.display.set_mode((640, 480))
 		fullscreen = 0
 

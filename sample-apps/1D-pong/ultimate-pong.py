@@ -1,11 +1,14 @@
 #!/usr/bin/env python 
 
+from __future__ import absolute_import
+from __future__ import print_function
 import pygame, sys, os, time, random
 from pygame.locals import *
+from six.moves import range
 
 # optional
-if not pygame.font: print 'Warning, no fonts'
-if not pygame.mixer: print 'Warning, no sound'
+if not pygame.font: print('Warning, no fonts')
+if not pygame.mixer: print('Warning, no sound')
 
 pygame.init()
 

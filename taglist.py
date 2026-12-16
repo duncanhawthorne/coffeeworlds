@@ -1,3 +1,5 @@
+from __future__ import print_function
+from six.moves import range
 class taglist():
 	def __init__(self, item):
 		self.parent = None
@@ -27,7 +29,7 @@ class taglist():
 		if found == 0:
 			self.data.append(item)
 		else:
-			print "already in list"
+			print("already in list")
 		#check item[0] doesnt already exist#fixme
 	def remove(self, item):
 		for line in self.data:
@@ -61,7 +63,7 @@ class taglist():
 							#print "third"
 							self.parent.data[i][1].append(tag)
 		else:
-			print "error"						
+			print("error")						
 	def __eq__(self, arg):
 		if type(arg) is list:
 			tags = arg
@@ -80,7 +82,7 @@ class taglist():
 							#print "third"
 							self.parent.data[i][1].append(tag)
 		else:
-			print "error"						
+			print("error")						
 	def __sub__(self, arg):
 		if type(arg) is list:
 			tags = arg
@@ -99,7 +101,7 @@ class taglist():
 							#print "third"
 							self.parent.data[i][1].remove(tag)
 		else:
-			print "error"
+			print("error")
 	def gettags(self):
 		answer = []
 		if not self.parent is None:
@@ -113,7 +115,7 @@ class taglist():
 						answer.append(self.parent.data[i][1])
 			return answer
 		else:
-			print "error"					
+			print("error")					
 #	def settags(self, item, tags):
 #		for i in range(len(self.data)):
 #			if item in self.data[i][1]:
@@ -135,24 +137,24 @@ class taglist():
 		
 bob = taglist([["a", ["b", "c"]], ["fred", ["b", 12, None, "empty"]]])
 bob.append(["a", ["e", "f", "b", "c"]])
-print bob
-print bob["e"]["b"]		
+print(bob)
+print(bob["e"]["b"])		
 
 bob["e"] = "duncan"
-print bob
-print bob.data
-print "hi"
+print(bob)
+print(bob.data)
+print("hi")
 
-print bob["c"].gettags()
+print(bob["c"].gettags())
 bob["c"] + "sarah"
-print bob
-print bob.data
+print(bob)
+print(bob.data)
 
 
 
 #bob.settags(12, ["james"])
-print bob
-print bob["james"]
+print(bob)
+print(bob["james"])
 
-print bob.data
+print(bob.data)
 

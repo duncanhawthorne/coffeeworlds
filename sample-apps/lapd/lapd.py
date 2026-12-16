@@ -1,11 +1,14 @@
 #!/usr/bin/env python 
 
+from __future__ import absolute_import
+from __future__ import print_function
 import pygame, sys, os, time, random, math
 from pygame.locals import *
+from six.moves import input
 
 # optional
-if not pygame.font: print 'Warning, no fonts'
-if not pygame.mixer: print 'Warning, no sound'
+if not pygame.font: print('Warning, no fonts')
+if not pygame.mixer: print('Warning, no sound')
 
 
 pygame.init()
@@ -176,11 +179,11 @@ class Tank(Player):
 	def move(self):
 		if self.i == (len(self.waypoints) -1 ) and distance2(self.x, self.y, self.next[0], self.next[1]) <= 7: #end of path, ie win
 			if self.team == 1:
-				global redscore; redscore += 1; print "redscore = %d" % redscore
+				global redscore; redscore += 1; print("redscore = %d" % redscore)
 				#self.setPosition(0, base[1].y) #return tank home
 				onhit(self)			
 			else:
-				global bluescore; bluescore += 1; print "bluescore = %d" % bluescore
+				global bluescore; bluescore += 1; print("bluescore = %d" % bluescore)
 				#self.setPosition(0, base[2].y) #return tank home
 				onhit(self)	
 			#self.fv = 0 # stop tank
@@ -421,6 +424,6 @@ while (True):
 	
 	
 	pygame.display.flip()
-	input(pygame.event.get())
+	eval(input(pygame.event.get()))
 	time.sleep(0.1)
 	

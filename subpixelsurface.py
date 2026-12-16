@@ -1,6 +1,9 @@
+from __future__ import absolute_import
+from __future__ import print_function
 import pygame
 from pygame.locals import *
 from math import floor
+from six.moves import range
 
 # Try to import Numpy, or Numeric
 try:    
@@ -11,8 +14,8 @@ try:
 except ImportError:    
     try:
         import Numeric
-    except ImportError, e:
-        print "Requires NumPy or Numeric!"
+    except ImportError as e:
+        print("Requires NumPy or Numeric!")
         raise e
     BYTE = Numeric.UnsignedInt8
     DWORD = Numeric.Int32
@@ -53,8 +56,8 @@ class SubPixelSurface(object):
         s[::-1, ::, :3] = surf_array_rgb
         s[::-1, ::, 3] = surf_array_a
         
-        x_steps = [float(n) / self.x_level for n in xrange(self.x_level)]
-        y_steps = [float(n) / self.y_level for n in xrange(self.y_level)]
+        x_steps = [float(n) / self.x_level for n in range(self.x_level)]
+        y_steps = [float(n) / self.y_level for n in range(self.y_level)]
         
         self.surfaces = []
         for frac_y in y_steps:

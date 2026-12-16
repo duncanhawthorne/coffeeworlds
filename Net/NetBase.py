@@ -1,6 +1,7 @@
+from __future__ import absolute_import
 import socket,select,sys,time
-from Errors import *
-from Communicate import SendData, ReceiveData
+from .Errors import *
+from .Communicate import SendData, ReceiveData
     
 class Server():
     def __init__(self):

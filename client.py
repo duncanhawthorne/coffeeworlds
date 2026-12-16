@@ -1,5 +1,6 @@
-#!/usr/bin/env python
-from __future__ import division #to give true division
+from __future__ import division, absolute_import, print_function
+from six.moves import range
+from six.moves import input
 
 
 """
@@ -8,12 +9,12 @@ A 2D sidescrolling shooter written in pygame
 
 
 
-import os, pygame, math, time, sys, socket,select, thread, colorsys, random
+import os, pygame, math, time, sys, socket,select, six.moves._thread, colorsys, random
 from pygame.locals import *
 sys.path.append(os.path.split(sys.path[0])[0])
 from Net import *
-if not pygame.font: print 'Warning, fonts disabled'
-if not pygame.mixer: print 'Warning, sound disabled'
+if not pygame.font: print('Warning, fonts disabled')
+if not pygame.mixer: print('Warning, sound disabled')
 
 
 
@@ -255,7 +256,7 @@ def get_alphaed( surf, alpha):#thanks claudio canepa
 	try:
 		if front.scale != front.scalelast or 1==1:
 			tmpsurf = pygame.transform.scale(tmpsurf, (int(surf.scale), int(surf.height())))
-		print "sucessful try"
+		print("sucessful try")
 		#if tmpsurf.hopingforacrash == 1:
 		#	None
 	except:
@@ -527,7 +528,7 @@ class A(pygame.sprite.Sprite, Ob):
 		try:
 			self.sound.array = pygame.sndarray.array(self.sound.sound)
 		except:
-			print "please install numeric for your version of python, a version for python 2.5 (windows) can be found on the pygame download page"	
+			print("please install numeric for your version of python, a version for python 2.5 (windows) can be found on the pygame download page")	
 		self.sound.parent = self
 		
 		#self.updated = 0
@@ -1194,7 +1195,7 @@ class Flag(A):
 			try:
 				self.image2.fill((255-self.parent.rcolor, 255-self.parent.gcolor, 255-self.parent.bcolor), None, BLEND_RGB_SUB)
 			except:
-				print "requires pygame 1.8.1"
+				print("requires pygame 1.8.1")
 				sys.exit()#fixme, put this back in
 		
 			self.image.blit(self.image2, (0,0))
@@ -1354,7 +1355,7 @@ class Laser(A):
 					self.tmpangle = 3/2*math.pi - self.parent.gun2.laser0.tmpangle + math.pi/2
 				else:
 					#print (self.parent.gun2.laser0.tmpangle) % (2*math.pi)
-					print "this shoudnt have happened"
+					print("this shoudnt have happened")
 					self.tmpangle = math.pi / 2
 									
 			for i in range(0, int(70*self.parent.scale/32*masterscale * 1.5)):
@@ -2291,7 +2292,7 @@ def setup_pygame():
 	try:
 		smallresolution = (int(pygame.display.Info().current_w*2/3), int(pygame.display.Info().current_h*2/3))
 	except:
-		print "requires pygame 1.8.1"
+		print("requires pygame 1.8.1")
 		sys.exit()
 	resolution = (int(pygame.display.Info().current_w), int(pygame.display.Info().current_h))#current screen resolution
 	try:
@@ -2303,7 +2304,7 @@ def setup_pygame():
 		screen = pygame.display.set_mode(resolution, pygame.FULLSCREEN)##change back to 0,0 fror publishing fixme
 		fullscreen = 1
 	except:
-		print "get a newer version of pygame"
+		print("get a newer version of pygame")
 		screen = pygame.display.set_mode((640, 480))
 		fullscreen = 0
 
@@ -2350,9 +2351,9 @@ if __name__ == "__main__":
 			namelist.append(line)		
 		while cont:
 			if namecount == 0:
-				name = raw_input("What is your screen name?  ")
+				name = input("What is your screen name?  ")
 			else:
-				name = raw_input("Sorry, name already taken. Please enter a new one: ")
+				name = input("Sorry, name already taken. Please enter a new one: ")
 			namecount = 1
 			for char in name:
 				if char != " ":
@@ -2670,7 +2671,7 @@ if __name__ == "__main__":
 
 	whilecount = 0#need this!
 	transferdata() #one head start of data transfer, probably not necessary
-	thread.start_new_thread(masstransfer,())
+	six.moves._thread.start_new_thread(masstransfer,())
 
 
 

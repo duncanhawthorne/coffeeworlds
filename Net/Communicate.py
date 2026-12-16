@@ -1,5 +1,6 @@
-from Errors import *
-try:    import cPickle as pickle
+from __future__ import absolute_import
+from .Errors import *
+try:    import six.moves.cPickle as pickle
 except: import pickle as pickle
 
 class Packet:

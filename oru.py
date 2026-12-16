@@ -1,3 +1,4 @@
+from __future__ import absolute_import
 from pygame.sprite import RenderClear
 from subpixelsurface import *
 
