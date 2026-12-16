@@ -43,8 +43,6 @@ if __name__ == "__main__":
 
     game_state.whilecount = 0
 
-
-
     setup_pygame.setup_pygame()
 
     # botson = raw_input("Bots on (experimental)? (y/N)  ")
@@ -270,7 +268,7 @@ if __name__ == "__main__":
     for heartpiece in game_state.hearts:
         heartpiece.x, heartpiece.y = findempty(game_state.front)
 
-    data.initialandongoingtransfer() # get initial data from server, including other players
+    data.initialandongoingtransfer()  # get initial data from server, including other players
 
     # focused = clone
 
@@ -371,7 +369,7 @@ if __name__ == "__main__":
 
         readinput.readinput(pygame.event.get())
         if game_state.goingdownforquit:
-            while not data.cleanupcomplete:
+            while data.cleanupstillinprogress():
                 pygame.event.pump()
                 time.sleep(0.05)
             pygame.quit()

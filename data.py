@@ -34,6 +34,7 @@ def connect():
         raise
     return client_server_sock_tmp
 
+
 def dealwithdata():
     botcontinue = 0
     game_state.numberofplayers = len(game_state.Chat)
@@ -578,6 +579,11 @@ def initialandongoingtransfer():
     game_state.whilecount = 0  # need this!
     transferdata()  # one head start of data transfer, probably not necessary
     six.moves._thread.start_new_thread(masstransfer, ())  # type: ignore[protected-member]
+
+
+def cleanupstillinprogress():
+    return cleanupcomplete == 0
+
 
 cleanupcomplete = 0
 

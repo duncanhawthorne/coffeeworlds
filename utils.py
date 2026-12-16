@@ -54,7 +54,6 @@ def last(
 # None
 
 
-
 def related(a, b):
     try:
         if a is b or a is b.parent or b is a.parent:
