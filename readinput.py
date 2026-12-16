@@ -82,11 +82,12 @@ def readinput(events):
                 for flag in man.flagbag:
                     # print "flag dropped"
                     man.flagbag.remove(flag)
-                    SendData(
-                        data.client_server_sock,
-                        ["update", "FR", {"name": flag.parent.name}],
-                    )
-                    ReceiveData(data.client_server_sock)
+                    if data.client_server_sock is not None:
+                        SendData(
+                            data.client_server_sock,
+                            ["update", "FR", {"name": flag.parent.name}],
+                        )
+                        ReceiveData(data.client_server_sock)
                 gotlife.play(0)
                 man.x = man.init.x
                 man.y = man.init.y

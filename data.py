@@ -541,6 +541,9 @@ def setname():
 
 
 def initialandongoingtransfer():
+    if client_server_sock is None:
+        return
+
     for player in game_state.home:
         # join the server
         SendData(
@@ -566,12 +569,21 @@ def initialandongoingtransfer():
     transferdata()  # one head start of data transfer, probably not necessary
     six.moves._thread.start_new_thread(masstransfer, ())  # type: ignore[protected-member]
 
-client_server_sock = connect()
+try:
+    client_server_sock = connect()
+except OSError:
+    client_server_sock = None
+
 game_state.Chat = []
 
-
-SendData(
-    client_server_sock, ["update", "nomessage"]
-)  # empty unused message just to connect
-game_state.Chat = ReceiveData(client_server_sock)  # get data from server
-name = setname()
+if client_server_sock is None:
+    name = "offline-" + "".join(
+        random.choice("abcdefghijklmnopqrstuvwxyz0123456789") for _ in range(12)
+    )
+else:
+    print("server.py not running")
+    SendData(
+        client_server_sock, ["update", "nomessage"]
+    )  # empty unused message just to connect
+    game_state.Chat = ReceiveData(client_server_sock)  # get data from server
+    name = setname()
