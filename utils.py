@@ -355,3 +355,35 @@ def isblack(x, y):
                 except:
                     return False
     return False  # if youve got through it all without a return
+
+
+def destroy(x, y, self):
+	for item in game_state.grounds:
+		if not item in game_state.opponents and not item is game_state.man and not item in game_state.bots:
+			(imagex,imagey)=(int((item.origwidth/item.width())*(x - realpos2(item.rect.left, "x"))), int((item.origheight/item.height())*(y - realpos2(item.rect.top, "y"))))
+
+
+			#valuesdone = []#this method you stop hashing lines#make it global if you want it to be perfect, but it is slow
+			for i in range(int(imagex -7*self.parent.scale/30), int(imagex +7*self.parent.scale/30)):
+				for j in range(int(imagey -7*self.parent.scale/30), int(imagey +7*self.parent.scale/30)):
+					try:
+						if distance2(imagex, imagey, i, j) <= 7*self.parent.scale/30:
+							if item.array[i][j] != 16777215:
+								item.array[i][j] = 16777215
+								for k in range(int(-(item.front.width()/item.origwidth)/2), int((item.front.width()/item.origwidth)/2)):
+									for l in range(int(-(item.front.height()/item.origheight/2)), int(item.front.height()/item.origheight/2)):
+										for imageq in [item.front.image1, item.front.image3]:
+											if imageq == item.front.image3 and not blurring:#image3 being the blur layer
+												None#little hacky to speed up when not blurring
+											else:
+												imageq.lock()
+												try:
+													y = i*item.front.width()/item.origwidth + k
+													z = j*item.front.height()/item.origheight+ l
+													r,g,b,a = imageq.get_at((int(y) ,int(z)))
+													imageq.set_at((int(y) ,int(z)), (r/1.5,g/1.5,b/1.5))#make darker is
+												except:
+													None
+												imageq.unlock()
+					except:
+						None

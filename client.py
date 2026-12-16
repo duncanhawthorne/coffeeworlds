@@ -209,7 +209,7 @@ class Bot(Man):
 				self.touching = 0
 		
 		if self.touching == 0 or self.targetfound == 0:
-			if whilecount >=10:#littel start up hack
+			if game_state.whilecount >=10:#littel start up hack
 				if self.flag.x != self.init.x or self.flag.y != self.init.y:#go and rescue your flag, higher priority (ie later) than capturing enemy's flag
 				#should be your flag but rather the network image of your flag?	
 					if self.flag.flagtaken == 1:
@@ -316,7 +316,7 @@ class Bot(Man):
 		self.b.yf += 22*game_state.man.scale/100*game_state.masterscale
 
 		if self.target in game_state.players:
-			if whilecount // 10 - whilecount / 10 == 0:#not such rapid firing
+			if game_state.whilecount // 10 - game_state.whilecount / 10 == 0:#not such rapid firing
 				if self.b.hashit == 1:#make sure in sync
 						self.b.explodecount = 0
 						self.b.explosive = 0
@@ -657,7 +657,7 @@ class Flame(A):
 			#saber.stop()
 
 		if (self.weregoing == 1 or (self.weregoing == 0 and self.framecount < self.maxframe)) and self.pressingbutton1 == 1:
-			if whilecount % 5 == 0:
+			if game_state.whilecount % 5 == 0:
 				saber.play(distance(game_state.focused, self))
 		
 			tmpangle = math.pi + self.parent.gun3.angle#findangle(man.x, man.y, *realpos(mpx, mpy))#*to turn into tuple
@@ -812,7 +812,7 @@ def readinput(events):
 				man.hook.pressingbutton3 = 0
 				man.jumpcount = 0
 			
-				if blurring:
+				if game_state.blurring:
 					global blur
 					blur = 1
 			if event.key == K_w:
@@ -1024,41 +1024,6 @@ game_state.listofdeaths = []
 
 	
 	
-def destroy(x, y, self):
-	for item in game_state.grounds:
-		if not item in game_state.opponents and not item is game_state.man and not item in game_state.bots:
-			(imagex,imagey)=(int((item.origwidth/item.width())*(x - realpos2(item.rect.left, "x"))), int((item.origheight/item.height())*(y - realpos2(item.rect.top, "y"))))
-			
-				
-			#valuesdone = []#this method you stop hashing lines#make it global if you want it to be perfect, but it is slow
-			for i in range(int(imagex -7*self.parent.scale/30), int(imagex +7*self.parent.scale/30)):
-				for j in range(int(imagey -7*self.parent.scale/30), int(imagey +7*self.parent.scale/30)):
-					try:
-						if distance2(imagex, imagey, i, j) <= 7*self.parent.scale/30:
-							if item.array[i][j] != 16777215:
-								item.array[i][j] = 16777215
-								for k in range(int(-(item.front.width()/item.origwidth)/2), int((item.front.width()/item.origwidth)/2)):
-									for l in range(int(-(item.front.height()/item.origheight/2)), int(item.front.height()/item.origheight/2)):
-										for imageq in [item.front.image1, item.front.image3]:
-											if imageq == item.front.image3 and not blurring:#image3 being the blur layer
-												None#little hacky to speed up when not blurring
-											else:
-												imageq.lock()
-												try:
-													y = i*item.front.width()/item.origwidth + k
-													z = j*item.front.height()/item.origheight+ l
-													r,g,b,a = imageq.get_at((int(y) ,int(z)))
-													imageq.set_at((int(y) ,int(z)), (r/1.5,g/1.5,b/1.5))#make darker is
-												except:
-													None
-												imageq.unlock()
-					except:
-						None
-					
-
-game_state.destroy = destroy
-
-
 numberofplayers = 1
 scoreaverage = 0
 scores = [0]
@@ -1067,7 +1032,7 @@ def dealwithdata():
 	global blur
 	botcontinue = 0
 	
-	global scoreaverage; global numberofplayers; global scores; global whilecount
+	global scoreaverage; global numberofplayers; global scores
 	numberofplayers = len(Chat)
 	
 	
@@ -1106,7 +1071,7 @@ def dealwithdata():
 						item.scalel = 0 #little hack to make colors update
 						injure.play(0)
 						
-						if blurring:
+						if game_state.blurring:
 							if item is game_state.man:
 								#front.blur = 1
 								blur = 1
@@ -1196,7 +1161,7 @@ def dealwithdata():
 				opponent.scale=Chat[c]["scale"]
 				try:
 					if opponent.scale != opponent.lastscale:
-						if whilecount % 2 == 0:# and 1 == 2:
+						if game_state.whilecount % 2 == 0:# and 1 == 2:
 								opponent.sound.stop()#probably should have the sound belonging to the opponent
 								for i in range(len(opponent.sound.array)):
 									#print i
@@ -1469,13 +1434,13 @@ def masstransfer():
 def setup_pygame():
 	game = "bob"
 	None
-	global whilecount, smallresolution, resolution, screen, fullscreen, clock
+	global smallresolution, resolution, screen, fullscreen, clock
 	
 	os.environ["SDL_VIDEO_CENTERED"] = "1" #hacky
 	pygame.mixer.pre_init(44100,-16,2, 1024)
 	random.seed()
 	pygame.init()
-	whilecount = 0
+	game_state.whilecount = 0
 	try:
 		display = pygame.display.Info()
 		resolution = (int(display.current_w), int(display.current_h))
@@ -1513,7 +1478,7 @@ if __name__ == "__main__":
 	client_server_sock = connect()
 	Chat = []
 
-	whilecount = 0
+	game_state.whilecount = 0
 
 
 
@@ -1582,8 +1547,7 @@ if __name__ == "__main__":
 	fire = Sound("fire.wav")
 	hookhit = Sound("hookhit.wav")
 	hookfire = Sound("hookfire.wav")
-	hitwall = Sound("hitwall.wav")
-	game_state.hitwall = hitwall
+	game_state.hitwall = Sound("hitwall.wav")
 	gotlife = Sound("gotlife.wav")
 	injure = Sound("injure.wav")
 	changegun = Sound("changegun.wav")
@@ -1599,7 +1563,7 @@ if __name__ == "__main__":
 	#x=0
 	#y=0
 
-	blurring = True
+	game_state.blurring = True
 	blur = 0
 	#if blurring:
 	#	blur = 1
@@ -1846,7 +1810,7 @@ if __name__ == "__main__":
 
 
 
-	whilecount = 0#need this!
+	game_state.whilecount = 0#need this!
 	transferdata() #one head start of data transfer, probably not necessary
 	six.moves._thread.start_new_thread(masstransfer,())
 
@@ -1859,7 +1823,7 @@ if __name__ == "__main__":
 
 	lag = 0
 	gameclock = pygame.time.Clock()
-	whilecount = 0
+	game_state.whilecount = 0
 	while 1:
 	
 	
@@ -1869,8 +1833,7 @@ if __name__ == "__main__":
 		#print pygame.display.Info().current_w
 		#print pygame.display.Info().current_h
 		#area = screen.get_rect()
-		whilecount +=1
-		game_state.whilecount = whilecount
+		game_state.whilecount += 1
 		#masterscale controls the map zooming in and out.#turned off when commented out, ie leave the masterscale at 1, revert to specific case
 		#masterscale = 6/(man.scale/30 + 5)#this gives a combination of map changing size and player changing size
 		#masterscale = 1/(man.scale/30)#this makes the man always stay the same size, and jsut hte map scales
@@ -1884,7 +1847,7 @@ if __name__ == "__main__":
 	
 
 		try:
-			if whilecount % 2  == 0:# and 1 == 2:
+			if game_state.whilecount % 2  == 0:# and 1 == 2:
 				if game_state.man.modifiedscale == 1:
 					game_state.man.sound.stop()
 					for i in range(len(game_state.man.sound.array)):
@@ -1969,16 +1932,16 @@ if __name__ == "__main__":
 			#print lag
 	
 		#lag += (time.time() - lasttime)*60###############################################
-		#if whilecount % 20 == 0:
+		#if game_state.whilecount % 20 == 0:
 		#	print lag /20
 		#	lag = 0	
 	
 	
 		if blur == 1:
 			blur = 2
-			blurcount = whilecount
+			blurcount = game_state.whilecount
 		if blur == 2:
-			if whilecount - blurcount > 150:
+			if game_state.whilecount - blurcount > 150:
 				blur = 0	
 	
 		if needsmask == 1:	

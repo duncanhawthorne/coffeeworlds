@@ -1,7 +1,10 @@
+from __future__ import division
+
 mpx, mpy = 0, 0
 masterscale = 1
 whilecount = 0
 clones = []
+blurring = False
 
 hitter = None
 isblackobject = None
@@ -18,3 +21,5 @@ bots = []
 opponents = []
 players = []
 listofdeaths = []
+
+
