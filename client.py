@@ -20,6 +20,7 @@ from man import Man
 from ground import Ground
 from other_player import Otherplayer
 from cross import Cross
+from bot import Bot
 
 
 """

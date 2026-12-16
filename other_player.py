@@ -14,6 +14,7 @@ import game_state
 from ob import Ob
 from sound import Sound
 from a import A
+from man import Man
 
 
 class Otherplayer(Man):
