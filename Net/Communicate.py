@@ -11,33 +11,41 @@ def SendData(sock,data):
     #pickle data
     try:
         data = pickle.dumps(Packet(data))
-        data = str(len(data))+"||"+data
+        data = str(len(data)).encode("ascii")+b"||"+data
     except:
         sock.close()
         raise PickleError("The data could not be pickled.")
     #send data
     try:
-        sock.send(data)
+        sock.sendall(data)
     except:
         sock.close()
         raise SocketError("Connection is broken; data could not be sent!")
 def ReceiveData(sock):
-    #receive data
+    # Read the delimiter separately so fragmented headers and payloads are handled.
     try:
-        x = sock.recv(1024)
+        header = b""
+        while not header.endswith(b"||"):
+            chunk = sock.recv(1)
+            if not chunk:
+                raise EOFError
+            header += chunk
+        size = int(header[:-2])
+        if size < 0:
+            raise ValueError
+
+        chunks = []
+        remaining = size
+        while remaining:
+            chunk = sock.recv(min(1024, remaining))
+            if not chunk:
+                raise EOFError
+            chunks.append(chunk)
+            remaining -= len(chunk)
+        buf = b"".join(chunks)
     except:
         sock.close()
         raise SocketError("Connection is broken; data could not be received!")
-    n = x.split("||")[0]
-    rest = x[len(n)+2::]
-    size = int(n)
-    buf = rest
-    while len(buf) < size:
-        try:
-            buf += sock.recv(1024)
-        except:
-            sock.close()
-            raise SocketError("Connection is broken; data could not be received!")
     #unpickle data
     try:
         data = pickle.loads(buf).data
