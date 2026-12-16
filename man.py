@@ -147,9 +147,9 @@ class Man(A):
 
     def updatecolor(self):
         try:  # otherwise it is a race condition between the two threads
-            self.colortmpcalc = self.position / numberofplayers * 0.8 + 0.2  ##scale 0.2 to 1
+            self.colortmpcalc = self.position / game_state.numberofplayers * 0.8 + 0.2  ##scale 0.2 to 1
         except:
-            if self in clone:
+            if self in game_state.clones:
                 self.colortmpcalc = 0  # black
             else:
                 self.colortmpcalc = 1  # ie full color

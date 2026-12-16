@@ -19,11 +19,11 @@ class Ground(A):
     def update(self):
         # blurring stuff
         if self is game_state.front:  # more general needed for more fronts#general fixme on thihs point#ie if self in fronts
-            if blur == 2:
-                if needsmask == 0:
+            if game_state.blur == 2:
+                if game_state.needsmask == 0:
                     self.image = self.image3
-            if blur == 0:
-                if needsmask == 0:
+            if game_state.blur == 0:
+                if game_state.needsmask == 0:
                     self.image = self.image1
 
         self.scale *= game_state.masterscale
