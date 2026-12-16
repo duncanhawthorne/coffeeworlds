@@ -30,7 +30,6 @@ class Bot(Man):
 
         if self.touching == 0:  # youve only got there once youve left a wall
             if self.targetfound == 1:
-                None
                 if distance(self, self.target) <= 30:
                     self.targetfound = 0
 
@@ -125,7 +124,6 @@ class Bot(Man):
 
         if self.touching == 1:
             bob = 0
-            None
             if distance2(self.x, self.y, self.c, self.d) < distance2(
                 self.best.x, self.best.y, self.c, self.d
             ):

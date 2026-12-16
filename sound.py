@@ -27,14 +27,12 @@ class Sound:
         self.onlast = 0
 
     def play(self, dist=0):
-        None
         # self.sound.set_volume(math.exp(-dist/400))
         # self.channel = self.sound.play() #by doing it through channel, should hopefully mean same sound from different players at different volumes
         self.sound.set_volume(math.exp(-dist / 400))
         self.sound.play()  # comment this line out to turn off sounds
 
     def stop(self):
-        None
         self.sound.stop()
 
     def update(self):

@@ -478,7 +478,7 @@ def destroy(x, y, self):
                                                 imageq == item.front.image3
                                                 and not blurring
                                             ):  # image3 being the blur layer
-                                                None  # little hacky to speed up when not blurring
+                                                pass  # little hacky to speed up when not blurring
                                             else:
                                                 imageq.lock()
                                                 try:
@@ -502,7 +502,7 @@ def destroy(x, y, self):
                                                         (r / 1.5, g / 1.5, b / 1.5),
                                                     )  # make darker is
                                                 except:
-                                                    None
+                                                    pass
                                                 imageq.unlock()
                     except:
-                        None
+                        pass

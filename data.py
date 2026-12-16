@@ -55,7 +55,6 @@ def dealwithdata():
                                 flagowner = 1
                                 item.flag.flagtaken = 1
                     if flagowner == 0:
-                        None
                         item.flag.holder = 0
                         item.flag.x = game_state.Chat[c]["flag"]["current"][0]
                         item.flag.y = game_state.Chat[c]["flag"]["current"][1]
@@ -190,7 +189,7 @@ def dealwithdata():
                             opponent.sound.setArray()
                             opponent.sound.play(distance(opponent, game_state.man))
                 except:
-                    None
+                    pass
                 opponent.lastscale = opponent.scale
 
                 opponent.xv = game_state.Chat[c]["velocity"]["man"][0]
@@ -223,7 +222,6 @@ def dealwithdata():
                     game_state.Chat[c]["velocity"]["bullet"][0] == 0
                     and game_state.Chat[c]["velocity"]["bullet"][1] == 0
                 ):  # it must be back
-                    None
                     opponent.b.hashit = 1  # should cause a place reset
 
                 opponent.gun.angle = game_state.Chat[c]["angle"]

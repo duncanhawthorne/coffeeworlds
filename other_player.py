@@ -43,7 +43,7 @@ class Otherplayer(Man):
                     0,
                 )
             except:
-                None
+                pass
             # dont understnad why this is needed
             self.image = pygame.transform.scale(
                 self.image, (int(self.scale), int(self.height()))

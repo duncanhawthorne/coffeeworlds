@@ -486,7 +486,7 @@ class A(pygame.sprite.Sprite, Ob):
                     self.scale = self.lastscale
                     self.scaledifference = 0
             else:
-                None
+                pass
 
         if self.scaledifference > 0:  # so when you shrink, just shrinks to the center
             if self.hashitb == 1:
@@ -500,7 +500,7 @@ class A(pygame.sprite.Sprite, Ob):
                         / 2,
                     )
                 ):  # odd code#shouldnt this just have self.scale, as difference is already added
-                    None
+                    pass
                 else:
                     self.y -= self.scaledifference * self.height() / (self.width() * 2)
             if self.hashitt == 1:
@@ -514,21 +514,21 @@ class A(pygame.sprite.Sprite, Ob):
                         / 2,
                     )
                 ):
-                    None
+                    pass
                 else:
                     self.y += self.scaledifference * self.height() / (self.width() * 2)
             if self.hashitl == 1:
                 if isblack(
                     *scrpos(self.x + (self.scale + self.scaledifference), self.y)
                 ):
-                    None
+                    pass
                 else:
                     self.x += self.scaledifference / 2
             if self.hashitr == 1:
                 if isblack(
                     *scrpos(self.x - (self.scale + self.scaledifference), self.y)
                 ):
-                    None
+                    pass
                 else:
                     self.x -= self.scaledifference / 2
 
@@ -548,7 +548,7 @@ class A(pygame.sprite.Sprite, Ob):
         try:
             self.updatecolor()
         except:
-            None
+            pass
 
         if self.redraw() or game_state.whilecount <= 10:
             self.image = self.original

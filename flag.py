@@ -34,7 +34,6 @@ class Flag(A):
             )  # should be different to line above
             self.scale = self.holder.scale
         else:
-            None
             self.scale = 30
 
         if True:  # self.redraw():	#redraw was buggy, probably a parent issue. fixme
@@ -79,7 +78,7 @@ class Flag(A):
                 try:
                     self.x -= self.holder.scale / 2
                 except:  # must be held by no one
-                    None
+                    pass
             else:
                 if self.flipstate == 0:
                     self.image = pygame.transform.flip(

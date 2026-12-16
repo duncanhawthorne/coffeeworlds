@@ -271,7 +271,6 @@ def readinput(events):
             elif event.key == K_a:
                 game_state.pressinga = 0
             elif event.key == K_d:
-                None
                 game_state.pressingd = 0
         elif event.type == MOUSEBUTTONUP:
             if event.button == 3:
@@ -379,7 +378,6 @@ game_state.listofdeaths = []
 
 def setup_pygame():
     gametmp = "bob"
-    None
 
     os.environ["SDL_VIDEO_CENTERED"] = "1"  # hacky
 
@@ -751,7 +749,7 @@ if __name__ == "__main__":
 
                     # print array
         except:
-            None  # if you dont have numeric
+            pass  # if you dont have numeric
 
         # time.sleep(0.016)
 

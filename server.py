@@ -56,7 +56,7 @@ class ServerHandler(Server):
                 if data[2]["name"] in self.potentialcrashers:
                     self.potentialcrashers.remove(data[2]["name"])
             except Exception:
-                None
+                pass
 
         if self.warninglightscount > 30:
             for crasher in self.potentialcrashers:
