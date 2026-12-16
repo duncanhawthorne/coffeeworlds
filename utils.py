@@ -1,0 +1,303 @@
+from __future__ import division, absolute_import, print_function
+from six.moves import range
+from six.moves import input
+
+import os, pygame, math, time, sys, socket,select, six.moves._thread, colorsys, random
+from pygame.locals import *
+sys.path.append(os.path.split(sys.path[0])[0])
+from Net import *
+if not pygame.font: print('Warning, fonts disabled')
+if not pygame.mixer: print('Warning, sound disabled')
+from utils import *
+
+
+
+memory = {}
+
+
+def last(
+        arg):  # not used currently#my idea to replace test comparing current value of a variable to its value the last time it was checked
+    # result = []
+    found = 0
+    for item in globals():
+        if globals()[item] is arg:  # thank you python, for being awesome. now vaiables know their own names
+            # print item
+            if item in memory:
+                bob = memory[item]
+                memory[item] = globals()[item]
+                found = 1
+                return bob  # ie return old value
+            else:
+                memory[item] = globals()[item]
+    if found == 0:
+        return "wasnt in list"
+
+    # if globals()[item] == memory[item]
+    #	return True
+    # else:
+    #	return False
+    # result.append(item)
+
+
+# None
+
+
+def connect():
+    client_server_sock = socket.socket()
+    client_server_sock.connect(("localhost", 6317))
+    return client_server_sock
+
+
+def distance(p1, p2):
+    total = 0
+    for i in range(len(p1)):
+        total += (p1[i] - p2[i]) ** 2
+    return total ** (1 / 2)
+
+
+# distance2(p1[0], p1[1], p2[0], p2[1])
+
+def distance2(a, b, c, d):
+    return math.sqrt((a - c) * (a - c) + (b - d) * (b - d))
+
+
+def findangle(q, w, e, r):  # angle a to b
+    return math.pi + math.atan2((q - e), (w - r))
+
+
+def order(a, list):  #
+    score = -1  # as it is going to match itself
+    for i in range(len(list)):
+        if a <= list[i]:  # note < on its own gives tradition positions
+            score += 1
+    return score
+
+
+def load_image(name, colorkey=None):
+    fullname = os.path.join('data', name)
+    image = pygame.image.load(fullname)
+    image = image.convert_alpha()
+    return image, image.get_rect()
+
+
+def load_sound(name):
+    fullname = os.path.join('data', name)
+    sound = pygame.mixer.Sound(fullname)
+    return sound
+
+
+def scrpos2(value, coord):
+    area = pygame.display.get_surface().get_rect()
+    if coord == "x":
+        # this causes a problem i havent been able to work through due to circularity of ideas. means you can move the mouse and move the guy#done
+        tmpdist = (mpx - gunformotiontracking.xrectfixed) / 4  # so it moves with the mouse
+        # tmpdist = (mpx - man.x)/4
+        newpos = focused.fixed.x + tmpdist
+        if -(newpos - back.rect.width / 2) <= area.width / 2:  # so it is block from going off the map
+            centerx = back.rect.width / 2 - area.width / 2
+        elif newpos - (-back.rect.width / 2) <= area.width / 2:
+            centerx = (-back.rect.width / 2) + area.width / 2
+        else:
+            centerx = newpos
+        returnvalue = (((value - centerx) * masterscale + centerx) - (centerx)) + area.width / 2
+        return returnvalue
+    else:
+        tmpdist = (mpy - gunformotiontracking.yrectfixed) / 4
+        # tmpdist = (mpy - man.y)/4
+        newpos = focused.fixed.y + tmpdist
+        if -(newpos - back.rect.height / 2) <= area.height / 2:
+            centery = back.rect.height / 2 - area.height / 2
+        elif newpos - (-back.rect.height / 2) <= area.height / 2:
+            centery = (-back.rect.height / 2) + area.height / 2
+        else:
+            centery = newpos
+        return (((value - centery) * masterscale + centery) - centery) + area.height / 2
+
+
+def realpos2(value, coord):
+    area = pygame.display.get_surface().get_rect()
+    if coord == "x":
+        # tmpdist = 0
+        tmpdist = (mpx - gunformotiontracking.xrectfixed) / 4
+        # tmpdist = (mpx - man.x)/4
+        newpos = focused.fixed.x + tmpdist
+        if -(newpos - back.rect.width / 2) <= area.width / 2:
+            centerx = back.rect.width / 2 - area.width / 2
+        elif newpos - (-back.rect.width / 2) <= area.width / 2:
+            centerx = (-back.rect.width / 2) + area.width / 2
+        else:
+            centerx = newpos
+        return (((value - scrpos2(centerx, "x")) / masterscale + scrpos2(centerx, "x")) + centerx) - area.width / 2
+    else:
+        # tmpdist = 0
+        tmpdist = (mpy - gunformotiontracking.yrectfixed) / 4
+        # tmpdist = (mpy - man.y)/4
+        newpos = focused.fixed.y + tmpdist
+        if -(newpos - back.rect.height / 2) <= area.height / 2:
+            centery = back.rect.height / 2 - area.height / 2
+        elif newpos - (-back.rect.height / 2) <= area.height / 2:
+            centery = (-back.rect.height / 2) + area.height / 2
+        else:
+            centery = newpos
+        return (((value - scrpos2(centery, "y")) / masterscale + scrpos2(centery, "y")) + centery) - area.height / 2
+
+
+def scrpos(value0, value1):
+    return (scrpos2(value0, "x"), scrpos2(value1, "y"))
+
+
+def realpos(value0, value1):
+    return (realpos2(value0, "x"), realpos2(value1, "y"))
+
+
+def findempty():
+    global hitter
+    random.seed()
+    count = 0
+    foundstart = False
+    hitter = 0  # possible thread issue fixme, as both use global hitter variable
+    while foundstart == False:
+        count += 1
+        x = random.randint(int(-front.scale / 2), int(front.scale / 2))
+        y = random.randint(int(-front.height() / 2), int(front.scale / front.height() / 2))
+        foundstart = True
+        for i in range(-18, 18):
+            for j in range(-18, 18):
+                if isblack(*scrpos(x + i, y + j)):
+                    foundstart = False
+                    break
+    return (x, y)
+
+
+masterscale = 1
+
+
+def debugdraw(a, b):
+    global whilecount
+    pygame.draw.circle(front.image, (0, 0, 0), (int(a + front.scale / 2), int(b + front.height())), 2, 0)
+
+
+def get_alphaed(surf, alpha):  # thanks claudio canepa
+    global tmpsurf
+    try:
+        if front.scale != front.scalelast or 1 == 1:
+            tmpsurf = pygame.transform.scale(tmpsurf, (int(surf.scale), int(surf.height())))
+        print("sucessful try")
+    # if tmpsurf.hopingforacrash == 1:
+    #	None
+    except:
+        tmpsurf = pygame.Surface(surf.get_size(), SRCALPHA, 32)
+    tmpsurf.fill((255, 255, 255, alpha))
+    # tmpsurf.blit( surf, (0,0), None, BLEND_RGB_SUB)
+    # BLEND_RGB_SUB
+    tmpsurf.blit(surf, (0, 0), None, BLEND_RGBA_MULT)
+    return tmpsurf, tmpsurf.get_rect()
+
+
+def collidepoint(self):
+    if self.hashitlastt == 1:
+        self.lasttest = "t"
+        return self.x, self.y - self.scale / 2
+    if self.hashitlastb == 1:
+        self.lasttest = "b"
+        return self.x, self.y + self.scale / 2
+    if self.hashitlastl == 1:
+        self.lasttest = "l"
+        return self.x - self.height() / 2, self.y
+    if self.hashitlastr == 1:
+        self.lasttest = "r"
+        return self.x + self.height() / 2, self.y
+
+    if self.lasttest == "t":
+        return self.x, self.y - self.scale / 2
+    if self.lasttest == "b":
+        return self.x, self.y + self.scale / 2
+    if self.lasttest == "l":
+        return self.x - self.height() / 2, self.y
+    if self.lasttest == "r":
+        return self.x + self.height() / 2, self.y
+
+
+# anticlockwise = 1
+def findnext(self):
+    global hitter
+    found = False
+    tmpangle = math.pi + findangle(self.x, self.y, *collidepoint(self))
+    count = 1
+    circlefrac = 1 / 32
+    while found == False:
+        if self.anticlockwise == 1:
+            tmpangle += 2 * math.pi * circlefrac
+        else:
+            tmpangle -= 2 * math.pi * circlefrac
+        a, b = collidepoint(self)[0] + count * self.scale * math.sin(tmpangle), collidepoint(self)[
+            1] + count * self.scale * math.cos(tmpangle)  # fixme, needs origwidth trciks
+        hitter = self
+        if isblack(*scrpos(a, b)):
+            found = True
+        count += circlefrac / 8
+
+    if self.anticlockwise == 1:
+        if self.lasttest == "t" and self.hashitlastr == 0:
+            return a + 1 * self.scale, b
+        if self.lasttest == "b" and self.hashitlastl == 0:
+            return a - 1 * self.scale, b
+        if self.lasttest == "l" and self.hashitlastt == 0:
+            return a, b - 1 * self.scale
+        if self.lasttest == "r" and self.hashitlastb == 0:
+            return a, b + 1 * self.scale  # fixme origwidth
+    else:
+        if self.lasttest == "t" and self.hashitlastl == 0:
+            return a - 1 * self.scale, b
+        if self.lasttest == "b" and self.hashitlastr == 0:
+            return a + 1 * self.scale, b
+        if self.lasttest == "l" and self.hashitlastb == 0:
+            return a, b + 1 * self.scale
+        if self.lasttest == "r" and self.hashitlastt == 0:
+            return a, b - 1 * self.scale  # fixme origwidth
+
+    if self.anticlockwise == 1:
+        if self.lasttest == "t" and self.hashitlastr == 1:
+            return a, b + 1 * self.scale
+        if self.lasttest == "b" and self.hashitlastl == 1:
+            return a, b - 1 * self.scale
+        if self.lasttest == "l" and self.hashitlastt == 1:
+            return a + 1 * self.scale, b
+        if self.lasttest == "r" and self.hashitlastb == 1:
+            return a - 1 * self.scale,
+    else:
+        if self.lasttest == "t" and self.hashitlastl == 1:
+            return a, b + 1 * self.scale
+        if self.lasttest == "b" and self.hashitlastr == 1:
+            return a, b - 1 * self.scale
+        if self.lasttest == "l" and self.hashitlastb == 1:
+            return a + 1 * self.scale, b
+        if self.lasttest == "r" and self.hashitlastt == 1:
+            return a - 1 * self.scale, b
+
+    return a, b
+    None
+
+
+def chooseclock(self):
+    if self.hashitlastt == 1:
+        if self.xv >= 0:
+            plus = 1
+        else:
+            plus = 0
+    if self.hashitlastb == 1:
+        if self.xv >= 0:
+            plus = 0
+        else:
+            plus = 1
+    if self.hashitlastl == 1:
+        if self.yv >= 0:
+            plus = 0
+        else:
+            plus = 1
+    if self.hashitlastr == 1:
+        if self.yv >= 0:
+            plus = 1
+        else:
+            plus = 0
+    self.anticlockwise = plus
