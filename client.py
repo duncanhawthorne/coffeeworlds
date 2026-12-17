@@ -56,7 +56,7 @@ def setup_background():
     # 	game_state.blur = 0
 
 
-def set_map():
+def setup_map():
     # set the map here
     game_state.scene = "3"
     if game_state.scene == "2":  # hack for ease
@@ -275,7 +275,7 @@ def spawn_entities():
         heartpiece.x, heartpiece.y = findempty(game_state.front)
 
 
-def player_size_change_sound():
+def play_size_change_sound():
     try:
         if game_state.whilecount % 2 == 0:  # and 1 == 2:
             if game_state.man.modifiedscale == 1:
@@ -298,7 +298,7 @@ def player_size_change_sound():
         pass  # if you dont have numeric
 
 
-def handlegravityandhookinputforces():
+def apply_gravity_and_hook_forces():
     # this should probably be moved inside update
     for player in game_state.opponents:
         player.b.yf += 22 * player.scale / 100 * game_state.masterscale
@@ -345,7 +345,7 @@ def handlegravityandhookinputforces():
                                 )
 
 
-def detectandexecutequiting():
+def check_and_execute_quit():
     if game_state.goingdownforquit:
         while data.cleanupstillinprogress():
             pygame.event.pump()
@@ -354,7 +354,7 @@ def detectandexecutequiting():
         sys.exit()
 
 
-def globalsavelocations():
+def save_entity_positions():
     game_state.man.fixed.x = game_state.man.x
     game_state.man.fixed.y = game_state.man.y
     game_state.man.clone.fixed.x = game_state.man.clone.x
@@ -367,16 +367,16 @@ def globalsavelocations():
 
 
 def update_game():
-    player_size_change_sound()
+    play_size_change_sound()
 
     # time.sleep(0.016)
 
-    handlegravityandhookinputforces()
+    apply_gravity_and_hook_forces()
 
     readinput.readinput(pygame.event.get())
-    detectandexecutequiting()
+    check_and_execute_quit()
 
-    globalsavelocations()
+    save_entity_positions()
 
     # lasttime = time.time()##########################################################
 
@@ -456,8 +456,6 @@ def run_game():
         draw_frame()
 
 
-
-
 if __name__ == "__main__":
     game = "coffeeworlds"
 
@@ -465,11 +463,9 @@ if __name__ == "__main__":
 
     setup_pygame.setup_pygame()
 
-
-
     setup_background()
 
-    set_map()
+    setup_map()
 
     setup_players()
 
