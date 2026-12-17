@@ -1,43 +1,83 @@
-To Run:
-Run python server.py
-Run python client.py
-The server can be run on a remote machine specified in the "connect" function in client.py
+# Coffeeworlds
 
-Requires pygame 1.8.1
+Coffeeworlds is a 2D sidescrolling shooter built with Pygame. It supports
+networked multiplayer, several weapons, capture-the-flag gameplay, and
+freehand-drawn maps whose pixel colours provide collision detection.
 
-Features:
-Walking, jumping, hooking, shooting.
-Pistol, Cannon, Laser, Saber, Suicide Clone
-Scalable players and gameplay to fit the scale.
-Collision detection based on pixel colours to allow freehand drawn maps.
-Physics based on forces and absolute velocities.
-Hearts to gain more health
-Network connectivity using Mastermind allowing as many players as required.
-Capture the flag
-Destroyable environment
-Colorscheme to represent health and points
-Sound effects
+<p align="center">
+  <img src="screenshot.png" alt="Coffeeworlds gameplay screenshot" width="720">
+</p>
 
-Things to play with:
-Blurring
-Artificial intelligence bots (experimental)
-Multiple Maps
-Sounds
-Colorscheme
+## Features
 
-Credits
-Teeworlds http://www.teeworlds.com/ 	My original inspiration
-Mastermind http://www.pygame.org/project/859/?release_id=1507	Networking
+- Walking, jumping, grappling, and shooting
+- Pistol, cannon, laser, saber, and suicide clone weapons
+- Scalable players and gameplay
+- Pixel-colour collision detection for freehand-drawn maps
+- Physics based on forces and absolute velocities
+- Hearts for gaining additional health
+- Mastermind networking for multiple players
+- Capture-the-flag mode
+- Destroyable environments
+- Health and points represented by a colour scheme
+- Sound effects
 
-Controls:
-a,d 		move
-w,s 		scale
-space 		jump
-mouse		point gun
-left click	fire
-right click	hook
-middle scroll 	change gun
+## Requirements
 
-r		reset position
-q 		quit
-f		fullscreen
+- Python
+- Pygame CE
+- Six
+
+Install the dependencies with pip:
+
+```bash
+python -m pip install pygame-ce six
+```
+
+## Running the Game
+
+Start the server:
+
+```bash
+python server.py
+```
+
+Then start a client:
+
+```bash
+python client.py
+```
+
+The server listens on `localhost:6317` by default. To play over a network,
+update the connection address in `connection_client_server.py` to point to
+the server host.
+
+## Controls
+
+| Key or input | Action |
+| --- | --- |
+| `A`, `D` | Move left and right |
+| `W`, `S` | Scale |
+| `Space` | Jump |
+| Mouse | Aim the gun |
+| Left click | Fire |
+| Right click | Fire the grappling hook |
+| Middle scroll | Change weapon |
+| `R` | Reset position |
+| `Q` | Quit |
+| `F` | Toggle fullscreen |
+
+## Things to Try
+
+- Blurring
+- Experimental AI bots
+- Multiple maps
+- Different sounds
+- Alternative colour schemes
+
+## Credits
+
+- [Teeworlds](http://www.teeworlds.com/)
+- [Mastermind](http://www.pygame.org/project/859/?release_id=1507) - Networking
+
+Map credits are available in [`data/CREDITS`](data/CREDITS).
