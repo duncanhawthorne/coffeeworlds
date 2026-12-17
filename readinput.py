@@ -4,7 +4,22 @@ import os
 import sys
 
 import pygame
-from pygame.locals import *
+from pygame.locals import (
+    KEYDOWN,
+    KEYUP,
+    K_a,
+    K_d,
+    K_ESCAPE,
+    K_f,
+    K_q,
+    K_r,
+    K_s,
+    K_SPACE,
+    K_w,
+    MOUSEBUTTONDOWN,
+    MOUSEBUTTONUP,
+    QUIT,
+)
 from six.moves import input
 from six.moves import range
 
@@ -17,9 +32,6 @@ if not pygame.mixer:
 
 import os
 import pygame
-from pygame.locals import *
-from six.moves import input
-from six.moves import range
 from Net import ReceiveData, SendData
 import six
 

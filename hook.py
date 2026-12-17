@@ -4,7 +4,6 @@ import os
 import sys
 
 import pygame
-from pygame.locals import *
 from six.moves import input
 from six.moves import range
 
@@ -18,6 +17,7 @@ import math
 from utils import distance, distance2, findangle, scrpos
 import game_state
 from a import A
+from sound import hookfire, hookhit
 
 
 class Hook(A):

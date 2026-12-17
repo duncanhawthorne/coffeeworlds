@@ -5,7 +5,6 @@ import sys
 
 import pygame
 import six
-from pygame.locals import *
 from six.moves import input
 from six.moves import range
 

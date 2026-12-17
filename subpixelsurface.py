@@ -4,7 +4,6 @@ from __future__ import print_function
 from math import floor
 
 import pygame
-from pygame.locals import *
 from six.moves import range
 
 # Try to import Numpy, or Numeric

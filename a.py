@@ -4,7 +4,7 @@ import os
 import sys
 
 import pygame
-from pygame.locals import *
+from pygame.locals import BLEND_RGB_SUB
 from six.moves import range
 
 sys.path.append(os.path.split(sys.path[0])[0])

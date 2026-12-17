@@ -1,10 +1,10 @@
 ﻿from __future__ import division, absolute_import, print_function
 
+import colorsys
 import os
 import sys
 
 import pygame
-from pygame.locals import *
 from six.moves import input
 from six.moves import range
 

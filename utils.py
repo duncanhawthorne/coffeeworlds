@@ -6,7 +6,7 @@ import random
 import sys
 
 import pygame
-from pygame.locals import *
+from pygame.locals import BLEND_RGBA_MULT, SRCALPHA
 from six.moves import input
 from six.moves import range
 
@@ -467,7 +467,7 @@ def destroy(x, y, self):
                                         ]:
                                             if (
                                                 imageq == item.front.image3
-                                                and not blurring
+                                                and not game_state.blurring
                                             ):  # image3 being the blur layer
                                                 pass  # little hacky to speed up when not blurring
                                             else:
