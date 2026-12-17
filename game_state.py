@@ -36,6 +36,7 @@ isblackobject = None
 front = None
 back = None
 man = None
+cursor = None
 focused = None
 gunformotiontracking = None
 

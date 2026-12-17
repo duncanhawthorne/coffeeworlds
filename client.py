@@ -189,6 +189,16 @@ def draw_frame():
 
 
 def run_game():
+    lag = 0
+    gameclock = pygame.time.Clock()
+    game_state.whilecount = 0
+
+    # speed checks:
+    # input: 0
+    # updating : 0.8
+    # blitting: 0.1
+    # flipping: 0.1
+
     while True:
 
         # print game_state.mpx
@@ -209,16 +219,7 @@ def run_game():
         draw_frame()
 
 
-if __name__ == "__main__":
-    game = "coffeeworlds"
-
-    game_state.whilecount = 0
-
-    setup_pygame.setup_pygame()
-
-    # botson = raw_input("Bots on (experimental)? (y/N)  ")
-    botson = "n"
-
+def setup_background():
     background = pygame.Surface(game_state.screen.get_size())
     background = (
         background.convert()
@@ -235,6 +236,8 @@ if __name__ == "__main__":
     # else:
     # 	game_state.blur = 0
 
+
+def set_map():
     # set the map here
     game_state.scene = "3"
     if game_state.scene == "2":  # hack for ease
@@ -253,6 +256,8 @@ if __name__ == "__main__":
     game_state.front.scale = game_state.back.scale
     # these are 4800,6400 for map1,map2
 
+
+def setup_players():
     game_state.man = Man("man.png")
     game_state.focused = game_state.man
     game_state.man.scale = 30  # or man.scale/6
@@ -313,6 +318,8 @@ if __name__ == "__main__":
         player.gun = player.gunlist[0][0]
         player.b = player.gunlist[0][1][0]
 
+
+def setup_world_objects():
     game_state.grounds = [
         game_state.back,
         game_state.man,
@@ -339,9 +346,11 @@ if __name__ == "__main__":
     heart7 = Ground("heart.png", "heartempty.png")
     game_state.hearts = [heart0, heart1, heart2, heart3, heart4, heart5, heart6, heart7]
 
-    cursor = Cross("cross.png")
-    cursor.title = "cursor"
-    cursor.parent = game_state.man
+
+def setup_draw_list():
+    game_state.cursor = Cross("cross.png")
+    game_state.cursor.title = "cursor"
+    game_state.cursor.parent = game_state.man
 
     ##start
 
@@ -366,10 +375,12 @@ if __name__ == "__main__":
         game_state.dspritelist += [bot.gunlist[0][0]]
         game_state.dspritelist += [bot]
 
-    game_state.dspritelist.append(cursor)
+    game_state.dspritelist.append(game_state.cursor)
 
     ###end
 
+
+def setup_update_list():
     ####start
 
     game_state.spritelist = [game_state.back]
@@ -400,10 +411,12 @@ if __name__ == "__main__":
     for heart in game_state.hearts:
         game_state.spritelist.append(heart)
 
-    game_state.spritelist.append(cursor)
+    game_state.spritelist.append(game_state.cursor)
 
     ###end
 
+
+def spawn_entities():
     # this needs to be done first to allow the findempty test to come up with REAL empty places
     #########hack
     game_state.man.fixed.x = game_state.man.x
@@ -439,19 +452,35 @@ if __name__ == "__main__":
     for heartpiece in game_state.hearts:
         heartpiece.x, heartpiece.y = findempty(game_state.front)
 
+
+if __name__ == "__main__":
+    game = "coffeeworlds"
+
+    game_state.whilecount = 0
+
+    setup_pygame.setup_pygame()
+
+    # botson = raw_input("Bots on (experimental)? (y/N)  ")
+    botson = "n"
+
+    setup_background()
+
+    set_map()
+
+    setup_players()
+
+    setup_world_objects()
+
+    setup_draw_list()
+
+    setup_update_list()
+
+    spawn_entities()
+
     data.initialandongoingtransfer()  # get initial data from server, including other players
 
     # focused = clone
 
     # print man.rect
 
-    lag = 0
-    gameclock = pygame.time.Clock()
-    game_state.whilecount = 0
     run_game()
-
-    # speed checks:
-    # input: 0
-    # updating : 0.8
-    # blitting: 0.1
-    # flipping: 0.1

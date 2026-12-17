@@ -164,8 +164,8 @@ def readinput(events):
                 if (
                     game_state.focused == game_state.man.clone
                 ):  # needs to above where it is set to be man.clone
-                    cursor.parent = game_state.man
-                    cursor.scalel = 0  # hack to make colors update
+                    game_state.cursor.parent = game_state.man
+                    game_state.cursor.scalel = 0  # hack to make colors update
                     explode.play(0)
                     game_state.man.clone.scaleincrement = 0
                     game_state.man.clone.state = 0
@@ -255,8 +255,8 @@ def readinput(events):
 
                     if man.scroll % len(man.gunlist) == 4:
                         clone.play(0)
-                        cursor.parent = game_state.man.clone
-                        cursor.scalel = 0  # hack to make colors update
+                        game_state.cursor.parent = game_state.man.clone
+                        game_state.cursor.scalel = 0  # hack to make colors update
                         game_state.dspritelist.append(man.clone)
                         game_state.dspritelist.append(man.clone.hook)
                         man.clone.x, man.clone.y = man.x, man.y
