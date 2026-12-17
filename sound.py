@@ -1,7 +1,6 @@
 import math
 
 import pygame
-import pygame
 
 import game_state
 from utils import load_sound

@@ -1,30 +1,31 @@
 ﻿from __future__ import division, absolute_import, print_function
 
+import math
 import os
 import sys
+import time
 
 import pygame
 import six
 from six.moves import input
 from six.moves import range
 
+import data
+import game_state
+import readinput
+import setup_pygame
+from bot import Bot
+from cross import Cross
+from ground import Ground
+from gun import Gun
+from man import Man
+from other_player import Otherplayer
+from utils import distance, findempty, scrpos
+
 sys.path.append(os.path.split(sys.path[0])[0])
 
 if not pygame.font:
     print("Warning, fonts disabled")
-
-from utils import distance, findempty, scrpos
-from man import Man
-from ground import Ground
-from other_player import Otherplayer
-from cross import Cross
-from bot import Bot
-import math, time
-import game_state
-import readinput
-from gun import Gun
-import data
-import setup_pygame
 
 """
 A 2D sidescrolling shooter written in pygame
