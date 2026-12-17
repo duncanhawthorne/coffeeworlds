@@ -19,7 +19,7 @@ from components.cross import Cross
 from components.ground import Ground
 from components.gun import Gun
 from components.man import Man
-from components.other_player import Otherplayer
+from components.other_player import OtherPlayer
 from utils import distance, find_empty, scr_pos
 
 sys.path.append(os.path.split(sys.path[0])[0])
@@ -103,7 +103,7 @@ def _setup_players():
         bot.title = "bot"
         game_state.home.append(bot)
 
-    game_state.opponents = list(Otherplayer("man.png") for _ in range(5))
+    game_state.opponents = list(OtherPlayer("man.png") for _ in range(5))
     game_state.players = []
     for home_player in game_state.home:
         game_state.players.append(home_player)
