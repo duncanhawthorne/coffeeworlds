@@ -39,11 +39,11 @@ A 2D sidescrolling shooter written in pygame
 
 
 def setup_background():
-    background = pygame.Surface(game_state.screen.get_size())
-    background = (
-        background.convert()
+    game_state.background = pygame.Surface(game_state.screen.get_size())
+    game_state.background = (
+        game_state.background.convert()
     )  # hack. i use convert instead of convert_alpha to let me later set whole surface alpha. damn you pygame for not letting me do this when surface has per pixel alpha
-    background.fill((250, 250, 250))
+    game_state.background.fill((250, 250, 250))
 
     # x=0
     # y=0
@@ -402,10 +402,10 @@ def draw_frame():
 
     if game_state.needsmask == 1:
         if game_state.blur == 2:
-            background.set_alpha(100)
+            game_state.background.set_alpha(100)
             game_state.screen.blit(background, (0, 0))
         else:
-            background.set_alpha(250)
+            game_state.background.set_alpha(250)
             game_state.screen.blit(background, (0, 0))
 
     swidth = pygame.display.get_surface().get_rect().width

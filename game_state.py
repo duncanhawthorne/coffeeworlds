@@ -37,6 +37,7 @@ front = None
 back = None
 man = None
 cursor = None
+background = None
 focused = None
 gunformotiontracking = None
 
