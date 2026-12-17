@@ -1,4 +1,4 @@
-from __future__ import division, absolute_import, print_function
+﻿from __future__ import division, absolute_import, print_function
 
 import os
 import sys
@@ -20,7 +20,7 @@ import pygame
 from pygame.locals import *
 from six.moves import input
 from six.moves import range
-from Net import *
+from Net import ReceiveData, SendData
 import six
 
 sys.path.append(os.path.split(sys.path[0])[0])
@@ -28,8 +28,10 @@ sys.path.append(os.path.split(sys.path[0])[0])
 if not pygame.font:
     print("Warning, fonts disabled")
 
-from utils import *
-from sound import *
+from utils import distance, findangle, isblack, realpos, scrpos
+import math
+import game_state
+from sound import changegun, clone, explode, fire, gotlife, hookfire, jump, pistolfire
 import data
 
 

@@ -1,6 +1,5 @@
-from __future__ import division, absolute_import, print_function
+﻿from __future__ import division, absolute_import, print_function
 
-import math
 import os
 import sys
 
@@ -15,7 +14,8 @@ if not pygame.font:
     print("Warning, fonts disabled")
 if not pygame.mixer:
     print("Warning, sound disabled")
-from utils import *
+import math
+from utils import distance, distance2, findangle, scrpos
 import game_state
 from a import A
 

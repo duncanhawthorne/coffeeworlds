@@ -1,7 +1,6 @@
-from __future__ import division, absolute_import, print_function
+﻿from __future__ import division, absolute_import, print_function
 
 import os
-import random
 import sys
 
 import pygame
@@ -11,14 +10,17 @@ from six.moves import input
 from six.moves import range
 
 sys.path.append(os.path.split(sys.path[0])[0])
-from Net import *
+from Net import ReceiveData, SendData, socket
 
 if not pygame.font:
     print("Warning, fonts disabled")
 if not pygame.mixer:
     print("Warning, sound disabled")
-from utils import *
-from sound import *
+import random
+from utils import distance, order
+import math
+import game_state
+from sound import fire, gotlife, hookfire, injure
 
 
 def connect():

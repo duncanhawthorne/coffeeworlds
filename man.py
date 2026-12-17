@@ -1,4 +1,4 @@
-from __future__ import division, absolute_import, print_function
+﻿from __future__ import division, absolute_import, print_function
 
 import os
 import sys
@@ -14,7 +14,7 @@ if not pygame.font:
     print("Warning, fonts disabled")
 if not pygame.mixer:
     print("Warning, sound disabled")
-from utils import *
+from utils import load_image
 from ob import Ob
 from a import A
 from gun import Gun
@@ -22,7 +22,8 @@ from bullet import Bullet
 from hook import Hook
 from cross import Cross
 from flag import Flag
-from sound import *
+import game_state
+from sound import pistolhit
 
 
 class Man(A):

@@ -1,4 +1,4 @@
-from __future__ import division, absolute_import, print_function
+﻿from __future__ import division, absolute_import, print_function
 
 import os
 import sys
@@ -14,9 +14,11 @@ if not pygame.font:
     print("Warning, fonts disabled")
 if not pygame.mixer:
     print("Warning, sound disabled")
-from utils import *
+from utils import distance, distance2, findangle, isblack, scrpos
 from a import A
-from sound import *
+import math
+import game_state
+from sound import saber
 
 
 class Flame(A):

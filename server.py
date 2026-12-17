@@ -1,4 +1,4 @@
-#!/usr/bin/env python
+﻿#!/usr/bin/env python
 from __future__ import absolute_import
 from __future__ import print_function
 
@@ -7,7 +7,7 @@ print("---MASTERMIND SERVER---")
 import os, sys, signal
 
 sys.path.append(os.path.split(sys.path[0])[0])
-from Net import *
+from Net import Server
 
 
 class ServerHandler(Server):
