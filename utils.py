@@ -14,9 +14,8 @@ if not pygame.font:
     print("Warning, fonts disabled")
 if not pygame.mixer:
     print("Warning, sound disabled")
-from utils import *
 
-memory = {}
+_memory = {}
 
 
 def last(
@@ -29,12 +28,12 @@ def last(
             globals()[item] is arg
         ):  # thank you python, for being awesome. now vaiables know their own names
             # print item
-            if item in memory:
-                bob = memory[item]
-                memory[item] = globals()[item]
+            if item in _memory:
+                bob = _memory[item]
+                _memory[item] = globals()[item]
                 return bob  # ie return old value
             else:
-                memory[item] = globals()[item]
+                _memory[item] = globals()[item]
     if found == 0:
         return "wasnt in list"
 
