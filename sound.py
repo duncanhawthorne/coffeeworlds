@@ -1,13 +1,7 @@
-import colorsys
 import math
-import os
+
 import pygame
 import pygame
-import random
-import select
-import socket
-import sys
-import time
 
 import game_state
 from utils import load_sound

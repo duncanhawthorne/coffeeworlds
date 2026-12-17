@@ -1,18 +1,12 @@
 from __future__ import division, absolute_import, print_function
 
-import colorsys
-import math
 import os
-import pygame
-import random
-import select
-import socket
 import sys
-import time
+
+import pygame
 from pygame.locals import *
 from six.moves import input
 from six.moves import range
-import game_state
 
 sys.path.append(os.path.split(sys.path[0])[0])
 
@@ -377,14 +371,14 @@ def isblack(x, y):
 
     x = int(x)
     y = int(y)
-    (rx, ry) = realpos(x, y)  # needs top left to be at 0,0 to work
+    rx, ry = realpos(x, y)  # needs top left to be at 0,0 to work
     for item in game_state.grounds:
         if not related(item, by):
             # fixme, for speed, should only do perpixel test on back in grounds, for everything else, just do rectcollide test
             if item.rect.collidepoint(
                 x, y
             ):  # makes sure that the later pixel test is really on the image
-                (imagex, imagey) = (
+                imagex, imagey = (
                     int(
                         (item.origwidth / item.width())
                         * (rx - realpos2(item.rect.left, "x"))
@@ -427,7 +421,7 @@ def destroy(x, y, self):
             and not item is game_state.man
             and not item in game_state.bots
         ):
-            (imagex, imagey) = (
+            imagex, imagey = (
                 int(
                     (item.origwidth / item.width())
                     * (x - realpos2(item.rect.left, "x"))

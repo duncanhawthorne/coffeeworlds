@@ -1,14 +1,9 @@
 from __future__ import division, absolute_import, print_function
 
-import colorsys
-import math
 import os
-import pygame
-import random
-import select
-import socket
 import sys
-import time
+
+import pygame
 from pygame.locals import *
 from six.moves import input
 from six.moves import range
@@ -20,15 +15,8 @@ if not pygame.font:
 if not pygame.mixer:
     print("Warning, sound disabled")
 
-import colorsys
-import math
 import os
 import pygame
-import random
-import select
-import socket
-import sys
-import time
 from pygame.locals import *
 from six.moves import input
 from six.moves import range
@@ -311,7 +299,7 @@ def readinput(events):
                 ):
                     man.hook.weregoing = 1
 
-                    (man.cross.x, man.cross.y) = (
+                    man.cross.x, man.cross.y = (
                         man.x + math.sin(tmpangle) * itmp * 5,
                         man.y + math.cos(tmpangle) * itmp * 5,
                     )
@@ -320,14 +308,14 @@ def readinput(events):
                     )  # this is useful is the object moves, so the hook can stay stuck to the relative part
                     man.cross.relativex = man.cross.x - game_state.isblackobject.x
                     man.cross.relativey = man.cross.y - game_state.isblackobject.y
-                    (man.cross.x, man.cross.y) = (
+                    man.cross.x, man.cross.y = (
                         man.cross.relativex + man.cross.hookedobject.x,
                         man.cross.relativey + man.cross.hookedobject.y,
                     )
                     break
                 else:
                     man.hook.weregoing = 0
-                    (man.cross.x, man.cross.y) = (
+                    man.cross.x, man.cross.y = (
                         man.x + math.sin(tmpangle) * itmp * 5,
                         man.y + math.cos(tmpangle) * itmp * 5,
                     )
@@ -336,7 +324,7 @@ def readinput(events):
         if (
             man.hook.weregoing == 1 and man.hook.framecount == man.maxframe
         ):  # check this every click, every fraction of hold, but only act on good clikcs
-            (man.cross.x, man.cross.y) = (
+            man.cross.x, man.cross.y = (
                 man.cross.relativex + man.cross.hookedobject.x,
                 man.cross.relativey + man.cross.hookedobject.y,
             )  # in case hookedobject has moved

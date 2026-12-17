@@ -1,14 +1,9 @@
 from __future__ import division, absolute_import, print_function
 
-import colorsys
-import math
 import os
-import pygame
-import random
-import select
-import socket
 import sys
-import time
+
+import pygame
 from pygame.locals import *
 from six.moves import input
 from six.moves import range
@@ -50,7 +45,7 @@ class Flame(A):
                 0, int(70 * self.parent.scale / 32 * game_state.masterscale / 2)
             ):
 
-                (self.parent.gun3.flamecross.x, self.parent.gun3.flamecross.y) = (
+                self.parent.gun3.flamecross.x, self.parent.gun3.flamecross.y = (
                     self.parent.x + math.sin(tmpangle) * i * 5,
                     self.parent.y + math.cos(tmpangle) * i * 5,
                 )

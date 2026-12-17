@@ -1,14 +1,9 @@
 from __future__ import division, absolute_import, print_function
 
-import colorsys
-import math
 import os
-import pygame
-import random
-import select
-import socket
 import sys
-import time
+
+import pygame
 from pygame.locals import *
 from six.moves import input
 from six.moves import range
@@ -93,7 +88,7 @@ class Laser(A):
 
                 self.weregoing = 0
                 self.framecount = 1
-                (self.lasercross.x, self.lasercross.y) = (
+                self.lasercross.x, self.lasercross.y = (
                     self.start.x + math.sin(self.tmpangle) * i * 5,
                     self.start.y + math.cos(self.tmpangle) * i * 5,
                 )

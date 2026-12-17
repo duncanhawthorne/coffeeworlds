@@ -1,8 +1,10 @@
 from __future__ import absolute_import
 from __future__ import print_function
+
+from math import floor
+
 import pygame
 from pygame.locals import *
-from math import floor
 from six.moves import range
 
 # Try to import Numpy, or Numeric

@@ -1,14 +1,9 @@
 from __future__ import division, absolute_import, print_function
 
-import colorsys
-import math
 import os
-import pygame
-import random
-import select
-import socket
 import sys
-import time
+
+import pygame
 from pygame.locals import *
 from six.moves import input
 from six.moves import range
@@ -31,7 +26,7 @@ class Cross(A):
                 self.x = game_state.man.x
                 self.y = game_state.man.y
         if self.title == "cursor":
-            (self.x, self.y) = realpos(game_state.mpx, game_state.mpy)
+            self.x, self.y = realpos(game_state.mpx, game_state.mpy)
             self.scale = (
                 game_state.focused.scale / 2
             )  # could cause problems with the two threads, due to setting scale somewhere in the middle....(mastersclae type problem)

@@ -1,12 +1,14 @@
 from __future__ import division, absolute_import, print_function
 
 import os
+
 import pygame
+import six
 from pygame.locals import *
 from six.moves import input
 from six.moves import range
+
 from Net import *
-import six
 
 sys.path.append(os.path.split(sys.path[0])[0])
 
@@ -24,7 +26,6 @@ import readinput
 from gun import Gun
 import data
 import setup_pygame
-
 
 """
 A 2D sidescrolling shooter written in pygame
