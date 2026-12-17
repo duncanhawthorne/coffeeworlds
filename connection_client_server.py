@@ -1,12 +1,8 @@
-from __future__ import division, absolute_import, print_function
-
 import math
 import random
+import _thread
 
 import pygame
-import six
-from six.moves import input
-from six.moves import range
 
 from Net import receive_data, send_data, socket
 from game_state import display, input_state, runtime, world
@@ -576,7 +572,7 @@ def initial_and_ongoing_transfer():
 
     runtime.while_count = 0  # need this!
     _transfer_data()  # one head start of data transfer, probably not necessary
-    six.moves._thread.start_new_thread(_mass_transfer, ())  # type: ignore[protected-member]
+    _thread.start_new_thread(_mass_transfer, ())
 
 
 def cleanup_still_in_progress():

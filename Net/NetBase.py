@@ -1,4 +1,3 @@
-from __future__ import absolute_import
 import socket,select,sys,time
 from .Errors import *
 from .Communicate import send_data, receive_data

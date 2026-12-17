@@ -1,13 +1,9 @@
-from __future__ import division, absolute_import, print_function
-
 import math
 import os
 import random
 
 import pygame
 from pygame.locals import BLEND_RGBA_MULT, SRCALPHA
-from six.moves import input
-from six.moves import range
 
 from game_state import display, input_state, world
 

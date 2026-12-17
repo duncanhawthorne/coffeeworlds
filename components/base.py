@@ -1,4 +1,3 @@
-from __future__ import division, absolute_import, print_function
 
 import math
 import random
@@ -6,7 +5,6 @@ import sys
 
 import pygame
 from pygame.locals import BLEND_RGB_SUB
-from six.moves import range
 
 import utils
 from game_state import input_state, runtime, world

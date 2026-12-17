@@ -1,10 +1,7 @@
-from __future__ import division, absolute_import, print_function
-
 import math
 
 import pygame
 import pygame
-import six
 from pygame.locals import (
     KEYDOWN,
     KEYUP,
@@ -21,8 +18,6 @@ from pygame.locals import (
     MOUSEBUTTONUP,
     QUIT,
 )
-from six.moves import input
-from six.moves import range
 
 import connection_client_server as data
 from Net import receive_data, send_data

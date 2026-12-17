@@ -1,14 +1,9 @@
-from __future__ import division, absolute_import, print_function
-
 import math
 import os
 import sys
 import time
 
 import pygame
-import six
-from six.moves import input
-from six.moves import range
 
 import config
 import connection_client_server as data
@@ -93,7 +88,7 @@ def _setup_players():
 
     world.home = [world.man]
 
-    # bots_enabled = raw_input("Bots on (experimental)? (y/N)  ")
+    # bots_enabled = input("Bots on (experimental)? (y/N)  ")
     bots_enabled = "n"
     if bots_enabled == "y":  # ie bots turned on
         world.bots = all_bots[0]

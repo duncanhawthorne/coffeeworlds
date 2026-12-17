@@ -26,12 +26,11 @@ freehand-drawn maps whose pixel colours provide collision detection.
 
 - Python
 - Pygame CE
-- Six
 
 Install the dependencies with pip:
 
 ```bash
-python -m pip install pygame-ce six
+python -m pip install pygame-ce
 ```
 
 ## Running the Game

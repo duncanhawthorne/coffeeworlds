@@ -1,12 +1,9 @@
-from __future__ import division, absolute_import, print_function
 
 import math
 import sys
 
 import pygame
 from pygame.locals import BLEND_RGB_SUB
-from six.moves import input
-from six.moves import range
 
 from game_state import world
 from utils import scr_pos

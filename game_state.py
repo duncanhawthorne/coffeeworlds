@@ -1,6 +1,3 @@
-from __future__ import division
-
-
 class World:
     def __init__(self):
         self.master_scale = 1

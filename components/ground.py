@@ -1,8 +1,5 @@
-from __future__ import division, absolute_import, print_function
 
 import pygame
-from six.moves import input
-from six.moves import range
 
 from game_state import display, world
 from utils import scr_pos

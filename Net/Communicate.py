@@ -1,7 +1,5 @@
-from __future__ import absolute_import
 from .Errors import *
-try:    import six.moves.cPickle as pickle
-except Exception: import pickle as pickle
+import pickle
 
 class Packet:
     def __init__(self,data):

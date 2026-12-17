@@ -1,4 +1,3 @@
-from __future__ import absolute_import
 
 from pygame.sprite import RenderClear
 
@@ -56,7 +55,7 @@ class OrderedRenderUpdates(RenderClear):
             r = spritedict[s]
             newrect = surface_blit(s.image, s.rect)
             # newrect = surfaceblit(s.image_subpixel.at(s.rect.center), (s.rect.center))
-            if r is 0:
+            if r == 0:
                 dirty_append(newrect)
             else:
                 if newrect.colliderect(r):

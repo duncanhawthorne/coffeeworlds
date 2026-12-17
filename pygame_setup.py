@@ -1,12 +1,8 @@
-from __future__ import division, absolute_import, print_function
-
 import os
 import random
 import sys
 
 import pygame
-from six.moves import input
-from six.moves import range
 
 import config
 from game_state import display, runtime
