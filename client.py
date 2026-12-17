@@ -100,6 +100,9 @@ def setup_players():
     bot3.name = data.name + "bot3"
 
     game_state.home = [game_state.man]
+
+    # botson = raw_input("Bots on (experimental)? (y/N)  ")
+    botson = "n"
     if botson == "y":  # ie bots turned on
         game_state.bots = [bot0]
     else:
@@ -165,12 +168,12 @@ def setup_world_objects():
     heart7 = Ground("heart.png", "heartempty.png")
     game_state.hearts = [heart0, heart1, heart2, heart3, heart4, heart5, heart6, heart7]
 
-
-def setup_draw_list():
     game_state.cursor = Cross("cross.png")
     game_state.cursor.title = "cursor"
     game_state.cursor.parent = game_state.man
 
+
+def setup_draw_list():
     ##start
 
     game_state.dspritelist = [game_state.front]
@@ -403,10 +406,10 @@ def draw_frame():
     if game_state.needsmask == 1:
         if game_state.blur == 2:
             game_state.background.set_alpha(100)
-            game_state.screen.blit(background, (0, 0))
+            game_state.screen.blit(game_state.background, (0, 0))
         else:
             game_state.background.set_alpha(250)
-            game_state.screen.blit(background, (0, 0))
+            game_state.screen.blit(game_state.background, (0, 0))
 
     swidth = pygame.display.get_surface().get_rect().width
     sheight = pygame.display.get_surface().get_rect().height
@@ -462,8 +465,7 @@ if __name__ == "__main__":
 
     setup_pygame.setup_pygame()
 
-    # botson = raw_input("Bots on (experimental)? (y/N)  ")
-    botson = "n"
+
 
     setup_background()
 
