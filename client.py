@@ -83,44 +83,50 @@ def setup_players():
     game_state.man.name = data.name
     game_state.man.title = game_state.man
 
-    bot0 = Bot("man.png")
-    bot0.scale = 50
-    bot0.name = data.name + "bot-"
+    first_bot = Bot("man.png")
+    first_bot.scale = 50
+    first_bot.name = data.name + "bot-"
 
-    bot1 = Bot("man.png")
-    bot1.scale = 50
-    bot1.name = data.name + "bot1"
+    second_bot = Bot("man.png")
+    second_bot.scale = 50
+    second_bot.name = data.name + "bot1"
 
-    bot2 = Bot("man.png")
-    bot2.scale = 50
-    bot2.name = data.name + "bot2"
+    third_bot = Bot("man.png")
+    third_bot.scale = 50
+    third_bot.name = data.name + "bot2"
 
-    bot3 = Bot("man.png")
-    bot3.scale = 50
-    bot3.name = data.name + "bot3"
+    fourth_bot = Bot("man.png")
+    fourth_bot.scale = 50
+    fourth_bot.name = data.name + "bot3"
 
     game_state.home = [game_state.man]
 
-    # botson = raw_input("Bots on (experimental)? (y/N)  ")
-    botson = "n"
-    if botson == "y":  # ie bots turned on
-        game_state.bots = [bot0]
+    # bots_enabled = raw_input("Bots on (experimental)? (y/N)  ")
+    bots_enabled = "n"
+    if bots_enabled == "y":  # ie bots turned on
+        game_state.bots = [first_bot]
     else:
         game_state.bots = []
     for bot in game_state.bots:
         bot.title = "bot"
         game_state.home.append(bot)
 
-    player1 = Otherplayer("man.png")
-    player2 = Otherplayer("man.png")
-    player3 = Otherplayer("man.png")
-    player4 = Otherplayer("man.png")
-    player5 = Otherplayer("man.png")
+    first_opponent = Otherplayer("man.png")
+    second_opponent = Otherplayer("man.png")
+    third_opponent = Otherplayer("man.png")
+    fourth_opponent = Otherplayer("man.png")
+    fifth_opponent = Otherplayer("man.png")
 
-    game_state.opponents = [player1, player2, player3, player4, player5]
+    game_state.opponents = [
+        first_opponent,
+        second_opponent,
+        third_opponent,
+        fourth_opponent,
+        fifth_opponent,
+    ]
     game_state.players = []
-    for homer in game_state.home:
-        game_state.players.append(homer)
+    for home_player in game_state.home:
+        game_state.players.append(home_player)
     for opponent in game_state.opponents:
         game_state.players.append(opponent)
 
@@ -158,15 +164,24 @@ def setup_world_objects():
     game_state.gunformotiontracking.gunnumber = 0
     # gunformotiontracking.original2, gunformotiontracking.rect2 = load_image("blank.png", None)#dont need this as not rendered
 
-    heart0 = Ground("heart.png", "heartempty.png")
-    heart1 = Ground("heart.png", "heartempty.png")
-    heart2 = Ground("heart.png", "heartempty.png")
-    heart3 = Ground("heart.png", "heartempty.png")
-    heart4 = Ground("heart.png", "heartempty.png")
-    heart5 = Ground("heart.png", "heartempty.png")
-    heart6 = Ground("heart.png", "heartempty.png")
-    heart7 = Ground("heart.png", "heartempty.png")
-    game_state.hearts = [heart0, heart1, heart2, heart3, heart4, heart5, heart6, heart7]
+    first_heart = Ground("heart.png", "heartempty.png")
+    second_heart = Ground("heart.png", "heartempty.png")
+    third_heart = Ground("heart.png", "heartempty.png")
+    fourth_heart = Ground("heart.png", "heartempty.png")
+    fifth_heart = Ground("heart.png", "heartempty.png")
+    sixth_heart = Ground("heart.png", "heartempty.png")
+    seventh_heart = Ground("heart.png", "heartempty.png")
+    eighth_heart = Ground("heart.png", "heartempty.png")
+    game_state.hearts = [
+        first_heart,
+        second_heart,
+        third_heart,
+        fourth_heart,
+        fifth_heart,
+        sixth_heart,
+        seventh_heart,
+        eighth_heart,
+    ]
 
     game_state.cursor = Cross("cross.png")
     game_state.cursor.title = "cursor"
@@ -181,18 +196,18 @@ def setup_draw_list():
         game_state.dspritelist.append(heart)
 
     game_state.dspritelist += [game_state.man.flag, game_state.man.hook]
-    for i in range(len(game_state.man.gunlist)):
-        if i != 4:  # remove the clone
-            for item in game_state.man.gunlist[i][1]:
+    for gun_index in range(len(game_state.man.gunlist)):
+        if gun_index != 4:  # remove the clone
+            for item in game_state.man.gunlist[gun_index][1]:
                 game_state.dspritelist.append(item)  # ie the bullets
     game_state.dspritelist += [game_state.man.gunlist[0][0]]
     game_state.dspritelist += [game_state.man]
 
     for bot in game_state.bots:
         game_state.dspritelist += [bot.flag]
-        for i in range(len(bot.gunlist)):
-            if i != 4:  # removes the clone#hack
-                for item in bot.gunlist[i][1]:
+        for gun_index in range(len(bot.gunlist)):
+            if gun_index != 4:  # removes the clone#hack
+                for item in bot.gunlist[gun_index][1]:
                     game_state.dspritelist.append(item)  # ie the bullets
         game_state.dspritelist += [bot.gunlist[0][0]]
         game_state.dspritelist += [bot]
@@ -214,8 +229,8 @@ def setup_update_list():
     for item in game_state.man.gunlist:
         game_state.spritelist.append(item[0])  # ie the guns
 
-    for i in range(len(game_state.man.gunlist)):
-        for item in game_state.man.gunlist[i][1]:
+    for gun_index in range(len(game_state.man.gunlist)):
+        for item in game_state.man.gunlist[gun_index][1]:
             game_state.spritelist.append(item)  # ie the bullets
 
     for bot in game_state.bots:
@@ -225,8 +240,8 @@ def setup_update_list():
         for item in bot.gunlist:
             game_state.spritelist.append(item[0])  # ie the guns
 
-        for i in range(len(bot.gunlist)):
-            for item in bot.gunlist[i][1]:
+        for gun_index in range(len(bot.gunlist)):
+            for item in bot.gunlist[gun_index][1]:
                 game_state.spritelist.append(item)  # ie the bullets
 
     game_state.spritelist.append(game_state.front)
@@ -271,8 +286,8 @@ def spawn_entities():
         item.x = item.init.x
         item.y = item.init.y
 
-    for heartpiece in game_state.hearts:
-        heartpiece.x, heartpiece.y = findempty(game_state.front)
+    for heart_piece in game_state.hearts:
+        heart_piece.x, heart_piece.y = findempty(game_state.front)
 
 
 def play_size_change_sound():
@@ -280,14 +295,23 @@ def play_size_change_sound():
         if game_state.whilecount % 2 == 0:  # and 1 == 2:
             if game_state.man.modifiedscale == 1:
                 game_state.man.sound.stop()
-                for i in range(len(game_state.man.sound.array)):
-                    # print i
-                    # print array[i]
-                    game_state.man.sound.array[i][0] = int(
+                for sound_index in range(len(game_state.man.sound.array)):
+                    # print sound_index
+                    # print array[sound_index]
+                    game_state.man.sound.array[sound_index][0] = int(
                         4000
-                        * math.sin(i / 220 * 2 * math.pi / game_state.man.scale * 240)
+                        * math.sin(
+                            sound_index
+                            / 220
+                            * 2
+                            * math.pi
+                            / game_state.man.scale
+                            * 240
+                        )
                     )
-                    game_state.man.sound.array[i][1] = game_state.man.sound.array[i][0]
+                    game_state.man.sound.array[sound_index][1] = (
+                        game_state.man.sound.array[sound_index][0]
+                    )
                 # print 1/220*2*math.pi/man.scale*120
 
                 game_state.man.sound.setArray()
@@ -322,26 +346,26 @@ def apply_gravity_and_hook_forces():
         if player in game_state.grounds:
             if player.hook.weregoing == 1 and player.hook.pressingbutton3 == 1:
                 if player.hook.framecount == player.maxframe:
-                    for homer in game_state.home:
-                        if not homer is player:  # so you dont hook yourself
-                            if homer.rect.collidepoint(
+                    for home_player in game_state.home:
+                        if not home_player is player:  # so you dont hook yourself
+                            if home_player.rect.collidepoint(
                                 *scrpos(player.cross.x, player.cross.y)
                             ):
                                 # print "initiate force"
                                 player.hook.distance = distance(player.cross, player)
-                                homer.yf -= (
+                                home_player.yf -= (
                                     0.4
                                     * player.hook.distance
                                     * math.cos(player.hook.angle)
                                     * (player.scale / 100)
-                                    / (homer.scale / 100)
+                                    / (home_player.scale / 100)
                                 )
-                                homer.xf -= (
+                                home_player.xf -= (
                                     0.4
                                     * player.hook.distance
                                     * math.sin(player.hook.angle)
                                     * (player.scale / 100)
-                                    / (homer.scale / 100)
+                                    / (home_player.scale / 100)
                                 )
 
 
@@ -386,13 +410,13 @@ def update_game():
         # lasttime = time.time()
         # print sprite.pyname()
         sprite.update()
-        # lag = (time.time() - lasttime)*60
-        # print lag
+        # frame_lag = (time.time() - lasttime)*60
+        # print frame_lag
 
-    # lag += (time.time() - lasttime)*60###############################################
+    # frame_lag += (time.time() - lasttime)*60###############################################
     # if game_state.whilecount % 20 == 0:
-    # 	print lag /20
-    # 	lag = 0
+    # 	print frame_lag /20
+    # 	frame_lag = 0
 
 
 def draw_frame():
@@ -411,10 +435,7 @@ def draw_frame():
             game_state.background.set_alpha(250)
             game_state.screen.blit(game_state.background, (0, 0))
 
-    swidth = pygame.display.get_surface().get_rect().width
-    sheight = pygame.display.get_surface().get_rect().height
     for sprite in game_state.dspritelist:
-        # game_state.screen.blit(sprite.image, (0,0, swidth,sheight), (-sprite.rect.left,-sprite.rect.top,swidth,sheight))#only blits what is on the game_state.screen (is this necessary?)#shouldnt think so. ...so use old method
         game_state.screen.blit(sprite.image, sprite.rect)
 
     pygame.display.flip()  #
@@ -426,8 +447,7 @@ def draw_frame():
 
 
 def run_game():
-    lag = 0
-    gameclock = pygame.time.Clock()
+    game_clock = pygame.time.Clock()
     game_state.whilecount = 0
 
     # speed checks:
@@ -450,15 +470,13 @@ def run_game():
         # print masterscale
 
         # transferdata()
-        gameclock.tick(60)
+        game_clock.tick(60)
 
         update_game()
         draw_frame()
 
 
 if __name__ == "__main__":
-    game = "coffeeworlds"
-
     game_state.whilecount = 0
 
     setup_pygame.setup_pygame()
