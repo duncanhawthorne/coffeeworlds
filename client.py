@@ -254,12 +254,7 @@ def play_size_change_sound():
                     game_state.man.sound.array[sound_index][0] = int(
                         4000
                         * math.sin(
-                            sound_index
-                            / 220
-                            * 2
-                            * math.pi
-                            / game_state.man.scale
-                            * 240
+                            sound_index / 220 * 2 * math.pi / game_state.man.scale * 240
                         )
                     )
                     game_state.man.sound.array[sound_index][1] = (
