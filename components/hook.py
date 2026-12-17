@@ -6,10 +6,10 @@ import pygame
 from six.moves import input
 from six.moves import range
 
-import game_state
-from .a import A
+from game_state import world
 from sound import hookfire, hookhit
 from utils import distance, distance_2, find_angle, scr_pos
+from .a import A
 
 
 class Hook(A):
@@ -18,7 +18,7 @@ class Hook(A):
             self.weregoing == 1
             or (self.weregoing == 0 and self.framecount < self.maxframe)
         ) and self.pressingbutton3 == 1:
-            self.scale *= game_state.master_scale
+            self.scale *= world.master_scale
 
             self.firingstate = 1
             self.endx = self.parent.x + (self.framecount / self.maxframe) * (
@@ -54,7 +54,7 @@ class Hook(A):
                                         * (
                                             self.parent.scale
                                             * 5
-                                            * game_state.master_scale
+                                            * world.master_scale
                                             / self.parent.origheight
                                         )
                                     )
@@ -84,12 +84,12 @@ class Hook(A):
             if self.framecount == self.maxframe:
                 if self.parent.hookhitcount == 1:
                     hookfire.stop()
-                    hookhit.play(distance(self, game_state.man))
+                    hookhit.play(distance(self, world.man))
                     self.parent.hookhitcount = 2
                 if self.parent.hookhitcount == 0:
                     self.parent.hookhitcount = 1
 
-            self.scale /= game_state.master_scale
+            self.scale /= world.master_scale
 
         else:
             self.parent.hookhitcount = 0

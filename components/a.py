@@ -8,8 +8,8 @@ import pygame
 from pygame.locals import BLEND_RGB_SUB
 from six.moves import range
 
-import game_state
 import utils
+from game_state import input_state, runtime, world
 from sound import Sound, hitwall
 from utils import distance, get_alphaed, is_black, load_image, scr_pos
 from .ob import Ob
@@ -206,7 +206,7 @@ class A(pygame.sprite.Sprite, Ob):
         self.returned = 0
 
         try:
-            self.target = game_state.man.init
+            self.target = world.man.init
         except:
             self.target = Ob()
         self.touchingcount = 0
@@ -222,9 +222,9 @@ class A(pygame.sprite.Sprite, Ob):
 
     def update(self):  # man and otherss
 
-        if self in game_state.home and not self in game_state.clones:
-            for opponent in game_state.players:
-                if opponent in game_state.grounds or opponent in game_state.bots:
+        if self in world.home and not self in world.clones:
+            for opponent in world.players:
+                if opponent in world.grounds or opponent in world.bots:
                     if (
                         not opponent is self
                     ) and opponent.name != self.name:  # so bot  cant pick up network image of self
@@ -251,7 +251,7 @@ class A(pygame.sprite.Sprite, Ob):
         if self.title == "bullet":
             self.scale = self.parent.scale / 290 * 75
             self.scaledifference = 0
-        self.scale *= game_state.master_scale
+        self.scale *= world.master_scale
 
         self.lastscale = self.scale  # fixme, move to end of update?
         self.scale = self.scale * (100 + self.scaleincrement) / 100
@@ -260,7 +260,7 @@ class A(pygame.sprite.Sprite, Ob):
 
         # add forces together
         # variable forces already added in, so these must be adding not absolute!
-        if self in game_state.home or self in game_state.clones:
+        if self in world.home or self in world.clones:
             self.yf += -self.yvc * self.mu / 5  # /10   # friction, based on velocity
             if self.hashitlastb == 0:
                 self.xf += -self.xvc * self.mu
@@ -284,12 +284,12 @@ class A(pygame.sprite.Sprite, Ob):
         )  # plus 1 to stop zero division#the faster you go, the more it will stop you going through walls. (can still go through really thin walls though)
         # print self.maxfrac
 
-        game_state.hitter = self
+        input_state.hitter = self
         if (
-            self is game_state.man
+            self is world.man
             or (self.title == "bullet" and self.hashit == 0)
-            or self in game_state.bots
-            or self in game_state.clones
+            or self in world.bots
+            or self in world.clones
         ):  # correct line
             # if self is man:
             ########
@@ -445,7 +445,7 @@ class A(pygame.sprite.Sprite, Ob):
                 self.hashit == 1
             ):  # ie if it is a bullet, which has hit an object, ie ignore complicated bit above, and override
                 if self.explodecount == 0:
-                    self.explode.play(distance(self, game_state.man))
+                    self.explode.play(distance(self, world.man))
                     self.explodecount = 1
 
                     if self.explosive == 1:
@@ -464,7 +464,7 @@ class A(pygame.sprite.Sprite, Ob):
             self.angle = math.pi + math.atan2(self.xvc, self.yvc)
 
         # this could be the thing blocking shooting when you are stuck between walls
-        if self in game_state.home or self in game_state.clones:
+        if self in world.home or self in world.clones:
             if (
                 self.hashitb == 1 and self.hashitt == 1
             ):  # not perfect, it should check if expanding is going to make it collide, rather than whether t is colliding already
@@ -522,7 +522,7 @@ class A(pygame.sprite.Sprite, Ob):
                 else:
                     self.x -= self.scaledifference / 2
 
-        if self is game_state.man:  # opponents dont use this routine :(
+        if self is world.man:  # opponents dont use this routine :(
             self.squishsoundcount = 0
             if self.hashitt == 1 and self.hashitlastt == 0:
                 self.squishsoundcount = 1
@@ -540,10 +540,10 @@ class A(pygame.sprite.Sprite, Ob):
         except:
             pass
 
-        if self.redraw() or game_state.while_count <= 10:
+        if self.redraw() or runtime.while_count <= 10:
             self.image = self.original
 
-            if self in game_state.home and not self in game_state.clones:
+            if self in world.home and not self in world.clones:
                 pygame.draw.circle(
                     self.image,
                     (self.rcolor, self.gcolor, self.bcolor),
@@ -601,4 +601,4 @@ class A(pygame.sprite.Sprite, Ob):
         self.hashitb = 0
         self.hashitl = 0
         self.hashitr = 0
-        self.scale /= game_state.master_scale
+        self.scale /= world.master_scale

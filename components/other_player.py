@@ -4,7 +4,7 @@ import pygame
 from six.moves import input
 from six.moves import range
 
-import game_state
+from game_state import world
 from utils import scr_pos
 from .man import Man
 
@@ -12,7 +12,7 @@ from .man import Man
 class OtherPlayer(Man):
     def update(self):
         self.scale *= (
-            game_state.master_scale
+            world.master_scale
         )  # could cause problems with the two threads, due to setting scale somewhere in the middle....
 
         self.updatecolor()
@@ -40,4 +40,4 @@ class OtherPlayer(Man):
         self.timesinceupdate += 1
         self.rect = self.image.get_rect()
         self.rect.center = scr_pos(self.x, self.y)  #
-        self.scale /= game_state.master_scale
+        self.scale /= world.master_scale

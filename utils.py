@@ -9,7 +9,7 @@ from pygame.locals import BLEND_RGBA_MULT, SRCALPHA
 from six.moves import input
 from six.moves import range
 
-import game_state
+from game_state import display, input_state, world
 
 _memory = {}
 
@@ -62,7 +62,7 @@ def _related(a, b):
     except AttributeError:
         pass
 
-    return b in game_state.bots and a in game_state.players
+    return b in world.bots and a in world.players
 
 
 def distance(p1, p2):
@@ -109,34 +109,34 @@ def scr_pos_2(value, coord):
     if coord == "x":
         # this causes a problem i havent been able to work through due to circularity of ideas. means you can move the mouse and move the guy#done
         tmpdist = (
-            game_state.mpx - game_state.gun_for_motion_tracking.xrectfixed
+            input_state.mpx - input_state.gun_for_motion_tracking.xrectfixed
         ) / 4  # so it moves with the mouse
         # tmpdist = (mpx - man.x)/4
-        newpos = game_state.focused.fixed.x + tmpdist
+        newpos = input_state.focused.fixed.x + tmpdist
         if (
-            -(newpos - game_state.back.rect.width / 2) <= area.width / 2
+            -(newpos - world.back.rect.width / 2) <= area.width / 2
         ):  # so it is block from going off the map
-            centerx = game_state.back.rect.width / 2 - area.width / 2
-        elif newpos - (-game_state.back.rect.width / 2) <= area.width / 2:
-            centerx = (-game_state.back.rect.width / 2) + area.width / 2
+            centerx = world.back.rect.width / 2 - area.width / 2
+        elif newpos - (-world.back.rect.width / 2) <= area.width / 2:
+            centerx = (-world.back.rect.width / 2) + area.width / 2
         else:
             centerx = newpos
         returnvalue = (
-            ((value - centerx) * game_state.master_scale + centerx) - centerx
+            ((value - centerx) * world.master_scale + centerx) - centerx
         ) + area.width / 2
         return returnvalue
     else:
-        tmpdist = (game_state.mpy - game_state.gun_for_motion_tracking.yrectfixed) / 4
+        tmpdist = (input_state.mpy - input_state.gun_for_motion_tracking.yrectfixed) / 4
         # tmpdist = (mpy - man.y)/4
-        newpos = game_state.focused.fixed.y + tmpdist
-        if -(newpos - game_state.back.rect.height / 2) <= area.height / 2:
-            centery = game_state.back.rect.height / 2 - area.height / 2
-        elif newpos - (-game_state.back.rect.height / 2) <= area.height / 2:
-            centery = (-game_state.back.rect.height / 2) + area.height / 2
+        newpos = input_state.focused.fixed.y + tmpdist
+        if -(newpos - world.back.rect.height / 2) <= area.height / 2:
+            centery = world.back.rect.height / 2 - area.height / 2
+        elif newpos - (-world.back.rect.height / 2) <= area.height / 2:
+            centery = (-world.back.rect.height / 2) + area.height / 2
         else:
             centery = newpos
         return (
-            ((value - centery) * game_state.master_scale + centery) - centery
+            ((value - centery) * world.master_scale + centery) - centery
         ) + area.height / 2
 
 
@@ -144,36 +144,36 @@ def _real_pos_2(value, coord):
     area = pygame.display.get_surface().get_rect()
     if coord == "x":
         # tmpdist = 0
-        tmpdist = (game_state.mpx - game_state.gun_for_motion_tracking.xrectfixed) / 4
+        tmpdist = (input_state.mpx - input_state.gun_for_motion_tracking.xrectfixed) / 4
         # tmpdist = (mpx - man.x)/4
-        newpos = game_state.focused.fixed.x + tmpdist
-        if -(newpos - game_state.back.rect.width / 2) <= area.width / 2:
-            centerx = game_state.back.rect.width / 2 - area.width / 2
-        elif newpos - (-game_state.back.rect.width / 2) <= area.width / 2:
-            centerx = (-game_state.back.rect.width / 2) + area.width / 2
+        newpos = input_state.focused.fixed.x + tmpdist
+        if -(newpos - world.back.rect.width / 2) <= area.width / 2:
+            centerx = world.back.rect.width / 2 - area.width / 2
+        elif newpos - (-world.back.rect.width / 2) <= area.width / 2:
+            centerx = (-world.back.rect.width / 2) + area.width / 2
         else:
             centerx = newpos
         return (
             (
-                (value - scr_pos_2(centerx, "x")) / game_state.master_scale
+                (value - scr_pos_2(centerx, "x")) / world.master_scale
                 + scr_pos_2(centerx, "x")
             )
             + centerx
         ) - area.width / 2
     else:
         # tmpdist = 0
-        tmpdist = (game_state.mpy - game_state.gun_for_motion_tracking.yrectfixed) / 4
+        tmpdist = (input_state.mpy - input_state.gun_for_motion_tracking.yrectfixed) / 4
         # tmpdist = (mpy - man.y)/4
-        newpos = game_state.focused.fixed.y + tmpdist
-        if -(newpos - game_state.back.rect.height / 2) <= area.height / 2:
-            centery = game_state.back.rect.height / 2 - area.height / 2
-        elif newpos - (-game_state.back.rect.height / 2) <= area.height / 2:
-            centery = (-game_state.back.rect.height / 2) + area.height / 2
+        newpos = input_state.focused.fixed.y + tmpdist
+        if -(newpos - world.back.rect.height / 2) <= area.height / 2:
+            centery = world.back.rect.height / 2 - area.height / 2
+        elif newpos - (-world.back.rect.height / 2) <= area.height / 2:
+            centery = (-world.back.rect.height / 2) + area.height / 2
         else:
             centery = newpos
         return (
             (
-                (value - scr_pos_2(centery, "y")) / game_state.master_scale
+                (value - scr_pos_2(centery, "y")) / world.master_scale
                 + scr_pos_2(centery, "y")
             )
             + centery
@@ -192,7 +192,7 @@ def find_empty(front):
     random.seed()
     count = 0
     foundstart = False
-    game_state.hitter = 0
+    input_state.hitter = 0
     x, y = 0, 0
     while not foundstart:
         count += 1
@@ -211,9 +211,9 @@ def find_empty(front):
 
 def debug_draw(a, b):
     pygame.draw.circle(
-        game_state.front.image,
+        world.front.image,
         (0, 0, 0),
-        (int(a + game_state.front.scale / 2), int(b + game_state.front.height())),
+        (int(a + world.front.scale / 2), int(b + world.front.height())),
         2,
         0,
     )
@@ -222,7 +222,7 @@ def debug_draw(a, b):
 def get_alphaed(surf, alpha):  # thanks claudio canepa
     global tmpsurf
     try:
-        if game_state.front.scale != game_state.front.scalelast or 1 == 1:
+        if world.front.scale != world.front.scalelast or 1 == 1:
             tmpsurf = pygame.transform.scale(
                 tmpsurf, (int(surf.scale), int(surf.height()))
             )
@@ -279,7 +279,7 @@ def find_next(self):
         ), collide_point(self)[1] + count * self.scale * math.cos(
             tmpangle
         )  # fixme, needs origwidth trciks
-        game_state.hitter = self
+        input_state.hitter = self
         if is_black(*scr_pos(a, b)):
             found = True
         count += circlefrac / 8
@@ -353,8 +353,8 @@ def choose_clock(self):
 def is_black(x, y):
     try:
         if (
-            game_state.hitter.title == "bullet"
-            and game_state.hitter.parent in game_state.home
+            input_state.hitter.title == "bullet"
+            and input_state.hitter.parent in world.home
         ):  # local players bullets
             firing = 1
         else:
@@ -362,12 +362,12 @@ def is_black(x, y):
     except AttributeError:
         firing = 0
 
-    by = game_state.hitter
+    by = input_state.hitter
 
     x = int(x)
     y = int(y)
     rx, ry = real_pos(x, y)  # needs top left to be at 0,0 to work
-    for item in game_state.grounds:
+    for item in world.grounds:
         if not _related(item, by):
             # fixme, for speed, should only do perpixel test on back in grounds, for everything else, just do rectcollide test
             if item.rect.collidepoint(
@@ -391,18 +391,18 @@ def is_black(x, y):
                         # if not item.array[int(imagex)][int(imagey)] == [255, 255, 255]:
                         if firing == 1:
                             if (
-                                item in game_state.opponents
-                                or item is game_state.man
-                                or item in game_state.bots
+                                item in world.opponents
+                                or item is world.man
+                                or item in world.bots
                             ):  # stuff abut the shooting switch
                                 if (
-                                    not [item, game_state.hitter.parent]
-                                    in game_state.list_of_deaths
+                                    not [item, input_state.hitter.parent]
+                                    in world.list_of_deaths
                                 ):  # only add new deaths.
-                                    game_state.list_of_deaths.append(
-                                        [item, game_state.hitter.parent]
+                                    world.list_of_deaths.append(
+                                        [item, input_state.hitter.parent]
                                     )  # not really appropriate place in a test for an action to take place#needs parent as it is a bullet
-                        game_state.is_black_object = item
+                        input_state.is_black_object = item
                         return True  # first true deserves a return
                 except:
                     return False
@@ -410,11 +410,11 @@ def is_black(x, y):
 
 
 def destroy(x, y, self):
-    for item in game_state.grounds:
+    for item in world.grounds:
         if (
-            not item in game_state.opponents
-            and not item is game_state.man
-            and not item in game_state.bots
+            not item in world.opponents
+            and not item is world.man
+            and not item in world.bots
         ):
             imagex, imagey = (
                 int(
@@ -459,7 +459,7 @@ def destroy(x, y, self):
                                         ]:
                                             if (
                                                 imageq == item.front.image3
-                                                and not game_state.blurring
+                                                and not display.blurring
                                             ):  # image3 being the blur layer
                                                 pass  # little hacky to speed up when not blurring
                                             else:

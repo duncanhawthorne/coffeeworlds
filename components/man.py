@@ -6,7 +6,7 @@ import pygame
 from six.moves import input
 from six.moves import range
 
-import game_state
+from game_state import runtime, world
 from sound import pistolhit
 from utils import load_image
 from .a import A
@@ -141,7 +141,7 @@ class Man(A):
         self.gun4.clone.setHook()
         self.gun4.clone.setCross()
 
-        game_state.clones.append(self.gun4.clone)
+        world.clones.append(self.gun4.clone)
 
         self.gunlist.append(
             [self.gun4, [self.gun4.clone, self.gun4.clone.hook, self.gun4.clone.cross]]
@@ -172,10 +172,10 @@ class Man(A):
     def updatecolor(self):
         try:  # otherwise it is a race condition between the two threads
             self.colortmpcalc = (
-                self.position / game_state.number_of_players * 0.8 + 0.2
+                self.position / runtime.number_of_players * 0.8 + 0.2
             )  ##scale 0.2 to 1
         except:
-            if self in game_state.clones:
+            if self in world.clones:
                 self.colortmpcalc = 0  # black
             else:
                 self.colortmpcalc = 1  # ie full color

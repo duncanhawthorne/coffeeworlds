@@ -4,25 +4,25 @@ import pygame
 from six.moves import input
 from six.moves import range
 
-import game_state
-from .a import A
+from game_state import display, world
 from utils import scr_pos
+from .a import A
 
 
 class Ground(A):
     def update(self):
         # blurring stuff
         if (
-            self is game_state.front
+            self is world.front
         ):  # more general needed for more fronts#general fixme on thihs point#ie if self in fronts
-            if game_state.blur == 2:
-                if game_state.needs_mask == 0:
+            if display.blur == 2:
+                if display.needs_mask == 0:
                     self.image = self.image3
-            if game_state.blur == 0:
-                if game_state.needs_mask == 0:
+            if display.blur == 0:
+                if display.needs_mask == 0:
                     self.image = self.image1
 
-        self.scale *= game_state.master_scale
+        self.scale *= world.master_scale
 
         if (
             self.redraw()
@@ -41,4 +41,4 @@ class Ground(A):
                 self.image.get_rect()
             )  # can be tabbed, as this only changes if the image changes, ie needs a redraw (FIXME, ie put me everywhere)
         self.rect.center = scr_pos(self.x, self.y)  #
-        self.scale /= game_state.master_scale
+        self.scale /= world.master_scale

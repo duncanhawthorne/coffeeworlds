@@ -6,7 +6,7 @@ import pygame
 from six.moves import input
 from six.moves import range
 
-import game_state
+from game_state import input_state, world
 from sound import laserfire
 from utils import distance, distance_2, find_angle, is_black, scr_pos
 from .a import A
@@ -19,7 +19,7 @@ class Laser(A):
 
             self.start = Ob()
             if self.lasercount == 0:
-                laserfire.play(distance(self, game_state.focused))
+                laserfire.play(distance(self, input_state.focused))
                 self.start.x = self.parent.x
                 self.start.y = self.parent.y
                 self.tmpangle = math.pi + self.parent.gun.angle
@@ -76,7 +76,7 @@ class Laser(A):
                     self.tmpangle = math.pi / 2
 
             for i in range(
-                0, int(70 * self.parent.scale / 32 * game_state.master_scale * 1.5)
+                0, int(70 * self.parent.scale / 32 * world.master_scale * 1.5)
             ):
 
                 self.weregoing = 0
@@ -105,7 +105,7 @@ class Laser(A):
             self.weregoing == 0 and self.framecount < self.maxframe + 1
         ):  # and self.pressingbutton1 == 1:
 
-            self.scale *= game_state.master_scale
+            self.scale *= world.master_scale
 
             self.firingstate = 1
             self.endx = self.start.x + (self.framecount / self.maxframe) * (
@@ -131,20 +131,20 @@ class Laser(A):
             if self.framecount < self.maxframe + 1:
                 self.framecount += 1
             else:  # can never get here? fixme#we must be able to, as it runs this bit, but how?
-                game_state.hitter = self.parent
+                input_state.hitter = self.parent
                 is_black(
                     *scr_pos(self.endx, self.endy)
                 )  # should be true#just here to get isblackobject output
                 if (
-                    game_state.is_black_object in game_state.bots
-                    or game_state.is_black_object in game_state.opponents
+                    input_state.is_black_object in world.bots
+                    or input_state.is_black_object in world.opponents
                 ):
                     if (
-                        not [game_state.is_black_object, self.parent]
-                        in game_state.list_of_deaths
+                        not [input_state.is_black_object, self.parent]
+                        in world.list_of_deaths
                     ):  # only add new deaths.
-                        game_state.list_of_deaths.append(
-                            [game_state.is_black_object, self.parent]
+                        world.list_of_deaths.append(
+                            [input_state.is_black_object, self.parent]
                         )
 
             if self.redraw():
@@ -163,7 +163,7 @@ class Laser(A):
                 self.rect = self.image.get_rect()
                 self.rect.center = scr_pos(self.x, self.y)
 
-            self.scale /= game_state.master_scale
+            self.scale /= world.master_scale
 
         else:
             self.parent.hookhitcount = 0

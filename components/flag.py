@@ -8,9 +8,9 @@ from pygame.locals import BLEND_RGB_SUB
 from six.moves import input
 from six.moves import range
 
-import game_state
-from .a import A
+from game_state import world
 from utils import scr_pos
+from .a import A
 
 
 class Flag(A):
@@ -75,10 +75,10 @@ class Flag(A):
                     )  # this will bug, due to flipping
                     self.flipstate = 1
 
-        self.scale *= game_state.master_scale
+        self.scale *= world.master_scale
 
         self.scalelast = self.scale
 
         self.rect = self.image.get_rect()
         self.rect.center = scr_pos(self.x, self.y)  #
-        self.scale /= game_state.master_scale
+        self.scale /= world.master_scale

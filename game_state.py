@@ -1,39 +1,57 @@
 from __future__ import division
 
-mpx, mpy = 0, 0
-master_scale = 1
-while_count = 0
-clones = []
-blurring = False
 
-going_down_for_quit = 0
-fullscreen = 0
-small_resolution = None
-resolution = None
-screen = None
-clock = None
-blur = 0
-needs_mask = 0
-d_sprite_list = []
-sprite_list = []
-number_of_players = 1
-captured = 0
-returned = 0
+class World:
+    def __init__(self):
+        self.master_scale = 1
+        self.clones = []
+        self.front = None
+        self.back = None
+        self.man = None
+        self.cursor = None
+        self.grounds = []
+        self.home = []
+        self.bots = []
+        self.opponents = []
+        self.players = []
+        self.list_of_deaths = []
+        self.hearts = []
 
-hitter = None
-is_black_object = None
 
-front = None
-back = None
-man = None
-cursor = None
-focused = None
-gun_for_motion_tracking = None
+class Display:
+    def __init__(self):
+        self.blurring = False
+        self.fullscreen = 0
+        self.small_resolution = None
+        self.resolution = None
+        self.screen = None
+        self.clock = None
+        self.blur = 0
+        self.needs_mask = 0
+        self.d_sprite_list = []
+        self.sprite_list = []
 
-grounds = []
-home = []
-bots = []
-opponents = []
-players = []
-list_of_deaths = []
-hearts = []
+
+class InputState:
+    def __init__(self):
+        self.mpx = 0
+        self.mpy = 0
+        self.hitter = None
+        self.is_black_object = None
+        self.focused = None
+        self.gun_for_motion_tracking = None
+
+
+class RuntimeState:
+    def __init__(self):
+        self.while_count = 0
+        self.going_down_for_quit = 0
+        self.number_of_players = 1
+        self.captured = 0
+        self.returned = 0
+
+
+world = World()
+display = Display()
+input_state = InputState()
+runtime = RuntimeState()

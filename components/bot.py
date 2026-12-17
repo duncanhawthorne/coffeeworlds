@@ -6,10 +6,10 @@ import pygame
 from six.moves import input
 from six.moves import range
 
-import game_state
-from .man import Man
+from game_state import runtime, world
 from sound import pistolfire
 from utils import choose_clock, distance, distance_2, find_angle, find_next, order
+from .man import Man
 
 
 class Bot(Man):
@@ -31,7 +31,7 @@ class Bot(Man):
                 self.touching = 0
 
         if self.touching == 0 or self.targetfound == 0:
-            if game_state.while_count >= 10:  # littel start up hack
+            if runtime.while_count >= 10:  # littel start up hack
                 if (
                     self.flag.x != self.init.x or self.flag.y != self.init.y
                 ):  # go and rescue your flag, higher priority (ie later) than capturing enemy's flag
@@ -46,7 +46,7 @@ class Bot(Man):
         if self.targetfound == 0:  # and 1==2:
 
             possibles = [[], []]
-            for player in game_state.players:
+            for player in world.players:
                 if not player is self:
                     possibles[0].append(player)
                     possibles[0].append(player.flag)
@@ -59,8 +59,8 @@ class Bot(Man):
                 if order(possibles[1][i], possibles[1]) == 1:
                     self.target = possibles[0][i]
 
-            if self.target == game_state.man:  # bodge safety
-                self.target = game_state.man.fixed
+            if self.target == world.man:  # bodge safety
+                self.target = world.man.fixed
 
             self.targetfound = 1
             self.touching = 2
@@ -159,29 +159,29 @@ class Bot(Man):
             self.modifiedy = 1
 
         self.gun.angle = math.pi + find_angle(self.x, self.y, self.c, self.d)
-        self.b.yf += 22 * game_state.man.scale / 100 * game_state.master_scale
+        self.b.yf += 22 * world.man.scale / 100 * world.master_scale
 
-        if self.target in game_state.players:
+        if self.target in world.players:
             if (
-                game_state.while_count // 10 - game_state.while_count / 10 == 0
+                runtime.while_count // 10 - runtime.while_count / 10 == 0
             ):  # not such rapid firing
                 if self.b.hashit == 1:  # make sure in sync
                     self.b.explodecount = 0
                     self.b.explosive = 0
-                    pistolfire.play(distance(self, game_state.man))
+                    pistolfire.play(distance(self, world.man))
                     self.b.hashit = 0
                     self.b.angle = self.gun.angle
                     self.b.x = int(self.x)
                     self.b.y = int(self.y)
                     self.b.xv = (
                         int(500 * -math.sin(self.gun.angle) * (self.scale / 100))
-                        * game_state.master_scale
+                        * world.master_scale
                         + self.xvlast
                     )
 
                     self.b.yv = (
                         int(500 * -math.cos(self.gun.angle) * (self.scale / 100))
-                        * game_state.master_scale
+                        * world.master_scale
                         + self.yvlast
                     )  # possible fix me, changed from self.b.scale
 

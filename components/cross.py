@@ -5,23 +5,23 @@ from pygame.locals import BLEND_RGB_SUB
 from six.moves import input
 from six.moves import range
 
-import game_state
-from .a import A
+from game_state import input_state, world
 from utils import real_pos, scr_pos
+from .a import A
 
 
 class Cross(A):
     def update(self):
-        if self is game_state.man.cross:  # fixme, cross should stop being a sprite soon
+        if self is world.man.cross:  # fixme, cross should stop being a sprite soon
             if self.parent.hook.firingstate == 0:
-                self.x = game_state.man.x
-                self.y = game_state.man.y
+                self.x = world.man.x
+                self.y = world.man.y
         if self.title == "cursor":
-            self.x, self.y = real_pos(game_state.mpx, game_state.mpy)
+            self.x, self.y = real_pos(input_state.mpx, input_state.mpy)
             self.scale = (
-                game_state.focused.scale / 2
+                input_state.focused.scale / 2
             )  # could cause problems with the two threads, due to setting scale somewhere in the middle....(mastersclae type problem)
-        self.scale *= game_state.master_scale
+        self.scale *= world.master_scale
 
         if self.redraw():
             self.image = self.original
@@ -31,9 +31,9 @@ class Cross(A):
             if self.title == "cursor":
                 self.image.fill(
                     (
-                        255 - game_state.focused.rcolor,
-                        255 - game_state.focused.gcolor,
-                        255 - game_state.focused.bcolor,
+                        255 - input_state.focused.rcolor,
+                        255 - input_state.focused.gcolor,
+                        255 - input_state.focused.bcolor,
                     ),
                     None,
                     BLEND_RGB_SUB,
@@ -41,4 +41,4 @@ class Cross(A):
 
         self.rect = self.image.get_rect()
         self.rect.center = scr_pos(self.x, self.y)  #
-        self.scale /= game_state.master_scale
+        self.scale /= world.master_scale

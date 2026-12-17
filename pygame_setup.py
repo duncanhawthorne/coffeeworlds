@@ -8,7 +8,8 @@ import pygame
 from six.moves import input
 from six.moves import range
 
-import game_state
+import config
+from game_state import display, runtime
 
 
 def initialize():
@@ -18,27 +19,29 @@ def initialize():
 
     random.seed()
     pygame.init()
-    game_state.while_count = 0
+    runtime.while_count = 0
     try:
-        display = pygame.display.Info()
-        game_state.resolution = (int(display.current_w), int(display.current_h))
-        resolution_width, resolution_height = game_state.resolution
-        scale = min(2.0 / 3.0, 1280.0 / resolution_width, 720.0 / resolution_height)
-        game_state.small_resolution = (
+        display_info = pygame.display.Info()
+        display.resolution = (int(display_info.current_w), int(display_info.current_h))
+        resolution_width, resolution_height = display.resolution
+        scale = min(
+            config.WINDOW_SCALE,
+            config.MAX_WINDOW_WIDTH / resolution_width,
+            config.MAX_WINDOW_HEIGHT / resolution_height,
+        )
+        display.small_resolution = (
             int(resolution_width * scale),
             int(resolution_height * scale),
         )
     except:
         print("requires pygame 1.8.1")
         sys.exit()
-    game_state.screen = pygame.display.set_mode(
-        game_state.small_resolution, pygame.RESIZABLE
-    )
-    game_state.fullscreen = 0
+    display.screen = pygame.display.set_mode(display.small_resolution, pygame.RESIZABLE)
+    display.fullscreen = 0
 
     os.environ.pop("SDL_VIDEO_CENTERED", None)
     # os.environ["SDL_VIDEO_CENTERED"] = "" #hacky#dont need it to be centered from now on
-    # area = game_state.screen.get_rect()
+    # area = display.screen.get_rect()
     pygame.display.set_caption(gametmp)
 
     pygame.mouse.set_pos(
@@ -48,4 +51,4 @@ def initialize():
     pygame.mouse.set_visible(0)
     # pygame.event.set_grab(1) #grab the mouse
 
-    game_state.clock = pygame.time.Clock()
+    display.clock = pygame.time.Clock()
