@@ -10,10 +10,10 @@ from six.moves import range
 
 from game_state import world
 from utils import scr_pos
-from .a import A
+from .base import Base
 
 
-class Flag(A):
+class Flag(Base):
     def update(self):
 
         if self.flagtaken == 1:

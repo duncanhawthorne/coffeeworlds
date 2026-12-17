@@ -9,10 +9,10 @@ from six.moves import range
 from game_state import input_state, runtime, world
 from sound import saber
 from utils import distance, distance_2, find_angle, is_black, scr_pos
-from .a import A
+from .base import Base
 
 
-class Flame(A):
+class Flame(Base):
     def update(self):
         if self.on == 1:
             self.weregoing = 1

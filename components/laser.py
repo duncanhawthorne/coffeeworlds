@@ -9,11 +9,11 @@ from six.moves import range
 from game_state import input_state, world
 from sound import laserfire
 from utils import distance, distance_2, find_angle, is_black, scr_pos
-from .a import A
+from .base import Base
 from .ob import Ob
 
 
-class Laser(A):
+class Laser(Base):
     def update(self):
         if self.on == 1 and self.onlast == 0:
 

@@ -4,8 +4,8 @@ import pygame
 from six.moves import input
 from six.moves import range
 
-from .a import A
+from .base import Base
 
 
-class Bullet(A):
+class Bullet(Base):
     pass

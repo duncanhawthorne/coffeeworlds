@@ -10,13 +10,13 @@ from six.moves import range
 from game_state import input_state, world
 from sound import explode
 from utils import load_image, scr_pos, scr_pos_2
-from .a import A
+from .base import Base
 from .bullet import Bullet
 from .flame import Flame
 from .laser import Laser
 
 
-class Gun(A):
+class Gun(Base):
     def setBullet(self, image):
         self.b = Bullet(image)
         self.b.image2, self.b.rect2 = load_image(image[0:-4] + "variable.png", None)

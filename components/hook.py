@@ -9,10 +9,10 @@ from six.moves import range
 from game_state import world
 from sound import hookfire, hookhit
 from utils import distance, distance_2, find_angle, scr_pos
-from .a import A
+from .base import Base
 
 
-class Hook(A):
+class Hook(Base):
     def update(self):
         if (
             self.weregoing == 1

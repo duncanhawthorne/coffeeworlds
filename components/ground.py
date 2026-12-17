@@ -6,10 +6,10 @@ from six.moves import range
 
 from game_state import display, world
 from utils import scr_pos
-from .a import A
+from .base import Base
 
 
-class Ground(A):
+class Ground(Base):
     def update(self):
         # blurring stuff
         if (

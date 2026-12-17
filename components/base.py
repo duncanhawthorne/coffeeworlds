@@ -15,7 +15,7 @@ from utils import distance, get_alphaed, is_black, load_image, scr_pos
 from .ob import Ob
 
 
-class A(pygame.sprite.Sprite, Ob):
+class Base(pygame.sprite.Sprite, Ob):
     """Base class defining all the objects"""
 
     def pyname(self):
@@ -80,7 +80,7 @@ class A(pygame.sprite.Sprite, Ob):
 
     def __init__(self, limage=0, limage2=0):
         self.parent = self  # by default, so always a parent exists. ultimately means the parent of man is man
-        super(A, self).__init__()  # call Sprite initializer
+        super(Base, self).__init__()  # call Sprite initializer
         self.image1, self.rect1 = load_image(limage, None)
         self.image, self.rect = self.image1, self.rect1
         # self.image_subpixel = SubPixelSurface(self.image)

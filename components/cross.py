@@ -7,10 +7,10 @@ from six.moves import range
 
 from game_state import input_state, world
 from utils import real_pos, scr_pos
-from .a import A
+from .base import Base
 
 
-class Cross(A):
+class Cross(Base):
     def update(self):
         if self is world.man.cross:  # fixme, cross should stop being a sprite soon
             if self.parent.hook.firingstate == 0:

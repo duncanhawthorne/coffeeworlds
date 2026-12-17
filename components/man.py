@@ -9,7 +9,7 @@ from six.moves import range
 from game_state import runtime, world
 from sound import pistolhit
 from utils import load_image
-from .a import A
+from .base import Base
 from .bullet import Bullet
 from .cross import Cross
 from .flag import Flag
@@ -18,7 +18,7 @@ from .hook import Hook
 from .ob import Ob
 
 
-class Man(A):
+class Man(Base):
     def setMultiBullet(self, image):
         for i in range(0, 4):
             self.gunlist[0][1].append(Bullet(image))
