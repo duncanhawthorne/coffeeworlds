@@ -1,14 +1,7 @@
 from __future__ import division, absolute_import, print_function
 
-import colorsys
-import math
 import os
 import pygame
-import random
-import select
-import socket
-import sys
-import time
 from pygame.locals import *
 from six.moves import input
 from six.moves import range
@@ -83,21 +76,10 @@ def setup_players():
     game_state.man.name = data.name
     game_state.man.title = game_state.man
 
-    first_bot = Bot("man.png")
-    first_bot.scale = 50
-    first_bot.name = data.name + "bot-"
-
-    second_bot = Bot("man.png")
-    second_bot.scale = 50
-    second_bot.name = data.name + "bot1"
-
-    third_bot = Bot("man.png")
-    third_bot.scale = 50
-    third_bot.name = data.name + "bot2"
-
-    fourth_bot = Bot("man.png")
-    fourth_bot.scale = 50
-    fourth_bot.name = data.name + "bot3"
+    all_bots = list(Bot("man.png") for _ in range(4))
+    for bot, suffix in zip(all_bots, ["-", "1", "2", "3"]):
+        bot.scale = 50
+        bot.name = data.name + "bot" + suffix
 
     game_state.home = [game_state.man]
 
@@ -111,19 +93,7 @@ def setup_players():
         bot.title = "bot"
         game_state.home.append(bot)
 
-    first_opponent = Otherplayer("man.png")
-    second_opponent = Otherplayer("man.png")
-    third_opponent = Otherplayer("man.png")
-    fourth_opponent = Otherplayer("man.png")
-    fifth_opponent = Otherplayer("man.png")
-
-    game_state.opponents = [
-        first_opponent,
-        second_opponent,
-        third_opponent,
-        fourth_opponent,
-        fifth_opponent,
-    ]
+    game_state.opponents = list(Otherplayer("man.png") for _ in range(5))
     game_state.players = []
     for home_player in game_state.home:
         game_state.players.append(home_player)
@@ -164,24 +134,7 @@ def setup_world_objects():
     game_state.gunformotiontracking.gunnumber = 0
     # gunformotiontracking.original2, gunformotiontracking.rect2 = load_image("blank.png", None)#dont need this as not rendered
 
-    first_heart = Ground("heart.png", "heartempty.png")
-    second_heart = Ground("heart.png", "heartempty.png")
-    third_heart = Ground("heart.png", "heartempty.png")
-    fourth_heart = Ground("heart.png", "heartempty.png")
-    fifth_heart = Ground("heart.png", "heartempty.png")
-    sixth_heart = Ground("heart.png", "heartempty.png")
-    seventh_heart = Ground("heart.png", "heartempty.png")
-    eighth_heart = Ground("heart.png", "heartempty.png")
-    game_state.hearts = [
-        first_heart,
-        second_heart,
-        third_heart,
-        fourth_heart,
-        fifth_heart,
-        sixth_heart,
-        seventh_heart,
-        eighth_heart,
-    ]
+    game_state.hearts = list(Ground("heart.png", "heartempty.png") for _ in range(8))
 
     game_state.cursor = Cross("cross.png")
     game_state.cursor.title = "cursor"
