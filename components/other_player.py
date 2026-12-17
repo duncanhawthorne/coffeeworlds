@@ -5,7 +5,7 @@ from six.moves import input
 from six.moves import range
 
 import game_state
-from man import Man
+from .man import Man
 from utils import scrpos
 
 

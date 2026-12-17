@@ -14,12 +14,12 @@ import data
 import game_state
 import readinput
 import setup_pygame
-from bot import Bot
-from cross import Cross
-from ground import Ground
-from gun import Gun
-from man import Man
-from other_player import Otherplayer
+from components.bot import Bot
+from components.cross import Cross
+from components.ground import Ground
+from components.gun import Gun
+from components.man import Man
+from components.other_player import Otherplayer
 from utils import distance, findempty, scrpos
 
 sys.path.append(os.path.split(sys.path[0])[0])

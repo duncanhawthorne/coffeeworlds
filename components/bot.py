@@ -7,7 +7,7 @@ from six.moves import input
 from six.moves import range
 
 import game_state
-from man import Man
+from .man import Man
 from sound import pistolfire
 from utils import chooseclock, distance, distance2, findangle, findnext, order
 

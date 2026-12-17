@@ -8,10 +8,10 @@ from six.moves import input
 from six.moves import range
 
 import game_state
-from a import A
-from bullet import Bullet
-from flame import Flame
-from laser import Laser
+from .a import A
+from .bullet import Bullet
+from .flame import Flame
+from .laser import Laser
 from sound import explode
 from utils import load_image, scrpos, scrpos2
 

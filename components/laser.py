@@ -7,7 +7,7 @@ from six.moves import input
 from six.moves import range
 
 import game_state
-from a import A
+from .a import A
 from ob import Ob
 from sound import laserfire
 from utils import distance, distance2, findangle, isblack, scrpos

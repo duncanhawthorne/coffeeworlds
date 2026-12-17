@@ -7,12 +7,12 @@ from six.moves import input
 from six.moves import range
 
 import game_state
-from a import A
-from bullet import Bullet
-from cross import Cross
-from flag import Flag
-from gun import Gun
-from hook import Hook
+from .a import A
+from .bullet import Bullet
+from .cross import Cross
+from .flag import Flag
+from .gun import Gun
+from .hook import Hook
 from ob import Ob
 from sound import pistolhit
 from utils import load_image
@@ -117,7 +117,7 @@ class Man(A):
         self.gun3.gunnumber = 3
 
     def setGun4(self, image):
-        from bot import Bot
+        from components.bot import Bot
 
         self.gun4 = Gun(image)
         self.gun4.image2, self.gun4.rect2 = load_image(
