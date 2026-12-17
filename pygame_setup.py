@@ -34,7 +34,7 @@ def initialize():
             int(resolution_height * scale),
         )
     except:
-        print("requires pygame 1.8.1")
+        print("crash on initialize pygame display info")
         sys.exit()
     display.screen = pygame.display.set_mode(display.small_resolution, pygame.RESIZABLE)
     display.fullscreen = 0
