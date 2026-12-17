@@ -7,10 +7,10 @@ from six.moves import input
 from six.moves import range
 
 import game_state
-from .a import A
-from ob import Ob
 from sound import laserfire
 from utils import distance, distance_2, find_angle, is_black, scr_pos
+from .a import A
+from .ob import Ob
 
 
 class Laser(A):

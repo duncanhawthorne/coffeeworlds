@@ -10,9 +10,9 @@ from six.moves import range
 
 import game_state
 import utils
-from ob import Ob
 from sound import Sound
 from utils import distance, get_alphaed, is_black, load_image, scr_pos
+from .ob import Ob
 
 
 class A(pygame.sprite.Sprite, Ob):
