@@ -41,7 +41,7 @@ class _LocalState:
 _local_state = _LocalState()
 
 
-def setup_background():
+def _setup_background():
     _local_state.background = pygame.Surface(game_state.screen.get_size())
     _local_state.background = (
         _local_state.background.convert()
@@ -59,7 +59,7 @@ def setup_background():
     # 	game_state.blur = 0
 
 
-def setup_map():
+def _setup_map():
     # set the map here
     scene = "3"
     if scene == "2":  # hack for ease
@@ -79,7 +79,7 @@ def setup_map():
     # these are 4800,6400 for map1,map2
 
 
-def setup_players():
+def _setup_players():
     game_state.man = Man("man.png")
     game_state.focused = game_state.man
     game_state.man.scale = 30  # or man.scale/6
@@ -127,7 +127,7 @@ def setup_players():
         player.b = player.gunlist[0][1][0]
 
 
-def setup_world_objects():
+def _setup_world_objects():
     game_state.grounds = [
         game_state.back,
         game_state.man,
@@ -151,7 +151,7 @@ def setup_world_objects():
     game_state.cursor.parent = game_state.man
 
 
-def setup_draw_list():
+def _setup_draw_list():
     ##start
 
     game_state.d_sprite_list = [game_state.front]
@@ -180,7 +180,7 @@ def setup_draw_list():
     ###end
 
 
-def setup_update_list():
+def _setup_update_list():
     ####start
 
     game_state.sprite_list = [game_state.back]
@@ -216,7 +216,7 @@ def setup_update_list():
     ###end
 
 
-def spawn_entities():
+def _spawn_entities():
     # this needs to be done first to allow the findempty test to come up with REAL empty places
     #########hack
     game_state.man.fixed.x = game_state.man.x
@@ -253,7 +253,7 @@ def spawn_entities():
         heart_piece.x, heart_piece.y = findempty(game_state.front)
 
 
-def play_size_change_sound():
+def _play_size_change_sound():
     try:
         if game_state.while_count % 2 == 0:  # and 1 == 2:
             if game_state.man.modifiedscale == 1:
@@ -280,7 +280,7 @@ def play_size_change_sound():
         pass  # if you dont have numeric
 
 
-def apply_gravity_and_hook_forces():
+def _apply_gravity_and_hook_forces():
     # this should probably be moved inside update
     for player in game_state.opponents:
         player.b.yf += 22 * player.scale / 100 * game_state.master_scale
@@ -327,7 +327,7 @@ def apply_gravity_and_hook_forces():
                                 )
 
 
-def check_and_execute_quit():
+def _check_and_execute_quit():
     if game_state.going_down_for_quit:
         while data.cleanupstillinprogress():
             pygame.event.pump()
@@ -336,7 +336,7 @@ def check_and_execute_quit():
         sys.exit()
 
 
-def save_entity_positions():
+def _save_entity_positions():
     game_state.man.fixed.x = game_state.man.x
     game_state.man.fixed.y = game_state.man.y
     game_state.man.clone.fixed.x = game_state.man.clone.x
@@ -348,17 +348,17 @@ def save_entity_positions():
     ) = game_state.gun_for_motion_tracking.rect.center
 
 
-def update_game():
-    play_size_change_sound()
+def _update_game():
+    _play_size_change_sound()
 
     # time.sleep(0.016)
 
-    apply_gravity_and_hook_forces()
+    _apply_gravity_and_hook_forces()
 
     readinput.readinput(pygame.event.get())
-    check_and_execute_quit()
+    _check_and_execute_quit()
 
-    save_entity_positions()
+    _save_entity_positions()
 
     # lasttime = time.time()##########################################################
 
@@ -377,7 +377,7 @@ def update_game():
     # 	frame_lag = 0
 
 
-def draw_frame():
+def _draw_frame():
     if game_state.blur == 1:
         game_state.blur = 2
         _local_state.blurcount = game_state.while_count
@@ -404,7 +404,7 @@ def draw_frame():
     # print game_state.clock.get_fps()
 
 
-def run_game():
+def _run_game():
     game_clock = pygame.time.Clock()
     game_state.while_count = 0
 
@@ -427,11 +427,11 @@ def run_game():
         # masterscale = 1/(man.scale/30)#this makes the man always stay the same size, and jsut hte map scales
         # print masterscale
 
-        # transferdata()
+        # data._transferdata()
         game_clock.tick(60)
 
-        update_game()
-        draw_frame()
+        _update_game()
+        _draw_frame()
 
 
 if __name__ == "__main__":
@@ -439,19 +439,19 @@ if __name__ == "__main__":
 
     setup_pygame.setup_pygame()
 
-    setup_background()
+    _setup_background()
 
-    setup_map()
+    _setup_map()
 
-    setup_players()
+    _setup_players()
 
-    setup_world_objects()
+    _setup_world_objects()
 
-    setup_draw_list()
+    _setup_draw_list()
 
-    setup_update_list()
+    _setup_update_list()
 
-    spawn_entities()
+    _spawn_entities()
 
     data.initialandongoingtransfer()  # get initial data from server, including other players
 
@@ -459,4 +459,4 @@ if __name__ == "__main__":
 
     # print man.rect
 
-    run_game()
+    _run_game()

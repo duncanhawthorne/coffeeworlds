@@ -24,7 +24,7 @@ class _LocalState:
 _local_state = _LocalState()
 
 
-def connect():
+def _connect():
     client_server_sock_tmp = socket.socket()
     try:
         client_server_sock_tmp.connect(("localhost", 6317))
@@ -34,7 +34,7 @@ def connect():
     return client_server_sock_tmp
 
 
-def dealwithdata():
+def _dealwithdata():
     botcontinue = 0
     game_state.number_of_players = len(_local_state.Chat)
 
@@ -365,7 +365,7 @@ def dealwithdata():
     return
 
 
-def transferdata():
+def _transferdata():
     for item in game_state.bots + [game_state.man]:  # sends all the data to the server
         SendData(
             client_server_sock,
@@ -400,7 +400,7 @@ def transferdata():
         )  # send your position
         _local_state.Chat = ReceiveData(client_server_sock)  # get data from server
 
-    dealwithdata()  # create a new ground setup basically
+    _dealwithdata()  # create a new ground setup basically
 
     for (
         item
@@ -485,7 +485,7 @@ def transferdata():
             player.capturedlist.remove(item)
 
 
-def masstransfer():
+def _masstransfer():
     # try:
     while 1:
         game_state.clock.tick(20)
@@ -522,17 +522,17 @@ def masstransfer():
                     cleanupcomplete = 1
             return
         else:
-            transferdata()
+            _transferdata()
 
 
 # except:
 # 	#print "SOMETHING HAS GONE HORRIBLY HORRIBLY WRONG, WILL TRY RECONNECTING" #fix me. what to do when the thread dies?
 # 	#client_server_sock.disconnect(("2tt.dyndns.org",6317))
 # 	#connect()
-# 	masstransfer()#so if something goes wrong, it will just start it up again..... #except it doesnt work
+# 	_masstransfer()#so if something goes wrong, it will just start it up again..... #except it doesnt work
 
 
-def setname():
+def _setname():
     nametmp = ""
     namecount = 0
     namelist = []
@@ -586,8 +586,8 @@ def initialandongoingtransfer():
         ReceiveData(client_server_sock)
 
     game_state.while_count = 0  # need this!
-    transferdata()  # one head start of data transfer, probably not necessary
-    six.moves._thread.start_new_thread(masstransfer, ())  # type: ignore[protected-member]
+    _transferdata()  # one head start of data transfer, probably not necessary
+    six.moves._thread.start_new_thread(_masstransfer, ())  # type: ignore[protected-member]
 
 
 def cleanupstillinprogress():
@@ -597,7 +597,7 @@ def cleanupstillinprogress():
 cleanupcomplete = 0
 
 try:
-    client_server_sock = connect()
+    client_server_sock = _connect()
 except OSError:
     client_server_sock = None
 
@@ -614,4 +614,4 @@ else:
         client_server_sock, ["update", "nomessage"]
     )  # empty unused message just to connect
     _local_state.Chat = ReceiveData(client_server_sock)  # get data from server
-    name = setname()
+    name = _setname()

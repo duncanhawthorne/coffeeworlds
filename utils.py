@@ -43,7 +43,7 @@ def last(
 # None
 
 
-def related(a, b):
+def _related(a, b):
     try:
         if a is b or a is b.parent or b is a.parent:
             return True
@@ -140,7 +140,7 @@ def scrpos2(value, coord):
         ) + area.height / 2
 
 
-def realpos2(value, coord):
+def _realpos2(value, coord):
     area = pygame.display.get_surface().get_rect()
     if coord == "x":
         # tmpdist = 0
@@ -185,7 +185,7 @@ def scrpos(value0, value1):
 
 
 def realpos(value0, value1):
-    return realpos2(value0, "x"), realpos2(value1, "y")
+    return _realpos2(value0, "x"), _realpos2(value1, "y")
 
 
 def findempty(front):
@@ -368,7 +368,7 @@ def isblack(x, y):
     y = int(y)
     rx, ry = realpos(x, y)  # needs top left to be at 0,0 to work
     for item in game_state.grounds:
-        if not related(item, by):
+        if not _related(item, by):
             # fixme, for speed, should only do perpixel test on back in grounds, for everything else, just do rectcollide test
             if item.rect.collidepoint(
                 x, y
@@ -376,11 +376,11 @@ def isblack(x, y):
                 imagex, imagey = (
                     int(
                         (item.origwidth / item.width())
-                        * (rx - realpos2(item.rect.left, "x"))
+                        * (rx - _realpos2(item.rect.left, "x"))
                     ),
                     int(
                         (item.origheight / item.height())
-                        * (ry - realpos2(item.rect.top, "y"))
+                        * (ry - _realpos2(item.rect.top, "y"))
                     ),
                 )  # gets coords on image, relative to image
 
@@ -419,11 +419,11 @@ def destroy(x, y, self):
             imagex, imagey = (
                 int(
                     (item.origwidth / item.width())
-                    * (x - realpos2(item.rect.left, "x"))
+                    * (x - _realpos2(item.rect.left, "x"))
                 ),
                 int(
                     (item.origheight / item.height())
-                    * (y - realpos2(item.rect.top, "y"))
+                    * (y - _realpos2(item.rect.top, "y"))
                 ),
             )
 

@@ -236,7 +236,7 @@ class ServerHandler(Server):
             self.send_data(self.chat)
 
 
-def main():
+def _main():
     server = ServerHandler()
     server.connect("localhost", 6317)
 
@@ -255,4 +255,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    _main()
