@@ -1,8 +1,10 @@
 ﻿from __future__ import division, absolute_import, print_function
 
-import os
+import math
 
 import pygame
+import pygame
+import six
 from pygame.locals import (
     KEYDOWN,
     KEYUP,
@@ -22,17 +24,11 @@ from pygame.locals import (
 from six.moves import input
 from six.moves import range
 
-
-import pygame
-from Net import ReceiveData, SendData
-import six
-
-
-from utils import distance, findangle, isblack, realpos, scrpos
-import math
-import game_state
-from sound import changegun, clone, explode, fire, gotlife, hookfire, jump, pistolfire
 import data
+import game_state
+from Net import ReceiveData, SendData
+from sound import changegun, clone, explode, fire, gotlife, hookfire, jump, pistolfire
+from utils import distance, findangle, isblack, realpos, scrpos
 
 
 def readinput(events):

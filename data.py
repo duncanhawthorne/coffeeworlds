@@ -1,17 +1,17 @@
 ﻿from __future__ import division, absolute_import, print_function
 
+import math
+import random
+
 import pygame
 import six
 from six.moves import input
 from six.moves import range
 
-from Net import ReceiveData, SendData, socket
-
-import random
-from utils import distance, order
-import math
 import game_state
+from Net import ReceiveData, SendData, socket
 from sound import fire, gotlife, hookfire, injure
+from utils import distance, order
 
 
 def connect():

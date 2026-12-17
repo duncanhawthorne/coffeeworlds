@@ -4,9 +4,9 @@ import pygame
 from six.moves import input
 from six.moves import range
 
-from utils import scrpos
 import game_state
 from a import A
+from utils import scrpos
 
 
 class Ground(A):

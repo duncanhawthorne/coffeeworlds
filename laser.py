@@ -1,15 +1,16 @@
 ﻿from __future__ import division, absolute_import, print_function
 
+import math
+
 import pygame
 from six.moves import input
 from six.moves import range
 
-from utils import distance, distance2, findangle, isblack, scrpos
-from ob import Ob
-from a import A
-import math
 import game_state
+from a import A
+from ob import Ob
 from sound import laserfire
+from utils import distance, distance2, findangle, isblack, scrpos
 
 
 class Laser(A):

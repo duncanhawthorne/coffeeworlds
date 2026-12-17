@@ -1,19 +1,18 @@
 ﻿from __future__ import division, absolute_import, print_function
 
+import math
+import random
 import sys
 
 import pygame
 from pygame.locals import BLEND_RGB_SUB
 from six.moves import range
 
-
-import math
-import random
-from utils import distance, get_alphaed, isblack, load_image, scrpos
 import game_state
+import utils
 from ob import Ob
 from sound import Sound
-import utils
+from utils import distance, get_alphaed, isblack, load_image, scrpos
 
 
 class A(pygame.sprite.Sprite, Ob):

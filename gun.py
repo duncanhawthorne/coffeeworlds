@@ -1,18 +1,19 @@
 ﻿from __future__ import division, absolute_import, print_function
 
+import math
+
 import pygame
 from pygame.locals import BLEND_RGB_SUB
 from six.moves import input
 from six.moves import range
 
-from utils import load_image, scrpos, scrpos2
+import game_state
 from a import A
 from bullet import Bullet
-from laser import Laser
 from flame import Flame
-import math
-import game_state
+from laser import Laser
 from sound import explode
+from utils import load_image, scrpos, scrpos2
 
 
 class Gun(A):

@@ -1,20 +1,21 @@
 ﻿from __future__ import division, absolute_import, print_function
 
 import colorsys
+
 import pygame
 from six.moves import input
 from six.moves import range
 
-from utils import load_image
-from ob import Ob
+import game_state
 from a import A
-from gun import Gun
 from bullet import Bullet
-from hook import Hook
 from cross import Cross
 from flag import Flag
-import game_state
+from gun import Gun
+from hook import Hook
+from ob import Ob
 from sound import pistolhit
+from utils import load_image
 
 
 class Man(A):

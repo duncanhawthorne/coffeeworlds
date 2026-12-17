@@ -1,5 +1,6 @@
 ﻿from __future__ import division, absolute_import, print_function
 
+import math
 import sys
 
 import pygame
@@ -7,10 +8,9 @@ from pygame.locals import BLEND_RGB_SUB
 from six.moves import input
 from six.moves import range
 
-import math
-from utils import scrpos
 import game_state
 from a import A
+from utils import scrpos
 
 
 class Flag(A):

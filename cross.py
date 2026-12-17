@@ -5,9 +5,9 @@ from pygame.locals import BLEND_RGB_SUB
 from six.moves import input
 from six.moves import range
 
-from utils import realpos, scrpos
 import game_state
 from a import A
+from utils import realpos, scrpos
 
 
 class Cross(A):
