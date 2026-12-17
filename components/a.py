@@ -10,7 +10,7 @@ from six.moves import range
 
 import game_state
 import utils
-from sound import Sound
+from sound import Sound, hitwall
 from utils import distance, get_alphaed, is_black, load_image, scr_pos
 from .ob import Ob
 
@@ -533,7 +533,7 @@ class A(pygame.sprite.Sprite, Ob):
             if self.hashitr == 1 and self.hashitlastr == 0:
                 self.squishsoundcount = 1
             if self.squishsoundcount == 1:
-                game_state.hitwall.play(0)
+                hitwall.play(0)
 
         try:
             self.updatecolor()

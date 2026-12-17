@@ -2,7 +2,6 @@ import math
 
 import pygame
 
-import game_state
 from utils import load_sound
 
 if not pygame.mixer:
@@ -45,7 +44,7 @@ jump = Sound("jump.wav")
 fire = Sound("fire.wav")
 hookhit = Sound("hookhit.wav")
 hookfire = Sound("hookfire.wav")
-game_state.hitwall = Sound("hitwall.wav")
+hitwall = Sound("hitwall.wav")
 gotlife = Sound("gotlife.wav")
 injure = Sound("injure.wav")
 changegun = Sound("changegun.wav")
