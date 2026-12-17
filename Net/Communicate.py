@@ -1,4 +1,4 @@
-from .Errors import *
+from .Errors import PickleError, SocketError
 import pickle
 
 class Packet:

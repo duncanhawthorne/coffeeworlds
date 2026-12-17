@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python
+#!/usr/bin/env python3
 
 print("---MASTERMIND SERVER---")
 # before dictionary switch 151
@@ -14,18 +14,18 @@ class ServerHandler(Server):
         self.warninglightscount = 0
 
     def connect_func(self, sock, host, port):
-        print("Server successfully connected to %s on port %s!" % (host, port))
+        print(f"Server successfully connected to {host} on port {port}!")
 
     def client_connect_func(self, sock, host, port, address):
         print(
-            "A client, (ip: %s, code: %s) connected on port %s!"
-            % (address[0], address[1], port)
+            f"A client, (ip: {address[0]}, code: {address[1]}) "
+            f"connected on port {port}!"
         )
 
     def client_disconnect_func(self, sock, host, port, address):
         print(
-            "A client, (ip: %s, code: %s) disconnected from port %s!"
-            % (address[0], address[1], port)
+            f"A client, (ip: {address[0]}, code: {address[1]}) "
+            f"disconnected from port {port}!"
         )
         print("warning lights going on")
         self.warninglightscount = 1

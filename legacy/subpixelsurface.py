@@ -20,7 +20,7 @@ except ImportError:
     DWORD = Numeric.Int32
 
 
-class SubPixelSurface(object):
+class SubPixelSurface:
 
     def __init__(self, surface, x_level=3, y_level=None):
         """Creates a sub pixel surface object.

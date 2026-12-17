@@ -1,5 +1,7 @@
-import socket,select,sys,time
-from .Errors import *
+import select
+import socket
+
+from .Errors import ServerError, SocketError
 from .Communicate import send_data, receive_data
     
 class Server:

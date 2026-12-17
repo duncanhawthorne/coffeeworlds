@@ -505,7 +505,7 @@ def _mass_transfer():
                     send_data(client_server_sock, ["update", "-", {"name": item.name}])
                     receive_data(client_server_sock)
             except Exception as error:
-                print("Could not complete server cleanup: {}".format(error))
+                print(f"Could not complete server cleanup: {error}")
             finally:
                 try:
                     client_server_sock.close()
