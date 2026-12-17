@@ -11,7 +11,7 @@ from six.moves import range
 import game_state
 
 
-def setup_pygame():
+def initialize():
     gametmp = "bob"
 
     os.environ["SDL_VIDEO_CENTERED"] = "1"  # hacky

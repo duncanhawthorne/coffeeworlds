@@ -12,8 +12,8 @@ from six.moves import range
 
 import data
 import game_state
-import readinput
-import setup_pygame
+import input_handler
+import pygame_setup
 from components.bot import Bot
 from components.cross import Cross
 from components.ground import Ground
@@ -355,7 +355,7 @@ def _update_game():
 
     _apply_gravity_and_hook_forces()
 
-    readinput.read_input(pygame.event.get())
+    input_handler.handle_input(pygame.event.get())
     _check_and_execute_quit()
 
     _save_entity_positions()
@@ -437,7 +437,7 @@ def _run_game():
 if __name__ == "__main__":
     game_state.while_count = 0
 
-    setup_pygame.setup_pygame()
+    pygame_setup.initialize()
 
     _setup_background()
 

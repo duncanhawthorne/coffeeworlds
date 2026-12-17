@@ -42,7 +42,7 @@ class _LocalState:
 _local_state = _LocalState()
 
 
-def read_input(events):
+def handle_input(events):
     man = game_state.focused
     game_state.hitter = man
     game_state.mpx, game_state.mpy = pygame.mouse.get_pos()
