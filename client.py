@@ -86,7 +86,7 @@ def setup_players():
     # bots_enabled = raw_input("Bots on (experimental)? (y/N)  ")
     bots_enabled = "n"
     if bots_enabled == "y":  # ie bots turned on
-        game_state.bots = [first_bot]
+        game_state.bots = all_bots[0]
     else:
         game_state.bots = []
     for bot in game_state.bots:
