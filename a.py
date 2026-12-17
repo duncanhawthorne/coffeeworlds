@@ -251,7 +251,7 @@ class A(pygame.sprite.Sprite, Ob):
         if self.title == "bullet":
             self.scale = self.parent.scale / 290 * 75
             self.scaledifference = 0
-        self.scale *= game_state.masterscale
+        self.scale *= game_state.master_scale
 
         self.lastscale = self.scale  # fixme, move to end of update?
         self.scale = self.scale * (100 + self.scaleincrement) / 100
@@ -540,7 +540,7 @@ class A(pygame.sprite.Sprite, Ob):
         except:
             pass
 
-        if self.redraw() or game_state.whilecount <= 10:
+        if self.redraw() or game_state.while_count <= 10:
             self.image = self.original
 
             if self in game_state.home and not self in game_state.clones:
@@ -601,4 +601,4 @@ class A(pygame.sprite.Sprite, Ob):
         self.hashitb = 0
         self.hashitl = 0
         self.hashitr = 0
-        self.scale /= game_state.masterscale
+        self.scale /= game_state.master_scale

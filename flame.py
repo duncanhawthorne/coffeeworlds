@@ -28,14 +28,14 @@ class Flame(A):
             self.weregoing == 1
             or (self.weregoing == 0 and self.framecount < self.maxframe)
         ) and self.pressingbutton1 == 1:
-            if game_state.whilecount % 5 == 0:
+            if game_state.while_count % 5 == 0:
                 saber.play(distance(game_state.focused, self))
 
             tmpangle = (
                 math.pi + self.parent.gun3.angle
             )  # findangle(man.x, man.y, *realpos(mpx, mpy))#*to turn into tuple
             for i in range(
-                0, int(70 * self.parent.scale / 32 * game_state.masterscale / 2)
+                0, int(70 * self.parent.scale / 32 * game_state.master_scale / 2)
             ):
 
                 self.parent.gun3.flamecross.x, self.parent.gun3.flamecross.y = (
@@ -52,7 +52,7 @@ class Flame(A):
                     # saberhit.play(distance(focused,self))#doesnt work nicely fixme
                     break
 
-            self.scale *= game_state.masterscale
+            self.scale *= game_state.master_scale
 
             self.firingstate = 1
             self.endx = self.parent.x + (self.framecount / self.maxframe) * (
@@ -77,15 +77,15 @@ class Flame(A):
                     *scrpos(self.endx, self.endy)
                 )  # should be true#just here to get isblackobject output
                 if (
-                    game_state.isblackobject in game_state.bots
-                    or game_state.isblackobject in game_state.opponents
+                    game_state.is_black_object in game_state.bots
+                    or game_state.is_black_object in game_state.opponents
                 ):
                     if (
-                        not [game_state.isblackobject, self.parent]
-                        in game_state.listofdeaths
+                        not [game_state.is_black_object, self.parent]
+                        in game_state.list_of_deaths
                     ):  # only add new deaths.
-                        game_state.listofdeaths.append(
-                            [game_state.isblackobject, self.parent]
+                        game_state.list_of_deaths.append(
+                            [game_state.is_black_object, self.parent]
                         )
 
             if self.redraw():
@@ -105,7 +105,7 @@ class Flame(A):
             self.rect = self.image.get_rect()
             self.rect.center = scrpos(self.x, self.y)
 
-            self.scale /= game_state.masterscale
+            self.scale /= game_state.master_scale
 
         else:
             self.parent.hookhitcount = 0

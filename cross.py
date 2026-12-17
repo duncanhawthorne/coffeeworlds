@@ -21,7 +21,7 @@ class Cross(A):
             self.scale = (
                 game_state.focused.scale / 2
             )  # could cause problems with the two threads, due to setting scale somewhere in the middle....(mastersclae type problem)
-        self.scale *= game_state.masterscale
+        self.scale *= game_state.master_scale
 
         if self.redraw():
             self.image = self.original
@@ -41,4 +41,4 @@ class Cross(A):
 
         self.rect = self.image.get_rect()
         self.rect.center = scrpos(self.x, self.y)  #
-        self.scale /= game_state.masterscale
+        self.scale /= game_state.master_scale

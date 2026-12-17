@@ -44,7 +44,7 @@ class Gun(A):
         ]  # hack
 
         self.scale = self.parent.scale * 1.5
-        self.scale *= game_state.masterscale
+        self.scale *= game_state.master_scale
 
         self.x = self.parent.x
         self.y = self.parent.y
@@ -92,4 +92,4 @@ class Gun(A):
 
         self.rect = self.image.get_rect()
         self.rect.center = scrpos(self.x, self.y)
-        self.scale /= game_state.masterscale
+        self.scale /= game_state.master_scale

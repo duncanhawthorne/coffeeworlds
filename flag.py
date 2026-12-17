@@ -75,10 +75,10 @@ class Flag(A):
                     )  # this will bug, due to flipping
                     self.flipstate = 1
 
-        self.scale *= game_state.masterscale
+        self.scale *= game_state.master_scale
 
         self.scalelast = self.scale
 
         self.rect = self.image.get_rect()
         self.rect.center = scrpos(self.x, self.y)  #
-        self.scale /= game_state.masterscale
+        self.scale /= game_state.master_scale

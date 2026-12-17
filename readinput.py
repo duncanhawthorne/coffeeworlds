@@ -31,6 +31,17 @@ from sound import changegun, clone, explode, fire, gotlife, hookfire, jump, pist
 from utils import distance, findangle, isblack, realpos, scrpos
 
 
+class _LocalState:
+    def __init__(self):
+        self.pressinga = 0
+        self.pressingd = 0
+        self.pressingbutton3 = 0
+        self.tmpcount = 0
+
+
+_local_state = _LocalState()
+
+
 def readinput(events):
     man = game_state.focused
     game_state.hitter = man
@@ -39,16 +50,16 @@ def readinput(events):
         man.scaleincrement = 0
     for event in events:
         if event.type == pygame.VIDEORESIZE:
-            game_state.smallresolution = event.size
+            game_state.small_resolution = event.size
             game_state.screen = pygame.display.set_mode(
-                game_state.smallresolution, pygame.RESIZABLE
+                game_state.small_resolution, pygame.RESIZABLE
             )  # event.size gives the size of the resized window as a rect
         if (
             event.type == QUIT
             or (event.type == KEYDOWN and event.key == K_q)
             or (event.type == KEYDOWN and event.key == K_ESCAPE)
         ):
-            game_state.goingdownforquit = 1
+            game_state.going_down_for_quit = 1
             return
         if event.type == KEYDOWN:
             if event.key == K_f:
@@ -62,7 +73,7 @@ def readinput(events):
                     game_state.fullscreen = 0
                     pygame.event.set_grab(0)
                     game_state.screen = pygame.display.set_mode(
-                        game_state.smallresolution, pygame.RESIZABLE
+                        game_state.small_resolution, pygame.RESIZABLE
                     )
             if event.key == K_r:  # reset key
                 for flag in man.flagbag:
@@ -94,7 +105,7 @@ def readinput(events):
                 man.hashitl = 0
                 man.hashitb = 0
                 man.hashitt = 0
-                game_state.pressingbutton3 = 0
+                _local_state.pressingbutton3 = 0
                 man.hook.pressingbutton3 = 0
                 man.jumpcount = 0
 
@@ -108,18 +119,18 @@ def readinput(events):
                     man.scaleincrement = -5
                 man.modifiedscale = 1
             elif event.key == K_a:
-                game_state.pressinga = 1
+                _local_state.pressinga = 1
             elif event.key == K_d:
-                game_state.pressingd = 1
+                _local_state.pressingd = 1
             elif event.key == K_SPACE:
                 if man.jumpcount == 0 or man.jumpcount == 1:
                     jump.play(0)
                     man.modifiedy = 1
                     if man.yvc >= 0:  # ie going down#to allow double jumping
-                        man.yv = -220 * (man.scale / 100) * game_state.masterscale
+                        man.yv = -220 * (man.scale / 100) * game_state.master_scale
 
                     else:
-                        man.yv += -220 * (man.scale / 100) * game_state.masterscale
+                        man.yv += -220 * (man.scale / 100) * game_state.master_scale
 
                     man.jumpcount += 1
         elif event.type == MOUSEBUTTONDOWN:
@@ -129,8 +140,8 @@ def readinput(events):
                     man.scroll += 1
                     man.gun = man.gunlist[man.scroll % len(man.gunlist)][0]
                     man.b = man.gunlist[man.scroll % len(man.gunlist)][1][0]
-                    game_state.dspritelist[
-                        game_state.dspritelist.index(
+                    game_state.d_sprite_list[
+                        game_state.d_sprite_list.index(
                             man.gunlist[(man.scroll - 1) % len(man.gunlist)][0]
                         )
                     ] = man.gunlist[man.scroll % len(man.gunlist)][0]
@@ -140,8 +151,8 @@ def readinput(events):
                     man.scroll -= 1
                     man.gun = man.gunlist[man.scroll % len(man.gunlist)][0]
                     man.b = man.gunlist[man.scroll % len(man.gunlist)][1][0]
-                    game_state.dspritelist[
-                        game_state.dspritelist.index(
+                    game_state.d_sprite_list[
+                        game_state.d_sprite_list.index(
                             man.gunlist[(man.scroll + 1) % len(man.gunlist)][0]
                         )
                     ] = man.gunlist[man.scroll % len(man.gunlist)][0]
@@ -164,15 +175,15 @@ def readinput(events):
                         ):  # so no advantage to scaling
                             if (
                                 not [playertmp, game_state.man]
-                                in game_state.listofdeaths
+                                in game_state.list_of_deaths
                             ):  # only add new deaths.
-                                game_state.listofdeaths.append(
+                                game_state.list_of_deaths.append(
                                     [playertmp, game_state.man]
                                 )
-                    game_state.dspritelist.remove(game_state.man.clone)
-                    game_state.dspritelist.remove(game_state.man.clone.hook)
+                    game_state.d_sprite_list.remove(game_state.man.clone)
+                    game_state.d_sprite_list.remove(game_state.man.clone.hook)
                     game_state.focused = game_state.man
-                    game_state.gunformotiontracking.parent = game_state.focused
+                    game_state.gun_for_motion_tracking.parent = game_state.focused
 
                 if man is game_state.man:
                     if man.scroll % len(man.gunlist) == 0:
@@ -193,7 +204,7 @@ def readinput(events):
                                         * -math.sin(man.gun.angle)
                                         * (man.scale / 100)
                                     )
-                                    * game_state.masterscale
+                                    * game_state.master_scale
                                     + man.xvlast
                                 )
 
@@ -203,7 +214,7 @@ def readinput(events):
                                         * -math.cos(man.gun.angle)
                                         * (man.scale / 100)
                                     )
-                                    * game_state.masterscale
+                                    * game_state.master_scale
                                     + man.yvlast
                                 )
 
@@ -222,13 +233,13 @@ def readinput(events):
                             man.b.y = int(man.y)
                             man.b.xv = (
                                 int(200 * -math.sin(man.gun.angle) * (man.scale / 100))
-                                * game_state.masterscale
+                                * game_state.master_scale
                                 + man.xvlast
                             )
 
                             man.b.yv = (
                                 int(200 * -math.cos(man.gun.angle) * (man.scale / 100))
-                                * game_state.masterscale
+                                * game_state.master_scale
                                 + man.yvlast
                             )
 
@@ -243,8 +254,8 @@ def readinput(events):
                         clone.play(0)
                         game_state.cursor.parent = game_state.man.clone
                         game_state.cursor.scalel = 0  # hack to make colors update
-                        game_state.dspritelist.append(man.clone)
-                        game_state.dspritelist.append(man.clone.hook)
+                        game_state.d_sprite_list.append(man.clone)
+                        game_state.d_sprite_list.append(man.clone.hook)
                         man.clone.x, man.clone.y = man.x, man.y
                         man.clone.scale = man.scale
                         man.clone.xv = 0
@@ -255,10 +266,10 @@ def readinput(events):
                         man.hook.weregoing = 0
                         man.hook.pressingbutton3 = 0
                         man.scaleincrement = 0
-                        game_state.gunformotiontracking.parent = man.clone
+                        game_state.gun_for_motion_tracking.parent = man.clone
                         game_state.focused = man.clone
             if event.button == 3:
-                game_state.pressingbutton3 = 1
+                _local_state.pressingbutton3 = 1
                 man.hook.pressingbutton3 = 1
         elif event.type == KEYUP:
             if event.key == K_w:
@@ -268,12 +279,12 @@ def readinput(events):
                 man.scaleincrement = 0
                 man.modifiedscale = 0
             elif event.key == K_a:
-                game_state.pressinga = 0
+                _local_state.pressinga = 0
             elif event.key == K_d:
-                game_state.pressingd = 0
+                _local_state.pressingd = 0
         elif event.type == MOUSEBUTTONUP:
             if event.button == 3:
-                game_state.pressingbutton3 = 0
+                _local_state.pressingbutton3 = 0
                 man.hook.pressingbutton3 = 0
 
             if event.button == 1:
@@ -281,12 +292,12 @@ def readinput(events):
                     game_state.focused.gunlist[3][
                         0
                     ].flame.on = 0  # cant just check man, but man only gets updated at top of this routine
-    if game_state.pressingbutton3 == 1:
-        if game_state.tmpcount == 0:  # set it up, one time only, but on every click
+    if _local_state.pressingbutton3 == 1:
+        if _local_state.tmpcount == 0:  # set it up, one time only, but on every click
             tmpangle = findangle(
                 man.x, man.y, *realpos(game_state.mpx, game_state.mpy)
             )  # *to turn into tuple
-            for itmp in range(0, int(70 * man.scale / 32 * game_state.masterscale)):
+            for itmp in range(0, int(70 * man.scale / 32 * game_state.master_scale)):
 
                 hookfire.play(0)
                 if isblack(
@@ -302,10 +313,10 @@ def readinput(events):
                         man.y + math.cos(tmpangle) * itmp * 5,
                     )
                     man.cross.hookedobject = (
-                        game_state.isblackobject
+                        game_state.is_black_object
                     )  # this is useful is the object moves, so the hook can stay stuck to the relative part
-                    man.cross.relativex = man.cross.x - game_state.isblackobject.x
-                    man.cross.relativey = man.cross.y - game_state.isblackobject.y
+                    man.cross.relativex = man.cross.x - game_state.is_black_object.x
+                    man.cross.relativey = man.cross.y - game_state.is_black_object.y
                     man.cross.x, man.cross.y = (
                         man.cross.relativex + man.cross.hookedobject.x,
                         man.cross.relativey + man.cross.hookedobject.y,
@@ -318,7 +329,7 @@ def readinput(events):
                         man.y + math.cos(tmpangle) * itmp * 5,
                     )
 
-            game_state.tmpcount = 1  # so we dont redo the setup
+            _local_state.tmpcount = 1  # so we dont redo the setup
         if (
             man.hook.weregoing == 1 and man.hook.framecount == man.maxframe
         ):  # check this every click, every fraction of hold, but only act on good clikcs
@@ -332,7 +343,7 @@ def readinput(events):
                 * man.hook.distance
                 * math.cos(man.hook.angle)
                 * (man.scale / 100)
-                * game_state.masterscale
+                * game_state.master_scale
             )  # not perfect, should be hookdistance-man.width. ie hook from closest side of man, not from center
 
             man.xf += (
@@ -340,33 +351,33 @@ def readinput(events):
                 * man.hook.distance
                 * math.sin(man.hook.angle)
                 * (man.scale / 100)
-                * game_state.masterscale
+                * game_state.master_scale
             )
 
     else:  # ie stopped pressing button3
         hookfire.stop()
-        game_state.tmpcount = 0  # so allow to go back into the setup
+        _local_state.tmpcount = 0  # so allow to go back into the setup
         man.hook.framecount = 1
-    if game_state.pressinga == 1:
+    if _local_state.pressinga == 1:
         if man.xvc >= 0:  # moving right
-            man.xf += -200 * (man.scale / 100) * game_state.masterscale
+            man.xf += -200 * (man.scale / 100) * game_state.master_scale
 
         else:  # moving left
-            if man.xvc >= -10.0 * (man.scale / 100) * game_state.masterscale:
+            if man.xvc >= -10.0 * (man.scale / 100) * game_state.master_scale:
 
-                man.xf += -200 * (man.scale / 100) * game_state.masterscale
+                man.xf += -200 * (man.scale / 100) * game_state.master_scale
 
             else:  # maximum speed
-                man.xf += -20 * (man.scale / 100) * game_state.masterscale
+                man.xf += -20 * (man.scale / 100) * game_state.master_scale
 
-    if game_state.pressingd == 1:
+    if _local_state.pressingd == 1:
         if man.xvc <= 0:  # moving left
-            man.xf += 200 * (man.scale / 100) * game_state.masterscale
+            man.xf += 200 * (man.scale / 100) * game_state.master_scale
 
         else:  # moving right
-            if man.xvc <= 10.0 * (man.scale / 100) * game_state.masterscale:
+            if man.xvc <= 10.0 * (man.scale / 100) * game_state.master_scale:
 
-                man.xf += 200 * (man.scale / 100) * game_state.masterscale
+                man.xf += 200 * (man.scale / 100) * game_state.master_scale
 
             else:
-                man.xf += 20 * (man.scale / 100) * game_state.masterscale
+                man.xf += 20 * (man.scale / 100) * game_state.master_scale

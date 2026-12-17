@@ -32,12 +32,21 @@ A 2D sidescrolling shooter written in pygame
 """
 
 
+class _LocalState:
+    def __init__(self):
+        self.blurcount = 0
+        self.background = None
+
+
+_local_state = _LocalState()
+
+
 def setup_background():
-    game_state.background = pygame.Surface(game_state.screen.get_size())
-    game_state.background = (
-        game_state.background.convert()
+    _local_state.background = pygame.Surface(game_state.screen.get_size())
+    _local_state.background = (
+        _local_state.background.convert()
     )  # hack. i use convert instead of convert_alpha to let me later set whole surface alpha. damn you pygame for not letting me do this when surface has per pixel alpha
-    game_state.background.fill((250, 250, 250))
+    _local_state.background.fill((250, 250, 250))
 
     # x=0
     # y=0
@@ -52,13 +61,13 @@ def setup_background():
 
 def setup_map():
     # set the map here
-    game_state.scene = "3"
-    if game_state.scene == "2":  # hack for ease
-        game_state.needsmask = 1  # unless we are doing blurring, may as well leave as 1, but really depennds on whether front background is transparent, or a pattern. transparent needs mask
+    scene = "3"
+    if scene == "2":  # hack for ease
+        game_state.needs_mask = 1  # unless we are doing blurring, may as well leave as 1, but really depennds on whether front background is transparent, or a pattern. transparent needs mask
     else:
-        game_state.needsmask = 0  # hack
-    game_state.front = Ground("map" + game_state.scene + "front.png")
-    game_state.back = Ground("map" + game_state.scene + "back.png")
+        game_state.needs_mask = 0  # hack
+    game_state.front = Ground("map" + scene + "front.png")
+    game_state.back = Ground("map" + scene + "back.png")
 
     # front.blur = 1
 
@@ -128,11 +137,11 @@ def setup_world_objects():
     for ground in game_state.grounds:
         ground.array = pygame.surfarray.array2d(ground.image)
 
-    game_state.gunformotiontracking = Gun(
+    game_state.gun_for_motion_tracking = Gun(
         "blank.png"
     )  # hack # there is inherent circularity in the way we choose the screen center, based on the mouse position, which can only be found relative to other objects by knowing the screen center. therefore we make a dummy image (hopefully drawn at the bottom) to resolve this, by being able to reference something else
-    game_state.gunformotiontracking.parent = game_state.man
-    game_state.gunformotiontracking.gunnumber = 0
+    game_state.gun_for_motion_tracking.parent = game_state.man
+    game_state.gun_for_motion_tracking.gunnumber = 0
     # gunformotiontracking.original2, gunformotiontracking.rect2 = load_image("blank.png", None)#dont need this as not rendered
 
     game_state.hearts = list(Ground("heart.png", "heartempty.png") for _ in range(8))
@@ -145,28 +154,28 @@ def setup_world_objects():
 def setup_draw_list():
     ##start
 
-    game_state.dspritelist = [game_state.front]
+    game_state.d_sprite_list = [game_state.front]
     for heart in game_state.hearts:
-        game_state.dspritelist.append(heart)
+        game_state.d_sprite_list.append(heart)
 
-    game_state.dspritelist += [game_state.man.flag, game_state.man.hook]
+    game_state.d_sprite_list += [game_state.man.flag, game_state.man.hook]
     for gun_index in range(len(game_state.man.gunlist)):
         if gun_index != 4:  # remove the clone
             for item in game_state.man.gunlist[gun_index][1]:
-                game_state.dspritelist.append(item)  # ie the bullets
-    game_state.dspritelist += [game_state.man.gunlist[0][0]]
-    game_state.dspritelist += [game_state.man]
+                game_state.d_sprite_list.append(item)  # ie the bullets
+    game_state.d_sprite_list += [game_state.man.gunlist[0][0]]
+    game_state.d_sprite_list += [game_state.man]
 
     for bot in game_state.bots:
-        game_state.dspritelist += [bot.flag]
+        game_state.d_sprite_list += [bot.flag]
         for gun_index in range(len(bot.gunlist)):
             if gun_index != 4:  # removes the clone#hack
                 for item in bot.gunlist[gun_index][1]:
-                    game_state.dspritelist.append(item)  # ie the bullets
-        game_state.dspritelist += [bot.gunlist[0][0]]
-        game_state.dspritelist += [bot]
+                    game_state.d_sprite_list.append(item)  # ie the bullets
+        game_state.d_sprite_list += [bot.gunlist[0][0]]
+        game_state.d_sprite_list += [bot]
 
-    game_state.dspritelist.append(game_state.cursor)
+    game_state.d_sprite_list.append(game_state.cursor)
 
     ###end
 
@@ -174,35 +183,35 @@ def setup_draw_list():
 def setup_update_list():
     ####start
 
-    game_state.spritelist = [game_state.back]
-    game_state.spritelist.append(game_state.gunformotiontracking)
+    game_state.sprite_list = [game_state.back]
+    game_state.sprite_list.append(game_state.gun_for_motion_tracking)
 
-    game_state.spritelist += [game_state.man, game_state.man.flag]
-    game_state.spritelist += [game_state.man.hook, game_state.man.cross]
+    game_state.sprite_list += [game_state.man, game_state.man.flag]
+    game_state.sprite_list += [game_state.man.hook, game_state.man.cross]
 
     for item in game_state.man.gunlist:
-        game_state.spritelist.append(item[0])  # ie the guns
+        game_state.sprite_list.append(item[0])  # ie the guns
 
     for gun_index in range(len(game_state.man.gunlist)):
         for item in game_state.man.gunlist[gun_index][1]:
-            game_state.spritelist.append(item)  # ie the bullets
+            game_state.sprite_list.append(item)  # ie the bullets
 
     for bot in game_state.bots:
-        game_state.spritelist += [bot, bot.flag]
+        game_state.sprite_list += [bot, bot.flag]
 
     for bot in game_state.bots:
         for item in bot.gunlist:
-            game_state.spritelist.append(item[0])  # ie the guns
+            game_state.sprite_list.append(item[0])  # ie the guns
 
         for gun_index in range(len(bot.gunlist)):
             for item in bot.gunlist[gun_index][1]:
-                game_state.spritelist.append(item)  # ie the bullets
+                game_state.sprite_list.append(item)  # ie the bullets
 
-    game_state.spritelist.append(game_state.front)
+    game_state.sprite_list.append(game_state.front)
     for heart in game_state.hearts:
-        game_state.spritelist.append(heart)
+        game_state.sprite_list.append(heart)
 
-    game_state.spritelist.append(game_state.cursor)
+    game_state.sprite_list.append(game_state.cursor)
 
     ###end
 
@@ -213,9 +222,9 @@ def spawn_entities():
     game_state.man.fixed.x = game_state.man.x
     game_state.man.fixed.y = game_state.man.y
     (
-        game_state.gunformotiontracking.xrectfixed,
-        game_state.gunformotiontracking.yrectfixed,
-    ) = game_state.gunformotiontracking.rect.center
+        game_state.gun_for_motion_tracking.xrectfixed,
+        game_state.gun_for_motion_tracking.yrectfixed,
+    ) = game_state.gun_for_motion_tracking.rect.center
 
     game_state.mpx, game_state.mpy = pygame.mouse.get_pos()
     game_state.man.init.x, game_state.man.init.y = findempty(game_state.front)
@@ -225,13 +234,13 @@ def spawn_entities():
     game_state.man.fixed.x = game_state.man.x
     game_state.man.fixed.y = game_state.man.y
     (
-        game_state.gunformotiontracking.xrectfixed,
-        game_state.gunformotiontracking.yrectfixed,
-    ) = game_state.gunformotiontracking.rect.center
+        game_state.gun_for_motion_tracking.xrectfixed,
+        game_state.gun_for_motion_tracking.yrectfixed,
+    ) = game_state.gun_for_motion_tracking.rect.center
 
-    for sprite in game_state.spritelist:
+    for sprite in game_state.sprite_list:
         sprite.update()
-    for sprite in game_state.spritelist:
+    for sprite in game_state.sprite_list:
         sprite.update()
     ########end of hack
 
@@ -246,7 +255,7 @@ def spawn_entities():
 
 def play_size_change_sound():
     try:
-        if game_state.whilecount % 2 == 0:  # and 1 == 2:
+        if game_state.while_count % 2 == 0:  # and 1 == 2:
             if game_state.man.modifiedscale == 1:
                 game_state.man.sound.stop()
                 for sound_index in range(len(game_state.man.sound.array)):
@@ -274,16 +283,16 @@ def play_size_change_sound():
 def apply_gravity_and_hook_forces():
     # this should probably be moved inside update
     for player in game_state.opponents:
-        player.b.yf += 22 * player.scale / 100 * game_state.masterscale
+        player.b.yf += 22 * player.scale / 100 * game_state.master_scale
 
     game_state.man.yf += (
-        22 * game_state.man.scale / 100 * game_state.masterscale
+        22 * game_state.man.scale / 100 * game_state.master_scale
     )  # gravity
 
-    game_state.man.b.yf += 22 * game_state.man.scale / 100 * game_state.masterscale
+    game_state.man.b.yf += 22 * game_state.man.scale / 100 * game_state.master_scale
 
     game_state.man.clone.yf += (
-        22 * game_state.man.clone.scale / 100 * game_state.masterscale
+        22 * game_state.man.clone.scale / 100 * game_state.master_scale
     )
 
     # current state, force exerted on bots, but force overridden as use absolute velocities
@@ -319,7 +328,7 @@ def apply_gravity_and_hook_forces():
 
 
 def check_and_execute_quit():
-    if game_state.goingdownforquit:
+    if game_state.going_down_for_quit:
         while data.cleanupstillinprogress():
             pygame.event.pump()
             time.sleep(0.05)
@@ -334,9 +343,9 @@ def save_entity_positions():
     game_state.man.clone.fixed.y = game_state.man.clone.y
 
     (
-        game_state.gunformotiontracking.xrectfixed,
-        game_state.gunformotiontracking.yrectfixed,
-    ) = game_state.gunformotiontracking.rect.center
+        game_state.gun_for_motion_tracking.xrectfixed,
+        game_state.gun_for_motion_tracking.yrectfixed,
+    ) = game_state.gun_for_motion_tracking.rect.center
 
 
 def update_game():
@@ -355,7 +364,7 @@ def update_game():
 
     for bot in game_state.bots:
         bot.preupdate()
-    for sprite in game_state.spritelist:
+    for sprite in game_state.sprite_list:
         # lasttime = time.time()
         # print sprite.pyname()
         sprite.update()
@@ -371,20 +380,20 @@ def update_game():
 def draw_frame():
     if game_state.blur == 1:
         game_state.blur = 2
-        game_state.blurcount = game_state.whilecount
+        _local_state.blurcount = game_state.while_count
     if game_state.blur == 2:
-        if game_state.whilecount - game_state.blurcount > 150:
+        if game_state.while_count - _local_state.blurcount > 150:
             game_state.blur = 0
 
-    if game_state.needsmask == 1:
+    if game_state.needs_mask == 1:
         if game_state.blur == 2:
-            game_state.background.set_alpha(100)
-            game_state.screen.blit(game_state.background, (0, 0))
+            _local_state.background.set_alpha(100)
+            game_state.screen.blit(_local_state.background, (0, 0))
         else:
-            game_state.background.set_alpha(250)
-            game_state.screen.blit(game_state.background, (0, 0))
+            _local_state.background.set_alpha(250)
+            game_state.screen.blit(_local_state.background, (0, 0))
 
-    for sprite in game_state.dspritelist:
+    for sprite in game_state.d_sprite_list:
         game_state.screen.blit(sprite.image, sprite.rect)
 
     pygame.display.flip()  #
@@ -397,7 +406,7 @@ def draw_frame():
 
 def run_game():
     game_clock = pygame.time.Clock()
-    game_state.whilecount = 0
+    game_state.while_count = 0
 
     # speed checks:
     # input: 0
@@ -412,7 +421,7 @@ def run_game():
         # print pygame.display.Info().current_w
         # print pygame.display.Info().current_h
         # area = game_state.screen.get_rect()
-        game_state.whilecount += 1
+        game_state.while_count += 1
         # masterscale controls the map zooming in and out.#turned off when commented out, ie leave the masterscale at 1, revert to specific case
         # masterscale = 6/(man.scale/30 + 5)#this gives a combination of map changing size and player changing size
         # masterscale = 1/(man.scale/30)#this makes the man always stay the same size, and jsut hte map scales
@@ -426,7 +435,7 @@ def run_game():
 
 
 if __name__ == "__main__":
-    game_state.whilecount = 0
+    game_state.while_count = 0
 
     setup_pygame.setup_pygame()
 

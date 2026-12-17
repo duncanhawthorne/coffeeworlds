@@ -3,13 +3,13 @@ from __future__ import division, absolute_import, print_function
 import math
 import os
 import random
+
 import pygame
 from pygame.locals import BLEND_RGBA_MULT, SRCALPHA
 from six.moves import input
 from six.moves import range
 
 import game_state
-
 
 _memory = {}
 
@@ -109,7 +109,7 @@ def scrpos2(value, coord):
     if coord == "x":
         # this causes a problem i havent been able to work through due to circularity of ideas. means you can move the mouse and move the guy#done
         tmpdist = (
-            game_state.mpx - game_state.gunformotiontracking.xrectfixed
+            game_state.mpx - game_state.gun_for_motion_tracking.xrectfixed
         ) / 4  # so it moves with the mouse
         # tmpdist = (mpx - man.x)/4
         newpos = game_state.focused.fixed.x + tmpdist
@@ -122,11 +122,11 @@ def scrpos2(value, coord):
         else:
             centerx = newpos
         returnvalue = (
-            ((value - centerx) * game_state.masterscale + centerx) - centerx
+            ((value - centerx) * game_state.master_scale + centerx) - centerx
         ) + area.width / 2
         return returnvalue
     else:
-        tmpdist = (game_state.mpy - game_state.gunformotiontracking.yrectfixed) / 4
+        tmpdist = (game_state.mpy - game_state.gun_for_motion_tracking.yrectfixed) / 4
         # tmpdist = (mpy - man.y)/4
         newpos = game_state.focused.fixed.y + tmpdist
         if -(newpos - game_state.back.rect.height / 2) <= area.height / 2:
@@ -136,7 +136,7 @@ def scrpos2(value, coord):
         else:
             centery = newpos
         return (
-            ((value - centery) * game_state.masterscale + centery) - centery
+            ((value - centery) * game_state.master_scale + centery) - centery
         ) + area.height / 2
 
 
@@ -144,7 +144,7 @@ def realpos2(value, coord):
     area = pygame.display.get_surface().get_rect()
     if coord == "x":
         # tmpdist = 0
-        tmpdist = (game_state.mpx - game_state.gunformotiontracking.xrectfixed) / 4
+        tmpdist = (game_state.mpx - game_state.gun_for_motion_tracking.xrectfixed) / 4
         # tmpdist = (mpx - man.x)/4
         newpos = game_state.focused.fixed.x + tmpdist
         if -(newpos - game_state.back.rect.width / 2) <= area.width / 2:
@@ -155,14 +155,14 @@ def realpos2(value, coord):
             centerx = newpos
         return (
             (
-                (value - scrpos2(centerx, "x")) / game_state.masterscale
+                (value - scrpos2(centerx, "x")) / game_state.master_scale
                 + scrpos2(centerx, "x")
             )
             + centerx
         ) - area.width / 2
     else:
         # tmpdist = 0
-        tmpdist = (game_state.mpy - game_state.gunformotiontracking.yrectfixed) / 4
+        tmpdist = (game_state.mpy - game_state.gun_for_motion_tracking.yrectfixed) / 4
         # tmpdist = (mpy - man.y)/4
         newpos = game_state.focused.fixed.y + tmpdist
         if -(newpos - game_state.back.rect.height / 2) <= area.height / 2:
@@ -173,7 +173,7 @@ def realpos2(value, coord):
             centery = newpos
         return (
             (
-                (value - scrpos2(centery, "y")) / game_state.masterscale
+                (value - scrpos2(centery, "y")) / game_state.master_scale
                 + scrpos2(centery, "y")
             )
             + centery
@@ -397,12 +397,12 @@ def isblack(x, y):
                             ):  # stuff abut the shooting switch
                                 if (
                                     not [item, game_state.hitter.parent]
-                                    in game_state.listofdeaths
+                                    in game_state.list_of_deaths
                                 ):  # only add new deaths.
-                                    game_state.listofdeaths.append(
+                                    game_state.list_of_deaths.append(
                                         [item, game_state.hitter.parent]
                                     )  # not really appropriate place in a test for an action to take place#needs parent as it is a bullet
-                        game_state.isblackobject = item
+                        game_state.is_black_object = item
                         return True  # first true deserves a return
                 except:
                     return False

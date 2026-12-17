@@ -31,7 +31,7 @@ class Bot(Man):
                 self.touching = 0
 
         if self.touching == 0 or self.targetfound == 0:
-            if game_state.whilecount >= 10:  # littel start up hack
+            if game_state.while_count >= 10:  # littel start up hack
                 if (
                     self.flag.x != self.init.x or self.flag.y != self.init.y
                 ):  # go and rescue your flag, higher priority (ie later) than capturing enemy's flag
@@ -159,11 +159,11 @@ class Bot(Man):
             self.modifiedy = 1
 
         self.gun.angle = math.pi + findangle(self.x, self.y, self.c, self.d)
-        self.b.yf += 22 * game_state.man.scale / 100 * game_state.masterscale
+        self.b.yf += 22 * game_state.man.scale / 100 * game_state.master_scale
 
         if self.target in game_state.players:
             if (
-                game_state.whilecount // 10 - game_state.whilecount / 10 == 0
+                game_state.while_count // 10 - game_state.while_count / 10 == 0
             ):  # not such rapid firing
                 if self.b.hashit == 1:  # make sure in sync
                     self.b.explodecount = 0
@@ -175,13 +175,13 @@ class Bot(Man):
                     self.b.y = int(self.y)
                     self.b.xv = (
                         int(500 * -math.sin(self.gun.angle) * (self.scale / 100))
-                        * game_state.masterscale
+                        * game_state.master_scale
                         + self.xvlast
                     )
 
                     self.b.yv = (
                         int(500 * -math.cos(self.gun.angle) * (self.scale / 100))
-                        * game_state.masterscale
+                        * game_state.master_scale
                         + self.yvlast
                     )  # possible fix me, changed from self.b.scale
 

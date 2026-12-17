@@ -1,50 +1,39 @@
 from __future__ import division
 
 mpx, mpy = 0, 0
-masterscale = 1
-whilecount = 0
+master_scale = 1
+while_count = 0
 clones = []
 blurring = False
 
-scene = "3"
-framecount = 1
-pressinga = 0
-pressingd = 0
-pressingbutton3 = 0
-tmpcount = 0
-goingdownforquit = 0
+going_down_for_quit = 0
 fullscreen = 0
-smallresolution = None
+small_resolution = None
 resolution = None
 screen = None
 clock = None
 blur = 0
-blurcount = 0
-needsmask = 0
-dspritelist = []
-spritelist = []
-numberofplayers = 1
-scoreaverage = 0
-scores = [0]
+needs_mask = 0
+d_sprite_list = []
+sprite_list = []
+number_of_players = 1
 captured = 0
 returned = 0
-Chat = []
 
 hitter = None
-isblackobject = None
+is_black_object = None
 
 front = None
 back = None
 man = None
 cursor = None
-background = None
 focused = None
-gunformotiontracking = None
+gun_for_motion_tracking = None
 
 grounds = []
 home = []
 bots = []
 opponents = []
 players = []
-listofdeaths = []
+list_of_deaths = []
 hearts = []

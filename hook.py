@@ -18,7 +18,7 @@ class Hook(A):
             self.weregoing == 1
             or (self.weregoing == 0 and self.framecount < self.maxframe)
         ) and self.pressingbutton3 == 1:
-            self.scale *= game_state.masterscale
+            self.scale *= game_state.master_scale
 
             self.firingstate = 1
             self.endx = self.parent.x + (self.framecount / self.maxframe) * (
@@ -54,7 +54,7 @@ class Hook(A):
                                         * (
                                             self.parent.scale
                                             * 5
-                                            * game_state.masterscale
+                                            * game_state.master_scale
                                             / self.parent.origheight
                                         )
                                     )
@@ -89,7 +89,7 @@ class Hook(A):
                 if self.parent.hookhitcount == 0:
                     self.parent.hookhitcount = 1
 
-            self.scale /= game_state.masterscale
+            self.scale /= game_state.master_scale
 
         else:
             self.parent.hookhitcount = 0

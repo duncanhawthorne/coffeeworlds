@@ -16,13 +16,13 @@ class Ground(A):
             self is game_state.front
         ):  # more general needed for more fronts#general fixme on thihs point#ie if self in fronts
             if game_state.blur == 2:
-                if game_state.needsmask == 0:
+                if game_state.needs_mask == 0:
                     self.image = self.image3
             if game_state.blur == 0:
-                if game_state.needsmask == 0:
+                if game_state.needs_mask == 0:
                     self.image = self.image1
 
-        self.scale *= game_state.masterscale
+        self.scale *= game_state.master_scale
 
         if (
             self.redraw()
@@ -41,4 +41,4 @@ class Ground(A):
                 self.image.get_rect()
             )  # can be tabbed, as this only changes if the image changes, ie needs a redraw (FIXME, ie put me everywhere)
         self.rect.center = scrpos(self.x, self.y)  #
-        self.scale /= game_state.masterscale
+        self.scale /= game_state.master_scale

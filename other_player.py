@@ -12,7 +12,7 @@ from utils import scrpos
 class Otherplayer(Man):
     def update(self):
         self.scale *= (
-            game_state.masterscale
+            game_state.master_scale
         )  # could cause problems with the two threads, due to setting scale somewhere in the middle....
 
         self.updatecolor()
@@ -40,4 +40,4 @@ class Otherplayer(Man):
         self.timesinceupdate += 1
         self.rect = self.image.get_rect()
         self.rect.center = scrpos(self.x, self.y)  #
-        self.scale /= game_state.masterscale
+        self.scale /= game_state.master_scale

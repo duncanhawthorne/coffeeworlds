@@ -18,13 +18,13 @@ def setup_pygame():
 
     random.seed()
     pygame.init()
-    game_state.whilecount = 0
+    game_state.while_count = 0
     try:
         display = pygame.display.Info()
         game_state.resolution = (int(display.current_w), int(display.current_h))
         resolution_width, resolution_height = game_state.resolution
         scale = min(2.0 / 3.0, 1280.0 / resolution_width, 720.0 / resolution_height)
-        game_state.smallresolution = (
+        game_state.small_resolution = (
             int(resolution_width * scale),
             int(resolution_height * scale),
         )
@@ -32,7 +32,7 @@ def setup_pygame():
         print("requires pygame 1.8.1")
         sys.exit()
     game_state.screen = pygame.display.set_mode(
-        game_state.smallresolution, pygame.RESIZABLE
+        game_state.small_resolution, pygame.RESIZABLE
     )
     game_state.fullscreen = 0
 

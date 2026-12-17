@@ -76,7 +76,7 @@ class Laser(A):
                     self.tmpangle = math.pi / 2
 
             for i in range(
-                0, int(70 * self.parent.scale / 32 * game_state.masterscale * 1.5)
+                0, int(70 * self.parent.scale / 32 * game_state.master_scale * 1.5)
             ):
 
                 self.weregoing = 0
@@ -105,7 +105,7 @@ class Laser(A):
             self.weregoing == 0 and self.framecount < self.maxframe + 1
         ):  # and self.pressingbutton1 == 1:
 
-            self.scale *= game_state.masterscale
+            self.scale *= game_state.master_scale
 
             self.firingstate = 1
             self.endx = self.start.x + (self.framecount / self.maxframe) * (
@@ -136,15 +136,15 @@ class Laser(A):
                     *scrpos(self.endx, self.endy)
                 )  # should be true#just here to get isblackobject output
                 if (
-                    game_state.isblackobject in game_state.bots
-                    or game_state.isblackobject in game_state.opponents
+                    game_state.is_black_object in game_state.bots
+                    or game_state.is_black_object in game_state.opponents
                 ):
                     if (
-                        not [game_state.isblackobject, self.parent]
-                        in game_state.listofdeaths
+                        not [game_state.is_black_object, self.parent]
+                        in game_state.list_of_deaths
                     ):  # only add new deaths.
-                        game_state.listofdeaths.append(
-                            [game_state.isblackobject, self.parent]
+                        game_state.list_of_deaths.append(
+                            [game_state.is_black_object, self.parent]
                         )
 
             if self.redraw():
@@ -163,7 +163,7 @@ class Laser(A):
                 self.rect = self.image.get_rect()
                 self.rect.center = scrpos(self.x, self.y)
 
-            self.scale /= game_state.masterscale
+            self.scale /= game_state.master_scale
 
         else:
             self.parent.hookhitcount = 0
