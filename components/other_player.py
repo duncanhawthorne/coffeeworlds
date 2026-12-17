@@ -1,4 +1,4 @@
-﻿from __future__ import division, absolute_import, print_function
+from __future__ import division, absolute_import, print_function
 
 import pygame
 from six.moves import input
@@ -6,7 +6,7 @@ from six.moves import range
 
 import game_state
 from .man import Man
-from utils import scrpos
+from utils import scr_pos
 
 
 class Otherplayer(Man):
@@ -39,5 +39,5 @@ class Otherplayer(Man):
             self.y += self.yv * self.t
         self.timesinceupdate += 1
         self.rect = self.image.get_rect()
-        self.rect.center = scrpos(self.x, self.y)  #
+        self.rect.center = scr_pos(self.x, self.y)  #
         self.scale /= game_state.master_scale

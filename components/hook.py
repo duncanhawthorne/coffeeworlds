@@ -1,4 +1,4 @@
-﻿from __future__ import division, absolute_import, print_function
+from __future__ import division, absolute_import, print_function
 
 import math
 
@@ -9,7 +9,7 @@ from six.moves import range
 import game_state
 from .a import A
 from sound import hookfire, hookhit
-from utils import distance, distance2, findangle, scrpos
+from utils import distance, distance_2, find_angle, scr_pos
 
 
 class Hook(A):
@@ -30,9 +30,9 @@ class Hook(A):
 
             self.x = (self.endx + self.parent.x) / 2
             self.y = (self.endy + self.parent.y) / 2
-            self.scale = distance2(self.endx, self.endy, self.parent.x, self.parent.y)
+            self.scale = distance_2(self.endx, self.endy, self.parent.x, self.parent.y)
             # print self.scale
-            self.angle = findangle(
+            self.angle = find_angle(
                 self.parent.x, self.parent.y, self.endx, self.endy
             )  # same as if used cross coordinates
 
@@ -78,7 +78,7 @@ class Hook(A):
                 )
 
             self.rect = self.image.get_rect()
-            self.rect.center = scrpos(self.x, self.y)
+            self.rect.center = scr_pos(self.x, self.y)
             if self.framecount < self.maxframe:
                 self.framecount += 1
             if self.framecount == self.maxframe:
@@ -98,4 +98,4 @@ class Hook(A):
             self.y = self.parent.y  # ie inside the parent
             self.image = pygame.transform.scale(self.original, (0, 0))  # ie disappear
             self.rect = self.image.get_rect()
-            self.rect.center = scrpos(self.x, self.y)
+            self.rect.center = scr_pos(self.x, self.y)

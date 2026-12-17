@@ -5,7 +5,7 @@ class Bob:
     pass
 
 
-def pyname(self):
+def py_name(self):
     result = []
     for item in globals():
         if globals()[item] is self:
@@ -17,6 +17,6 @@ bob = "fred"
 fred = Bob()
 james = 1
 barry = 1
-print(pyname(bob))
-print(pyname(fred))
-print(pyname(james))
+print(py_name(bob))
+print(py_name(fred))
+print(py_name(james))

@@ -7,7 +7,7 @@ class Packet:
     def __init__(self,data):
         self.data = data
 
-def SendData(sock,data):
+def send_data(sock,data):
     #pickle data
     try:
         data = pickle.dumps(Packet(data))
@@ -21,7 +21,7 @@ def SendData(sock,data):
     except Exception:
         sock.close()
         raise SocketError("Connection is broken; data could not be sent!")
-def ReceiveData(sock):
+def receive_data(sock):
     # Read the delimiter separately so fragmented headers and payloads are handled.
     try:
         header = b""

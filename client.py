@@ -1,4 +1,4 @@
-﻿from __future__ import division, absolute_import, print_function
+from __future__ import division, absolute_import, print_function
 
 import math
 import os
@@ -20,7 +20,7 @@ from components.ground import Ground
 from components.gun import Gun
 from components.man import Man
 from components.other_player import Otherplayer
-from utils import distance, findempty, scrpos
+from utils import distance, find_empty, scr_pos
 
 sys.path.append(os.path.split(sys.path[0])[0])
 
@@ -217,7 +217,7 @@ def _setup_update_list():
 
 
 def _spawn_entities():
-    # this needs to be done first to allow the findempty test to come up with REAL empty places
+    # this needs to be done first to allow the find_empty test to come up with REAL empty places
     #########hack
     game_state.man.fixed.x = game_state.man.x
     game_state.man.fixed.y = game_state.man.y
@@ -227,7 +227,7 @@ def _spawn_entities():
     ) = game_state.gun_for_motion_tracking.rect.center
 
     game_state.mpx, game_state.mpy = pygame.mouse.get_pos()
-    game_state.man.init.x, game_state.man.init.y = findempty(game_state.front)
+    game_state.man.init.x, game_state.man.init.y = find_empty(game_state.front)
     game_state.man.x = game_state.man.init.x
     game_state.man.y = game_state.man.init.y
 
@@ -245,12 +245,12 @@ def _spawn_entities():
     ########end of hack
 
     for item in game_state.home:
-        item.init.x, item.init.y = findempty(game_state.front)
+        item.init.x, item.init.y = find_empty(game_state.front)
         item.x = item.init.x
         item.y = item.init.y
 
     for heart_piece in game_state.hearts:
-        heart_piece.x, heart_piece.y = findempty(game_state.front)
+        heart_piece.x, heart_piece.y = find_empty(game_state.front)
 
 
 def _play_size_change_sound():
@@ -307,7 +307,7 @@ def _apply_gravity_and_hook_forces():
                     for home_player in game_state.home:
                         if not home_player is player:  # so you dont hook yourself
                             if home_player.rect.collidepoint(
-                                *scrpos(player.cross.x, player.cross.y)
+                                *scr_pos(player.cross.x, player.cross.y)
                             ):
                                 # print "initiate force"
                                 player.hook.distance = distance(player.cross, player)
@@ -329,7 +329,7 @@ def _apply_gravity_and_hook_forces():
 
 def _check_and_execute_quit():
     if game_state.going_down_for_quit:
-        while data.cleanupstillinprogress():
+        while data.cleanup_still_in_progress():
             pygame.event.pump()
             time.sleep(0.05)
         pygame.quit()
@@ -355,7 +355,7 @@ def _update_game():
 
     _apply_gravity_and_hook_forces()
 
-    readinput.readinput(pygame.event.get())
+    readinput.read_input(pygame.event.get())
     _check_and_execute_quit()
 
     _save_entity_positions()
@@ -427,7 +427,7 @@ def _run_game():
         # masterscale = 1/(man.scale/30)#this makes the man always stay the same size, and jsut hte map scales
         # print masterscale
 
-        # data._transferdata()
+        # data._transfer_data()
         game_clock.tick(60)
 
         _update_game()
@@ -453,7 +453,7 @@ if __name__ == "__main__":
 
     _spawn_entities()
 
-    data.initialandongoingtransfer()  # get initial data from server, including other players
+    data.initial_and_ongoing_transfer()  # get initial data from server, including other players
 
     # focused = clone
 

@@ -1,4 +1,4 @@
-﻿from __future__ import division, absolute_import, print_function
+from __future__ import division, absolute_import, print_function
 
 import math
 
@@ -13,7 +13,7 @@ from .bullet import Bullet
 from .flame import Flame
 from .laser import Laser
 from sound import explode
-from utils import load_image, scrpos, scrpos2
+from utils import load_image, scr_pos, scr_pos_2
 
 
 class Gun(A):
@@ -51,8 +51,8 @@ class Gun(A):
 
         if self.parent == game_state.man and game_state.focused == game_state.man:
             self.angle = math.pi + math.atan2(
-                game_state.mpx - scrpos2(self.x, "x"),
-                game_state.mpy - scrpos2(self.y, "y"),
+                game_state.mpx - scr_pos_2(self.x, "x"),
+                game_state.mpy - scr_pos_2(self.y, "y"),
             )
 
         if self.rescale() or self.recolor():  # or True:
@@ -91,5 +91,5 @@ class Gun(A):
         self.image = pygame.transform.rotate(self.image, math.degrees(self.angle))
 
         self.rect = self.image.get_rect()
-        self.rect.center = scrpos(self.x, self.y)
+        self.rect.center = scr_pos(self.x, self.y)
         self.scale /= game_state.master_scale

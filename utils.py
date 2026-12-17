@@ -72,14 +72,14 @@ def distance(p1, p2):
     return total ** (1 / 2)
 
 
-# distance2(p1[0], p1[1], p2[0], p2[1])
+# distance_2(p1[0], p1[1], p2[0], p2[1])
 
 
-def distance2(a, b, c, d):
+def distance_2(a, b, c, d):
     return math.sqrt((a - c) * (a - c) + (b - d) * (b - d))
 
 
-def findangle(q, w, e, r):  # angle a to b
+def find_angle(q, w, e, r):  # angle a to b
     return math.pi + math.atan2((q - e), (w - r))
 
 
@@ -104,7 +104,7 @@ def load_sound(name):
     return sound
 
 
-def scrpos2(value, coord):
+def scr_pos_2(value, coord):
     area = pygame.display.get_surface().get_rect()
     if coord == "x":
         # this causes a problem i havent been able to work through due to circularity of ideas. means you can move the mouse and move the guy#done
@@ -140,7 +140,7 @@ def scrpos2(value, coord):
         ) + area.height / 2
 
 
-def _realpos2(value, coord):
+def _real_pos_2(value, coord):
     area = pygame.display.get_surface().get_rect()
     if coord == "x":
         # tmpdist = 0
@@ -155,8 +155,8 @@ def _realpos2(value, coord):
             centerx = newpos
         return (
             (
-                (value - scrpos2(centerx, "x")) / game_state.master_scale
-                + scrpos2(centerx, "x")
+                (value - scr_pos_2(centerx, "x")) / game_state.master_scale
+                + scr_pos_2(centerx, "x")
             )
             + centerx
         ) - area.width / 2
@@ -173,22 +173,22 @@ def _realpos2(value, coord):
             centery = newpos
         return (
             (
-                (value - scrpos2(centery, "y")) / game_state.master_scale
-                + scrpos2(centery, "y")
+                (value - scr_pos_2(centery, "y")) / game_state.master_scale
+                + scr_pos_2(centery, "y")
             )
             + centery
         ) - area.height / 2
 
 
-def scrpos(value0, value1):
-    return scrpos2(value0, "x"), scrpos2(value1, "y")
+def scr_pos(value0, value1):
+    return scr_pos_2(value0, "x"), scr_pos_2(value1, "y")
 
 
-def realpos(value0, value1):
-    return _realpos2(value0, "x"), _realpos2(value1, "y")
+def real_pos(value0, value1):
+    return _real_pos_2(value0, "x"), _real_pos_2(value1, "y")
 
 
-def findempty(front):
+def find_empty(front):
     random.seed()
     count = 0
     foundstart = False
@@ -203,13 +203,13 @@ def findempty(front):
         foundstart = True
         for i in range(-18, 18):
             for j in range(-18, 18):
-                if isblack(*scrpos(x + i, y + j)):
+                if is_black(*scr_pos(x + i, y + j)):
                     foundstart = False
                     break
     return x, y
 
 
-def debugdraw(a, b):
+def debug_draw(a, b):
     pygame.draw.circle(
         game_state.front.image,
         (0, 0, 0),
@@ -238,7 +238,7 @@ def get_alphaed(surf, alpha):  # thanks claudio canepa
     return tmpsurf, tmpsurf.get_rect()
 
 
-def collidepoint(self):
+def collide_point(self):
     if self.hashitlastt == 1:
         self.lasttest = "t"
         return self.x, self.y - self.scale / 2
@@ -263,9 +263,9 @@ def collidepoint(self):
 
 
 # anticlockwise = 1
-def findnext(self):
+def find_next(self):
     found = False
-    tmpangle = math.pi + findangle(self.x, self.y, *collidepoint(self))
+    tmpangle = math.pi + find_angle(self.x, self.y, *collide_point(self))
     count = 1
     circlefrac = 1 / 32
     a, b = self.x, self.y
@@ -274,13 +274,13 @@ def findnext(self):
             tmpangle += 2 * math.pi * circlefrac
         else:
             tmpangle -= 2 * math.pi * circlefrac
-        a, b = collidepoint(self)[0] + count * self.scale * math.sin(
+        a, b = collide_point(self)[0] + count * self.scale * math.sin(
             tmpangle
-        ), collidepoint(self)[1] + count * self.scale * math.cos(
+        ), collide_point(self)[1] + count * self.scale * math.cos(
             tmpangle
         )  # fixme, needs origwidth trciks
         game_state.hitter = self
-        if isblack(*scrpos(a, b)):
+        if is_black(*scr_pos(a, b)):
             found = True
         count += circlefrac / 8
 
@@ -325,7 +325,7 @@ def findnext(self):
     return a, b
 
 
-def chooseclock(self):
+def choose_clock(self):
     plus = getattr(self, "anticlockwise", 0)
     if self.hashitlastt == 1:
         if self.xv >= 0:
@@ -350,7 +350,7 @@ def chooseclock(self):
     self.anticlockwise = plus
 
 
-def isblack(x, y):
+def is_black(x, y):
     try:
         if (
             game_state.hitter.title == "bullet"
@@ -366,7 +366,7 @@ def isblack(x, y):
 
     x = int(x)
     y = int(y)
-    rx, ry = realpos(x, y)  # needs top left to be at 0,0 to work
+    rx, ry = real_pos(x, y)  # needs top left to be at 0,0 to work
     for item in game_state.grounds:
         if not _related(item, by):
             # fixme, for speed, should only do perpixel test on back in grounds, for everything else, just do rectcollide test
@@ -376,15 +376,15 @@ def isblack(x, y):
                 imagex, imagey = (
                     int(
                         (item.origwidth / item.width())
-                        * (rx - _realpos2(item.rect.left, "x"))
+                        * (rx - _real_pos_2(item.rect.left, "x"))
                     ),
                     int(
                         (item.origheight / item.height())
-                        * (ry - _realpos2(item.rect.top, "y"))
+                        * (ry - _real_pos_2(item.rect.top, "y"))
                     ),
                 )  # gets coords on image, relative to image
 
-                try:  # i cant work out why, but sometimes the rect.collidepoint test doesnt give me what i expect so i still put this inside a try test
+                try:  # i cant work out why, but sometimes the rect.collide_point test doesnt give me what i expect so i still put this inside a try test
                     # if not item.image.get_at((imagex , imagey)) == (255, 255, 255, 255): #the test to use if no array but just want to test image
                     # if item.array[int(imagex)][int(imagey)] != 0:
                     if item.array[int(imagex)][int(imagey)] != 16777215:  # isnt white
@@ -419,11 +419,11 @@ def destroy(x, y, self):
             imagex, imagey = (
                 int(
                     (item.origwidth / item.width())
-                    * (x - _realpos2(item.rect.left, "x"))
+                    * (x - _real_pos_2(item.rect.left, "x"))
                 ),
                 int(
                     (item.origheight / item.height())
-                    * (y - _realpos2(item.rect.top, "y"))
+                    * (y - _real_pos_2(item.rect.top, "y"))
                 ),
             )
 
@@ -438,7 +438,7 @@ def destroy(x, y, self):
                 ):
                     try:
                         if (
-                            distance2(imagex, imagey, i, j)
+                            distance_2(imagex, imagey, i, j)
                             <= 7 * self.parent.scale / 30
                         ):
                             if item.array[i][j] != 16777215:

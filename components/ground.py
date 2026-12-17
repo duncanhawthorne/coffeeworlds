@@ -1,4 +1,4 @@
-﻿from __future__ import division, absolute_import, print_function
+from __future__ import division, absolute_import, print_function
 
 import pygame
 from six.moves import input
@@ -6,7 +6,7 @@ from six.moves import range
 
 import game_state
 from .a import A
-from utils import scrpos
+from utils import scr_pos
 
 
 class Ground(A):
@@ -40,5 +40,5 @@ class Ground(A):
             self.rect = (
                 self.image.get_rect()
             )  # can be tabbed, as this only changes if the image changes, ie needs a redraw (FIXME, ie put me everywhere)
-        self.rect.center = scrpos(self.x, self.y)  #
+        self.rect.center = scr_pos(self.x, self.y)  #
         self.scale /= game_state.master_scale

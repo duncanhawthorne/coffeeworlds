@@ -1,4 +1,4 @@
-﻿from __future__ import division, absolute_import, print_function
+from __future__ import division, absolute_import, print_function
 
 import math
 import random
@@ -12,7 +12,7 @@ import game_state
 import utils
 from ob import Ob
 from sound import Sound
-from utils import distance, get_alphaed, isblack, load_image, scrpos
+from utils import distance, get_alphaed, is_black, load_image, scr_pos
 
 
 class A(pygame.sprite.Sprite, Ob):
@@ -294,26 +294,26 @@ class A(pygame.sprite.Sprite, Ob):
             # if self is man:
             ########
             for frac in range(0, self.maxfrac + 1):
-                # is these isblack test come back true, no action taken, ie dont move the man
+                # is these is_black test come back true, no action taken, ie dont move the man
                 if (
-                    isblack(
-                        *scrpos(
+                    is_black(
+                        *scr_pos(
                             self.x
                             + self.scale / 2
                             + self.xvc * self.t * (frac / self.maxfrac),
                             self.y,
                         )
                     )
-                    or isblack(
-                        *scrpos(
+                    or is_black(
+                        *scr_pos(
                             self.x
                             + self.scale / 2
                             + self.xvc * self.t * (frac / self.maxfrac),
                             self.y - self.height() / 4.0,
                         )
                     )
-                    or isblack(
-                        *scrpos(
+                    or is_black(
+                        *scr_pos(
                             self.x
                             + self.scale / 2
                             + self.xvc * self.t * (frac / self.maxfrac),
@@ -331,24 +331,24 @@ class A(pygame.sprite.Sprite, Ob):
             ########
             for frac in range(0, self.maxfrac + 1):
                 if (
-                    isblack(
-                        *scrpos(
+                    is_black(
+                        *scr_pos(
                             self.x
                             - self.scale / 2
                             + self.xvc * self.t * (frac / self.maxfrac),
                             self.y,
                         )
                     )
-                    or isblack(
-                        *scrpos(
+                    or is_black(
+                        *scr_pos(
                             self.x
                             - self.scale / 2
                             + self.xvc * self.t * (frac / self.maxfrac),
                             self.y - self.height() / 4.0,
                         )
                     )
-                    or isblack(
-                        *scrpos(
+                    or is_black(
+                        *scr_pos(
                             self.x
                             - self.scale / 2
                             + self.xvc * self.t * (frac / self.maxfrac),
@@ -366,24 +366,24 @@ class A(pygame.sprite.Sprite, Ob):
             ########
             for frac in range(0, self.maxfrac + 1):
                 if (
-                    isblack(
-                        *scrpos(
+                    is_black(
+                        *scr_pos(
                             self.x,
                             self.y
                             + self.height() / 2
                             + self.yvc * (frac / self.maxfrac) * self.t,
                         )
                     )
-                    or isblack(
-                        *scrpos(
+                    or is_black(
+                        *scr_pos(
                             self.x - self.scale / 4.0,
                             self.y
                             + self.height() / 2
                             + self.yvc * (frac / self.maxfrac) * self.t,
                         )
                     )
-                    or isblack(
-                        *scrpos(
+                    or is_black(
+                        *scr_pos(
                             self.x + self.scale / 4.0,
                             self.y
                             + self.height() / 2
@@ -402,24 +402,24 @@ class A(pygame.sprite.Sprite, Ob):
             #########
             for frac in range(0, self.maxfrac + 1):
                 if (
-                    isblack(
-                        *scrpos(
+                    is_black(
+                        *scr_pos(
                             self.x,
                             self.y
                             - self.height() / 2
                             + self.yvc * (frac / self.maxfrac) * self.t,
                         )
                     )
-                    or isblack(
-                        *scrpos(
+                    or is_black(
+                        *scr_pos(
                             self.x - self.scale / 4.0,
                             self.y
                             - self.height() / 2
                             + self.yvc * (frac / self.maxfrac) * self.t,
                         )
                     )
-                    or isblack(
-                        *scrpos(
+                    or is_black(
+                        *scr_pos(
                             self.x + self.scale / 4.0,
                             self.y
                             - self.height() / 2
@@ -480,8 +480,8 @@ class A(pygame.sprite.Sprite, Ob):
 
         if self.scaledifference > 0:  # so when you shrink, just shrinks to the center
             if self.hashitb == 1:
-                if isblack(
-                    *scrpos(
+                if is_black(
+                    *scr_pos(
                         self.x,
                         self.y
                         - (self.scale + self.scaledifference)
@@ -494,8 +494,8 @@ class A(pygame.sprite.Sprite, Ob):
                 else:
                     self.y -= self.scaledifference * self.height() / (self.width() * 2)
             if self.hashitt == 1:
-                if isblack(
-                    *scrpos(
+                if is_black(
+                    *scr_pos(
                         self.x,
                         self.y
                         + (self.scale + self.scaledifference)
@@ -508,15 +508,15 @@ class A(pygame.sprite.Sprite, Ob):
                 else:
                     self.y += self.scaledifference * self.height() / (self.width() * 2)
             if self.hashitl == 1:
-                if isblack(
-                    *scrpos(self.x + (self.scale + self.scaledifference), self.y)
+                if is_black(
+                    *scr_pos(self.x + (self.scale + self.scaledifference), self.y)
                 ):
                     pass
                 else:
                     self.x += self.scaledifference / 2
             if self.hashitr == 1:
-                if isblack(
-                    *scrpos(self.x - (self.scale + self.scaledifference), self.y)
+                if is_black(
+                    *scr_pos(self.x - (self.scale + self.scaledifference), self.y)
                 ):
                     pass
                 else:
@@ -577,7 +577,7 @@ class A(pygame.sprite.Sprite, Ob):
             self.image = pygame.transform.rotate(self.image, math.degrees(self.angle))
 
         self.rect = self.image.get_rect()
-        self.rect.center = scrpos(self.x, self.y)
+        self.rect.center = scr_pos(self.x, self.y)
 
         self.hashitlastt = self.hashitt
         self.hashitlastb = self.hashitb

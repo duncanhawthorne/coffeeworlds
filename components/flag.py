@@ -1,4 +1,4 @@
-﻿from __future__ import division, absolute_import, print_function
+from __future__ import division, absolute_import, print_function
 
 import math
 import sys
@@ -10,7 +10,7 @@ from six.moves import range
 
 import game_state
 from .a import A
-from utils import scrpos
+from utils import scr_pos
 
 
 class Flag(A):
@@ -80,5 +80,5 @@ class Flag(A):
         self.scalelast = self.scale
 
         self.rect = self.image.get_rect()
-        self.rect.center = scrpos(self.x, self.y)  #
+        self.rect.center = scr_pos(self.x, self.y)  #
         self.scale /= game_state.master_scale

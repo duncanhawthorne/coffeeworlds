@@ -1,4 +1,4 @@
-﻿from __future__ import division, absolute_import, print_function
+from __future__ import division, absolute_import, print_function
 
 import math
 
@@ -9,7 +9,7 @@ from six.moves import range
 import game_state
 from .man import Man
 from sound import pistolfire
-from utils import chooseclock, distance, distance2, findangle, findnext, order
+from utils import choose_clock, distance, distance_2, find_angle, find_next, order
 
 
 class Bot(Man):
@@ -80,46 +80,46 @@ class Bot(Man):
                 or self.hashitlastl == 1
                 or self.hashitlastr == 1
             ):
-                chooseclock(self)
+                choose_clock(self)
                 self.best.x = self.x
                 self.best.y = self.y
                 self.touching = 1
 
         if self.hashitlastt == 1:
             if self.d - self.y > 0:
-                if distance2(self.x, self.y, self.c, self.d) < distance2(
+                if distance_2(self.x, self.y, self.c, self.d) < distance_2(
                     self.best.x, self.best.y, self.c, self.d
                 ):
                     self.touching = 2
         if self.hashitlastb == 1:
             if self.d - self.y < 0:
-                if distance2(self.x, self.y, self.c, self.d) < distance2(
+                if distance_2(self.x, self.y, self.c, self.d) < distance_2(
                     self.best.x, self.best.y, self.c, self.d
                 ):
                     self.touching = 2
         if self.hashitlastl == 1:
             if self.c - self.x > 0:
-                if distance2(self.x, self.y, self.c, self.d) < distance2(
+                if distance_2(self.x, self.y, self.c, self.d) < distance_2(
                     self.best.x, self.best.y, self.c, self.d
                 ):
                     self.touching = 2
         if self.hashitlastr == 1:
             if self.c - self.x < 0:
-                if distance2(self.x, self.y, self.c, self.d) < distance2(
+                if distance_2(self.x, self.y, self.c, self.d) < distance_2(
                     self.best.x, self.best.y, self.c, self.d
                 ):
                     self.touching = 2
 
         if self.touching == 1:
             bob = 0
-            if distance2(self.x, self.y, self.c, self.d) < distance2(
+            if distance_2(self.x, self.y, self.c, self.d) < distance_2(
                 self.best.x, self.best.y, self.c, self.d
             ):
                 self.best.x = self.x
                 self.best.y = self.y
-            a, b = findnext(self)
-            # debugdraw(a, b)
-            self.angle = findangle(self.x, self.y, a, b)
+            a, b = find_next(self)
+            # debug_draw(a, b)
+            self.angle = find_angle(self.x, self.y, a, b)
 
             # self.xf += 70*math.sin(self.angle)*20/200*2*3/20
             # self.yf += 70*math.cos(self.angle)*20/200*2*3/20
@@ -128,22 +128,22 @@ class Bot(Man):
 
         # role around
         else:
-            self.angle = findangle(self.x, self.y, self.c, self.d)
+            self.angle = find_angle(self.x, self.y, self.c, self.d)
             if distance(self, self.target) <= 100:  # only slows down when gets close
                 bob = 0
-                ##self.xf += 70*math.sin(self.angle)*distance2(self.c, self.d, self.x, self.y)/200/2/20
-                ##self.yf += 70*math.cos(self.angle)*distance2(self.c, self.d, self.x, self.y)/200/2/20
+                ##self.xf += 70*math.sin(self.angle)*distance_2(self.c, self.d, self.x, self.y)/200/2/20
+                ##self.yf += 70*math.cos(self.angle)*distance_2(self.c, self.d, self.x, self.y)/200/2/20
                 self.xv = (
                     70
                     * math.sin(self.angle)
-                    * distance2(self.c, self.d, self.x, self.y)
+                    * distance_2(self.c, self.d, self.x, self.y)
                     / 200
                     / 2
                 )
                 self.yv = (
                     70
                     * math.cos(self.angle)
-                    * distance2(self.c, self.d, self.x, self.y)
+                    * distance_2(self.c, self.d, self.x, self.y)
                     / 200
                     / 2
                 )
@@ -158,7 +158,7 @@ class Bot(Man):
             self.modifiedx = 1
             self.modifiedy = 1
 
-        self.gun.angle = math.pi + findangle(self.x, self.y, self.c, self.d)
+        self.gun.angle = math.pi + find_angle(self.x, self.y, self.c, self.d)
         self.b.yf += 22 * game_state.man.scale / 100 * game_state.master_scale
 
         if self.target in game_state.players:

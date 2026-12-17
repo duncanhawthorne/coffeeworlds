@@ -1,4 +1,4 @@
-﻿from __future__ import division, absolute_import, print_function
+from __future__ import division, absolute_import, print_function
 
 import math
 
@@ -9,7 +9,7 @@ from six.moves import range
 import game_state
 from .a import A
 from sound import saber
-from utils import distance, distance2, findangle, isblack, scrpos
+from utils import distance, distance_2, find_angle, is_black, scr_pos
 
 
 class Flame(A):
@@ -33,7 +33,7 @@ class Flame(A):
 
             tmpangle = (
                 math.pi + self.parent.gun3.angle
-            )  # findangle(man.x, man.y, *realpos(mpx, mpy))#*to turn into tuple
+            )  # find_angle(man.x, man.y, *real_pos(mpx, mpy))#*to turn into tuple
             for i in range(
                 0, int(70 * self.parent.scale / 32 * game_state.master_scale / 2)
             ):
@@ -43,8 +43,8 @@ class Flame(A):
                     self.parent.y + math.cos(tmpangle) * i * 5,
                 )
 
-                if isblack(
-                    *scrpos(
+                if is_black(
+                    *scr_pos(
                         self.parent.x + math.sin(tmpangle) * i * 5,
                         self.parent.y + math.cos(tmpangle) * i * 5,
                     )
@@ -64,8 +64,8 @@ class Flame(A):
 
             self.x = (self.endx + self.parent.x) / 2
             self.y = (self.endy + self.parent.y) / 2
-            self.scale = distance2(self.endx, self.endy, self.parent.x, self.parent.y)
-            self.angle = findangle(
+            self.scale = distance_2(self.endx, self.endy, self.parent.x, self.parent.y)
+            self.angle = find_angle(
                 self.parent.x, self.parent.y, self.endx, self.endy
             )  # same as if used cross coordinates
 
@@ -73,8 +73,8 @@ class Flame(A):
                 self.framecount += 1
             else:
                 game_state.hitter = self.parent
-                isblack(
-                    *scrpos(self.endx, self.endy)
+                is_black(
+                    *scr_pos(self.endx, self.endy)
                 )  # should be true#just here to get isblackobject output
                 if (
                     game_state.is_black_object in game_state.bots
@@ -103,7 +103,7 @@ class Flame(A):
                 )
 
             self.rect = self.image.get_rect()
-            self.rect.center = scrpos(self.x, self.y)
+            self.rect.center = scr_pos(self.x, self.y)
 
             self.scale /= game_state.master_scale
 
@@ -114,4 +114,4 @@ class Flame(A):
             self.y = self.parent.y  # ie inside the parent
             self.image = pygame.transform.scale(self.original, (0, 0))  # ie disappear
             self.rect = self.image.get_rect()
-            self.rect.center = scrpos(self.x, self.y)
+            self.rect.center = scr_pos(self.x, self.y)

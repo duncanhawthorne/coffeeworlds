@@ -1,4 +1,4 @@
-﻿from __future__ import division, absolute_import, print_function
+from __future__ import division, absolute_import, print_function
 
 import math
 import random
@@ -9,7 +9,7 @@ from six.moves import input
 from six.moves import range
 
 import game_state
-from Net import ReceiveData, SendData, socket
+from Net import receive_data, send_data, socket
 from sound import fire, gotlife, hookfire, injure
 from utils import distance, order
 
@@ -34,7 +34,7 @@ def _connect():
     return client_server_sock_tmp
 
 
-def _dealwithdata():
+def _deal_with_data():
     botcontinue = 0
     game_state.number_of_players = len(_local_state.Chat)
 
@@ -53,7 +53,7 @@ def _dealwithdata():
                 if c == item.name:  # stuff for me
                     botcontinue = 1
                     # if c[8][1] == "r":
-                    # 	SendData(client_server_sock,["update","FR",(name, "empty"), (man.init.x, man.init.y)])
+                    # 	send_data(client_server_sock,["update","FR",(name, "empty"), (man.init.x, man.init.y)])
 
                     flagowner = 0
                     for opponent2 in (
@@ -92,7 +92,7 @@ def _dealwithdata():
 
                         for flag in item.flagbag:
                             item.flagbag.remove(flag)
-                            SendData(
+                            send_data(
                                 client_server_sock,
                                 [
                                     "update",
@@ -103,7 +103,7 @@ def _dealwithdata():
                                     },
                                 ],
                             )
-                            ReceiveData(client_server_sock)
+                            receive_data(client_server_sock)
                         # flag.flagtaken = 0
                         # flag.holder = None
                         item.x = item.init.x
@@ -121,10 +121,10 @@ def _dealwithdata():
                         item.scalel = 0
                         item.rcolorl = 0  # little hack to make colors update
 
-                        SendData(
+                        send_data(
                             client_server_sock, ["update", "*", {"name": item.name}]
                         )
-                        ReceiveData(client_server_sock)
+                        receive_data(client_server_sock)
                         gotlife.play(distance(game_state.man, item))
 
         if botcontinue == 1:
@@ -365,9 +365,9 @@ def _dealwithdata():
     return
 
 
-def _transferdata():
+def _transfer_data():
     for item in game_state.bots + [game_state.man]:  # sends all the data to the server
-        SendData(
+        send_data(
             client_server_sock,
             [
                 "update",
@@ -398,14 +398,14 @@ def _transferdata():
                 },
             ],
         )  # send your position
-        _local_state.Chat = ReceiveData(client_server_sock)  # get data from server
+        _local_state.Chat = receive_data(client_server_sock)  # get data from server
 
-    _dealwithdata()  # create a new ground setup basically
+    _deal_with_data()  # create a new ground setup basically
 
     for (
         item
-    ) in game_state.list_of_deaths:  # process the deaths from the isblack function
-        SendData(
+    ) in game_state.list_of_deaths:  # process the deaths from the is_black function
+        send_data(
             client_server_sock,
             [
                 "update",
@@ -417,7 +417,7 @@ def _transferdata():
                 },
             ],
         )  # "-"#will be ignored by server for addding score
-        ReceiveData(client_server_sock)
+        receive_data(client_server_sock)
         game_state.list_of_deaths.remove(item)
 
     for (
@@ -452,10 +452,10 @@ def _transferdata():
                         heartpiece.image = heartpiece.image2
                         heartpiece.image2 = heartpiece.image3
                         heartpiece.timesincelasthealth = 0
-                        SendData(
+                        send_data(
                             client_server_sock, ["update", "^", {"name": item.name}]
                         )  # should be based on scale fixme
-                        ReceiveData(client_server_sock)
+                        receive_data(client_server_sock)
                         heartpiece.fullstate = 0
                         heartpiece.timesincelasthealth = 0
     for player in game_state.home:  # ie man and all bots
@@ -466,26 +466,26 @@ def _transferdata():
                     # returnedflag.play(distance(player, focused))#soudns awful
                     amountcaptured = 1
                 player.flagbag.remove(flag)
-                SendData(
+                send_data(
                     client_server_sock,
                     ["update", "FC", {"name": flag.parent.name, "by": player.name}],
                 )
-                ReceiveData(client_server_sock)
+                receive_data(client_server_sock)
             player.captured = 0
         if player.returned == 1:
-            SendData(client_server_sock, ["update", "FR", {"name": player.name}])
-            ReceiveData(client_server_sock)
+            send_data(client_server_sock, ["update", "FR", {"name": player.name}])
+            receive_data(client_server_sock)
             player.returned = 0
         for item in player.capturedlist:
-            SendData(
+            send_data(
                 client_server_sock,
                 ["update", "FO", {"name": item, "taker": player.name}],
             )
-            ReceiveData(client_server_sock)
+            receive_data(client_server_sock)
             player.capturedlist.remove(item)
 
 
-def _masstransfer():
+def _mass_transfer():
     # try:
     while 1:
         game_state.clock.tick(20)
@@ -496,7 +496,7 @@ def _masstransfer():
                 client_server_sock.settimeout(5)
                 for homer in game_state.home:
                     for flag in homer.flagbag:
-                        SendData(
+                        send_data(
                             client_server_sock,
                             [
                                 "update",
@@ -504,14 +504,14 @@ def _masstransfer():
                                 {"name": flag.parent.name, "where": [homer.x, homer.y]},
                             ],
                         )  # fixme could go wrong if someone is freefalling when they legitimately quit
-                        ReceiveData(client_server_sock)
+                        receive_data(client_server_sock)
 
-                # SendData(client_server_sock,["update","-",(man.name, "empty")]) #why is this necesary!, put it here instead of other thread
-                # trash = ReceiveData(client_server_sock)
+                # send_data(client_server_sock,["update","-",(man.name, "empty")]) #why is this necesary!, put it here instead of other thread
+                # trash = receive_data(client_server_sock)
 
                 for item in game_state.home:
-                    SendData(client_server_sock, ["update", "-", {"name": item.name}])
-                    ReceiveData(client_server_sock)
+                    send_data(client_server_sock, ["update", "-", {"name": item.name}])
+                    receive_data(client_server_sock)
             except Exception as error:
                 print("Could not complete server cleanup: {}".format(error))
             finally:
@@ -522,17 +522,17 @@ def _masstransfer():
                     cleanupcomplete = 1
             return
         else:
-            _transferdata()
+            _transfer_data()
 
 
 # except:
 # 	#print "SOMETHING HAS GONE HORRIBLY HORRIBLY WRONG, WILL TRY RECONNECTING" #fix me. what to do when the thread dies?
 # 	#client_server_sock.disconnect(("2tt.dyndns.org",6317))
 # 	#connect()
-# 	_masstransfer()#so if something goes wrong, it will just start it up again..... #except it doesnt work
+# 	_mass_transfer()#so if something goes wrong, it will just start it up again..... #except it doesnt work
 
 
-def _setname():
+def _set_name():
     nametmp = ""
     namecount = 0
     namelist = []
@@ -560,22 +560,22 @@ def _setname():
     return nametmp
 
 
-def initialandongoingtransfer():
+def initial_and_ongoing_transfer():
     if client_server_sock is None:
         return
 
     for player in game_state.home:
         # join the server
-        SendData(
+        send_data(
             client_server_sock, ["update", "+", {"name": player.name}]
         )  # empty data to turn it into a tuple, should be able to use a *
-        ReceiveData(client_server_sock)
+        receive_data(client_server_sock)
 
-        SendData(client_server_sock, ["update", None])
-        ReceiveData(client_server_sock)
+        send_data(client_server_sock, ["update", None])
+        receive_data(client_server_sock)
 
     for player in game_state.home:
-        SendData(
+        send_data(
             client_server_sock,
             [
                 "update",
@@ -583,14 +583,14 @@ def initialandongoingtransfer():
                 {"name": player.name, "init": [player.init.x, player.init.y]},
             ],
         )
-        ReceiveData(client_server_sock)
+        receive_data(client_server_sock)
 
     game_state.while_count = 0  # need this!
-    _transferdata()  # one head start of data transfer, probably not necessary
-    six.moves._thread.start_new_thread(_masstransfer, ())  # type: ignore[protected-member]
+    _transfer_data()  # one head start of data transfer, probably not necessary
+    six.moves._thread.start_new_thread(_mass_transfer, ())  # type: ignore[protected-member]
 
 
-def cleanupstillinprogress():
+def cleanup_still_in_progress():
     return cleanupcomplete == 0
 
 
@@ -610,8 +610,8 @@ if client_server_sock is None:
     )
     cleanupcomplete = 1
 else:
-    SendData(
+    send_data(
         client_server_sock, ["update", "nomessage"]
     )  # empty unused message just to connect
-    _local_state.Chat = ReceiveData(client_server_sock)  # get data from server
-    name = _setname()
+    _local_state.Chat = receive_data(client_server_sock)  # get data from server
+    name = _set_name()

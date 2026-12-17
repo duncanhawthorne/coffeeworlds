@@ -1,4 +1,4 @@
-﻿from __future__ import division, absolute_import, print_function
+from __future__ import division, absolute_import, print_function
 
 import math
 
@@ -26,9 +26,9 @@ from six.moves import range
 
 import data
 import game_state
-from Net import ReceiveData, SendData
+from Net import receive_data, send_data
 from sound import changegun, clone, explode, fire, gotlife, hookfire, jump, pistolfire
-from utils import distance, findangle, isblack, realpos, scrpos
+from utils import distance, find_angle, is_black, real_pos, scr_pos
 
 
 class _LocalState:
@@ -42,7 +42,7 @@ class _LocalState:
 _local_state = _LocalState()
 
 
-def readinput(events):
+def read_input(events):
     man = game_state.focused
     game_state.hitter = man
     game_state.mpx, game_state.mpy = pygame.mouse.get_pos()
@@ -80,11 +80,11 @@ def readinput(events):
                     # print "flag dropped"
                     man.flagbag.remove(flag)
                     if data.client_server_sock is not None:
-                        SendData(
+                        send_data(
                             data.client_server_sock,
                             ["update", "FR", {"name": flag.parent.name}],
                         )
-                        ReceiveData(data.client_server_sock)
+                        receive_data(data.client_server_sock)
                 gotlife.play(0)
                 man.x = man.init.x
                 man.y = man.init.y
@@ -294,14 +294,14 @@ def readinput(events):
                     ].flame.on = 0  # cant just check man, but man only gets updated at top of this routine
     if _local_state.pressingbutton3 == 1:
         if _local_state.tmpcount == 0:  # set it up, one time only, but on every click
-            tmpangle = findangle(
-                man.x, man.y, *realpos(game_state.mpx, game_state.mpy)
+            tmpangle = find_angle(
+                man.x, man.y, *real_pos(game_state.mpx, game_state.mpy)
             )  # *to turn into tuple
             for itmp in range(0, int(70 * man.scale / 32 * game_state.master_scale)):
 
                 hookfire.play(0)
-                if isblack(
-                    *scrpos(
+                if is_black(
+                    *scr_pos(
                         man.x + math.sin(tmpangle) * itmp * 5,
                         man.y + math.cos(tmpangle) * itmp * 5,
                     )

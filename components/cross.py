@@ -1,4 +1,4 @@
-﻿from __future__ import division, absolute_import, print_function
+from __future__ import division, absolute_import, print_function
 
 import pygame
 from pygame.locals import BLEND_RGB_SUB
@@ -7,7 +7,7 @@ from six.moves import range
 
 import game_state
 from .a import A
-from utils import realpos, scrpos
+from utils import real_pos, scr_pos
 
 
 class Cross(A):
@@ -17,7 +17,7 @@ class Cross(A):
                 self.x = game_state.man.x
                 self.y = game_state.man.y
         if self.title == "cursor":
-            self.x, self.y = realpos(game_state.mpx, game_state.mpy)
+            self.x, self.y = real_pos(game_state.mpx, game_state.mpy)
             self.scale = (
                 game_state.focused.scale / 2
             )  # could cause problems with the two threads, due to setting scale somewhere in the middle....(mastersclae type problem)
@@ -40,5 +40,5 @@ class Cross(A):
                 )  # awesome, just changes the non transparent colors#
 
         self.rect = self.image.get_rect()
-        self.rect.center = scrpos(self.x, self.y)  #
+        self.rect.center = scr_pos(self.x, self.y)  #
         self.scale /= game_state.master_scale

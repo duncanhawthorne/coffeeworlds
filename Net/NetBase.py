@@ -1,7 +1,7 @@
 from __future__ import absolute_import
 import socket,select,sys,time
 from .Errors import *
-from .Communicate import SendData, ReceiveData
+from .Communicate import send_data, receive_data
     
 class Server:
     def __init__(self):
@@ -54,7 +54,7 @@ class Server:
                     self.client_connect_func(connected_socket,self.host,self.port,address)
                 else:
                     try:
-                        data = ReceiveData(sock)
+                        data = receive_data(sock)
                         address = self.socketaddresses[sock]
                         self.input_func(sock,self.host,self.port,address)
                     except Exception:
@@ -70,7 +70,7 @@ class Server:
         pass
     def send_data(self,data):
         try:
-            SendData(self.sending_socket,data)
+            send_data(self.sending_socket,data)
             address = self.socketaddresses[self.sending_socket]
             self.input_func(self.sending_socket,self.host,self.port,address)
         except Exception:
@@ -100,11 +100,11 @@ class Client:
             raise SocketError("The connection could not be opened.  It must be created first with a server object.")
         
     def send_data(self,data):
-        SendData(self.sock,data)
+        send_data(self.sock,data)
     def receive_data(self):
-        data = ReceiveData(self.sock)
+        data = receive_data(self.sock)
         return data
     
     def quit(self):
-        SendData(self.sock,"client quit")
+        send_data(self.sock,"client quit")
         self.sock.close()

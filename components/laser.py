@@ -1,4 +1,4 @@
-﻿from __future__ import division, absolute_import, print_function
+from __future__ import division, absolute_import, print_function
 
 import math
 
@@ -10,7 +10,7 @@ import game_state
 from .a import A
 from ob import Ob
 from sound import laserfire
-from utils import distance, distance2, findangle, isblack, scrpos
+from utils import distance, distance_2, find_angle, is_black, scr_pos
 
 
 class Laser(A):
@@ -87,7 +87,7 @@ class Laser(A):
                 )
                 self.reachedi = i
 
-                if isblack(*scrpos(self.lasercross.x, self.lasercross.y)):
+                if is_black(*scr_pos(self.lasercross.x, self.lasercross.y)):
                     break
 
                 else:
@@ -117,23 +117,23 @@ class Laser(A):
 
             self.x = (self.endx + self.start.x) / 2
             self.y = (self.endy + self.start.y) / 2
-            self.scale = distance2(self.endx, self.endy, self.start.x, self.start.y)
-            self.angle = findangle(
+            self.scale = distance_2(self.endx, self.endy, self.start.x, self.start.y)
+            self.angle = find_angle(
                 self.start.x, self.start.y, self.endx, self.endy
             )  # same as if used cross coordinates
 
             if self.framecount == self.maxframe:
                 if self.lasercount == 0:
                     if self.secondfirecount == 0:
-                        if isblack(*scrpos(self.endx, self.endy)):
+                        if is_black(*scr_pos(self.endx, self.endy)):
                             self.parent.gun2.laser1.on = 1
                             self.secondfirecount = 1
             if self.framecount < self.maxframe + 1:
                 self.framecount += 1
             else:  # can never get here? fixme#we must be able to, as it runs this bit, but how?
                 game_state.hitter = self.parent
-                isblack(
-                    *scrpos(self.endx, self.endy)
+                is_black(
+                    *scr_pos(self.endx, self.endy)
                 )  # should be true#just here to get isblackobject output
                 if (
                     game_state.is_black_object in game_state.bots
@@ -161,7 +161,7 @@ class Laser(A):
                 )
 
                 self.rect = self.image.get_rect()
-                self.rect.center = scrpos(self.x, self.y)
+                self.rect.center = scr_pos(self.x, self.y)
 
             self.scale /= game_state.master_scale
 
@@ -172,4 +172,4 @@ class Laser(A):
             self.y = self.parent.y  # ie inside the parent
             self.image = pygame.transform.scale(self.original, (0, 0))  # ie disappear
             self.rect = self.image.get_rect()
-            self.rect.center = scrpos(self.x, self.y)
+            self.rect.center = scr_pos(self.x, self.y)
