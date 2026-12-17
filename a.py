@@ -1,18 +1,12 @@
 ﻿from __future__ import division, absolute_import, print_function
 
-import os
 import sys
 
 import pygame
 from pygame.locals import BLEND_RGB_SUB
 from six.moves import range
 
-sys.path.append(os.path.split(sys.path[0])[0])
 
-if not pygame.font:
-    print("Warning, fonts disabled")
-if not pygame.mixer:
-    print("Warning, sound disabled")
 import math
 import random
 from utils import distance, get_alphaed, isblack, load_image, scrpos

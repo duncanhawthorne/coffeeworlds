@@ -3,8 +3,6 @@ from __future__ import division, absolute_import, print_function
 import math
 import os
 import random
-import sys
-
 import pygame
 from pygame.locals import BLEND_RGBA_MULT, SRCALPHA
 from six.moves import input
@@ -12,12 +10,6 @@ from six.moves import range
 
 import game_state
 
-sys.path.append(os.path.split(sys.path[0])[0])
-
-if not pygame.font:
-    print("Warning, fonts disabled")
-if not pygame.mixer:
-    print("Warning, sound disabled")
 
 _memory = {}
 

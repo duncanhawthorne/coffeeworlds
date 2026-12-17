@@ -4,9 +4,8 @@ from __future__ import print_function
 
 print("---MASTERMIND SERVER---")
 # before dictionary switch 151
-import os, sys, signal
+import signal
 
-sys.path.append(os.path.split(sys.path[0])[0])
 from Net import Server
 
 
