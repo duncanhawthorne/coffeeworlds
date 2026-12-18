@@ -52,8 +52,7 @@ def play_tone(frequency, duration=0.3):
         samples = array.array("h")
         for index in range(sample_count):
             value = int(
-                4000
-                * math.sin(2 * math.pi * cycle_count * index / sample_count)
+                4000 * math.sin(2 * math.pi * cycle_count * index / sample_count)
             )
             for _ in range(channels):
                 samples.append(value)

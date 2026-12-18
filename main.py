@@ -1,9 +1,8 @@
 import asyncio
 import math
 import os
-import sys
-
 import pygame
+import sys
 
 import config
 import connection_client_server as data
@@ -23,10 +22,6 @@ sys.path.append(os.path.split(sys.path[0])[0])
 
 if not pygame.font:
     print("Warning, fonts disabled")
-
-"""
-A 2D sidescrolling shooter written in pygame
-"""
 
 
 class _LocalState:
