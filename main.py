@@ -16,7 +16,7 @@ from components.man import Man
 from components.other_player import OtherPlayer
 from game_state import display, input_state, runtime, wasm, world
 from sound import play_tone, stop_tone
-from utils import distance, find_empty, make_collision_array, scr_pos
+from utils import distance, find_empty_position, make_collision_array, scr_pos
 
 sys.path.append(os.path.split(sys.path[0])[0])
 
@@ -102,17 +102,17 @@ def _setup_players():
         world.players.append(opponent)
 
     for player in world.players:
-        player.setGun0("gun0.png")
-        player.setGun1("gun1.png")
-        player.setGun2("gun2.png")
-        player.setGun3("gun3.png")
-        player.setGun4("gun4.png")
+        player.set_gun_0("gun0.png")
+        player.set_gun_1("gun1.png")
+        player.set_gun_2("gun2.png")
+        player.set_gun_3("gun3.png")
+        player.set_gun_4("gun4.png")
         # player.setBullet()
 
-        player.setHook()  # needed for other thread#for bots to have
+        player.set_hook()  # needed for other thread#for bots to have
         # if not player is clone:
-        player.setFlag("flag.png")  # just want the network version of this for the bot
-        player.setCross()  # for the purposes of hooking, everything needs a cross
+        player.set_flag("flag.png")  # just want the network version of this for the bot
+        player.set_cross()  # for the purposes of hooking, everything needs a cross
 
         player.gun = player.gunlist[0][0]
         player.b = player.gunlist[0][1][0]
@@ -218,7 +218,7 @@ def _spawn_entities():
     ) = input_state.gun_for_motion_tracking.rect.center
 
     input_state.mpx, input_state.mpy = pygame.mouse.get_pos()
-    world.man.init.x, world.man.init.y = find_empty(world.front)
+    world.man.init.x, world.man.init.y = find_empty_position(world.front)
     world.man.x = world.man.init.x
     world.man.y = world.man.init.y
 
@@ -236,12 +236,12 @@ def _spawn_entities():
     ########end of hack
 
     for item in world.home:
-        item.init.x, item.init.y = find_empty(world.front)
+        item.init.x, item.init.y = find_empty_position(world.front)
         item.x = item.init.x
         item.y = item.init.y
 
     for heart_piece in world.hearts:
-        heart_piece.x, heart_piece.y = find_empty(world.front)
+        heart_piece.x, heart_piece.y = find_empty_position(world.front)
 
 
 def _play_size_change_sound():
@@ -271,7 +271,7 @@ def _play_size_change_sound():
                     ][0]
                 # print 1/220*2*math.pi/man.scale*120
 
-                world.man.sound.setArray()
+                world.man.sound.set_array()
                 world.man.sound.play(0)
 
                 # print array

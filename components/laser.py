@@ -5,7 +5,7 @@ import pygame
 
 from game_state import input_state, world
 from sound import laserfire
-from utils import distance, distance_2, find_angle, is_black, scr_pos
+from utils import distance, distance_between_points, find_angle, is_black, scr_pos
 from .base import Base
 from .ob import Ob
 
@@ -114,7 +114,9 @@ class Laser(Base):
 
             self.x = (self.endx + self.start.x) / 2
             self.y = (self.endy + self.start.y) / 2
-            self.scale = distance_2(self.endx, self.endy, self.start.x, self.start.y)
+            self.scale = distance_between_points(
+                self.endx, self.endy, self.start.x, self.start.y
+            )
             self.angle = find_angle(
                 self.start.x, self.start.y, self.endx, self.endy
             )  # same as if used cross coordinates

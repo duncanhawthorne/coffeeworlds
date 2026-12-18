@@ -16,7 +16,7 @@ from .ob import Ob
 
 
 class Man(Base):
-    def setMultiBullet(self, image):
+    def set_multi_bullet(self, image):
         for i in range(0, 4):
             self.gunlist[0][1].append(Bullet(image))
 
@@ -30,7 +30,7 @@ class Man(Base):
             self.gunlist[0][1][i].explode = pistolhit
             self.gunlist[0][1][i].title = "bullet"
 
-    def setGun0(self, image):
+    def set_gun_0(self, image):
 
         self.gun0 = Gun(image)
         self.gun0.image2, self.gun0.rect2 = load_image(
@@ -45,11 +45,11 @@ class Man(Base):
         self.gun0.title = "gun"
 
         self.gunlist.append([self.gun0, []])
-        self.setMultiBullet("bullet0.png")
+        self.set_multi_bullet("bullet0.png")
 
         self.gun0.gunnumber = 0
 
-    def setGun1(self, image):
+    def set_gun_1(self, image):
 
         self.gun1 = Gun(image)
         self.gun1.image2, self.gun1.rect2 = load_image(
@@ -63,13 +63,13 @@ class Man(Base):
         self.gun1.parent = self
         self.gun1.title = "gun"
 
-        self.gun1.setBullet("bullet1.png")
+        self.gun1.set_bullet("bullet1.png")
 
         self.gunlist.append([self.gun1, [self.gun1.b]])
 
         self.gun1.gunnumber = 1
 
-    def setGun2(self, image):
+    def set_gun_2(self, image):
 
         self.gun2 = Gun(image)
         self.gun2.image2, self.gun2.rect2 = load_image(
@@ -82,7 +82,7 @@ class Man(Base):
 
         self.gun2.parent = self
 
-        self.gun2.setLaser()
+        self.gun2.set_laser()
         self.gun2.laser0.lasercross = Ob()
         self.gun2.laser1.lasercross = Ob()
 
@@ -92,7 +92,7 @@ class Man(Base):
         self.gunlist.append([self.gun2, [self.gun2.laser0, self.gun2.laser1]])
         self.gun2.gunnumber = 2
 
-    def setGun3(self, image):
+    def set_gun_3(self, image):
 
         self.gun3 = Gun(image)
         self.gun3.image2, self.gun3.rect2 = load_image(
@@ -106,14 +106,14 @@ class Man(Base):
         self.gun3.parent = self
         self.gun3.flamecross = Ob()
 
-        self.gun3.setFlame()
+        self.gun3.set_flame()
         self.gun3.b = self.gun3.flame
         self.gun3.flame.weregoing = 0
 
         self.gunlist.append([self.gun3, [self.gun3.flame]])
         self.gun3.gunnumber = 3
 
-    def setGun4(self, image):
+    def set_gun_4(self, image):
         from components.bot import Bot
 
         self.gun4 = Gun(image)
@@ -135,8 +135,8 @@ class Man(Base):
         self.clone.parent = self
 
         self.gun4.clone = self.clone
-        self.gun4.clone.setHook()
-        self.gun4.clone.setCross()
+        self.gun4.clone.set_hook()
+        self.gun4.clone.set_cross()
 
         world.clones.append(self.gun4.clone)
 
@@ -145,17 +145,17 @@ class Man(Base):
         )
         self.gun4.gunnumber = 4
 
-    def setHook(self):
+    def set_hook(self):
         self.hook = Hook("hook.png")
         self.hook.parent = self
         self.hook.title = "hook"
 
-    def setCross(self):
+    def set_cross(self):
         self.cross = Cross("cross.png")
         self.cross.parent = self
         self.cross.title = "cross"
 
-    def setFlag(self, image):
+    def set_flag(self, image):
         self.flag = Flag(image)
         self.flag.image2, self.flag.rect2 = load_image(
             image[0:-4] + "variable.png", None

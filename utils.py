@@ -39,63 +39,63 @@ def last(
 # None
 
 
-def _related(a, b):
+def _objects_are_related(first, second):
     try:
-        if a is b or a is b.parent or b is a.parent:
+        if first is second or first is second.parent or second is first.parent:
             return True
     except AttributeError:
         pass
 
     try:
-        if a.name == b.name and a.name != 0:
+        if first.name == second.name and first.name != 0:
             return True
     except AttributeError:
         pass
 
     try:
-        if b.parent.name == a.name:
+        if second.parent.name == first.name:
             return True
     except AttributeError:
         pass
 
-    return b in world.bots and a in world.players
+    return second in world.bots and first in world.players
 
 
-def distance(p1, p2):
+def distance(point_a, point_b):
     total = 0
-    for i in range(len(p1)):
-        total += (p1[i] - p2[i]) ** 2
+    for i in range(len(point_a)):
+        total += (point_a[i] - point_b[i]) ** 2
     return total ** (1 / 2)
 
 
 # distance_2(p1[0], p1[1], p2[0], p2[1])
 
 
-def distance_2(a, b, c, d):
-    return math.sqrt((a - c) * (a - c) + (b - d) * (b - d))
+def distance_between_points(x1, y1, x2, y2):
+    return math.sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2))
 
 
-def find_angle(q, w, e, r):  # angle a to b
-    return math.pi + math.atan2((q - e), (w - r))
+def find_angle(from_x, from_y, to_x, to_y):  # angle a to b
+    return math.pi + math.atan2((from_x - to_x), (from_y - to_y))
 
 
-def order(a, list):  #
-    score = -1  # as it is going to match itself
-    for i in range(len(list)):
-        if a <= list[i]:  # note < on its own gives tradition positions
-            score += 1
-    return score
+def score_rank(score, scores):  #
+    rank = -1  # as it is going to match itself
+    for i in range(len(scores)):
+        if score <= scores[i]:  # note < on its own gives tradition positions
+            rank += 1
+    return rank
 
 
-def load_image(name, colorkey=None):
-    fullname = os.path.join("data", name)
+def load_image(filename, colorkey=None):
+    fullname = os.path.join("data", filename)
     image = pygame.image.load(fullname)
     image = image.convert_alpha()
     return image, image.get_rect()
 
 
-def load_sound(name):
-    fullname = os.path.join("data", name)
+def load_sound(filename):
+    fullname = os.path.join("data", filename)
     sound = pygame.mixer.Sound(fullname)
     return sound
 
@@ -184,7 +184,7 @@ def real_pos(value0, value1):
     return _real_pos_2(value0, "x"), _real_pos_2(value1, "y")
 
 
-def find_empty(front):
+def find_empty_position(front):
     random.seed()
     count = 0
     foundstart = False
@@ -215,7 +215,7 @@ def debug_draw(a, b):
     )
 
 
-def get_alphaed(surf, alpha):  # thanks claudio canepa
+def make_alpha_surface(surf, alpha):  # thanks claudio canepa
     global tmpsurf
     try:
         if world.front.scale != world.front.scalelast or 1 == 1:
@@ -388,7 +388,7 @@ def is_black(x, y):
     y = int(y)
     rx, ry = real_pos(x, y)  # needs top left to be at 0,0 to work
     for item in world.grounds:
-        if not _related(item, by):
+        if not _objects_are_related(item, by):
             # fixme, for speed, should only do perpixel test on back in grounds, for everything else, just do rectcollide test
             if item.rect.collidepoint(
                 x, y
@@ -460,7 +460,7 @@ def destroy(x, y, self):
                 ):
                     try:
                         if (
-                            distance_2(imagex, imagey, i, j)
+                            distance_between_points(imagex, imagey, i, j)
                             <= 7 * self.parent.scale / 30
                         ):
                             if collision_pixel_is_solid(item, i, j):

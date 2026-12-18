@@ -5,7 +5,14 @@ import pygame
 
 from game_state import runtime, world
 from sound import pistolfire
-from utils import choose_clock, distance, distance_2, find_angle, find_next, order
+from utils import (
+    choose_clock,
+    distance,
+    distance_between_points,
+    find_angle,
+    find_next,
+    score_rank,
+)
 from .man import Man
 
 
@@ -53,7 +60,7 @@ class Bot(Man):
 
             # fixme all nonsense, not even comparing distances#####THIS IS A SERIOUS FIXME
             for i in range(len(possibles[1])):
-                if order(possibles[1][i], possibles[1]) == 1:
+                if score_rank(possibles[1][i], possibles[1]) == 1:
                     self.target = possibles[0][i]
 
             if self.target == world.man:  # bodge safety
@@ -84,32 +91,32 @@ class Bot(Man):
 
         if self.hashitlastt == 1:
             if self.d - self.y > 0:
-                if distance_2(self.x, self.y, self.c, self.d) < distance_2(
+                if distance_between_points(self.x, self.y, self.c, self.d) < distance_between_points(
                     self.best.x, self.best.y, self.c, self.d
                 ):
                     self.touching = 2
         if self.hashitlastb == 1:
             if self.d - self.y < 0:
-                if distance_2(self.x, self.y, self.c, self.d) < distance_2(
+                if distance_between_points(self.x, self.y, self.c, self.d) < distance_between_points(
                     self.best.x, self.best.y, self.c, self.d
                 ):
                     self.touching = 2
         if self.hashitlastl == 1:
             if self.c - self.x > 0:
-                if distance_2(self.x, self.y, self.c, self.d) < distance_2(
+                if distance_between_points(self.x, self.y, self.c, self.d) < distance_between_points(
                     self.best.x, self.best.y, self.c, self.d
                 ):
                     self.touching = 2
         if self.hashitlastr == 1:
             if self.c - self.x < 0:
-                if distance_2(self.x, self.y, self.c, self.d) < distance_2(
+                if distance_between_points(self.x, self.y, self.c, self.d) < distance_between_points(
                     self.best.x, self.best.y, self.c, self.d
                 ):
                     self.touching = 2
 
         if self.touching == 1:
             bob = 0
-            if distance_2(self.x, self.y, self.c, self.d) < distance_2(
+            if distance_between_points(self.x, self.y, self.c, self.d) < distance_between_points(
                 self.best.x, self.best.y, self.c, self.d
             ):
                 self.best.x = self.x
@@ -133,14 +140,14 @@ class Bot(Man):
                 self.xv = (
                     70
                     * math.sin(self.angle)
-                    * distance_2(self.c, self.d, self.x, self.y)
+                    * distance_between_points(self.c, self.d, self.x, self.y)
                     / 200
                     / 2
                 )
                 self.yv = (
                     70
                     * math.cos(self.angle)
-                    * distance_2(self.c, self.d, self.x, self.y)
+                    * distance_between_points(self.c, self.d, self.x, self.y)
                     / 200
                     / 2
                 )

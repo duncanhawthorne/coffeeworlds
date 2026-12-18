@@ -5,7 +5,7 @@ import pygame
 
 from game_state import world
 from sound import hookfire, hookhit
-from utils import distance, distance_2, find_angle, scr_pos
+from utils import distance, distance_between_points, find_angle, scr_pos
 from .base import Base
 
 
@@ -27,7 +27,9 @@ class Hook(Base):
 
             self.x = (self.endx + self.parent.x) / 2
             self.y = (self.endy + self.parent.y) / 2
-            self.scale = distance_2(self.endx, self.endy, self.parent.x, self.parent.y)
+            self.scale = distance_between_points(
+                self.endx, self.endy, self.parent.x, self.parent.y
+            )
             # print self.scale
             self.angle = find_angle(
                 self.parent.x, self.parent.y, self.endx, self.endy

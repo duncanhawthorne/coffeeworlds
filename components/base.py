@@ -9,14 +9,14 @@ from pygame.locals import BLEND_RGB_SUB
 import utils
 from game_state import input_state, runtime, wasm, world
 from sound import Sound, hitwall
-from utils import distance, get_alphaed, is_black, load_image, scr_pos
+from utils import distance, is_black, load_image, make_alpha_surface, scr_pos
 from .ob import Ob
 
 
 class Base(pygame.sprite.Sprite, Ob):
     """Base class defining all the objects"""
 
-    def pyname(self):
+    def get_global_names(self):
         result = []
         for module_name in ("__main__", "client", __name__):
             module = sys.modules.get(module_name)
@@ -89,8 +89,8 @@ class Base(pygame.sprite.Sprite, Ob):
             self.image2, self.rect2 = load_image(limage2, None)  # for hearts
             self.original2, self.rect2 = load_image(limage2, None)  # for hearts
 
-        self.image3, self.rect3 = get_alphaed(self.image1, 100)
-        self.original3, self.rect3 = get_alphaed(self.image1, 100)
+        self.image3, self.rect3 = make_alpha_surface(self.image1, 100)
+        self.original3, self.rect3 = make_alpha_surface(self.image1, 100)
 
         self.origwidth = self.rect.width
         self.origheight = self.rect.height

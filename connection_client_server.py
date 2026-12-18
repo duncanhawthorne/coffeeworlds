@@ -5,7 +5,7 @@ import pygame
 
 from game_state import display, input_state, runtime, wasm, world
 from sound import fire, gotlife, hookfire, injure
-from utils import distance, make_collision_array, order
+from utils import distance, make_collision_array, score_rank
 
 if not wasm:
     import _thread
@@ -79,7 +79,7 @@ def _deal_with_data():
                     item.lasthealth = _local_state.chat[c]["health"]
 
                     item.score = _local_state.chat[c]["score"]
-                    item.position = order(item.score, _local_state.scores)
+                    item.position = score_rank(item.score, _local_state.scores)
 
                     if _local_state.chat[c]["health"] == 0:  # ie dead
                         if item is world.man:
@@ -167,7 +167,7 @@ def _deal_with_data():
                     opponent.flag.flagtaken = 0
 
                 opponent.score = _local_state.chat[c]["score"]
-                opponent.position = order(opponent.score, _local_state.scores)
+                opponent.position = score_rank(opponent.score, _local_state.scores)
                 if _local_state.chat[c]["health"] < opponent.lasthealth:
                     injure.play(distance(world.man, opponent))
 
@@ -193,7 +193,7 @@ def _deal_with_data():
                                 opponent.sound.array[i][1] = opponent.sound.array[i][0]
                             # print 1/220*2*math.pi/man.scale*120
 
-                            opponent.sound.setArray()
+                            opponent.sound.set_array()
                             opponent.sound.play(distance(opponent, world.man))
                 except:
                     pass

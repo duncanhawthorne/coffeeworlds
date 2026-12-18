@@ -108,7 +108,7 @@ class Sound:
         self.onlast = self.on
         # need to set self.on to be zero when sound has finished playing
 
-    def setArray(self):
+    def set_array(self):
         if self.sound is not None:
             self.sound = pygame.sndarray.make_sound(self.array)
 
