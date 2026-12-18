@@ -5,6 +5,7 @@ print("---MASTERMIND SERVER---")
 import signal
 
 from Net import Server
+from game_state import wasm
 
 
 class ServerHandler(Server):
@@ -235,6 +236,9 @@ class ServerHandler(Server):
 
 
 def _main():
+    if wasm:
+        raise RuntimeError("The multiplayer server cannot run in the browser.")
+
     server = ServerHandler()
     server.connect("localhost", 6317)
 

@@ -1,3 +1,9 @@
+import sys
+
+
+wasm = sys.platform == "emscripten"
+
+
 class World:
     def __init__(self):
         self.master_scale = 1

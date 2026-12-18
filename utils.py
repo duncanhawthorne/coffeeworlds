@@ -5,7 +5,7 @@ import random
 import pygame
 from pygame.locals import BLEND_RGBA_MULT, SRCALPHA
 
-from game_state import display, input_state, world
+from game_state import display, input_state, wasm, world
 
 _memory = {}
 
@@ -346,6 +346,30 @@ def choose_clock(self):
     self.anticlockwise = plus
 
 
+def make_collision_array(surface):
+    return None if wasm else pygame.surfarray.array2d(surface)
+
+
+def collision_pixel_is_solid(item, x, y):
+    if not wasm:
+        return item.array[x][y] != 16777215
+
+    destroyed_pixels = getattr(item, "_destroyed_pixels", ())
+    if (x, y) in destroyed_pixels:
+        return False
+    return item.original1.get_at((x, y))[:3] != (255, 255, 255)
+
+
+def clear_collision_pixel(item, x, y):
+    if wasm:
+        destroyed_pixels = getattr(item, "_destroyed_pixels", None)
+        if destroyed_pixels is None:
+            destroyed_pixels = item._destroyed_pixels = set()
+        destroyed_pixels.add((x, y))
+    else:
+        item.array[x][y] = 16777215
+
+
 def is_black(x, y):
     try:
         if (
@@ -383,7 +407,9 @@ def is_black(x, y):
                 try:  # i cant work out why, but sometimes the rect.collide_point test doesnt give me what i expect so i still put this inside a try test
                     # if not item.image.get_at((imagex , imagey)) == (255, 255, 255, 255): #the test to use if no array but just want to test image
                     # if item.array[int(imagex)][int(imagey)] != 0:
-                    if item.array[int(imagex)][int(imagey)] != 16777215:  # isnt white
+                    if collision_pixel_is_solid(
+                        item, int(imagex), int(imagey)
+                    ):  # isnt white
                         # if not item.array[int(imagex)][int(imagey)] == [255, 255, 255]:
                         if firing == 1:
                             if (
@@ -437,8 +463,8 @@ def destroy(x, y, self):
                             distance_2(imagex, imagey, i, j)
                             <= 7 * self.parent.scale / 30
                         ):
-                            if item.array[i][j] != 16777215:
-                                item.array[i][j] = 16777215
+                            if collision_pixel_is_solid(item, i, j):
+                                clear_collision_pixel(item, i, j)
                                 for k in range(
                                     int(-(item.front.width() / item.origwidth) / 2),
                                     int((item.front.width() / item.origwidth) / 2),

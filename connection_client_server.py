@@ -1,13 +1,16 @@
 import math
 import random
-import _thread
 
 import pygame
 
-from Net import receive_data, send_data, socket
-from game_state import display, input_state, runtime, world
+from game_state import display, input_state, runtime, wasm, world
 from sound import fire, gotlife, hookfire, injure
-from utils import distance, order
+from utils import distance, make_collision_array, order
+
+if not wasm:
+    import _thread
+
+    from Net import receive_data, send_data, socket
 
 
 class _LocalState:
@@ -289,7 +292,7 @@ def _deal_with_data():
                 world.grounds.append(
                     opponent
                 )  # want this first;want test for movable object to hook onto to hook the person before the gun and bullet if possible
-                opponent.array = pygame.surfarray.array2d(
+                opponent.array = make_collision_array(
                     opponent.image
                 )  # could move to where opponent created
                 opponent.gun = opponent.gunlist[0][0]  # redundant fixme
@@ -546,6 +549,8 @@ def _set_name():
 
 
 def initial_and_ongoing_transfer():
+    if wasm:
+        return
     if client_server_sock is None:
         return
 
@@ -576,25 +581,32 @@ def initial_and_ongoing_transfer():
 
 
 def cleanup_still_in_progress():
+    if wasm:
+        return False
     return cleanupcomplete == 0
 
 
 cleanupcomplete = 0
 
-try:
-    client_server_sock = _connect()
-except OSError:
+if wasm:
     client_server_sock = None
+    cleanupcomplete = 1
+    name = "offline-wasm"
+else:
+    try:
+        client_server_sock = _connect()
+    except OSError:
+        client_server_sock = None
 
 _local_state.chat = []
 
-if client_server_sock is None:
+if not wasm and client_server_sock is None:
     print("server.py not running")
     name = "offline-" + "".join(
         random.choice("abcdefghijklmnopqrstuvwxyz0123456789") for _ in range(12)
     )
     cleanupcomplete = 1
-else:
+elif not wasm:
     send_data(
         client_server_sock, ["update", "nomessage"]
     )  # empty unused message just to connect

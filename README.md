@@ -44,7 +44,7 @@ python server.py
 Then start a client:
 
 ```bash
-python client.py
+python main.py
 ```
 
 The server listens on `localhost:6317` by default. To play over a network,
@@ -53,18 +53,18 @@ the server host.
 
 ## Controls
 
-| Key or input | Action |
-| --- | --- |
-| `A`, `D` | Move left and right |
-| `W`, `S` | Scale |
-| `Space` | Jump |
-| Mouse | Aim the gun |
-| Left click | Fire |
-| Right click | Fire the grappling hook |
-| Middle scroll | Change weapon |
-| `R` | Reset position |
-| `Q` | Quit |
-| `F` | Toggle fullscreen |
+| Key or input  | Action                  |
+|---------------|-------------------------|
+| `A`, `D`      | Move left and right     |
+| `W`, `S`      | Scale                   |
+| `Space`       | Jump                    |
+| Mouse         | Aim the gun             |
+| Left click    | Fire                    |
+| Right click   | Fire the grappling hook |
+| Middle scroll | Change weapon           |
+| `R`           | Reset position          |
+| `Q`           | Quit                    |
+| `F`           | Toggle fullscreen       |
 
 ## Things to Try
 

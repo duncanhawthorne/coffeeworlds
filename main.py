@@ -1,7 +1,7 @@
+import asyncio
 import math
 import os
 import sys
-import time
 
 import pygame
 
@@ -15,8 +15,9 @@ from components.ground import Ground
 from components.gun import Gun
 from components.man import Man
 from components.other_player import OtherPlayer
-from game_state import display, input_state, runtime, world
-from utils import distance, find_empty, scr_pos
+from game_state import display, input_state, runtime, wasm, world
+from sound import play_tone, stop_tone
+from utils import distance, find_empty, make_collision_array, scr_pos
 
 sys.path.append(os.path.split(sys.path[0])[0])
 
@@ -130,7 +131,7 @@ def _setup_world_objects():
     for bot in world.bots:
         world.grounds.append(bot)
     for ground in world.grounds:
-        ground.array = pygame.surfarray.array2d(ground.image)
+        ground.array = make_collision_array(ground.image)
 
     input_state.gun_for_motion_tracking = Gun(
         "blank.png"
@@ -249,6 +250,14 @@ def _spawn_entities():
 
 
 def _play_size_change_sound():
+    if wasm:
+        if world.man.modifiedscale == 1:
+            if runtime.while_count % 2 == 0:
+                play_tone(24000 / world.man.scale)
+        else:
+            stop_tone()
+        return
+
     try:
         if runtime.while_count % 2 == 0:  # and 1 == 2:
             if world.man.modifiedscale == 1:
@@ -318,13 +327,14 @@ def _apply_gravity_and_hook_forces():
                                 )
 
 
-def _check_and_execute_quit():
-    if runtime.going_down_for_quit:
-        while data.cleanup_still_in_progress():
-            pygame.event.pump()
-            time.sleep(0.05)
-        pygame.quit()
-        sys.exit()
+async def _check_and_execute_quit():
+    if wasm or not runtime.going_down_for_quit:
+        return
+    while data.cleanup_still_in_progress():
+        pygame.event.pump()
+        await asyncio.sleep(0.05)
+    pygame.quit()
+    sys.exit()
 
 
 def _save_entity_positions():
@@ -339,7 +349,7 @@ def _save_entity_positions():
     ) = input_state.gun_for_motion_tracking.rect.center
 
 
-def _update_game():
+async def _update_game():
     _play_size_change_sound()
 
     # time.sleep(0.016)
@@ -347,7 +357,7 @@ def _update_game():
     _apply_gravity_and_hook_forces()
 
     input_handler.handle_input(pygame.event.get())
-    _check_and_execute_quit()
+    await _check_and_execute_quit()
 
     _save_entity_positions()
 
@@ -395,7 +405,7 @@ def _draw_frame():
     # print display.clock.get_fps()
 
 
-def _run_game():
+async def _run_game():
     game_clock = pygame.time.Clock()
     runtime.while_count = 0
 
@@ -405,7 +415,8 @@ def _run_game():
     # blitting: 0.1
     # flipping: 0.1
 
-    while True:
+    while True:  # THIS RUNS EVERY FRAME, and includes all of the game logic
+        await asyncio.sleep(0)
 
         # print input_state.mpx
         # print area.width
@@ -419,10 +430,9 @@ def _run_game():
         # print masterscale
 
         # data._transfer_data()
-        game_clock.tick(60)
-
-        _update_game()
+        await _update_game()
         _draw_frame()
+        game_clock.tick(60)
 
 
 if __name__ == "__main__":
@@ -450,4 +460,4 @@ if __name__ == "__main__":
 
     # print man.rect
 
-    _run_game()
+    asyncio.run(_run_game())

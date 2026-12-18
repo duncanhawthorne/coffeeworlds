@@ -20,10 +20,22 @@ from pygame.locals import (
 )
 
 import connection_client_server as data
-from Net import receive_data, send_data
-from game_state import display, input_state, runtime, world
-from sound import changegun, clone, explode, fire, gotlife, hookfire, jump, pistolfire
+from game_state import display, input_state, runtime, wasm, world
+from sound import (
+    changegun,
+    clone,
+    explode,
+    fire,
+    gotlife,
+    hookfire,
+    initialize_audio,
+    jump,
+    pistolfire,
+)
 from utils import distance, find_angle, is_black, real_pos, scr_pos
+
+if not wasm:
+    from Net import receive_data, send_data
 
 
 class _LocalState:
@@ -44,12 +56,14 @@ def handle_input(events):
     if man.scale < 5:  # provides minimum scaling
         man.scaleincrement = 0
     for event in events:
-        if event.type == pygame.VIDEORESIZE:
+        if wasm and event.type in (KEYDOWN, MOUSEBUTTONDOWN):
+            initialize_audio()
+        if event.type == pygame.VIDEORESIZE and not wasm:
             display.small_resolution = event.size
             display.screen = pygame.display.set_mode(
                 display.small_resolution, pygame.RESIZABLE
             )  # event.size gives the size of the resized window as a rect
-        if (
+        if not wasm and (
             event.type == QUIT
             or (event.type == KEYDOWN and event.key == K_q)
             or (event.type == KEYDOWN and event.key == K_ESCAPE)
@@ -57,7 +71,7 @@ def handle_input(events):
             runtime.going_down_for_quit = 1
             return
         if event.type == KEYDOWN:
-            if event.key == K_f:
+            if event.key == K_f and not wasm:
                 if display.fullscreen == 0:
                     display.fullscreen = 1
                     pygame.event.set_grab(1)
