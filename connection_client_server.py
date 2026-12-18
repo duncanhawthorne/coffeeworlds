@@ -1,6 +1,5 @@
-import random
-
 import pygame
+import random
 
 from game_state import display, input_state, runtime, wasm, world
 from sound import fire, gotlife, hookfire, injure, play_size_change_sample

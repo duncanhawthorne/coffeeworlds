@@ -8,7 +8,6 @@ from game_state import display, runtime, wasm
 
 
 def initialize():
-    gametmp = "bob"
 
     if not wasm:
         os.environ["SDL_VIDEO_CENTERED"] = "1"  # hacky
@@ -57,7 +56,7 @@ def initialize():
         os.environ.pop("SDL_VIDEO_CENTERED", None)
         # os.environ["SDL_VIDEO_CENTERED"] = "" #hacky#dont need it to be centered from now on
         # area = display.screen.get_rect()
-        pygame.display.set_caption(gametmp)
+        pygame.display.set_caption("coffeeworlds")
 
         pygame.mouse.set_pos(
             pygame.display.get_surface().get_rect().width / 2,

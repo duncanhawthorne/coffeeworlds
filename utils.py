@@ -1,8 +1,7 @@
 import math
 import os
-import random
-
 import pygame
+import random
 from pygame.locals import BLEND_RGBA_MULT, SRCALPHA
 
 from game_state import display, input_state, wasm, world

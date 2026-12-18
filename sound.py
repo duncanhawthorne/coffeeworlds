@@ -1,6 +1,5 @@
 import array
 import math
-
 import pygame
 
 from game_state import wasm
