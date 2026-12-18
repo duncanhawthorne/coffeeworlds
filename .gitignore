@@ -1,3 +1,5 @@
 *.py.bak
 .idea
 /build/
+__pycache__/
+*.py[cod]
