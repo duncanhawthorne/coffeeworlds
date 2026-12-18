@@ -77,6 +77,27 @@ def stop_tone():
             channel.stop()
 
 
+def get_sound_array(sound):
+    return pygame.sndarray.array(sound)
+
+
+def play_size_change_sample(sound, scale, distance=0):
+    sound.stop()
+    for sound_index in range(len(sound.array)):
+        # print sound_index
+        # print array[sound_index]
+        sound.array[sound_index][0] = int(
+            4000 * math.sin(sound_index / 220 * 2 * math.pi / scale * 240)
+        )
+        sound.array[sound_index][1] = sound.array[sound_index][0]
+    # print 1/220*2*math.pi/man.scale*120
+
+    sound.set_array()
+    sound.play(distance)
+
+    # print array
+
+
 class Sound:
     def __init__(self, name):
         self.name = name

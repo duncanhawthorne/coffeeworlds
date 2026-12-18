@@ -15,7 +15,7 @@ from components.gun import Gun
 from components.man import Man
 from components.other_player import OtherPlayer
 from game_state import display, input_state, runtime, wasm, world
-from sound import play_tone, stop_tone
+from sound import play_size_change_sample, play_tone, stop_tone
 from utils import distance, find_empty_position, make_collision_array, scr_pos
 
 sys.path.append(os.path.split(sys.path[0])[0])
@@ -256,25 +256,7 @@ def _play_size_change_sound():
     try:
         if runtime.while_count % 2 == 0:  # and 1 == 2:
             if world.man.modifiedscale == 1:
-                world.man.sound.stop()
-                for sound_index in range(len(world.man.sound.array)):
-                    # print sound_index
-                    # print array[sound_index]
-                    world.man.sound.array[sound_index][0] = int(
-                        4000
-                        * math.sin(
-                            sound_index / 220 * 2 * math.pi / world.man.scale * 240
-                        )
-                    )
-                    world.man.sound.array[sound_index][1] = world.man.sound.array[
-                        sound_index
-                    ][0]
-                # print 1/220*2*math.pi/man.scale*120
-
-                world.man.sound.set_array()
-                world.man.sound.play(0)
-
-                # print array
+                play_size_change_sample(world.man.sound, world.man.scale)
     except:
         pass  # if you dont have numeric
 

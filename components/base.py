@@ -8,7 +8,7 @@ from pygame.locals import BLEND_RGB_SUB
 
 import utils
 from game_state import input_state, runtime, wasm, world
-from sound import Sound, hitwall
+from sound import Sound, get_sound_array, hitwall
 from utils import distance, is_black, load_image, make_alpha_surface, scr_pos
 from .ob import Ob
 
@@ -173,7 +173,7 @@ class Base(pygame.sprite.Sprite, Ob):
         self.sound = Sound("sample.wav")
         if not wasm:
             try:
-                self.sound.array = pygame.sndarray.array(self.sound.sound)
+                self.sound.array = get_sound_array(self.sound.sound)
             except:
                 print(
                     "please install numeric for your version of python, a version for python 2.5 (windows) can be found on the pygame download page"

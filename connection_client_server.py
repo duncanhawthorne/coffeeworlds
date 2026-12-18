@@ -1,10 +1,9 @@
-import math
 import random
 
 import pygame
 
 from game_state import display, input_state, runtime, wasm, world
-from sound import fire, gotlife, hookfire, injure
+from sound import fire, gotlife, hookfire, injure, play_size_change_sample
 from utils import distance, make_collision_array, score_rank
 
 if not wasm:
@@ -180,21 +179,12 @@ def _deal_with_data():
                 try:
                     if opponent.scale != opponent.lastscale:
                         if runtime.while_count % 2 == 0:  # and 1 == 2:
-                            opponent.sound.stop()  # probably should have the sound belonging to the opponent
-                            for i in range(len(opponent.sound.array)):
-                                # print i
-                                # print array[i]
-                                opponent.sound.array[i][0] = int(
-                                    4000
-                                    * math.sin(
-                                        i / 220 * 2 * math.pi / opponent.scale * 240
-                                    )
-                                )
-                                opponent.sound.array[i][1] = opponent.sound.array[i][0]
-                            # print 1/220*2*math.pi/man.scale*120
-
-                            opponent.sound.set_array()
-                            opponent.sound.play(distance(opponent, world.man))
+                            # probably should have the sound belonging to the opponent
+                            play_size_change_sample(
+                                opponent.sound,
+                                opponent.scale,
+                                distance(opponent, world.man),
+                            )
                 except:
                     pass
                 opponent.lastscale = opponent.scale
