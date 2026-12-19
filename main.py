@@ -247,9 +247,8 @@ def _spawn_entities() -> None:
 
 def _play_size_change_sound() -> None:
     if True:  # wasm branch
-        if world.man.modifiedscale == 1:
-            if runtime.while_count % 2 == 0:
-                play_tone(800 * (config.DEFAULT_PLAYER_SCALE / world.man.scale) ** 0.5)
+        if world.man.modifiedscale == 1 and world.man.scaledifference != 0:
+            play_tone(800 * (config.DEFAULT_PLAYER_SCALE / world.man.scale) ** 0.5)
         else:
             stop_tone()
         return
