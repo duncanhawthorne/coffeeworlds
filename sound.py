@@ -28,8 +28,10 @@ def initialize_audio() -> None:
 
     if _audio_initialized:
         return
-    pygame.mixer.pre_init(44100, -16, 2, 1024)
-    pygame.mixer.init()
+    if pygame.mixer.get_init() is not None:
+        pygame.mixer.quit()
+    buffer_size = 2048 if wasm else 1024
+    pygame.mixer.init(44100, -16, 2, buffer_size)
     pygame.mixer.set_reserved(1)
     _tone_channel = pygame.mixer.Channel(0)
     _audio_initialized = True
@@ -66,12 +68,15 @@ def _make_tone_chunk(
     return pygame.mixer.Sound(buffer=samples.tobytes()), end_phase
 
 
-def play_tone(frequency: float, duration: float = 0.05) -> None:
+def play_tone(frequency: float, duration: float | None = None) -> None:
     global _tone_channel, _tone_frequency, _tone_playing_end_phase
     global _tone_queued_end_phase, _tone_stopping
 
     if not _audio_initialized:
         return
+
+    if duration is None:
+        duration = 0.1 if wasm else 0.05
 
     audio_format = pygame.mixer.get_init()
     if audio_format is None:
