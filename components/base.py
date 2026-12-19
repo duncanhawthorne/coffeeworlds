@@ -43,43 +43,24 @@ class Base(pygame.sprite.Sprite, Ob):
         return result
 
     def reangle(self) -> bool:
-        try:
-            if self.angle != self.anglel:
-                result = True
-            else:
-                result = False
-        except:
-            result = True
+        result = self.angle != self.anglel
         self.anglel = self.angle
         return result
 
     def recolor(self) -> bool:
-        try:
-            if (
-                self.parent.rcolor != self.rcolorl
-                or self.parent.rcolor != self.parent.rcolorl
-            ):
-                result = True
-            else:
-                result = False
-        except:
-            result = True
-
+        result = (
+            self.parent.rcolor != self.rcolorl
+            or self.parent.rcolor != self.parent.rcolorl
+        )
         self.rcolorl = self.parent.rcolor
         return result
 
     def rescale(self) -> bool:
-        try:
-            if self.scale != self.scalel:  # or self.angle != self.anglel:
-                result = True
-            else:
-                result = False
-        except:  # for first time
-            result = True
+        result = self.scale != self.scalel
         self.scalel = self.scale
         return result
 
-    def __init__(self, limage: Any = 0, limage2: Any = 0) -> None:
+    def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
         self.parent = self  # by default, so always a parent exists. ultimately means the parent of man is man
         super().__init__()  # call Sprite initializer
         self.image1, self.rect1 = load_image(limage, None)
@@ -88,7 +69,7 @@ class Base(pygame.sprite.Sprite, Ob):
 
         self.original1, self.rect1 = load_image(limage, None)
         self.original, self.rect = self.original1, self.rect1
-        if not limage2 == 0:
+        if limage2 is not None:
             self.image2, self.rect2 = load_image(limage2, None)  # for hearts
             self.original2, self.rect2 = load_image(limage2, None)  # for hearts
 
@@ -98,6 +79,7 @@ class Base(pygame.sprite.Sprite, Ob):
         self.origwidth = self.rect.width
         self.origheight = self.rect.height
         self.scale = self.rect.width
+        self.scalel = None
         self.scalelast = 0  # so that it will do the first scale
 
         self.x = 0
@@ -110,6 +92,7 @@ class Base(pygame.sprite.Sprite, Ob):
         self.yf = 0
 
         self.angle = 0
+        self.anglel = None
         self.scaleincrement = 0.0
 
         self.t = 0.2  # time step
@@ -177,7 +160,7 @@ class Base(pygame.sprite.Sprite, Ob):
         if not wasm:
             try:
                 self.sound.array = get_sound_array(self.sound.sound)
-            except:
+            except Exception:
                 print(
                     "please install numeric for your version of python, a version for python 2.5 (windows) can be found on the pygame download page"
                 )
@@ -209,7 +192,7 @@ class Base(pygame.sprite.Sprite, Ob):
 
         try:
             self.target = world.man.init
-        except:
+        except AttributeError:
             self.target = Ob()
         self.touchingcount = 0
 
@@ -228,7 +211,7 @@ class Base(pygame.sprite.Sprite, Ob):
             for opponent in world.players:
                 if opponent in world.grounds or opponent in world.bots:
                     if (
-                        (not opponent is self) and opponent.name != self.name
+                        (opponent is not self) and opponent.name != self.name
                     ):  # so bot  cant pick up network image of self
                         if opponent.flag.flagtaken == 0:  # grab a flag
                             if (
@@ -539,7 +522,7 @@ class Base(pygame.sprite.Sprite, Ob):
 
         try:
             self.updatecolor()
-        except:
+        except AttributeError:
             pass
 
         if self.redraw() or runtime.while_count <= 10:

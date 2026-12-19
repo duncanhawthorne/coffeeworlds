@@ -37,7 +37,7 @@ class Hook(Base):
 
             try:  # crash if too big
                 self.otherscale = 600 / (self.scale - 1) + 1
-            except:
+            except ZeroDivisionError:
                 self.otherscale = 600
 
             if self.redraw():
@@ -64,7 +64,7 @@ class Hook(Base):
                         ),
                     )
 
-                except:
+                except (pygame.error, ValueError, OverflowError):
                     self.image = pygame.transform.scale(
                         self.image, (50, math.fabs(self.scale))
                     )  # pygame crash if you scale too big

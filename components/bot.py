@@ -48,7 +48,7 @@ class Bot(Man):
         if self.targetfound == 0:  # and 1==2:
             possibles = [[], []]
             for player in world.players:
-                if not player is self:
+                if player is not self:
                     possibles[0].append(player)
                     possibles[0].append(player.flag)
 

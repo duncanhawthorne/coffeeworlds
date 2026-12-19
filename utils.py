@@ -1,15 +1,17 @@
 from __future__ import annotations
 
 import math
-import os
 import random
 from collections.abc import Sequence
+from pathlib import Path
 from typing import Any
 
 import pygame
 from pygame.locals import BLEND_RGBA_MULT, SRCALPHA
 
 from game_state import display, input_state, wasm, world
+
+DATA_DIR = Path(__file__).resolve().parent / "data"
 
 _memory = {}
 
@@ -98,14 +100,14 @@ def score_rank(score: float, scores: Sequence[float]) -> int:
 def load_image(
     filename: str, colorkey: Any = None
 ) -> tuple[pygame.Surface, pygame.Rect]:
-    fullname = os.path.join("data", filename)
+    fullname = DATA_DIR / filename
     image = pygame.image.load(fullname)
     image = image.convert_alpha()
     return image, image.get_rect()
 
 
 def load_sound(filename: str) -> pygame.mixer.Sound:
-    fullname = os.path.join("data", filename)
+    fullname = DATA_DIR / filename
     sound = pygame.mixer.Sound(fullname)
     return sound
 
@@ -237,7 +239,7 @@ def make_alpha_surface(
         print("sucessful try")
     # if tmpsurf.hopingforacrash == 1:
     #    None
-    except:
+    except (AttributeError, NameError):
         tmpsurf = pygame.Surface(surf.get_size(), SRCALPHA, 32)
     tmpsurf.fill((255, 255, 255, alpha))
     # tmpsurf.blit( surf, (0,0), None, BLEND_RGB_SUB)
@@ -437,7 +439,7 @@ def is_black(x: float, y: float) -> bool:
                                     )  # not really appropriate place in a test for an action to take place#needs parent as it is a bullet
                         input_state.is_black_object = item
                         return True  # first true deserves a return
-                except:
+                except (IndexError, AttributeError, TypeError):
                     return False
     return False  # if youve got through it all without a return
 
@@ -445,9 +447,9 @@ def is_black(x: float, y: float) -> bool:
 def destroy(x: float, y: float, self: Any) -> None:
     for item in world.grounds:
         if (
-            not item in world.opponents
-            and not item is world.man
-            and not item in world.bots
+            item not in world.opponents
+            and item is not world.man
+            and item not in world.bots
         ):
             imagex, imagey = (
                 int(
@@ -517,8 +519,8 @@ def destroy(x: float, y: float, self: Any) -> None:
                                                         (int(y), int(z)),
                                                         (r / 1.5, g / 1.5, b / 1.5),
                                                     )  # make darker is
-                                                except:
+                                                except IndexError:
                                                     pass
                                                 imageq.unlock()
-                    except:
+                    except (IndexError, AttributeError):
                         pass

@@ -22,7 +22,7 @@ class OtherPlayer(Man):
                     int(self.origwidth * 0.4 + 1),
                     0,
                 )
-            except:
+            except (AttributeError, TypeError):
                 pass
             # dont understnad why this is needed
             self.image = pygame.transform.scale(

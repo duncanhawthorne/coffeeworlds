@@ -23,13 +23,13 @@ class World:
 class Display:
     def __init__(self) -> None:
         self.blurring = False
-        self.fullscreen = 0
+        self.fullscreen = False
         self.small_resolution = None
         self.resolution = None
         self.screen = None
         self.clock = None
         self.blur = 0
-        self.needs_mask = 0
+        self.needs_mask = False
         self.d_sprite_list = []
         self.sprite_list = []
 
@@ -47,7 +47,7 @@ class InputState:
 class RuntimeState:
     def __init__(self) -> None:
         self.while_count = 0
-        self.going_down_for_quit = 0
+        self.going_down_for_quit = False
         self.number_of_players = 1
         self.captured = 0
         self.returned = 0

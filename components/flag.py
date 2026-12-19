@@ -43,7 +43,7 @@ class Flag(Base):
                     None,
                     BLEND_RGB_SUB,
                 )
-            except:
+            except pygame.error:
                 print("requires pygame 1.8.1")
                 sys.exit()  # fixme, put this back in
 
@@ -63,7 +63,7 @@ class Flag(Base):
                     self.flipstate = 0
                 try:
                     self.x -= self.holder.scale / 2
-                except:  # must be held by no one
+                except AttributeError:  # must be held by no one
                     pass
             else:
                 if self.flipstate == 0:

@@ -69,19 +69,19 @@ def handle_input(events: list[pygame.event.Event]) -> None:
             or (event.type == KEYDOWN and event.key == K_q)
             or (event.type == KEYDOWN and event.key == K_ESCAPE)
         ):
-            runtime.going_down_for_quit = 1
+            runtime.going_down_for_quit = True
             return
         if event.type == KEYDOWN:
             if event.key == K_f and not wasm:
-                if display.fullscreen == 0:
-                    display.fullscreen = 1
-                    pygame.event.set_grab(1)
+                if not display.fullscreen:
+                    display.fullscreen = True
+                    pygame.event.set_grab(True)
                     display.screen = pygame.display.set_mode(
                         display.resolution, pygame.FULLSCREEN
                     )
                 else:
-                    display.fullscreen = 0
-                    pygame.event.set_grab(0)
+                    display.fullscreen = False
+                    pygame.event.set_grab(False)
                     display.screen = pygame.display.set_mode(
                         display.small_resolution, pygame.RESIZABLE
                     )

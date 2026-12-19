@@ -15,7 +15,7 @@ class Ob:
             try:
                 self.z
                 return self.z
-            except:
+            except AttributeError:
                 # print "fail"
                 return "garbage"
             # return self.z

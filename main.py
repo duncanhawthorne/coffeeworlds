@@ -52,9 +52,9 @@ def _setup_background() -> None:
 def _setup_map() -> None:
     scene = config.SCENE
     if scene == config.TRANSPARENT_MASK_SCENE:  # hack for ease
-        display.needs_mask = 1  # unless we are doing blurring, may as well leave as 1, but really depennds on whether front background is transparent, or a pattern. transparent needs mask
+        display.needs_mask = True  # unless we are doing blurring, may as well leave as True, but really depends on whether front background is transparent, or a pattern. transparent needs mask
     else:
-        display.needs_mask = 0  # hack
+        display.needs_mask = False  # hack
     world.front = Ground("map" + scene + "front.png")
     world.back = Ground("map" + scene + "back.png")
 
@@ -255,7 +255,7 @@ def _play_size_change_sound() -> None:
         if runtime.while_count % 2 == 0:  # and 1 == 2:
             if world.man.modifiedscale == 1:
                 play_size_change_sample(world.man.sound, world.man.scale)
-    except:
+    except Exception:
         pass  # if you dont have numeric
 
 
@@ -281,7 +281,7 @@ def _apply_gravity_and_hook_forces() -> None:
         ):
             for home_player in world.home:
                 if (
-                    not home_player is player  # so you dont hook yourself
+                    home_player is not player  # so you dont hook yourself
                     and home_player.rect.collidepoint(
                         *scr_pos(player.cross.x, player.cross.y)
                     )
@@ -363,7 +363,7 @@ def _draw_frame() -> None:
         if runtime.while_count - _local_state.blurcount > 150:
             display.blur = 0
 
-    if display.needs_mask == 1:
+    if display.needs_mask:
         if display.blur == 2:
             _local_state.background.set_alpha(100)
             display.screen.blit(_local_state.background, (0, 0))

@@ -107,8 +107,8 @@ class Sound:
         self.sound = None if wasm else load_sound(name)
         self.array = None
         self.parent = None
-        self.on = 0
-        self.onlast = 0
+        self.on = False
+        self.onlast = False
 
     def play(self, dist: float = 0) -> None:
         if not _audio_initialized:
@@ -125,9 +125,9 @@ class Sound:
             self.sound.stop()
 
     def update(self) -> None:
-        if self.on == 1 and self.onlast == 0:
+        if self.on and not self.onlast:
             self.play()
-        if self.on == 0 and self.onlast == 1:
+        if not self.on and self.onlast:
             self.stop()
         self.onlast = self.on
         # need to set self.on to be zero when sound has finished playing

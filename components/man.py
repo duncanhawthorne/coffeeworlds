@@ -169,7 +169,7 @@ class Man(Base):
             self.colortmpcalc = (
                 self.position / runtime.number_of_players * 0.8 + 0.2
             )  ##scale 0.2 to 1
-        except:
+        except (AttributeError, ZeroDivisionError):
             if self in world.clones:
                 self.colortmpcalc = 0  # black
             else:

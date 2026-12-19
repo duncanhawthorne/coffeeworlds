@@ -13,10 +13,10 @@ class Ground(Base):
             self is world.front
         ):  # more general needed for more fronts#general fixme on thihs point#ie if self in fronts
             if display.blur == 2:
-                if display.needs_mask == 0:
+                if not display.needs_mask:
                     self.image = self.image3
             if display.blur == 0:
-                if display.needs_mask == 0:
+                if not display.needs_mask:
                     self.image = self.image1
 
         self.scale *= world.master_scale

@@ -40,7 +40,7 @@ def initialize() -> None:
 
     display_flags = 0 if wasm else pygame.RESIZABLE
     display.screen = pygame.display.set_mode(display.small_resolution, display_flags)
-    display.fullscreen = 0
+    display.fullscreen = False
 
     if not wasm:
         os.environ.pop("SDL_VIDEO_CENTERED", None)

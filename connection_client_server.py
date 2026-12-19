@@ -56,7 +56,7 @@ def _deal_with_data() -> None:
 
                     flagowner = 0
                     for opponent2 in world.opponents + world.bots + [world.man]:
-                        if not opponent2 is item:  # not checking itself#unecessary
+                        if opponent2 is not item:  # not checking itself#unecessary
                             if opponent2.name == _local_state.chat[c]["flag"]["owner"]:
                                 item.flag.holder = opponent2
                                 flagowner = 1
@@ -186,7 +186,7 @@ def _deal_with_data() -> None:
                                 opponent.scale,
                                 distance(opponent, world.man),
                             )
-                except:
+                except Exception:
                     pass
                 opponent.lastscale = opponent.scale
 
@@ -474,7 +474,7 @@ def _mass_transfer() -> None:
         display.clock.tick(20)
         # display.clock.tick(60) #maybe there should be some sort of ticking, but just thought try as fast as possible
         # time.sleep(0.016)
-        if runtime.going_down_for_quit == 1:
+        if runtime.going_down_for_quit:
             try:
                 client_server_sock.settimeout(5)
                 for homer in world.home:

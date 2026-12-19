@@ -51,6 +51,26 @@ The server listens on `localhost:6317` by default. To play over a network,
 update the connection address in `connection_client_server.py` to point to
 the server host.
 
+### Running in the Browser (WebAssembly)
+
+Install the optional web dependency (`pygbag`):
+
+```bash
+python -m pip install ".[web]"
+```
+
+Run a local web build and dev server:
+
+```bash
+python -m pygbag .
+```
+
+To build the static web bundle without starting a server (output goes to `build/web/`):
+
+```bash
+python -m pygbag --build .
+```
+
 ## Controls
 
 | Key or input  | Action                  |
