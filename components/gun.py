@@ -53,17 +53,10 @@ class Gun(Base):
             )
 
         if self.rescale() or self.recolor():  # or True:
-            self.image = self.original
-
-            self.image = pygame.transform.scale(
-                self.image, (int(self.scale), int(self.height()))
-            )
+            self.image = self.original.copy()
 
             # remove this to turn off gun coloring
-            self.image2 = self.original2
-            self.image2 = pygame.transform.scale(
-                self.image2, (int(self.scale), int(self.height()))
-            )
+            self.image2 = self.original2.copy()
             self.image2.fill(
                 (
                     255 - self.parent.rcolor,

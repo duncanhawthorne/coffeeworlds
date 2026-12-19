@@ -537,15 +537,9 @@ class Base(pygame.sprite.Sprite, Ob):
                     0,
                 )  # could draw this circle onto a blank surface and then render that at subpixel places
 
-            self.image = pygame.transform.scale(
-                self.image, (int(self.scale), int(self.height()))
-            )  # line seems redundant, but somehow isnt
-
             if self.title == "bullet":
-                self.image2 = self.original2
-                self.image2 = pygame.transform.scale(
-                    self.image2, (int(self.scale), int(self.height()))
-                )
+                self.image = self.image.copy()
+                self.image2 = self.original2.copy()
                 self.image2.fill(
                     (
                         255 - self.parent.rcolor,
@@ -556,10 +550,14 @@ class Base(pygame.sprite.Sprite, Ob):
                     BLEND_RGB_SUB,
                 )
                 self.image.blit(self.image2, (0, 0))
+
             self.image = pygame.transform.scale(
                 self.image, (int(self.scale), int(self.height()))
             )
-            self.image = pygame.transform.rotate(self.image, math.degrees(self.angle))
+            if self.angle != 0:
+                self.image = pygame.transform.rotate(
+                    self.image, math.degrees(self.angle)
+                )
 
         self.rect = self.image.get_rect()
         self.rect.center = scr_pos(self.x, self.y)
