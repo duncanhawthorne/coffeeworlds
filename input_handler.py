@@ -53,17 +53,20 @@ _local_state = _LocalState()
 def handle_input(events: list[pygame.event.Event]) -> None:
     man = input_state.focused
     input_state.hitter = man
-    input_state.mpx, input_state.mpy = pygame.mouse.get_pos()
+    input_state.mpx, input_state.mpy = display.window_to_canvas_pos(
+        pygame.mouse.get_pos()
+    )
     if man.scale < 5:  # provides minimum scaling
         man.scaleincrement = 0
     for event in events:
         if wasm and event.type in (KEYDOWN, MOUSEBUTTONDOWN):
             initialize_audio()
-        if event.type == pygame.VIDEORESIZE and not wasm:
+        if event.type == pygame.VIDEORESIZE and not wasm and not display.fullscreen:
             display.small_resolution = event.size
             display.screen = pygame.display.set_mode(
                 display.small_resolution, pygame.RESIZABLE
             )  # event.size gives the size of the resized window as a rect
+            display.update_viewport()
         if not wasm and (
             event.type == QUIT
             or (event.type == KEYDOWN and event.key == K_q)
@@ -77,14 +80,16 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                     display.fullscreen = True
                     pygame.event.set_grab(True)
                     display.screen = pygame.display.set_mode(
-                        display.resolution, pygame.FULLSCREEN
+                        (0, 0), pygame.FULLSCREEN
                     )
+                    display.update_viewport()
                 else:
                     display.fullscreen = False
                     pygame.event.set_grab(False)
                     display.screen = pygame.display.set_mode(
                         display.small_resolution, pygame.RESIZABLE
                     )
+                    display.update_viewport()
             if event.key == K_r:  # reset key
                 for flag in man.flagbag:
                     # print "flag dropped"

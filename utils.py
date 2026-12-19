@@ -113,7 +113,7 @@ def load_sound(filename: str) -> pygame.mixer.Sound:
 
 
 def scr_pos_2(value: float, coord: str) -> float:
-    area = pygame.display.get_surface().get_rect()
+    area = display.canvas.get_rect()
     if coord == "x":
         # this causes a problem i havent been able to work through due to circularity of ideas. means you can move the mouse and move the guy#done
         tmpdist = (
@@ -149,7 +149,7 @@ def scr_pos_2(value: float, coord: str) -> float:
 
 
 def _real_pos_2(value: float, coord: str) -> float:
-    area = pygame.display.get_surface().get_rect()
+    area = display.canvas.get_rect()
     if coord == "x":
         # tmpdist = 0
         tmpdist = (input_state.mpx - input_state.gun_for_motion_tracking.xrectfixed) / 4

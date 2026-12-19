@@ -27,11 +27,36 @@ class Display:
         self.small_resolution = None
         self.resolution = None
         self.screen = None
+        self.canvas = None
+        self.viewport_rect = (0, 0, 1, 1)
         self.clock = None
         self.blur = 0
         self.needs_mask = False
         self.d_sprite_list = []
         self.sprite_list = []
+
+    def update_viewport(self) -> None:
+        if self.screen is None or self.canvas is None:
+            return
+        window_w, window_h = self.screen.get_size()
+        canvas_w, canvas_h = self.canvas.get_size()
+        scale = min(window_w / canvas_w, window_h / canvas_h)
+        scaled_w = max(1, round(canvas_w * scale))
+        scaled_h = max(1, round(canvas_h * scale))
+        offset_x = (window_w - scaled_w) // 2
+        offset_y = (window_h - scaled_h) // 2
+        self.viewport_rect = (offset_x, offset_y, scaled_w, scaled_h)
+
+    def window_to_canvas_pos(self, pos: tuple[int, int]) -> tuple[float, float]:
+        if self.canvas is None:
+            return float(pos[0]), float(pos[1])
+        offset_x, offset_y, scaled_w, scaled_h = self.viewport_rect
+        canvas_w, canvas_h = self.canvas.get_size()
+        cx = (pos[0] - offset_x) * canvas_w / scaled_w
+        cy = (pos[1] - offset_y) * canvas_h / scaled_h
+        cx = max(0.0, min(float(canvas_w), cx))
+        cy = max(0.0, min(float(canvas_h), cy))
+        return cx, cy
 
 
 class InputState:

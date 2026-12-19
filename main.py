@@ -31,7 +31,7 @@ _local_state = _LocalState()
 
 
 def _setup_background() -> None:
-    _local_state.background = pygame.Surface(display.screen.get_size())
+    _local_state.background = pygame.Surface(display.canvas.get_size())
     _local_state.background = (
         _local_state.background.convert()
     )  # hack. i use convert instead of convert_alpha to let me later set whole surface alpha. damn you pygame for not letting me do this when surface has per pixel alpha
@@ -214,7 +214,9 @@ def _spawn_entities() -> None:
         input_state.gun_for_motion_tracking.yrectfixed,
     ) = input_state.gun_for_motion_tracking.rect.center
 
-    input_state.mpx, input_state.mpy = pygame.mouse.get_pos()
+    input_state.mpx, input_state.mpy = display.window_to_canvas_pos(
+        pygame.mouse.get_pos()
+    )
     world.man.init.x, world.man.init.y = find_empty_position(world.front)
     world.man.x = world.man.init.x
     world.man.y = world.man.init.y
@@ -365,13 +367,26 @@ def _draw_frame() -> None:
     if display.needs_mask:
         if display.blur == 2:
             _local_state.background.set_alpha(100)
-            display.screen.blit(_local_state.background, (0, 0))
+            display.canvas.blit(_local_state.background, (0, 0))
         else:
             _local_state.background.set_alpha(250)
-            display.screen.blit(_local_state.background, (0, 0))
+            display.canvas.blit(_local_state.background, (0, 0))
 
     for sprite in display.d_sprite_list:
-        display.screen.blit(sprite.image, sprite.rect)
+        display.canvas.blit(sprite.image, sprite.rect)
+
+    offset_x, offset_y, scaled_w, scaled_h = display.viewport_rect
+    window_w, window_h = display.screen.get_size()
+    if scaled_w != window_w or scaled_h != window_h:
+        display.screen.fill((0, 0, 0))
+
+    if (scaled_w, scaled_h) == display.canvas.get_size():
+        display.screen.blit(display.canvas, (offset_x, offset_y))
+    else:
+        scaled_surface = pygame.transform.smoothscale(
+            display.canvas, (scaled_w, scaled_h)
+        )
+        display.screen.blit(scaled_surface, (offset_x, offset_y))
 
     pygame.display.flip()
 
