@@ -52,8 +52,12 @@ class Gun(Base):
                 input_state.mpy - scr_pos_2(self.y, "y"),
             )
 
-        if self.rescale() or self.recolor():  # or True:
-            self.image = self.original.copy()
+        rescaled = self.rescale()
+        recolored = self.recolor()
+        reangled = self.reangle()
+
+        if recolored or not hasattr(self, "_tinted_original"):
+            tinted = self.original.copy()
 
             # remove this to turn off gun coloring
             self.image2 = self.original2.copy()
@@ -66,19 +70,23 @@ class Gun(Base):
                 None,
                 BLEND_RGB_SUB,
             )
-            self.image.blit(self.image2, (0, 0))
+            tinted.blit(self.image2, (0, 0))
+            self._tinted_original = tinted
 
+        if rescaled or recolored or reangled:
+            if math.pi < self.angle < 2 * math.pi:
+                base = self._tinted_original
+            else:
+                base = pygame.transform.flip(self._tinted_original, 1, 0)
+            rotated = pygame.transform.rotate(base, math.degrees(self.angle))
+            scale_ratio = self.scale / self.origwidth
             self.image = pygame.transform.scale(
-                self.image, (int(self.scale), int(self.height()))
+                rotated,
+                (
+                    max(1, int(rotated.get_width() * scale_ratio)),
+                    max(1, int(rotated.get_height() * scale_ratio)),
+                ),
             )
-            self.imagestraight = self.image
-        # else:
-        if math.pi < self.angle < 2 * math.pi:
-            self.image = self.imagestraight
-        else:
-            self.image = self.imagestraight
-            self.image = pygame.transform.flip(self.image, 1, 0)
-        self.image = pygame.transform.rotate(self.image, math.degrees(self.angle))
 
         self.rect = self.image.get_rect()
         self.rect.center = scr_pos(self.x, self.y)

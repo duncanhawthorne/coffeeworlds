@@ -22,16 +22,12 @@ class Flag(Base):
         else:
             self.scale = 30
 
-        if True:  # self.redraw():	#redraw was buggy, probably a parent issue. fixme
-            self.image = self.original
-            self.image = pygame.transform.scale(
-                self.image, (int(self.scale), int(self.height()))
-            )  # line seems redundant
+        rescaled = self.rescale()
+        recolored = self.recolor()
 
-            self.image2 = self.original2
-            self.image2 = pygame.transform.scale(
-                self.image2, (int(self.scale), int(self.height()))
-            )
+        if recolored or not hasattr(self, "_tinted_original"):
+            tinted = self.original.copy()
+            self.image2 = self.original2.copy()
 
             try:
                 self.image2.fill(
@@ -47,19 +43,20 @@ class Flag(Base):
                 print("requires pygame 1.8.1")
                 sys.exit()  # fixme, put this back in
 
-            self.image.blit(self.image2, (0, 0))
+            tinted.blit(self.image2, (0, 0))
+            self._tinted_original = tinted
 
-            self.image = pygame.transform.scale(
-                self.image, (int(self.scale), int(self.height()))
+        if rescaled or recolored or not hasattr(self, "imagestraight"):
+            self.imagestraight = pygame.transform.scale(
+                self._tinted_original, (int(self.scale), int(self.height()))
             )
+            self.image = self.imagestraight
             self.flipstate = 1
 
         if self.flagtaken == 1:
             if math.pi < self.holder.gun.angle < 2 * math.pi:
                 if self.flipstate == 1:
-                    self.image = pygame.transform.flip(
-                        self.image, 1, 0
-                    )  # this will bug, due to flipping
+                    self.image = pygame.transform.flip(self.imagestraight, 1, 0)
                     self.flipstate = 0
                 try:
                     self.x -= self.holder.scale / 2
@@ -67,9 +64,7 @@ class Flag(Base):
                     pass
             else:
                 if self.flipstate == 0:
-                    self.image = pygame.transform.flip(
-                        self.image, 1, 0
-                    )  # this will bug, due to flipping
+                    self.image = self.imagestraight
                     self.flipstate = 1
 
         self.scale *= world.master_scale
