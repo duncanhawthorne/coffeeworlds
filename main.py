@@ -273,35 +273,37 @@ def _apply_gravity_and_hook_forces():
     world.man.clone.yf += 22 * world.man.clone.scale / 100 * world.master_scale
 
     # current state, force exerted on bots, but force overridden as use absolute velocities
-    for (
-        player
-    ) in (
-        world.players
-    ):  # used to be opponents, but now want to look out for "man"'s hook hitting bots#it will send a force now to the other opponents, but this will be ignored
-        if player in world.grounds:
-            if player.hook.weregoing == 1 and player.hook.pressingbutton3 == 1:
-                if player.hook.framecount == player.maxframe:
-                    for home_player in world.home:
-                        if not home_player is player:  # so you dont hook yourself
-                            if home_player.rect.collidepoint(
-                                *scr_pos(player.cross.x, player.cross.y)
-                            ):
-                                # print "initiate force"
-                                player.hook.distance = distance(player.cross, player)
-                                home_player.yf -= (
-                                    0.4
-                                    * player.hook.distance
-                                    * math.cos(player.hook.angle)
-                                    * (player.scale / 100)
-                                    / (home_player.scale / 100)
-                                )
-                                home_player.xf -= (
-                                    0.4
-                                    * player.hook.distance
-                                    * math.sin(player.hook.angle)
-                                    * (player.scale / 100)
-                                    / (home_player.scale / 100)
-                                )
+    # used to be opponents, but now want to look out for "man"'s hook hitting bots#it will send a force now to the other opponents, but this will be ignored
+    for player in world.players:
+        if (
+            player in world.grounds
+            and player.hook.weregoing == 1
+            and player.hook.pressingbutton3 == 1
+            and player.hook.framecount == player.maxframe
+        ):
+            for home_player in world.home:
+                if (
+                    not home_player is player  # so you dont hook yourself
+                    and home_player.rect.collidepoint(
+                        *scr_pos(player.cross.x, player.cross.y)
+                    )
+                ):
+                    # print "initiate force"
+                    player.hook.distance = distance(player.cross, player)
+                    home_player.yf -= (
+                        0.4
+                        * player.hook.distance
+                        * math.cos(player.hook.angle)
+                        * (player.scale / 100)
+                        / (home_player.scale / 100)
+                    )
+                    home_player.xf -= (
+                        0.4
+                        * player.hook.distance
+                        * math.sin(player.hook.angle)
+                        * (player.scale / 100)
+                        / (home_player.scale / 100)
+                    )
 
 
 async def _check_and_execute_quit():
