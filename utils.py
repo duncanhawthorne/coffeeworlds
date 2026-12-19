@@ -360,25 +360,32 @@ def choose_clock(self: Any) -> None:
 
 
 def make_collision_array(surface: pygame.Surface) -> Any:
-    return None if wasm else pygame.surfarray.array2d(surface)
+    if not wasm:
+        return pygame.surfarray.array2d(surface)
+    w, h = surface.get_size()
+    raw = pygame.image.tobytes(surface, "RGB")
+    solid = bytearray(
+        1 if (r != 255 or g != 255 or b != 255) else 0
+        for r, g, b in zip(raw[0::3], raw[1::3], raw[2::3])
+    )
+    return (w, h, solid)
 
 
 def collision_pixel_is_solid(item: Any, x: int, y: int) -> bool:
     if not wasm:
         return item.array[x][y] != 16777215
 
-    destroyed_pixels = getattr(item, "_destroyed_pixels", ())
-    if (x, y) in destroyed_pixels:
-        return False
-    return item.original1.get_at((x, y))[:3] != (255, 255, 255)
+    w, h, solid = item.array
+    if x < 0 or y < 0 or x >= w or y >= h:
+        raise IndexError
+    return solid[y * w + x] != 0
 
 
 def clear_collision_pixel(item: Any, x: int, y: int) -> None:
     if wasm:
-        destroyed_pixels = getattr(item, "_destroyed_pixels", None)
-        if destroyed_pixels is None:
-            destroyed_pixels = item._destroyed_pixels = set()
-        destroyed_pixels.add((x, y))
+        w, h, solid = item.array
+        if 0 <= x < w and 0 <= y < h:
+            solid[y * w + x] = 0
     else:
         item.array[x][y] = 16777215
 

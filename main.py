@@ -55,6 +55,8 @@ def _setup_map() -> None:
     else:
         display.needs_mask = False  # hack
     world.front = Ground("map" + scene + "front.png")
+    if not display.needs_mask:
+        world.front.original1 = world.front.original1.convert()
     world.back = Ground("map" + scene + "back.png")
 
     # front.blur = 1
