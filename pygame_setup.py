@@ -40,8 +40,7 @@ def initialize() -> None:
         int(resolution_height * scale),
     )
 
-    display_flags = 0 if wasm else pygame.RESIZABLE
-    display.screen = pygame.display.set_mode(display.small_resolution, display_flags)
+    display.screen = pygame.display.set_mode(display.small_resolution, pygame.RESIZABLE)
     display.canvas = pygame.Surface(
         (config.VIEWPORT_WIDTH, config.VIEWPORT_HEIGHT)
     ).convert()
