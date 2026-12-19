@@ -499,7 +499,7 @@ def destroy(x: float, y: float, self: Any) -> None:
                                             item.front.image1,
                                             item.front.image3,
                                         ]:
-                                            if (
+                                            if imageq is None or (
                                                 imageq == item.front.image3
                                                 and not display.blurring
                                             ):  # image3 being the blur layer
