@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+import platform
 
 import pygame
 from pygame.locals import (
@@ -76,29 +77,27 @@ def handle_input(events: list[pygame.event.Event]) -> None:
             return
         if event.type == KEYDOWN:
             if event.key == K_f:
-                if not display.fullscreen:
-                    display.fullscreen = True
-                    if wasm:
-                        display.screen = pygame.display.set_mode(
-                            display.small_resolution, pygame.FULLSCREEN
-                        )
+                if wasm:
+                    doc = platform.window.document
+                    if doc.fullscreenElement:
+                        doc.exitFullscreen()
+                        display.fullscreen = False
                     else:
-                        pygame.event.set_grab(True)
-                        display.screen = pygame.display.set_mode(
-                            (0, 0), pygame.FULLSCREEN
-                        )
+                        doc.documentElement.requestFullscreen()
+                        display.fullscreen = True
+                elif not display.fullscreen:
+                    display.fullscreen = True
+                    pygame.event.set_grab(True)
+                    display.screen = pygame.display.set_mode(
+                        (0, 0), pygame.FULLSCREEN
+                    )
                     display.update_viewport()
                 else:
                     display.fullscreen = False
-                    if wasm:
-                        display.screen = pygame.display.set_mode(
-                            display.small_resolution, 0
-                        )
-                    else:
-                        pygame.event.set_grab(False)
-                        display.screen = pygame.display.set_mode(
-                            display.small_resolution, pygame.RESIZABLE
-                        )
+                    pygame.event.set_grab(False)
+                    display.screen = pygame.display.set_mode(
+                        display.small_resolution, pygame.RESIZABLE
+                    )
                     display.update_viewport()
             if event.key == K_r:  # reset key
                 for flag in man.flagbag:
