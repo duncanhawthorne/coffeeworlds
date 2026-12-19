@@ -1,7 +1,9 @@
+from __future__ import annotations
 
 import math
 import random
 import sys
+from typing import Any
 
 import pygame
 from pygame.locals import BLEND_RGB_SUB
@@ -10,13 +12,14 @@ import utils
 from game_state import input_state, runtime, wasm, world
 from sound import Sound, get_sound_array, hitwall
 from utils import distance, is_black, load_image, make_alpha_surface, scr_pos
+
 from .ob import Ob
 
 
 class Base(pygame.sprite.Sprite, Ob):
     """Base class defining all the objects"""
 
-    def get_global_names(self):
+    def get_global_names(self) -> list[str]:
         result = []
         for module_name in ("__main__", "client", __name__):
             module = sys.modules.get(module_name)
@@ -26,20 +29,20 @@ class Base(pygame.sprite.Sprite, Ob):
                         result.append(item)
         return result
 
-    def width(self):
+    def width(self) -> int | float:
         return self.scale
 
-    def height(self):
+    def height(self) -> float:
         return self.scale / self.origwidth * self.origheight
 
-    def redraw(self):
+    def redraw(self) -> bool:
         if self.rescale() or self.recolor() or self.reangle():
             result = True
         else:
             result = False
         return result
 
-    def reangle(self):
+    def reangle(self) -> bool:
         try:
             if self.angle != self.anglel:
                 result = True
@@ -50,7 +53,7 @@ class Base(pygame.sprite.Sprite, Ob):
         self.anglel = self.angle
         return result
 
-    def recolor(self):
+    def recolor(self) -> bool:
         try:
             if (
                 self.parent.rcolor != self.rcolorl
@@ -65,7 +68,7 @@ class Base(pygame.sprite.Sprite, Ob):
         self.rcolorl = self.parent.rcolor
         return result
 
-    def rescale(self):
+    def rescale(self) -> bool:
         try:
             if self.scale != self.scalel:  # or self.angle != self.anglel:
                 result = True
@@ -76,9 +79,9 @@ class Base(pygame.sprite.Sprite, Ob):
         self.scalel = self.scale
         return result
 
-    def __init__(self, limage=0, limage2=0):
+    def __init__(self, limage: Any = 0, limage2: Any = 0) -> None:
         self.parent = self  # by default, so always a parent exists. ultimately means the parent of man is man
-        super(Base, self).__init__()  # call Sprite initializer
+        super().__init__()  # call Sprite initializer
         self.image1, self.rect1 = load_image(limage, None)
         self.image, self.rect = self.image1, self.rect1
         # self.image_subpixel = SubPixelSurface(self.image)
@@ -219,14 +222,14 @@ class Base(pygame.sprite.Sprite, Ob):
         self.onlast = 0
         self.blur = 0
 
-    def update(self):  # man and otherss
+    def update(self) -> None:  # man and otherss
 
         if self in world.home and not self in world.clones:
             for opponent in world.players:
                 if opponent in world.grounds or opponent in world.bots:
                     if (
-                        not opponent is self
-                    ) and opponent.name != self.name:  # so bot  cant pick up network image of self
+                        (not opponent is self) and opponent.name != self.name
+                    ):  # so bot  cant pick up network image of self
                         if opponent.flag.flagtaken == 0:  # grab a flag
                             if (
                                 distance(opponent.flag, self)
@@ -292,7 +295,7 @@ class Base(pygame.sprite.Sprite, Ob):
         ):  # correct line
             # if self is man:
             ########
-            for frac in range(0, self.maxfrac + 1):
+            for frac in range(self.maxfrac + 1):
                 # is these is_black test come back true, no action taken, ie dont move the man
                 if (
                     is_black(
@@ -328,7 +331,7 @@ class Base(pygame.sprite.Sprite, Ob):
             if self.xvc >= 0:  # so we dont end up moving twice
                 self.x += self.xvc * self.t
             ########
-            for frac in range(0, self.maxfrac + 1):
+            for frac in range(self.maxfrac + 1):
                 if (
                     is_black(
                         *scr_pos(
@@ -363,7 +366,7 @@ class Base(pygame.sprite.Sprite, Ob):
             if self.xvc <= 0:
                 self.x += self.xvc * self.t
             ########
-            for frac in range(0, self.maxfrac + 1):
+            for frac in range(self.maxfrac + 1):
                 if (
                     is_black(
                         *scr_pos(
@@ -399,7 +402,7 @@ class Base(pygame.sprite.Sprite, Ob):
             if self.yvc >= 0:
                 self.y += self.yvc * self.t
             #########
-            for frac in range(0, self.maxfrac + 1):
+            for frac in range(self.maxfrac + 1):
                 if (
                     is_black(
                         *scr_pos(

@@ -1,5 +1,9 @@
+from __future__ import annotations
+
 import array
 import math
+from typing import Any
+
 import pygame
 
 from game_state import wasm
@@ -18,7 +22,7 @@ if not wasm:
     pygame.mixer.init()
 
 
-def initialize_audio():
+def initialize_audio() -> None:
     global _audio_initialized, _tone_channels
 
     if _audio_initialized:
@@ -30,7 +34,7 @@ def initialize_audio():
     _audio_initialized = True
 
 
-def play_tone(frequency, duration=0.3):
+def play_tone(frequency: float, duration: float = 0.3) -> None:
     global _tone_channel_index, _tone_channels, _tone_frequency, _tone_sound
 
     if not _audio_initialized:
@@ -70,17 +74,17 @@ def play_tone(frequency, duration=0.3):
         new_channel.play(_tone_sound, loops=-1)
 
 
-def stop_tone():
+def stop_tone() -> None:
     if _tone_channels is not None:
         for channel in _tone_channels:
             channel.stop()
 
 
-def get_sound_array(sound):
+def get_sound_array(sound: pygame.mixer.Sound) -> Any:
     return pygame.sndarray.array(sound)
 
 
-def play_size_change_sample(sound, scale, distance=0):
+def play_size_change_sample(sound: Sound, scale: float, distance: float = 0) -> None:
     sound.stop()
     for sound_index in range(len(sound.array)):
         # print sound_index
@@ -98,7 +102,7 @@ def play_size_change_sample(sound, scale, distance=0):
 
 
 class Sound:
-    def __init__(self, name):
+    def __init__(self, name: str) -> None:
         self.name = name
         self.sound = None if wasm else load_sound(name)
         self.array = None
@@ -106,7 +110,7 @@ class Sound:
         self.on = 0
         self.onlast = 0
 
-    def play(self, dist=0):
+    def play(self, dist: float = 0) -> None:
         if not _audio_initialized:
             return
         if self.sound is None:
@@ -116,11 +120,11 @@ class Sound:
         self.sound.set_volume(math.exp(-dist / 400))
         self.sound.play()  # comment this line out to turn off sounds
 
-    def stop(self):
+    def stop(self) -> None:
         if self.sound is not None:
             self.sound.stop()
 
-    def update(self):
+    def update(self) -> None:
         if self.on == 1 and self.onlast == 0:
             self.play()
         if self.on == 0 and self.onlast == 1:
@@ -128,7 +132,7 @@ class Sound:
         self.onlast = self.on
         # need to set self.on to be zero when sound has finished playing
 
-    def set_array(self):
+    def set_array(self) -> None:
         if self.sound is not None:
             self.sound = pygame.sndarray.make_sound(self.array)
 

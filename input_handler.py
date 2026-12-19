@@ -1,21 +1,23 @@
+from __future__ import annotations
+
 import math
-import pygame
+
 import pygame
 from pygame.locals import (
+    K_ESCAPE,
+    K_SPACE,
     KEYDOWN,
     KEYUP,
+    MOUSEBUTTONDOWN,
+    MOUSEBUTTONUP,
+    QUIT,
     K_a,
     K_d,
-    K_ESCAPE,
     K_f,
     K_q,
     K_r,
     K_s,
-    K_SPACE,
     K_w,
-    MOUSEBUTTONDOWN,
-    MOUSEBUTTONUP,
-    QUIT,
 )
 
 import connection_client_server as data
@@ -38,7 +40,7 @@ if not wasm:
 
 
 class _LocalState:
-    def __init__(self):
+    def __init__(self) -> None:
         self.pressinga = 0
         self.pressingd = 0
         self.pressingbutton3 = 0
@@ -48,7 +50,7 @@ class _LocalState:
 _local_state = _LocalState()
 
 
-def handle_input(events):
+def handle_input(events: list[pygame.event.Event]) -> None:
     man = input_state.focused
     input_state.hitter = man
     input_state.mpx, input_state.mpy = pygame.mouse.get_pos()
@@ -165,7 +167,6 @@ def handle_input(events):
                         )
                     ] = man.gunlist[man.scroll % len(man.gunlist)][0]
             if event.button == 1:
-
                 if (
                     input_state.focused == world.man.clone
                 ):  # needs to above where it is set to be man.clone
@@ -195,7 +196,6 @@ def handle_input(events):
                         for itemtmp in man.gunlist[0][1]:
                             man.b = itemtmp
                             if man.b.hashit == 1:  # make sure in sync
-
                                 man.b.explodecount = 0
                                 man.b.explosive = 0
                                 pistolfire.play(0)
@@ -277,10 +277,7 @@ def handle_input(events):
                 _local_state.pressingbutton3 = 1
                 man.hook.pressingbutton3 = 1
         elif event.type == KEYUP:
-            if event.key == K_w:
-                man.scaleincrement = 0
-                man.modifiedscale = 0
-            elif event.key == K_s:
+            if event.key == K_w or event.key == K_s:
                 man.scaleincrement = 0
                 man.modifiedscale = 0
             elif event.key == K_a:
@@ -302,8 +299,7 @@ def handle_input(events):
             tmpangle = find_angle(
                 man.x, man.y, *real_pos(input_state.mpx, input_state.mpy)
             )  # *to turn into tuple
-            for itmp in range(0, int(70 * man.scale / 32 * world.master_scale)):
-
+            for itmp in range(int(70 * man.scale / 32 * world.master_scale)):
                 hookfire.play(0)
                 if is_black(
                     *scr_pos(
@@ -369,7 +365,6 @@ def handle_input(events):
 
         else:  # moving left
             if man.xvc >= -10.0 * (man.scale / 100) * world.master_scale:
-
                 man.xf += -200 * (man.scale / 100) * world.master_scale
 
             else:  # maximum speed
@@ -381,7 +376,6 @@ def handle_input(events):
 
         else:  # moving right
             if man.xvc <= 10.0 * (man.scale / 100) * world.master_scale:
-
                 man.xf += 200 * (man.scale / 100) * world.master_scale
 
             else:

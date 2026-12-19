@@ -1,15 +1,17 @@
+from __future__ import annotations
 
+from typing import Any
 
 
 class taglist:
-    def __init__(self, item):
-        self.parent = None
+    def __init__(self, item: list[Any] | None) -> None:
+        self.parent: taglist | None = None
         if item is None:
-            self.data = []
+            self.data: list[Any] = []
         else:
             self.data = item
 
-    def __getitem__(self, arg):
+    def __getitem__(self, arg: Any) -> taglist:
         self.getdata = taglist([])
         self.getdata.parent = self
         for line in self.data:
@@ -17,15 +19,15 @@ class taglist:
                 self.getdata.append(line)
         return self.getdata
 
-    def __setitem__(self, arg, result):
+    def __setitem__(self, arg: Any, result: Any) -> None:
         for i in range(len(self.data)):
             if arg in self.data[i][1]:
                 self.data[i][0] = result
 
-    def __len__(self):
+    def __len__(self) -> int:
         return len(self.data)
 
-    def append(self, item):
+    def append(self, item: Any) -> None:
         found = 0
         for line in self.data:
             if line[0] == item[0]:
@@ -36,7 +38,7 @@ class taglist:
             print("already in list")
         # check item[0] doesnt already exist#fixme
 
-    def remove(self, item):
+    def remove(self, item: Any) -> None:
         for line in self.data:
             if line[0] == item:
                 self.data.remove(line)
@@ -45,14 +47,14 @@ class taglist:
         # 	if self.data[i][0] = item:
         # 		self.data.remove(self.data[i])
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         data = []
         for item in self.data:
             data.append(item[0])
         return repr(data)
         # return repr(self.data)
 
-    def __add__(self, arg):
+    def __add__(self, arg: Any) -> None:
         if type(arg) is list:
             tags = arg
         else:
@@ -71,7 +73,7 @@ class taglist:
         else:
             print("error")
 
-    def __eq__(self, arg):
+    def __eq__(self, arg: object) -> None:
         if type(arg) is list:
             tags = arg
         else:
@@ -91,7 +93,7 @@ class taglist:
         else:
             print("error")
 
-    def __sub__(self, arg):
+    def __sub__(self, arg: Any) -> None:
         if type(arg) is list:
             tags = arg
         else:
@@ -111,7 +113,7 @@ class taglist:
         else:
             print("error")
 
-    def gettags(self):
+    def gettags(self) -> list[Any] | None:
         answer = []
         if not self.parent is None:
             for item in self.data:

@@ -1,7 +1,4 @@
-
 import math
-
-import pygame
 
 from game_state import runtime, world
 from sound import pistolfire
@@ -13,11 +10,12 @@ from utils import (
     find_next,
     score_rank,
 )
+
 from .man import Man
 
 
 class Bot(Man):
-    def preupdate(self):
+    def preupdate(self) -> None:
         self.c, self.d = self.target.x, self.target.y
 
         if self.touching == 0:  # youve only got there once youve left a wall
@@ -48,7 +46,6 @@ class Bot(Man):
                     self.touching = 0  # to break off objects
 
         if self.targetfound == 0:  # and 1==2:
-
             possibles = [[], []]
             for player in world.players:
                 if not player is self:
@@ -91,34 +88,34 @@ class Bot(Man):
 
         if self.hashitlastt == 1:
             if self.d - self.y > 0:
-                if distance_between_points(self.x, self.y, self.c, self.d) < distance_between_points(
-                    self.best.x, self.best.y, self.c, self.d
-                ):
+                if distance_between_points(
+                    self.x, self.y, self.c, self.d
+                ) < distance_between_points(self.best.x, self.best.y, self.c, self.d):
                     self.touching = 2
         if self.hashitlastb == 1:
             if self.d - self.y < 0:
-                if distance_between_points(self.x, self.y, self.c, self.d) < distance_between_points(
-                    self.best.x, self.best.y, self.c, self.d
-                ):
+                if distance_between_points(
+                    self.x, self.y, self.c, self.d
+                ) < distance_between_points(self.best.x, self.best.y, self.c, self.d):
                     self.touching = 2
         if self.hashitlastl == 1:
             if self.c - self.x > 0:
-                if distance_between_points(self.x, self.y, self.c, self.d) < distance_between_points(
-                    self.best.x, self.best.y, self.c, self.d
-                ):
+                if distance_between_points(
+                    self.x, self.y, self.c, self.d
+                ) < distance_between_points(self.best.x, self.best.y, self.c, self.d):
                     self.touching = 2
         if self.hashitlastr == 1:
             if self.c - self.x < 0:
-                if distance_between_points(self.x, self.y, self.c, self.d) < distance_between_points(
-                    self.best.x, self.best.y, self.c, self.d
-                ):
+                if distance_between_points(
+                    self.x, self.y, self.c, self.d
+                ) < distance_between_points(self.best.x, self.best.y, self.c, self.d):
                     self.touching = 2
 
         if self.touching == 1:
             bob = 0
-            if distance_between_points(self.x, self.y, self.c, self.d) < distance_between_points(
-                self.best.x, self.best.y, self.c, self.d
-            ):
+            if distance_between_points(
+                self.x, self.y, self.c, self.d
+            ) < distance_between_points(self.best.x, self.best.y, self.c, self.d):
                 self.best.x = self.x
                 self.best.y = self.y
             a, b = find_next(self)

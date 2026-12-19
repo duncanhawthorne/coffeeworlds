@@ -1,29 +1,35 @@
 #!/usr/bin/env python3
+from __future__ import annotations
 
 print("---MASTERMIND SERVER---")
 # before dictionary switch 151
 import signal
+from typing import Any
 
-from Net import Server
 from game_state import wasm
+from Net import Server
 
 
 class ServerHandler(Server):
-    def __init__(self):
+    def __init__(self) -> None:
         Server.__init__(self)
         self.chat = {}
         self.warninglightscount = 0
 
-    def connect_func(self, sock, host, port):
+    def connect_func(self, sock: Any, host: str, port: int) -> None:
         print(f"Server successfully connected to {host} on port {port}!")
 
-    def client_connect_func(self, sock, host, port, address):
+    def client_connect_func(
+        self, sock: Any, host: str, port: int, address: tuple[str, int]
+    ) -> None:
         print(
             f"A client, (ip: {address[0]}, code: {address[1]}) "
             f"connected on port {port}!"
         )
 
-    def client_disconnect_func(self, sock, host, port, address):
+    def client_disconnect_func(
+        self, sock: Any, host: str, port: int, address: tuple[str, int]
+    ) -> None:
         print(
             f"A client, (ip: {address[0]}, code: {address[1]}) "
             f"disconnected from port {port}!"
@@ -39,12 +45,12 @@ class ServerHandler(Server):
             # self.potentialcrashers.append(line["name"])
             self.potentialcrashers.append(first)
 
-    def add_message(self, message):
+    def add_message(self, message: Any) -> None:
         self.chat.append(message)
         if len(self.chat) >= 60:
             self.chat = self.chat[1:]
 
-    def handle_data(self, data):
+    def handle_data(self, data: Any) -> None:
 
         # crash detection##still sucks if sveral disconnect at once
         if self.warninglightscount != 0:
@@ -159,8 +165,9 @@ class ServerHandler(Server):
             self.chat[data[2]["name"]]["health"] += (
                 0.2 / (self.chat[data[2]["name"]]["scale"]) * 30
             )
-            if self.chat[data[2]["name"]]["health"] > 1:
-                self.chat[data[2]["name"]]["health"] = 1
+            self.chat[data[2]["name"]]["health"] = min(
+                self.chat[data[2]["name"]]["health"], 1
+            )
         elif data[1] == "+":
             self.chat[data[2]["name"]] = {
                 "position": {
@@ -235,14 +242,14 @@ class ServerHandler(Server):
             self.send_data(self.chat)
 
 
-def _main():
+def _main() -> None:
     if wasm:
         raise RuntimeError("The multiplayer server cannot run in the browser.")
 
     server = ServerHandler()
     server.connect("localhost", 6317)
 
-    def stop_server(signum, frame):
+    def stop_server(signum: int, frame: Any) -> None:
         server.looping = False
         print("\nShutting down server...")
 

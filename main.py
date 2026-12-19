@@ -1,8 +1,8 @@
 import asyncio
 import math
-import os
-import pygame
 import sys
+
+import pygame
 
 import config
 import connection_client_server as data
@@ -18,14 +18,12 @@ from game_state import display, input_state, runtime, wasm, world
 from sound import play_size_change_sample, play_tone, stop_tone
 from utils import distance, find_empty_position, make_collision_array, scr_pos
 
-sys.path.append(os.path.split(sys.path[0])[0])
-
 if not pygame.font:
     print("Warning, fonts disabled")
 
 
 class _LocalState:
-    def __init__(self):
+    def __init__(self) -> None:
         self.blurcount = 0
         self.background = None
 
@@ -33,7 +31,7 @@ class _LocalState:
 _local_state = _LocalState()
 
 
-def _setup_background():
+def _setup_background() -> None:
     _local_state.background = pygame.Surface(display.screen.get_size())
     _local_state.background = (
         _local_state.background.convert()
@@ -51,9 +49,9 @@ def _setup_background():
     # 	display.blur = 0
 
 
-def _setup_map():
+def _setup_map() -> None:
     scene = config.SCENE
-    if scene == "2":  # hack for ease
+    if scene == config.TRANSPARENT_MASK_SCENE:  # hack for ease
         display.needs_mask = 1  # unless we are doing blurring, may as well leave as 1, but really depennds on whether front background is transparent, or a pattern. transparent needs mask
     else:
         display.needs_mask = 0  # hack
@@ -70,16 +68,16 @@ def _setup_map():
     # these are 4800,6400 for map1,map2
 
 
-def _setup_players():
+def _setup_players() -> None:
     world.man = Man("man.png")
     input_state.focused = world.man
-    world.man.scale = 30  # or man.scale/6
+    world.man.scale = config.DEFAULT_PLAYER_SCALE  # or man.scale/6
     world.man.name = data.name
     world.man.title = world.man
 
-    all_bots = list(Bot("man.png") for _ in range(4))
+    all_bots = list(Bot("man.png") for _ in range(config.NUM_BOTS))
     for bot, suffix in zip(all_bots, ["-", "1", "2", "3"]):
-        bot.scale = 50
+        bot.scale = config.DEFAULT_BOT_SCALE
         bot.name = data.name + "bot" + suffix
 
     world.home = [world.man]
@@ -94,7 +92,7 @@ def _setup_players():
         bot.title = "bot"
         world.home.append(bot)
 
-    world.opponents = list(OtherPlayer("man.png") for _ in range(5))
+    world.opponents = list(OtherPlayer("man.png") for _ in range(config.NUM_OPPONENTS))
     world.players = []
     for home_player in world.home:
         world.players.append(home_player)
@@ -118,7 +116,7 @@ def _setup_players():
         player.b = player.gunlist[0][1][0]
 
 
-def _setup_world_objects():
+def _setup_world_objects() -> None:
     world.grounds = [
         world.back,
         world.man,
@@ -142,7 +140,7 @@ def _setup_world_objects():
     world.cursor.parent = world.man
 
 
-def _setup_draw_list():
+def _setup_draw_list() -> None:
     ##start
 
     display.d_sprite_list = [world.front]
@@ -171,7 +169,7 @@ def _setup_draw_list():
     ###end
 
 
-def _setup_update_list():
+def _setup_update_list() -> None:
     ####start
 
     display.sprite_list = [world.back]
@@ -207,7 +205,7 @@ def _setup_update_list():
     ###end
 
 
-def _spawn_entities():
+def _spawn_entities() -> None:
     # this needs to be done first to allow the find_empty test to come up with REAL empty places
     #########hack
     world.man.fixed.x = world.man.x
@@ -244,7 +242,7 @@ def _spawn_entities():
         heart_piece.x, heart_piece.y = find_empty_position(world.front)
 
 
-def _play_size_change_sound():
+def _play_size_change_sound() -> None:
     if wasm:
         if world.man.modifiedscale == 1:
             if runtime.while_count % 2 == 0:
@@ -261,7 +259,7 @@ def _play_size_change_sound():
         pass  # if you dont have numeric
 
 
-def _apply_gravity_and_hook_forces():
+def _apply_gravity_and_hook_forces() -> None:
     # this should probably be moved inside update
     for player in world.opponents:
         player.b.yf += 22 * player.scale / 100 * world.master_scale
@@ -306,7 +304,7 @@ def _apply_gravity_and_hook_forces():
                     )
 
 
-async def _check_and_execute_quit():
+async def _check_and_execute_quit() -> None:
     if wasm or not runtime.going_down_for_quit:
         return
     while data.cleanup_still_in_progress():
@@ -316,7 +314,7 @@ async def _check_and_execute_quit():
     sys.exit()
 
 
-def _save_entity_positions():
+def _save_entity_positions() -> None:
     world.man.fixed.x = world.man.x
     world.man.fixed.y = world.man.y
     world.man.clone.fixed.x = world.man.clone.x
@@ -328,7 +326,7 @@ def _save_entity_positions():
     ) = input_state.gun_for_motion_tracking.rect.center
 
 
-async def _update_game():
+async def _update_game() -> None:
     _play_size_change_sound()
 
     # time.sleep(0.016)
@@ -357,7 +355,7 @@ async def _update_game():
     # 	frame_lag = 0
 
 
-def _draw_frame():
+def _draw_frame() -> None:
     if display.blur == 1:
         display.blur = 2
         _local_state.blurcount = runtime.while_count
@@ -376,7 +374,7 @@ def _draw_frame():
     for sprite in display.d_sprite_list:
         display.screen.blit(sprite.image, sprite.rect)
 
-    pygame.display.flip()  #
+    pygame.display.flip()
 
     # pygame.display.set_caption(str(int(display.clock.get_fps())))
     # print (time.time() - lasttime)*60
@@ -384,7 +382,7 @@ def _draw_frame():
     # print display.clock.get_fps()
 
 
-async def _run_game():
+async def _run_game() -> None:
     game_clock = pygame.time.Clock()
     runtime.while_count = 0
 

@@ -1,14 +1,14 @@
-
 import pygame
 from pygame.locals import BLEND_RGB_SUB
 
 from game_state import input_state, world
 from utils import real_pos, scr_pos
+
 from .base import Base
 
 
 class Cross(Base):
-    def update(self):
+    def update(self) -> None:
         if self is world.man.cross:  # fixme, cross should stop being a sprite soon
             if self.parent.hook.firingstate == 0:
                 self.x = world.man.x
@@ -37,5 +37,5 @@ class Cross(Base):
                 )  # awesome, just changes the non transparent colors#
 
         self.rect = self.image.get_rect()
-        self.rect.center = scr_pos(self.x, self.y)  #
+        self.rect.center = scr_pos(self.x, self.y)
         self.scale /= world.master_scale

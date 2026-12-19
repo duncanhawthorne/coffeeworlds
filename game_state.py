@@ -1,11 +1,10 @@
 import sys
 
-
 wasm = sys.platform == "emscripten"
 
 
 class World:
-    def __init__(self):
+    def __init__(self) -> None:
         self.master_scale = 1
         self.clones = []
         self.front = None
@@ -22,7 +21,7 @@ class World:
 
 
 class Display:
-    def __init__(self):
+    def __init__(self) -> None:
         self.blurring = False
         self.fullscreen = 0
         self.small_resolution = None
@@ -36,7 +35,7 @@ class Display:
 
 
 class InputState:
-    def __init__(self):
+    def __init__(self) -> None:
         self.mpx = 0
         self.mpy = 0
         self.hitter = None
@@ -46,7 +45,7 @@ class InputState:
 
 
 class RuntimeState:
-    def __init__(self):
+    def __init__(self) -> None:
         self.while_count = 0
         self.going_down_for_quit = 0
         self.number_of_players = 1

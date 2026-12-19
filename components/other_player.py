@@ -1,16 +1,14 @@
-
 import pygame
 
 from game_state import world
 from utils import scr_pos
+
 from .man import Man
 
 
 class OtherPlayer(Man):
-    def update(self):
-        self.scale *= (
-            world.master_scale
-        )  # could cause problems with the two threads, due to setting scale somewhere in the middle....
+    def update(self) -> None:
+        self.scale *= world.master_scale  # could cause problems with the two threads, due to setting scale somewhere in the middle....
 
         self.updatecolor()
 
@@ -36,5 +34,5 @@ class OtherPlayer(Man):
             self.y += self.yv * self.t
         self.timesinceupdate += 1
         self.rect = self.image.get_rect()
-        self.rect.center = scr_pos(self.x, self.y)  #
+        self.rect.center = scr_pos(self.x, self.y)
         self.scale /= world.master_scale

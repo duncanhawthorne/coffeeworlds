@@ -1,4 +1,3 @@
-
 import math
 
 import pygame
@@ -6,11 +5,12 @@ import pygame
 from game_state import world
 from sound import hookfire, hookhit
 from utils import distance, distance_between_points, find_angle, scr_pos
+
 from .base import Base
 
 
 class Hook(Base):
-    def update(self):
+    def update(self) -> None:
         if (
             self.weregoing == 1
             or (self.weregoing == 0 and self.framecount < self.maxframe)

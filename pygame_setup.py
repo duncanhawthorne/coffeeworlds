@@ -1,13 +1,13 @@
 import os
-import pygame
 import random
-import sys
+
+import pygame
 
 import config
 from game_state import display, runtime, wasm
 
 
-def initialize():
+def initialize() -> None:
 
     if not wasm:
         os.environ["SDL_VIDEO_CENTERED"] = "1"  # hacky
@@ -17,16 +17,6 @@ def initialize():
     runtime.while_count = 0
     if wasm:
         display.resolution = (config.MAX_WINDOW_WIDTH, config.MAX_WINDOW_HEIGHT)
-        resolution_width, resolution_height = display.resolution
-        scale = min(
-            config.WINDOW_SCALE,
-            config.MAX_WINDOW_WIDTH / resolution_width,
-            config.MAX_WINDOW_HEIGHT / resolution_height,
-        )
-        display.small_resolution = (
-            int(resolution_width * scale),
-            int(resolution_height * scale),
-        )
     else:
         try:
             display_info = pygame.display.Info()
@@ -34,19 +24,19 @@ def initialize():
                 int(display_info.current_w),
                 int(display_info.current_h),
             )
-            resolution_width, resolution_height = display.resolution
-            scale = min(
-                config.WINDOW_SCALE,
-                config.MAX_WINDOW_WIDTH / resolution_width,
-                config.MAX_WINDOW_HEIGHT / resolution_height,
-            )
-            display.small_resolution = (
-                int(resolution_width * scale),
-                int(resolution_height * scale),
-            )
-        except:
-            print("crash on initialize pygame display info")
-            sys.exit()
+        except pygame.error as exc:
+            raise RuntimeError(f"Failed to initialize pygame display: {exc}") from exc
+
+    resolution_width, resolution_height = display.resolution
+    scale = min(
+        config.WINDOW_SCALE,
+        config.MAX_WINDOW_WIDTH / resolution_width,
+        config.MAX_WINDOW_HEIGHT / resolution_height,
+    )
+    display.small_resolution = (
+        int(resolution_width * scale),
+        int(resolution_height * scale),
+    )
 
     display_flags = 0 if wasm else pygame.RESIZABLE
     display.screen = pygame.display.set_mode(display.small_resolution, display_flags)

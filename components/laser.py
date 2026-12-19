@@ -1,4 +1,3 @@
-
 import math
 
 import pygame
@@ -6,14 +5,14 @@ import pygame
 from game_state import input_state, world
 from sound import laserfire
 from utils import distance, distance_between_points, find_angle, is_black, scr_pos
+
 from .base import Base
 from .ob import Ob
 
 
 class Laser(Base):
-    def update(self):
+    def update(self) -> None:
         if self.on == 1 and self.onlast == 0:
-
             self.start = Ob()
             if self.lasercount == 0:
                 laserfire.play(distance(self, input_state.focused))
@@ -36,9 +35,7 @@ class Laser(Base):
                     2 * math.pi
                 ) <= math.pi / 2 + math.pi / 4 and (
                     math.pi + self.parent.gun2.laser0.tmpangle
-                ) % (
-                    2 * math.pi
-                ) >= math.pi / 2 - math.pi / 4:
+                ) % (2 * math.pi) >= math.pi / 2 - math.pi / 4:
                     self.tmpangle = (
                         math.pi
                         + 3 / 2 * math.pi
@@ -49,9 +46,7 @@ class Laser(Base):
                     2 * math.pi
                 ) <= math.pi + math.pi / 4 and (
                     math.pi + self.parent.gun2.laser0.tmpangle
-                ) % (
-                    2 * math.pi
-                ) >= math.pi - math.pi / 4:
+                ) % (2 * math.pi) >= math.pi - math.pi / 4:
                     self.tmpangle = (
                         math.pi + math.pi + (math.pi - self.parent.gun2.laser0.tmpangle)
                     )
@@ -60,9 +55,7 @@ class Laser(Base):
                     2 * math.pi
                 ) <= 3 / 2 * math.pi + math.pi / 4 and (
                     math.pi + self.parent.gun2.laser0.tmpangle
-                ) % (
-                    2 * math.pi
-                ) >= 3 / 2 * math.pi - math.pi / 4:
+                ) % (2 * math.pi) >= 3 / 2 * math.pi - math.pi / 4:
                     # print "right"
                     self.tmpangle = (
                         3 / 2 * math.pi - self.parent.gun2.laser0.tmpangle + math.pi / 2
@@ -72,10 +65,7 @@ class Laser(Base):
                     print("this shoudnt have happened")
                     self.tmpangle = math.pi / 2
 
-            for i in range(
-                0, int(70 * self.parent.scale / 32 * world.master_scale * 1.5)
-            ):
-
+            for i in range(int(70 * self.parent.scale / 32 * world.master_scale * 1.5)):
                 self.weregoing = 0
                 self.framecount = 1
                 self.lasercross.x, self.lasercross.y = (
@@ -101,7 +91,6 @@ class Laser(Base):
         if self.weregoing == 1 or (
             self.weregoing == 0 and self.framecount < self.maxframe + 1
         ):  # and self.pressingbutton1 == 1:
-
             self.scale *= world.master_scale
 
             self.firingstate = 1

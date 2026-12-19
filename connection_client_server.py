@@ -1,5 +1,7 @@
-import pygame
+from __future__ import annotations
+
 import random
+from typing import Any
 
 from game_state import display, input_state, runtime, wasm, world
 from sound import fire, gotlife, hookfire, injure, play_size_change_sample
@@ -12,7 +14,7 @@ if not wasm:
 
 
 class _LocalState:
-    def __init__(self):
+    def __init__(self) -> None:
         self.scoreaverage = 0
         self.scores = [0]
         self.chat = []
@@ -21,7 +23,7 @@ class _LocalState:
 _local_state = _LocalState()
 
 
-def _connect():
+def _connect() -> Any:
     client_server_sock_tmp = socket.socket()
     try:
         client_server_sock_tmp.connect(("localhost", 6317))
@@ -31,7 +33,7 @@ def _connect():
     return client_server_sock_tmp
 
 
-def _deal_with_data():
+def _deal_with_data() -> None:
     botcontinue = 0
     runtime.number_of_players = len(_local_state.chat)
 
@@ -227,7 +229,7 @@ def _deal_with_data():
                 opponent.gun.angle = _local_state.chat[c]["angle"]
                 if _local_state.chat[c]["hook"] == 1:
                     hookfire.play(distance(world.man, opponent))
-                    opponent.hook.weregoing = 1  #
+                    opponent.hook.weregoing = 1
                     opponent.hook.pressingbutton3 = 1
                 else:  # ieit is a "-"
                     opponent.hook.weregoing = 0
@@ -249,7 +251,7 @@ def _deal_with_data():
 
                     if _local_state.chat[c]["clonehook"] == 1:
                         hookfire.play(distance(input_state.focused, opponent.clone))
-                        opponent.clone.hook.weregoing = 1  #
+                        opponent.clone.hook.weregoing = 1
                         opponent.clone.hook.pressingbutton3 = 1
                     else:  # ieit is a "-"
                         opponent.clone.hook.weregoing = 0
@@ -348,10 +350,8 @@ def _deal_with_data():
                     for item in ground.gunlist[i][1]:
                         display.sprite_list.remove(item)  # ie the bullets
 
-    return
 
-
-def _transfer_data():
+def _transfer_data() -> None:
     for item in world.bots + [world.man]:  # sends all the data to the server
         send_data(
             client_server_sock,
@@ -409,7 +409,6 @@ def _transfer_data():
     ) in (
         world.hearts
     ):  # not really the right place for this to go in the data transfer thread, but it has the nice use of telling me when this thread has died, as the hearts dont change state
-
         if heartpiece.timesincelasthealth < 900:
             heartpiece.timesincelasthealth += 1
             heartpiece.catchcount = 0
@@ -469,7 +468,7 @@ def _transfer_data():
             player.capturedlist.remove(item)
 
 
-def _mass_transfer():
+def _mass_transfer() -> None:
     # try:
     while 1:
         display.clock.tick(20)
@@ -509,7 +508,7 @@ def _mass_transfer():
             _transfer_data()
 
 
-def _set_name():
+def _set_name() -> None:
     nametmp = ""
     namecount = 0
     namelist = []
@@ -537,7 +536,7 @@ def _set_name():
     return nametmp
 
 
-def initial_and_ongoing_transfer():
+def initial_and_ongoing_transfer() -> None:
     if wasm:
         return
     if client_server_sock is None:
@@ -569,7 +568,7 @@ def initial_and_ongoing_transfer():
     _thread.start_new_thread(_mass_transfer, ())
 
 
-def cleanup_still_in_progress():
+def cleanup_still_in_progress() -> None:
     if wasm:
         return False
     return cleanupcomplete == 0

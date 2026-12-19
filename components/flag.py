@@ -1,4 +1,3 @@
-
 import math
 import sys
 
@@ -7,11 +6,12 @@ from pygame.locals import BLEND_RGB_SUB
 
 from game_state import world
 from utils import scr_pos
+
 from .base import Base
 
 
 class Flag(Base):
-    def update(self):
+    def update(self) -> None:
 
         if self.flagtaken == 1:
             self.x = self.holder.x + self.holder.scale / 2 / 2
@@ -77,5 +77,5 @@ class Flag(Base):
         self.scalelast = self.scale
 
         self.rect = self.image.get_rect()
-        self.rect.center = scr_pos(self.x, self.y)  #
+        self.rect.center = scr_pos(self.x, self.y)
         self.scale /= world.master_scale

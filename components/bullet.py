@@ -1,6 +1,3 @@
-
-import pygame
-
 from .base import Base
 
 

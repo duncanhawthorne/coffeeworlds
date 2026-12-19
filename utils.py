@@ -1,7 +1,12 @@
+from __future__ import annotations
+
 import math
 import os
-import pygame
 import random
+from collections.abc import Sequence
+from typing import Any
+
+import pygame
 from pygame.locals import BLEND_RGBA_MULT, SRCALPHA
 
 from game_state import display, input_state, wasm, world
@@ -10,7 +15,9 @@ _memory = {}
 
 
 def last(
-    arg,
+    arg: Any,
+) -> (
+    Any
 ):  # not used currently#my idea to replace test comparing current value of a variable to its value the last time it was checked
     # result = []
     found = 0
@@ -38,7 +45,7 @@ def last(
 # None
 
 
-def _objects_are_related(first, second):
+def _objects_are_related(first: Any, second: Any) -> bool:
     try:
         if first is second or first is second.parent or second is first.parent:
             return True
@@ -60,7 +67,7 @@ def _objects_are_related(first, second):
     return second in world.bots and first in world.players
 
 
-def distance(point_a, point_b):
+def distance(point_a: Sequence[float], point_b: Sequence[float]) -> float:
     total = 0
     for i in range(len(point_a)):
         total += (point_a[i] - point_b[i]) ** 2
@@ -70,15 +77,17 @@ def distance(point_a, point_b):
 # distance_2(p1[0], p1[1], p2[0], p2[1])
 
 
-def distance_between_points(x1, y1, x2, y2):
+def distance_between_points(x1: float, y1: float, x2: float, y2: float) -> float:
     return math.sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2))
 
 
-def find_angle(from_x, from_y, to_x, to_y):  # angle a to b
+def find_angle(
+    from_x: float, from_y: float, to_x: float, to_y: float
+) -> float:  # angle a to b
     return math.pi + math.atan2((from_x - to_x), (from_y - to_y))
 
 
-def score_rank(score, scores):  #
+def score_rank(score: float, scores: Sequence[float]) -> int:
     rank = -1  # as it is going to match itself
     for i in range(len(scores)):
         if score <= scores[i]:  # note < on its own gives tradition positions
@@ -86,20 +95,22 @@ def score_rank(score, scores):  #
     return rank
 
 
-def load_image(filename, colorkey=None):
+def load_image(
+    filename: str, colorkey: Any = None
+) -> tuple[pygame.Surface, pygame.Rect]:
     fullname = os.path.join("data", filename)
     image = pygame.image.load(fullname)
     image = image.convert_alpha()
     return image, image.get_rect()
 
 
-def load_sound(filename):
+def load_sound(filename: str) -> pygame.mixer.Sound:
     fullname = os.path.join("data", filename)
     sound = pygame.mixer.Sound(fullname)
     return sound
 
 
-def scr_pos_2(value, coord):
+def scr_pos_2(value: float, coord: str) -> float:
     area = pygame.display.get_surface().get_rect()
     if coord == "x":
         # this causes a problem i havent been able to work through due to circularity of ideas. means you can move the mouse and move the guy#done
@@ -135,7 +146,7 @@ def scr_pos_2(value, coord):
         ) + area.height / 2
 
 
-def _real_pos_2(value, coord):
+def _real_pos_2(value: float, coord: str) -> float:
     area = pygame.display.get_surface().get_rect()
     if coord == "x":
         # tmpdist = 0
@@ -175,15 +186,15 @@ def _real_pos_2(value, coord):
         ) - area.height / 2
 
 
-def scr_pos(value0, value1):
+def scr_pos(value0: float, value1: float) -> tuple[float, float]:
     return scr_pos_2(value0, "x"), scr_pos_2(value1, "y")
 
 
-def real_pos(value0, value1):
+def real_pos(value0: float, value1: float) -> tuple[float, float]:
     return _real_pos_2(value0, "x"), _real_pos_2(value1, "y")
 
 
-def find_empty_position(front):
+def find_empty_position(front: Any) -> tuple[int, int]:
     random.seed()
     count = 0
     foundstart = False
@@ -204,7 +215,7 @@ def find_empty_position(front):
     return x, y
 
 
-def debug_draw(a, b):
+def debug_draw(a: float, b: float) -> None:
     pygame.draw.circle(
         world.front.image,
         (0, 0, 0),
@@ -214,7 +225,9 @@ def debug_draw(a, b):
     )
 
 
-def make_alpha_surface(surf, alpha):  # thanks claudio canepa
+def make_alpha_surface(
+    surf: Any, alpha: int
+) -> tuple[pygame.Surface, pygame.Rect]:  # thanks claudio canepa
     global tmpsurf
     try:
         if world.front.scale != world.front.scalelast or 1 == 1:
@@ -233,7 +246,7 @@ def make_alpha_surface(surf, alpha):  # thanks claudio canepa
     return tmpsurf, tmpsurf.get_rect()
 
 
-def collide_point(self):
+def collide_point(self: Any) -> tuple[float, float] | None:
     if self.hashitlastt == 1:
         self.lasttest = "t"
         return self.x, self.y - self.scale / 2
@@ -258,7 +271,7 @@ def collide_point(self):
 
 
 # anticlockwise = 1
-def find_next(self):
+def find_next(self: Any) -> tuple[float, ...]:
     found = False
     tmpangle = math.pi + find_angle(self.x, self.y, *collide_point(self))
     count = 1
@@ -269,10 +282,9 @@ def find_next(self):
             tmpangle += 2 * math.pi * circlefrac
         else:
             tmpangle -= 2 * math.pi * circlefrac
-        a, b = collide_point(self)[0] + count * self.scale * math.sin(
-            tmpangle
-        ), collide_point(self)[1] + count * self.scale * math.cos(
-            tmpangle
+        a, b = (
+            collide_point(self)[0] + count * self.scale * math.sin(tmpangle),
+            collide_point(self)[1] + count * self.scale * math.cos(tmpangle),
         )  # fixme, needs origwidth trciks
         input_state.hitter = self
         if is_black(*scr_pos(a, b)):
@@ -320,7 +332,7 @@ def find_next(self):
     return a, b
 
 
-def choose_clock(self):
+def choose_clock(self: Any) -> None:
     plus = getattr(self, "anticlockwise", 0)
     if self.hashitlastt == 1:
         if self.xv >= 0:
@@ -345,11 +357,11 @@ def choose_clock(self):
     self.anticlockwise = plus
 
 
-def make_collision_array(surface):
+def make_collision_array(surface: pygame.Surface) -> Any:
     return None if wasm else pygame.surfarray.array2d(surface)
 
 
-def collision_pixel_is_solid(item, x, y):
+def collision_pixel_is_solid(item: Any, x: int, y: int) -> bool:
     if not wasm:
         return item.array[x][y] != 16777215
 
@@ -359,7 +371,7 @@ def collision_pixel_is_solid(item, x, y):
     return item.original1.get_at((x, y))[:3] != (255, 255, 255)
 
 
-def clear_collision_pixel(item, x, y):
+def clear_collision_pixel(item: Any, x: int, y: int) -> None:
     if wasm:
         destroyed_pixels = getattr(item, "_destroyed_pixels", None)
         if destroyed_pixels is None:
@@ -369,7 +381,7 @@ def clear_collision_pixel(item, x, y):
         item.array[x][y] = 16777215
 
 
-def is_black(x, y):
+def is_black(x: float, y: float) -> bool:
     try:
         if (
             input_state.hitter.title == "bullet"
@@ -430,7 +442,7 @@ def is_black(x, y):
     return False  # if youve got through it all without a return
 
 
-def destroy(x, y, self):
+def destroy(x: float, y: float, self: Any) -> None:
     for item in world.grounds:
         if (
             not item in world.opponents

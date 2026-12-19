@@ -1,12 +1,12 @@
-import pygame
+from typing import Any
 
 
 class Ob:
-    def __init__(self, x=0, y=0):
+    def __init__(self, x: Any = 0, y: Any = 0) -> None:
         self.x = x
         self.y = y
 
-    def __getitem__(self, number):
+    def __getitem__(self, number: int) -> Any:
         if number == 0:
             return self.x
         if number == 1:
@@ -22,7 +22,7 @@ class Ob:
         if number > 2:
             return "garbage"  # need to learn how to raise errors
 
-    def __setitem__(self, number, result):
+    def __setitem__(self, number: int, result: Any) -> None:
         if number == 0:
             self.x = result
         if number == 1:
@@ -30,7 +30,7 @@ class Ob:
         if number == 2:
             self.z = result
 
-    def __len__(self):
+    def __len__(self) -> int:
         # return 2
         count = 0
         while True:

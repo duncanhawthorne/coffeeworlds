@@ -1,13 +1,13 @@
-
 import pygame
 
 from game_state import display, world
 from utils import scr_pos
+
 from .base import Base
 
 
 class Ground(Base):
-    def update(self):
+    def update(self) -> None:
         # blurring stuff
         if (
             self is world.front
@@ -34,8 +34,6 @@ class Ground(Base):
                 self.image1
             )  # just the first time setup#should be done elsewhere fixme
 
-            self.rect = (
-                self.image.get_rect()
-            )  # can be tabbed, as this only changes if the image changes, ie needs a redraw (FIXME, ie put me everywhere)
-        self.rect.center = scr_pos(self.x, self.y)  #
+            self.rect = self.image.get_rect()  # can be tabbed, as this only changes if the image changes, ie needs a redraw (FIXME, ie put me everywhere)
+        self.rect.center = scr_pos(self.x, self.y)
         self.scale /= world.master_scale

@@ -1,3 +1,6 @@
+from __future__ import annotations
+
+from typing import Any
 
 from pygame.sprite import RenderClear
 
@@ -5,19 +8,19 @@ from pygame.sprite import RenderClear
 # This class keeps an ordered list of sprites in addition to the dict,
 # so we can draw in the order the sprites were added.
 class OrderedRenderUpdates(RenderClear):
-    def __init__(self, group=()):
-        self.spritelist = []
+    def __init__(self, group: Any = ()) -> None:
+        self.spritelist: list[Any] = []
         RenderClear.__init__(self, group)
 
     # Some quick benchmarks show that [:] is the fastest way to get a
     # shallow copy of a list.
-    def sprites(self):
+    def sprites(self) -> list[Any]:
         return self.spritelist[:]
 
     # This is kind of a wart -- the actual RenderUpdates class doesn't
     # use add_internal in its add method, so just overriding
     # add_internal won't work.
-    def add(self, sprite):
+    def add(self, sprite: Any) -> None:
         if hasattr(sprite, "_spritegroup"):
             for sprite in sprite.sprites():
                 if sprite not in self.spritedict:
@@ -36,15 +39,15 @@ class OrderedRenderUpdates(RenderClear):
                         self.add_internal(sprite)
                         sprite.add_internal(self)
 
-    def add_internal(self, sprite):
+    def add_internal(self, sprite: Any) -> None:
         RenderClear.add_internal(self, sprite)
         self.spritelist.append(sprite)
 
-    def remove_internal(self, sprite):
+    def remove_internal(self, sprite: Any) -> None:
         RenderClear.remove_internal(self, sprite)
         self.spritelist.remove(sprite)
 
-    def draw(self, surface):
+    def draw(self, surface: Any) -> list[Any]:
         spritelist = self.spritelist
         spritedict = self.spritedict
         surface_blit = surface.blit

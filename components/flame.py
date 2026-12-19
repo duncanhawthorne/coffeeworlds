@@ -1,4 +1,3 @@
-
 import math
 
 import pygame
@@ -6,11 +5,12 @@ import pygame
 from game_state import input_state, runtime, world
 from sound import saber
 from utils import distance, distance_between_points, find_angle, is_black, scr_pos
+
 from .base import Base
 
 
 class Flame(Base):
-    def update(self):
+    def update(self) -> None:
         if self.on == 1:
             self.weregoing = 1
 
@@ -31,10 +31,7 @@ class Flame(Base):
             tmpangle = (
                 math.pi + self.parent.gun3.angle
             )  # find_angle(man.x, man.y, *real_pos(mpx, mpy))#*to turn into tuple
-            for i in range(
-                0, int(70 * self.parent.scale / 32 * world.master_scale / 2)
-            ):
-
+            for i in range(int(70 * self.parent.scale / 32 * world.master_scale / 2)):
                 self.parent.gun3.flamecross.x, self.parent.gun3.flamecross.y = (
                     self.parent.x + math.sin(tmpangle) * i * 5,
                     self.parent.y + math.cos(tmpangle) * i * 5,

@@ -1,4 +1,3 @@
-
 import math
 
 import pygame
@@ -7,6 +6,7 @@ from pygame.locals import BLEND_RGB_SUB
 from game_state import input_state, world
 from sound import explode
 from utils import load_image, scr_pos, scr_pos_2
+
 from .base import Base
 from .bullet import Bullet
 from .flame import Flame
@@ -14,7 +14,7 @@ from .laser import Laser
 
 
 class Gun(Base):
-    def set_bullet(self, image):
+    def set_bullet(self, image: str) -> None:
         self.b = Bullet(image)
         self.b.image2, self.b.rect2 = load_image(image[0:-4] + "variable.png", None)
         self.b.original2, self.b.rect2 = load_image(image[0:-4] + "variable.png", None)
@@ -22,7 +22,7 @@ class Gun(Base):
         self.b.title = "bullet"
         self.b.explode = explode
 
-    def set_laser(self):
+    def set_laser(self) -> None:
         self.laser0 = Laser("hook.png")
         self.laser0.parent = self.parent
         self.laser0.title = "bullet"
@@ -30,12 +30,12 @@ class Gun(Base):
         self.laser1.parent = self.parent
         self.laser1.title = "bullet"
 
-    def set_flame(self):
+    def set_flame(self) -> None:
         self.flame = Flame("hook.png")
         self.flame.parent = self.parent
         self.flame.title = "bullet"
 
-    def update(self):
+    def update(self) -> None:
         self.original2 = world.man.originallist[
             self.gunnumber % len(world.man.gunlist)
         ]  # hack

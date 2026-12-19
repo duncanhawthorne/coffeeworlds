@@ -1,25 +1,34 @@
-from .Errors import PickleError, SocketError
+from __future__ import annotations
+
 import pickle
+import socket
+from typing import Any
+
+from .Errors import PickleError, SocketError
+
 
 class Packet:
-    def __init__(self,data):
+    def __init__(self, data: Any) -> None:
         self.data = data
 
-def send_data(sock,data):
-    #pickle data
+
+def send_data(sock: socket.socket, data: Any) -> None:
+    # pickle data
     try:
         data = pickle.dumps(Packet(data))
-        data = str(len(data)).encode("ascii")+b"||"+data
+        data = str(len(data)).encode("ascii") + b"||" + data
     except Exception:
         sock.close()
         raise PickleError("The data could not be pickled.")
-    #send data
+    # send data
     try:
         sock.sendall(data)
     except Exception:
         sock.close()
         raise SocketError("Connection is broken; data could not be sent!")
-def receive_data(sock):
+
+
+def receive_data(sock: socket.socket) -> Any:
     # Read the delimiter separately so fragmented headers and payloads are handled.
     try:
         header = b""
@@ -44,7 +53,7 @@ def receive_data(sock):
     except Exception:
         sock.close()
         raise SocketError("Connection is broken; data could not be received!")
-    #unpickle data
+    # unpickle data
     try:
         data = pickle.loads(buf).data
         return data

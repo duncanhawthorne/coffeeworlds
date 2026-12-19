@@ -1,5 +1,7 @@
+from __future__ import annotations
 
 from math import floor
+from typing import Any
 
 import pygame
 
@@ -21,8 +23,9 @@ except ImportError:
 
 
 class SubPixelSurface:
-
-    def __init__(self, surface, x_level=3, y_level=None):
+    def __init__(
+        self, surface: pygame.Surface, x_level: int = 3, y_level: int | None = None
+    ) -> None:
         """Creates a sub pixel surface object.
 
         surface -- A PyGame surface
@@ -66,7 +69,7 @@ class SubPixelSurface:
                 row.append(SubPixelSurface._generate(s, frac_x, frac_y))
 
     @staticmethod
-    def _generate(s, frac_x, frac_y):
+    def _generate(s: Any, frac_x: float, frac_y: float) -> pygame.Surface:
 
         frac_x, frac_y = frac_y, frac_x
         frac_x = 1.0 - frac_x
@@ -92,7 +95,7 @@ class SubPixelSurface:
 
         return pygame_surface
 
-    def at(self, x, y):
+    def at(self, x: float, y: float) -> pygame.Surface:
         """Gets a sub-pixel surface for a given coordinate.
 
         x -- X coordinate
