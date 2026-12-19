@@ -10,10 +10,9 @@ from game_state import wasm
 from utils import load_sound
 
 _audio_initialized = not wasm
-_tone_sound = None
+_tone_channel = None
 _tone_frequency = None
-_tone_channels = None
-_tone_channel_index = 0
+_tone_phase = 0.0
 
 if not wasm:
     if not pygame.mixer:
@@ -23,19 +22,45 @@ if not wasm:
 
 
 def initialize_audio() -> None:
-    global _audio_initialized, _tone_channels
+    global _audio_initialized, _tone_channel
 
     if _audio_initialized:
         return
     pygame.mixer.pre_init(44100, -16, 2, 1024)
     pygame.mixer.init()
-    pygame.mixer.set_reserved(2)
-    _tone_channels = (pygame.mixer.Channel(0), pygame.mixer.Channel(1))
+    pygame.mixer.set_reserved(1)
+    _tone_channel = pygame.mixer.Channel(0)
     _audio_initialized = True
 
 
-def play_tone(frequency: float, duration: float = 0.3) -> None:
-    global _tone_channel_index, _tone_channels, _tone_frequency, _tone_sound
+def _make_tone_chunk(
+    start_freq: float,
+    end_freq: float,
+    sample_rate: int,
+    channels: int,
+    duration: float,
+    fade_in: bool = False,
+) -> pygame.mixer.Sound:
+    global _tone_phase
+
+    sample_count = max(1, int(sample_rate * duration))
+    fade_samples = min(sample_count, int(sample_rate * 0.005)) if fade_in else 0
+    phase = _tone_phase
+    two_pi_over_sr = 2.0 * math.pi / sample_rate
+    freq_step = (end_freq - start_freq) / sample_count
+    samples = array.array("h")
+    for index in range(sample_count):
+        amp = 4000.0 * (index / fade_samples) if index < fade_samples else 4000.0
+        value = int(amp * math.sin(phase))
+        phase += (start_freq + freq_step * index) * two_pi_over_sr
+        for _ in range(channels):
+            samples.append(value)
+    _tone_phase = phase % (2.0 * math.pi)
+    return pygame.mixer.Sound(buffer=samples.tobytes())
+
+
+def play_tone(frequency: float, duration: float = 0.05) -> None:
+    global _tone_channel, _tone_frequency, _tone_phase
 
     if not _audio_initialized:
         return
@@ -47,37 +72,33 @@ def play_tone(frequency: float, duration: float = 0.3) -> None:
     if sample_size != -16 or channels not in (1, 2):
         raise RuntimeError(f"Unsupported pygame mixer format: {audio_format}")
 
-    frequency = int(frequency)
-    frequency_changed = _tone_frequency != frequency
-    if frequency_changed:
-        cycle_count = max(1, round(frequency * duration))
-        sample_count = round(cycle_count * sample_rate / frequency)
-        samples = array.array("h")
-        for index in range(sample_count):
-            value = int(
-                4000 * math.sin(2 * math.pi * cycle_count * index / sample_count)
-            )
-            for _ in range(channels):
-                samples.append(value)
-        _tone_sound = pygame.mixer.Sound(buffer=samples.tobytes())
+    if _tone_channel is None:
+        pygame.mixer.set_reserved(1)
+        _tone_channel = pygame.mixer.Channel(0)
+
+    if not _tone_channel.get_busy():
+        _tone_phase = 0.0
+        chunk = _make_tone_chunk(
+            frequency, frequency, sample_rate, channels, duration, fade_in=True
+        )
         _tone_frequency = frequency
-
-    if _tone_channels is None:
-        pygame.mixer.set_reserved(2)
-        _tone_channels = (pygame.mixer.Channel(0), pygame.mixer.Channel(1))
-
-    if frequency_changed or not _tone_channels[_tone_channel_index].get_busy():
-        old_channel = _tone_channels[_tone_channel_index]
-        _tone_channel_index = 1 - _tone_channel_index
-        new_channel = _tone_channels[_tone_channel_index]
-        old_channel.fadeout(20)
-        new_channel.play(_tone_sound, loops=-1)
+        _tone_channel.play(chunk)
+    elif _tone_channel.get_queue() is None:
+        start_freq = _tone_frequency if _tone_frequency is not None else frequency
+        chunk = _make_tone_chunk(
+            start_freq, frequency, sample_rate, channels, duration
+        )
+        _tone_frequency = frequency
+        _tone_channel.queue(chunk)
 
 
 def stop_tone() -> None:
-    if _tone_channels is not None:
-        for channel in _tone_channels:
-            channel.stop()
+    global _tone_frequency, _tone_phase
+
+    if _tone_channel is not None and _tone_channel.get_busy():
+        _tone_channel.fadeout(20)
+    _tone_frequency = None
+    _tone_phase = 0.0
 
 
 def get_sound_array(sound: pygame.mixer.Sound) -> Any:
