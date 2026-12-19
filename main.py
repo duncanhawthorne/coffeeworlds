@@ -249,7 +249,7 @@ def _play_size_change_sound() -> None:
     if True:  # wasm branch
         if world.man.modifiedscale == 1:
             if runtime.while_count % 2 == 0:
-                play_tone(24000 / world.man.scale)
+                play_tone(800 * (config.DEFAULT_PLAYER_SCALE / world.man.scale) ** 0.5)
         else:
             stop_tone()
         return
