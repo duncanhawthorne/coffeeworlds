@@ -1,8 +1,7 @@
 import asyncio
 import math
-import sys
-
 import pygame
+import sys
 
 import config
 import connection_client_server as data
@@ -243,7 +242,7 @@ def _spawn_entities() -> None:
 
 
 def _play_size_change_sound() -> None:
-    if wasm:
+    if True:  # wasm branch
         if world.man.modifiedscale == 1:
             if runtime.while_count % 2 == 0:
                 play_tone(24000 / world.man.scale)
