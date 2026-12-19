@@ -61,7 +61,7 @@ def handle_input(events: list[pygame.event.Event]) -> None:
     for event in events:
         if wasm and event.type in (KEYDOWN, MOUSEBUTTONDOWN):
             initialize_audio()
-        if event.type == pygame.VIDEORESIZE and not display.fullscreen:
+        if event.type == pygame.VIDEORESIZE and not wasm and not display.fullscreen:
             display.small_resolution = event.size
             display.screen = pygame.display.set_mode(
                 display.small_resolution, pygame.RESIZABLE
@@ -78,19 +78,27 @@ def handle_input(events: list[pygame.event.Event]) -> None:
             if event.key == K_f:
                 if not display.fullscreen:
                     display.fullscreen = True
-                    if not wasm:
+                    if wasm:
+                        display.screen = pygame.display.set_mode(
+                            display.small_resolution, pygame.FULLSCREEN
+                        )
+                    else:
                         pygame.event.set_grab(True)
-                    display.screen = pygame.display.set_mode(
-                        (0, 0), pygame.FULLSCREEN
-                    )
+                        display.screen = pygame.display.set_mode(
+                            (0, 0), pygame.FULLSCREEN
+                        )
                     display.update_viewport()
                 else:
                     display.fullscreen = False
-                    if not wasm:
+                    if wasm:
+                        display.screen = pygame.display.set_mode(
+                            display.small_resolution, 0
+                        )
+                    else:
                         pygame.event.set_grab(False)
-                    display.screen = pygame.display.set_mode(
-                        display.small_resolution, pygame.RESIZABLE
-                    )
+                        display.screen = pygame.display.set_mode(
+                            display.small_resolution, pygame.RESIZABLE
+                        )
                     display.update_viewport()
             if event.key == K_r:  # reset key
                 for flag in man.flagbag:

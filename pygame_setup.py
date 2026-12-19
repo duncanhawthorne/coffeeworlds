@@ -18,7 +18,8 @@ def initialize() -> None:
     pygame.init()
     runtime.while_count = 0
     if wasm:
-        display.resolution = (config.MAX_WINDOW_WIDTH, config.MAX_WINDOW_HEIGHT)
+        display.resolution = (config.VIEWPORT_WIDTH, config.VIEWPORT_HEIGHT)
+        display.small_resolution = display.resolution
     else:
         try:
             display_info = pygame.display.Info()
@@ -29,18 +30,19 @@ def initialize() -> None:
         except pygame.error as exc:
             raise RuntimeError(f"Failed to initialize pygame display: {exc}") from exc
 
-    resolution_width, resolution_height = display.resolution
-    scale = min(
-        config.WINDOW_SCALE,
-        config.MAX_WINDOW_WIDTH / resolution_width,
-        config.MAX_WINDOW_HEIGHT / resolution_height,
-    )
-    display.small_resolution = (
-        int(resolution_width * scale),
-        int(resolution_height * scale),
-    )
+        resolution_width, resolution_height = display.resolution
+        scale = min(
+            config.WINDOW_SCALE,
+            config.MAX_WINDOW_WIDTH / resolution_width,
+            config.MAX_WINDOW_HEIGHT / resolution_height,
+        )
+        display.small_resolution = (
+            int(resolution_width * scale),
+            int(resolution_height * scale),
+        )
 
-    display.screen = pygame.display.set_mode(display.small_resolution, pygame.RESIZABLE)
+    display_flags = 0 if wasm else pygame.RESIZABLE
+    display.screen = pygame.display.set_mode(display.small_resolution, display_flags)
     display.canvas = pygame.Surface(
         (config.VIEWPORT_WIDTH, config.VIEWPORT_HEIGHT)
     ).convert()
