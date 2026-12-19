@@ -28,6 +28,7 @@ class Display:
         self.resolution = None
         self.screen = None
         self.canvas = None
+        self.scaled_surface = None
         self.viewport_rect = (0, 0, 1, 1)
         self.clock = None
         self.blur = 0
@@ -46,6 +47,7 @@ class Display:
         offset_x = (window_w - scaled_w) // 2
         offset_y = (window_h - scaled_h) // 2
         self.viewport_rect = (offset_x, offset_y, scaled_w, scaled_h)
+        self.scaled_surface = None
 
     def window_to_canvas_pos(self, pos: tuple[int, int]) -> tuple[float, float]:
         if self.canvas is None:

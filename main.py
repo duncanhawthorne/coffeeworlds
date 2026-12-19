@@ -375,18 +375,23 @@ def _draw_frame() -> None:
     for sprite in display.d_sprite_list:
         display.canvas.blit(sprite.image, sprite.rect)
 
-    offset_x, offset_y, scaled_w, scaled_h = display.viewport_rect
-    window_w, window_h = display.screen.get_size()
-    if scaled_w != window_w or scaled_h != window_h:
-        display.screen.fill((0, 0, 0))
+    if display.canvas is not display.screen:
+        offset_x, offset_y, scaled_w, scaled_h = display.viewport_rect
+        window_w, window_h = display.screen.get_size()
+        if scaled_w != window_w or scaled_h != window_h:
+            display.screen.fill((0, 0, 0))
 
-    if (scaled_w, scaled_h) == display.canvas.get_size():
-        display.screen.blit(display.canvas, (offset_x, offset_y))
-    else:
-        scaled_surface = pygame.transform.smoothscale(
-            display.canvas, (scaled_w, scaled_h)
-        )
-        display.screen.blit(scaled_surface, (offset_x, offset_y))
+        if (scaled_w, scaled_h) == display.canvas.get_size():
+            display.screen.blit(display.canvas, (offset_x, offset_y))
+        else:
+            if display.scaled_surface is None:
+                display.scaled_surface = pygame.Surface(
+                    (scaled_w, scaled_h)
+                ).convert()
+            pygame.transform.smoothscale(
+                display.canvas, (scaled_w, scaled_h), display.scaled_surface
+            )
+            display.screen.blit(display.scaled_surface, (offset_x, offset_y))
 
     pygame.display.flip()
 
