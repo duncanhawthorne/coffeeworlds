@@ -63,8 +63,10 @@ def _deal_with_data() -> None:
                                 item.flag.flagtaken = 1
                     if flagowner == 0:
                         item.flag.holder = 0
-                        item.flag.x = _local_state.chat[c]["flag"]["current"][0]
-                        item.flag.y = _local_state.chat[c]["flag"]["current"][1]
+                        item.flag.pos.update(
+                            _local_state.chat[c]["flag"]["current"][0],
+                            _local_state.chat[c]["flag"]["current"][1],
+                        )
                         item.flag.flagtaken = 0
 
                     if _local_state.chat[c]["health"] < item.lasthealth:
@@ -96,7 +98,7 @@ def _deal_with_data() -> None:
                                     "FD",
                                     {
                                         "name": flag.parent.name,
-                                        "where": [item.x, item.y],
+                                        "where": [item.pos.x, item.pos.y],
                                     },
                                 ],
                             )
@@ -158,8 +160,10 @@ def _deal_with_data() -> None:
 
                 if flagowner == 0:
                     opponent.flag.holder = 0
-                    opponent.flag.x = _local_state.chat[c]["flag"]["current"][0]
-                    opponent.flag.y = _local_state.chat[c]["flag"]["current"][1]
+                    opponent.flag.pos.update(
+                        _local_state.chat[c]["flag"]["current"][0],
+                        _local_state.chat[c]["flag"]["current"][1],
+                    )
                     opponent.flag.flagtaken = 0
 
                 opponent.score = _local_state.chat[c]["score"]
@@ -191,8 +195,10 @@ def _deal_with_data() -> None:
                     _local_state.chat[c]["velocity"]["man"][1],
                 )
 
-                opponent.x = _local_state.chat[c]["position"]["man"][0]
-                opponent.y = _local_state.chat[c]["position"]["man"][1]
+                opponent.pos.update(
+                    _local_state.chat[c]["position"]["man"][0],
+                    _local_state.chat[c]["position"]["man"][1],
+                )
 
                 opponent.timesinceupdate = 0
 
@@ -205,8 +211,10 @@ def _deal_with_data() -> None:
 
                         if opponent.b.hashit == 1:
                             opponent.b.hashit = 0
-                            opponent.b.x = _local_state.chat[c]["position"]["bullet"][0]
-                            opponent.b.y = _local_state.chat[c]["position"]["bullet"][1]
+                            opponent.b.pos.update(
+                                _local_state.chat[c]["position"]["bullet"][0],
+                                _local_state.chat[c]["position"]["bullet"][1],
+                            )
                             opponent.b.v.update(
                                 _local_state.chat[c]["velocity"]["bullet"][0],
                                 _local_state.chat[c]["velocity"]["bullet"][1],
@@ -231,14 +239,16 @@ def _deal_with_data() -> None:
                     opponent.hook.framecount = 1
                     opponent.hook.pressingbutton3 = 0
 
-                opponent.cross.x = _local_state.chat[c]["position"]["hook"][0]
-                opponent.cross.y = _local_state.chat[c]["position"]["hook"][1]
+                opponent.cross.pos.update(
+                    _local_state.chat[c]["position"]["hook"][0],
+                    _local_state.chat[c]["position"]["hook"][1],
+                )
 
                 if _local_state.chat[c]["clonestate"] == 1:
                     if not opponent.clone in display.d_sprite_list:
                         display.d_sprite_list.append(opponent.clone)
                         display.d_sprite_list.append(opponent.clone.hook)
-                    opponent.clone.x, opponent.clone.y = (
+                    opponent.clone.pos.update(
                         _local_state.chat[c]["position"]["clone"][0],
                         _local_state.chat[c]["position"]["clone"][1],
                     )
@@ -261,12 +271,10 @@ def _deal_with_data() -> None:
                         display.d_sprite_list.remove(opponent.clone)
                         display.d_sprite_list.remove(opponent.clone.hook)
 
-                opponent.clone.cross.x = _local_state.chat[c]["position"]["clonehook"][
-                    0
-                ]
-                opponent.clone.cross.y = _local_state.chat[c]["position"]["clonehook"][
-                    1
-                ]
+                opponent.clone.cross.pos.update(
+                    _local_state.chat[c]["position"]["clonehook"][0],
+                    _local_state.chat[c]["position"]["clonehook"][1],
+                )
 
                 opponent.gun3.flame.on = _local_state.chat[c]["flame"]
 
@@ -358,11 +366,14 @@ def _transfer_data() -> None:
                 {
                     "name": item.name,
                     "position": {
-                        "man": [int(item.x), int(item.y)],
-                        "bullet": [int(item.b.x), int(item.b.y)],
-                        "hook": [int(item.cross.x), int(item.cross.y)],
-                        "clone": [int(item.clone.x), int(item.clone.y)],
-                        "clonehook": [int(item.clone.cross.x), int(item.clone.cross.y)],
+                        "man": [int(item.pos.x), int(item.pos.y)],
+                        "bullet": [int(item.b.pos.x), int(item.b.pos.y)],
+                        "hook": [int(item.cross.pos.x), int(item.cross.pos.y)],
+                        "clone": [int(item.clone.pos.x), int(item.clone.pos.y)],
+                        "clonehook": [
+                            int(item.clone.cross.pos.x),
+                            int(item.clone.cross.pos.y),
+                        ],
                     },
                     "scale": int(item.scale),
                     "clonescale": int(item.clone.scale),
@@ -481,7 +492,10 @@ def _mass_transfer() -> None:
                             [
                                 "update",
                                 "FD",
-                                {"name": flag.parent.name, "where": [homer.x, homer.y]},
+                                {
+                                    "name": flag.parent.name,
+                                    "where": [homer.pos.x, homer.pos.y],
+                                },
                             ],
                         )  # fixme could go wrong if someone is freefalling when they legitimately quit
                         receive_data(client_server_sock)

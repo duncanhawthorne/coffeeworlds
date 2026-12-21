@@ -42,5 +42,5 @@ class Ground(Base):
                 )  # just the first time setup#should be done elsewhere fixme
 
                 self.rect = self.image.get_rect()  # can be tabbed, as this only changes if the image changes, ie needs a redraw (FIXME, ie put me everywhere)
-        self.rect.center = scr_pos(self.x, self.y)
+        self.rect.center = scr_pos(self.pos.x, self.pos.y)
         self.scale /= world.master_scale

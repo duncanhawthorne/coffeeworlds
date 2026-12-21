@@ -36,7 +36,7 @@ class Bot(Man):
         if self.touching == 0 or self.targetfound == 0:
             if runtime.while_count >= 10:  # littel start up hack
                 if (
-                    self.flag.x != self.init.x or self.flag.y != self.init.y
+                    self.flag.pos != self.init
                 ):  # go and rescue your flag, higher priority (ie later) than capturing enemy's flag
                     # should be your flag but rather the network image of your flag?
                     if self.flag.flagtaken == 1:
@@ -83,24 +83,23 @@ class Bot(Man):
                 or self.hashitlastr == 1
             ):
                 choose_clock(self)
-                self.best.x = self.x
-                self.best.y = self.y
+                self.best.update(self.pos)
                 self.touching = 1
 
         if self.hashitlastt == 1:
-            if target_pos.y - self.y > 0:
+            if target_pos.y - self.pos.y > 0:
                 if distance(self.pos, target_pos) < distance(self.best, target_pos):
                     self.touching = 2
         if self.hashitlastb == 1:
-            if target_pos.y - self.y < 0:
+            if target_pos.y - self.pos.y < 0:
                 if distance(self.pos, target_pos) < distance(self.best, target_pos):
                     self.touching = 2
         if self.hashitlastl == 1:
-            if target_pos.x - self.x > 0:
+            if target_pos.x - self.pos.x > 0:
                 if distance(self.pos, target_pos) < distance(self.best, target_pos):
                     self.touching = 2
         if self.hashitlastr == 1:
-            if target_pos.x - self.x < 0:
+            if target_pos.x - self.pos.x < 0:
                 if distance(self.pos, target_pos) < distance(self.best, target_pos):
                     self.touching = 2
 
@@ -156,7 +155,7 @@ class Bot(Man):
                     pistolfire.play(distance(self.pos, world.man.pos))
                     self.b.hashit = 0
                     self.b.angle = self.gun.angle
-                    self.b.pos.update(int(self.x), int(self.y))
+                    self.b.pos.update(int(self.pos.x), int(self.pos.y))
                     self.b.v.update(
                         int(500 * -math.sin(self.gun.angle) * (self.scale / 100))
                         * world.master_scale

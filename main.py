@@ -209,8 +209,7 @@ def _setup_update_list() -> None:
 def _spawn_entities() -> None:
     # this needs to be done first to allow the find_empty test to come up with REAL empty places
     #########hack
-    world.man.fixed.x = world.man.x
-    world.man.fixed.y = world.man.y
+    world.man.fixed.update(world.man.pos)
     (
         input_state.gun_for_motion_tracking.xrectfixed,
         input_state.gun_for_motion_tracking.yrectfixed,
@@ -219,12 +218,10 @@ def _spawn_entities() -> None:
     input_state.mpx, input_state.mpy = display.window_to_canvas_pos(
         pygame.mouse.get_pos()
     )
-    world.man.init.x, world.man.init.y = find_empty_position(world.front)
-    world.man.x = world.man.init.x
-    world.man.y = world.man.init.y
+    world.man.init.update(find_empty_position(world.front))
+    world.man.pos.update(world.man.init)
 
-    world.man.fixed.x = world.man.x
-    world.man.fixed.y = world.man.y
+    world.man.fixed.update(world.man.pos)
     (
         input_state.gun_for_motion_tracking.xrectfixed,
         input_state.gun_for_motion_tracking.yrectfixed,
@@ -237,12 +234,11 @@ def _spawn_entities() -> None:
     ########end of hack
 
     for item in world.home:
-        item.init.x, item.init.y = find_empty_position(world.front)
-        item.x = item.init.x
-        item.y = item.init.y
+        item.init.update(find_empty_position(world.front))
+        item.pos.update(item.init)
 
     for heart_piece in world.hearts:
-        heart_piece.x, heart_piece.y = find_empty_position(world.front)
+        heart_piece.pos.update(find_empty_position(world.front))
 
 
 def _play_size_change_sound() -> None:
@@ -285,7 +281,7 @@ def _apply_gravity_and_hook_forces() -> None:
                 if (
                     home_player is not player  # so you dont hook yourself
                     and home_player.rect.collidepoint(
-                        *scr_pos(player.cross.x, player.cross.y)
+                        *scr_pos(player.cross.pos.x, player.cross.pos.y)
                     )
                 ):
                     # print "initiate force"
@@ -317,10 +313,8 @@ async def _check_and_execute_quit() -> None:
 
 
 def _save_entity_positions() -> None:
-    world.man.fixed.x = world.man.x
-    world.man.fixed.y = world.man.y
-    world.man.clone.fixed.x = world.man.clone.x
-    world.man.clone.fixed.y = world.man.clone.y
+    world.man.fixed.update(world.man.pos)
+    world.man.clone.fixed.update(world.man.clone.pos)
 
     (
         input_state.gun_for_motion_tracking.xrectfixed,

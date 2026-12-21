@@ -18,22 +18,6 @@ from utils import distance, is_black, load_image, make_alpha_surface, scr_pos
 class Base(pygame.sprite.Sprite):
     """Base class defining all the objects"""
 
-    @property
-    def x(self) -> float:
-        return self.pos.x
-
-    @x.setter
-    def x(self, value: float) -> None:
-        self.pos.x = value
-
-    @property
-    def y(self) -> float:
-        return self.pos.y
-
-    @y.setter
-    def y(self, value: float) -> None:
-        self.pos.y = value
-
     def get_global_names(self) -> list[str]:
         result = []
         for module_name in ("__main__", "client", __name__):
@@ -288,26 +272,26 @@ class Base(pygame.sprite.Sprite):
                 if (
                     is_black(
                         *scr_pos(
-                            self.x
+                            self.pos.x
                             + self.scale / 2
                             + self.vc.x * self.t * (frac / self.maxfrac),
-                            self.y,
+                            self.pos.y,
                         )
                     )
                     or is_black(
                         *scr_pos(
-                            self.x
+                            self.pos.x
                             + self.scale / 2
                             + self.vc.x * self.t * (frac / self.maxfrac),
-                            self.y - self.height() / 4.0,
+                            self.pos.y - self.height() / 4.0,
                         )
                     )
                     or is_black(
                         *scr_pos(
-                            self.x
+                            self.pos.x
                             + self.scale / 2
                             + self.vc.x * self.t * (frac / self.maxfrac),
-                            self.y + self.height() / 4.0,
+                            self.pos.y + self.height() / 4.0,
                         )
                     )
                 ):
@@ -317,32 +301,32 @@ class Base(pygame.sprite.Sprite):
                         self.vc.x *= frac / self.maxfrac
                     break
             if self.vc.x >= 0:  # so we dont end up moving twice
-                self.x += self.vc.x * self.t
+                self.pos.x += self.vc.x * self.t
             ########
             for frac in range(self.maxfrac + 1):
                 if (
                     is_black(
                         *scr_pos(
-                            self.x
+                            self.pos.x
                             - self.scale / 2
                             + self.vc.x * self.t * (frac / self.maxfrac),
-                            self.y,
+                            self.pos.y,
                         )
                     )
                     or is_black(
                         *scr_pos(
-                            self.x
+                            self.pos.x
                             - self.scale / 2
                             + self.vc.x * self.t * (frac / self.maxfrac),
-                            self.y - self.height() / 4.0,
+                            self.pos.y - self.height() / 4.0,
                         )
                     )
                     or is_black(
                         *scr_pos(
-                            self.x
+                            self.pos.x
                             - self.scale / 2
                             + self.vc.x * self.t * (frac / self.maxfrac),
-                            self.y + self.height() / 4.0,
+                            self.pos.y + self.height() / 4.0,
                         )
                     )
                 ):
@@ -352,30 +336,30 @@ class Base(pygame.sprite.Sprite):
                         self.vc.x *= frac / self.maxfrac
                     break
             if self.vc.x <= 0:
-                self.x += self.vc.x * self.t
+                self.pos.x += self.vc.x * self.t
             ########
             for frac in range(self.maxfrac + 1):
                 if (
                     is_black(
                         *scr_pos(
-                            self.x,
-                            self.y
+                            self.pos.x,
+                            self.pos.y
                             + self.height() / 2
                             + self.vc.y * (frac / self.maxfrac) * self.t,
                         )
                     )
                     or is_black(
                         *scr_pos(
-                            self.x - self.scale / 4.0,
-                            self.y
+                            self.pos.x - self.scale / 4.0,
+                            self.pos.y
                             + self.height() / 2
                             + self.vc.y * (frac / self.maxfrac) * self.t,
                         )
                     )
                     or is_black(
                         *scr_pos(
-                            self.x + self.scale / 4.0,
-                            self.y
+                            self.pos.x + self.scale / 4.0,
+                            self.pos.y
                             + self.height() / 2
                             + self.vc.y * (frac / self.maxfrac) * self.t,
                         )
@@ -388,30 +372,30 @@ class Base(pygame.sprite.Sprite):
                         self.vc.y *= frac / self.maxfrac  # slow it down
                     break
             if self.vc.y >= 0:
-                self.y += self.vc.y * self.t
+                self.pos.y += self.vc.y * self.t
             #########
             for frac in range(self.maxfrac + 1):
                 if (
                     is_black(
                         *scr_pos(
-                            self.x,
-                            self.y
+                            self.pos.x,
+                            self.pos.y
                             - self.height() / 2
                             + self.vc.y * (frac / self.maxfrac) * self.t,
                         )
                     )
                     or is_black(
                         *scr_pos(
-                            self.x - self.scale / 4.0,
-                            self.y
+                            self.pos.x - self.scale / 4.0,
+                            self.pos.y
                             - self.height() / 2
                             + self.vc.y * (frac / self.maxfrac) * self.t,
                         )
                     )
                     or is_black(
                         *scr_pos(
-                            self.x + self.scale / 4.0,
-                            self.y
+                            self.pos.x + self.scale / 4.0,
+                            self.pos.y
                             - self.height() / 2
                             + self.vc.y * (frac / self.maxfrac) * self.t,
                         )
@@ -424,7 +408,7 @@ class Base(pygame.sprite.Sprite):
                     if self.vc.y <= 0:
                         self.vc.y *= frac / self.maxfrac
             if self.vc.y <= 0:
-                self.y += self.vc.y * self.t
+                self.pos.y += self.vc.y * self.t
 
         else:
             self.pos += self.vc * self.t
@@ -439,7 +423,7 @@ class Base(pygame.sprite.Sprite):
 
                     if self.explosive == 1:
                         # need to abstract into setblack, for many backgrounds
-                        utils.destroy(self.x, self.y, self)
+                        utils.destroy(self.pos.x, self.pos.y, self)
 
                 self.pos.update(self.parent.pos)
                 self.vc.update(0, 0)
@@ -469,8 +453,8 @@ class Base(pygame.sprite.Sprite):
             if self.hashitb == 1:
                 if is_black(
                     *scr_pos(
-                        self.x,
-                        self.y
+                        self.pos.x,
+                        self.pos.y
                         - (self.scale + self.scaledifference)
                         * self.height()
                         / self.width()
@@ -479,12 +463,12 @@ class Base(pygame.sprite.Sprite):
                 ):  # odd code#shouldnt this just have self.scale, as difference is already added
                     pass
                 else:
-                    self.y -= self.scaledifference * self.height() / (self.width() * 2)
+                    self.pos.y -= self.scaledifference * self.height() / (self.width() * 2)
             if self.hashitt == 1:
                 if is_black(
                     *scr_pos(
-                        self.x,
-                        self.y
+                        self.pos.x,
+                        self.pos.y
                         + (self.scale + self.scaledifference)
                         * self.height()
                         / self.width()
@@ -493,21 +477,21 @@ class Base(pygame.sprite.Sprite):
                 ):
                     pass
                 else:
-                    self.y += self.scaledifference * self.height() / (self.width() * 2)
+                    self.pos.y += self.scaledifference * self.height() / (self.width() * 2)
             if self.hashitl == 1:
                 if is_black(
-                    *scr_pos(self.x + (self.scale + self.scaledifference), self.y)
+                    *scr_pos(self.pos.x + (self.scale + self.scaledifference), self.pos.y)
                 ):
                     pass
                 else:
-                    self.x += self.scaledifference / 2
+                    self.pos.x += self.scaledifference / 2
             if self.hashitr == 1:
                 if is_black(
-                    *scr_pos(self.x - (self.scale + self.scaledifference), self.y)
+                    *scr_pos(self.pos.x - (self.scale + self.scaledifference), self.pos.y)
                 ):
                     pass
                 else:
-                    self.x -= self.scaledifference / 2
+                    self.pos.x -= self.scaledifference / 2
 
         if self is world.man:  # opponents dont use this routine :(
             self.squishsoundcount = 0
@@ -562,7 +546,7 @@ class Base(pygame.sprite.Sprite):
                 )
 
         self.rect = self.image.get_rect()
-        self.rect.center = scr_pos(self.x, self.y)
+        self.rect.center = scr_pos(self.pos.x, self.pos.y)
 
         self.hashitlastt = self.hashitt
         self.hashitlastb = self.hashitb

@@ -211,8 +211,7 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                                 pistolfire.play(0)
                                 man.b.hashit = 0
                                 man.b.angle = man.gun.angle
-                                man.b.x = int(man.x)
-                                man.b.y = int(man.y)
+                                man.b.pos.update(int(man.pos.x), int(man.pos.y))
                                 man.b.v.update(
                                     int(
                                         500
@@ -240,8 +239,7 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                             fire.play(0)
                             man.b.hashit = 0
                             man.b.angle = man.gun.angle
-                            man.b.x = int(man.x)
-                            man.b.y = int(man.y)
+                            man.b.pos.update(int(man.pos.x), int(man.pos.y))
                             man.b.v.update(
                                 int(200 * -math.sin(man.gun.angle) * (man.scale / 100))
                                 * world.master_scale
@@ -263,7 +261,7 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                         world.cursor.scalel = 0  # hack to make colors update
                         display.d_sprite_list.append(man.clone)
                         display.d_sprite_list.append(man.clone.hook)
-                        man.clone.x, man.clone.y = man.x, man.y
+                        man.clone.pos.update(man.pos)
                         man.clone.scale = man.scale
                         man.clone.v.update(0, 0)
                         man.clone.modified.update(1, 1)
@@ -303,40 +301,44 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                 hookfire.play(0)
                 if is_black(
                     *scr_pos(
-                        man.x + math.sin(tmpangle) * itmp * 5,
-                        man.y + math.cos(tmpangle) * itmp * 5,
+                        man.pos.x + math.sin(tmpangle) * itmp * 5,
+                        man.pos.y + math.cos(tmpangle) * itmp * 5,
                     )
                 ):
                     man.hook.weregoing = 1
 
-                    man.cross.x, man.cross.y = (
-                        man.x + math.sin(tmpangle) * itmp * 5,
-                        man.y + math.cos(tmpangle) * itmp * 5,
+                    man.cross.pos.update(
+                        man.pos.x + math.sin(tmpangle) * itmp * 5,
+                        man.pos.y + math.cos(tmpangle) * itmp * 5,
                     )
                     man.cross.hookedobject = (
                         input_state.is_black_object
                     )  # this is useful is the object moves, so the hook can stay stuck to the relative part
-                    man.cross.relativex = man.cross.x - input_state.is_black_object.x
-                    man.cross.relativey = man.cross.y - input_state.is_black_object.y
-                    man.cross.x, man.cross.y = (
-                        man.cross.relativex + man.cross.hookedobject.x,
-                        man.cross.relativey + man.cross.hookedobject.y,
+                    man.cross.relativex = (
+                        man.cross.pos.x - input_state.is_black_object.pos.x
+                    )
+                    man.cross.relativey = (
+                        man.cross.pos.y - input_state.is_black_object.pos.y
+                    )
+                    man.cross.pos.update(
+                        man.cross.relativex + man.cross.hookedobject.pos.x,
+                        man.cross.relativey + man.cross.hookedobject.pos.y,
                     )
                     break
                 else:
                     man.hook.weregoing = 0
-                    man.cross.x, man.cross.y = (
-                        man.x + math.sin(tmpangle) * itmp * 5,
-                        man.y + math.cos(tmpangle) * itmp * 5,
+                    man.cross.pos.update(
+                        man.pos.x + math.sin(tmpangle) * itmp * 5,
+                        man.pos.y + math.cos(tmpangle) * itmp * 5,
                     )
 
             _local_state.tmpcount = 1  # so we dont redo the setup
         if (
             man.hook.weregoing == 1 and man.hook.framecount == man.maxframe
         ):  # check this every click, every fraction of hold, but only act on good clikcs
-            man.cross.x, man.cross.y = (
-                man.cross.relativex + man.cross.hookedobject.x,
-                man.cross.relativey + man.cross.hookedobject.y,
+            man.cross.pos.update(
+                man.cross.relativex + man.cross.hookedobject.pos.x,
+                man.cross.relativey + man.cross.hookedobject.pos.y,
             )  # in case hookedobject has moved
             man.hook.distance = distance(man.pos, man.cross.pos)
             man.force.y += (

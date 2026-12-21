@@ -247,25 +247,25 @@ def make_alpha_surface(
 def collide_point(self: Any) -> tuple[float, float] | None:
     if self.hashitlastt == 1:
         self.lasttest = "t"
-        return self.x, self.y - self.scale / 2
+        return self.pos.x, self.pos.y - self.scale / 2
     if self.hashitlastb == 1:
         self.lasttest = "b"
-        return self.x, self.y + self.scale / 2
+        return self.pos.x, self.pos.y + self.scale / 2
     if self.hashitlastl == 1:
         self.lasttest = "l"
-        return self.x - self.height() / 2, self.y
+        return self.pos.x - self.height() / 2, self.pos.y
     if self.hashitlastr == 1:
         self.lasttest = "r"
-        return self.x + self.height() / 2, self.y
+        return self.pos.x + self.height() / 2, self.pos.y
 
     if self.lasttest == "t":
-        return self.x, self.y - self.scale / 2
+        return self.pos.x, self.pos.y - self.scale / 2
     if self.lasttest == "b":
-        return self.x, self.y + self.scale / 2
+        return self.pos.x, self.pos.y + self.scale / 2
     if self.lasttest == "l":
-        return self.x - self.height() / 2, self.y
+        return self.pos.x - self.height() / 2, self.pos.y
     if self.lasttest == "r":
-        return self.x + self.height() / 2, self.y
+        return self.pos.x + self.height() / 2, self.pos.y
 
 
 # anticlockwise = 1
@@ -274,7 +274,7 @@ def find_next(self: Any) -> tuple[float, ...]:
     tmpangle = math.pi + find_angle(self.pos, collide_point(self))
     count = 1
     circlefrac = 1 / 32
-    a, b = self.x, self.y
+    a, b = self.pos.x, self.pos.y
     while not found:
         if self.anticlockwise == 1:
             tmpangle += 2 * math.pi * circlefrac

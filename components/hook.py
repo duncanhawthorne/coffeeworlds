@@ -19,15 +19,17 @@ class Hook(Base):
             self.scale *= world.master_scale
 
             self.firingstate = 1
-            self.endx = self.parent.x + (self.framecount / self.maxframe) * (
-                self.parent.cross.x - self.parent.x
+            self.endx = self.parent.pos.x + (self.framecount / self.maxframe) * (
+                self.parent.cross.pos.x - self.parent.pos.x
             )
-            self.endy = self.parent.y + (self.framecount / self.maxframe) * (
-                self.parent.cross.y - self.parent.y
+            self.endy = self.parent.pos.y + (self.framecount / self.maxframe) * (
+                self.parent.cross.pos.y - self.parent.pos.y
             )
 
-            self.x = (self.endx + self.parent.x) / 2
-            self.y = (self.endy + self.parent.y) / 2
+            self.pos.update(
+                (self.endx + self.parent.pos.x) / 2,
+                (self.endy + self.parent.pos.y) / 2,
+            )
             end_pos = Vector2(self.endx, self.endy)
             self.scale = distance(end_pos, self.parent.pos)
             # print self.scale
@@ -77,7 +79,7 @@ class Hook(Base):
                 )
 
             self.rect = self.image.get_rect()
-            self.rect.center = scr_pos(self.x, self.y)
+            self.rect.center = scr_pos(self.pos.x, self.pos.y)
             if self.framecount < self.maxframe:
                 self.framecount += 1
             if self.framecount == self.maxframe:
@@ -93,8 +95,7 @@ class Hook(Base):
         else:
             self.parent.hookhitcount = 0
             self.firingstate = 0
-            self.x = self.parent.x
-            self.y = self.parent.y  # ie inside the parent
+            self.pos.update(self.parent.pos)  # ie inside the parent
             self.image = pygame.transform.scale(self.original, (0, 0))  # ie disappear
             self.rect = self.image.get_rect()
-            self.rect.center = scr_pos(self.x, self.y)
+            self.rect.center = scr_pos(self.pos.x, self.pos.y)

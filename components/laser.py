@@ -16,8 +16,7 @@ class Laser(Base):
             self.start = Vector2()
             if self.lasercount == 0:
                 laserfire.play(distance(self.pos, input_state.focused.pos))
-                self.start.x = self.parent.x
-                self.start.y = self.parent.y
+                self.start.update(self.parent.pos)
                 self.tmpangle = math.pi + self.parent.gun.angle
                 self.secondfirecount = 0
                 self.reachedi = 0
@@ -101,8 +100,10 @@ class Laser(Base):
                 self.lasercross.y - self.start.y
             )
 
-            self.x = (self.endx + self.start.x) / 2
-            self.y = (self.endy + self.start.y) / 2
+            self.pos.update(
+                (self.endx + self.start.x) / 2,
+                (self.endy + self.start.y) / 2,
+            )
             end_pos = Vector2(self.endx, self.endy)
             self.scale = distance(end_pos, self.start)
             self.angle = find_angle(
@@ -148,15 +149,14 @@ class Laser(Base):
                 )
 
                 self.rect = self.image.get_rect()
-                self.rect.center = scr_pos(self.x, self.y)
+                self.rect.center = scr_pos(self.pos.x, self.pos.y)
 
             self.scale /= world.master_scale
 
         else:
             self.parent.hookhitcount = 0
             self.firingstate = 0
-            self.x = self.parent.x
-            self.y = self.parent.y  # ie inside the parent
+            self.pos.update(self.parent.pos)  # ie inside the parent
             self.image = pygame.transform.scale(self.original, (0, 0))  # ie disappear
             self.rect = self.image.get_rect()
-            self.rect.center = scr_pos(self.x, self.y)
+            self.rect.center = scr_pos(self.pos.x, self.pos.y)

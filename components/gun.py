@@ -43,13 +43,12 @@ class Gun(Base):
         self.scale = self.parent.scale * 1.5
         self.scale *= world.master_scale
 
-        self.x = self.parent.x
-        self.y = self.parent.y
+        self.pos.update(self.parent.pos)
 
         if self.parent == world.man and input_state.focused == world.man:
             self.angle = math.pi + math.atan2(
-                input_state.mpx - scr_pos_2(self.x, "x"),
-                input_state.mpy - scr_pos_2(self.y, "y"),
+                input_state.mpx - scr_pos_2(self.pos.x, "x"),
+                input_state.mpy - scr_pos_2(self.pos.y, "y"),
             )
 
         rescaled = self.rescale()
@@ -89,5 +88,5 @@ class Gun(Base):
             )
 
         self.rect = self.image.get_rect()
-        self.rect.center = scr_pos(self.x, self.y)
+        self.rect.center = scr_pos(self.pos.x, self.pos.y)
         self.scale /= world.master_scale

@@ -14,9 +14,9 @@ class Flag(Base):
     def update(self) -> None:
 
         if self.flagtaken == 1:
-            self.x = self.holder.x + self.holder.scale / 2 / 2
-            self.y = (
-                self.holder.y - self.height() / 2
+            self.pos.x = self.holder.pos.x + self.holder.scale / 2 / 2
+            self.pos.y = (
+                self.holder.pos.y - self.height() / 2
             )  # should be different to line above
             self.scale = self.holder.scale
         else:
@@ -59,7 +59,7 @@ class Flag(Base):
                     self.image = pygame.transform.flip(self.imagestraight, 1, 0)
                     self.flipstate = 0
                 try:
-                    self.x -= self.holder.scale / 2
+                    self.pos.x -= self.holder.scale / 2
                 except AttributeError:  # must be held by no one
                     pass
             else:
@@ -72,5 +72,5 @@ class Flag(Base):
         self.scalelast = self.scale
 
         self.rect = self.image.get_rect()
-        self.rect.center = scr_pos(self.x, self.y)
+        self.rect.center = scr_pos(self.pos.x, self.pos.y)
         self.scale /= world.master_scale
