@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import pygame
+from pygame import Vector2
 from pygame.locals import BLEND_RGBA_MULT, SRCALPHA
 
 from game_state import display, input_state, wasm, world
@@ -70,17 +71,17 @@ def _objects_are_related(first: Any, second: Any) -> bool:
 
 
 def distance(
-    point_a: pygame.Vector2 | Sequence[float],
-    point_b: pygame.Vector2 | Sequence[float],
+    point_a: Vector2 | Sequence[float],
+    point_b: Vector2 | Sequence[float],
 ) -> float:
-    return pygame.Vector2(point_a).distance_to(point_b)
+    return Vector2(point_a).distance_to(point_b)
 
 
 def find_angle(
-    from_pos: pygame.Vector2 | Sequence[float],
-    to_pos: pygame.Vector2 | Sequence[float],
+    from_pos: Vector2 | Sequence[float],
+    to_pos: Vector2 | Sequence[float],
 ) -> float:  # angle a to b
-    delta = pygame.Vector2(from_pos) - pygame.Vector2(to_pos)
+    delta = Vector2(from_pos) - Vector2(to_pos)
     return math.pi + math.atan2(delta.x, delta.y)
 
 
@@ -332,22 +333,22 @@ def find_next(self: Any) -> tuple[float, ...]:
 def choose_clock(self: Any) -> None:
     plus = getattr(self, "anticlockwise", 0)
     if self.hashitlastt == 1:
-        if self.xv >= 0:
+        if self.v.x >= 0:
             plus = 1
         else:
             plus = 0
     if self.hashitlastb == 1:
-        if self.xv >= 0:
+        if self.v.x >= 0:
             plus = 0
         else:
             plus = 1
     if self.hashitlastl == 1:
-        if self.yv >= 0:
+        if self.v.y >= 0:
             plus = 0
         else:
             plus = 1
     if self.hashitlastr == 1:
-        if self.yv >= 0:
+        if self.v.y >= 0:
             plus = 1
         else:
             plus = 0

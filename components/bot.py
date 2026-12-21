@@ -1,11 +1,12 @@
 import math
 
+from pygame import Vector2
+
 from game_state import runtime, world
 from sound import pistolfire
 from utils import (
     choose_clock,
     distance,
-    distance_between_points,
     find_angle,
     find_next,
     score_rank,
@@ -16,7 +17,7 @@ from .man import Man
 
 class Bot(Man):
     def preupdate(self) -> None:
-        self.c, self.d = self.target.x, self.target.y
+        target_pos = self.target.pos if hasattr(self.target, "pos") else self.target
 
         if self.touching == 0:  # youve only got there once youve left a wall
             if self.targetfound == 1:
@@ -87,80 +88,63 @@ class Bot(Man):
                 self.touching = 1
 
         if self.hashitlastt == 1:
-            if self.d - self.y > 0:
-                if distance_between_points(
-                    self.x, self.y, self.c, self.d
-                ) < distance_between_points(self.best.x, self.best.y, self.c, self.d):
+            if target_pos.y - self.y > 0:
+                if distance(self.pos, target_pos) < distance(self.best, target_pos):
                     self.touching = 2
         if self.hashitlastb == 1:
-            if self.d - self.y < 0:
-                if distance_between_points(
-                    self.x, self.y, self.c, self.d
-                ) < distance_between_points(self.best.x, self.best.y, self.c, self.d):
+            if target_pos.y - self.y < 0:
+                if distance(self.pos, target_pos) < distance(self.best, target_pos):
                     self.touching = 2
         if self.hashitlastl == 1:
-            if self.c - self.x > 0:
-                if distance_between_points(
-                    self.x, self.y, self.c, self.d
-                ) < distance_between_points(self.best.x, self.best.y, self.c, self.d):
+            if target_pos.x - self.x > 0:
+                if distance(self.pos, target_pos) < distance(self.best, target_pos):
                     self.touching = 2
         if self.hashitlastr == 1:
-            if self.c - self.x < 0:
-                if distance_between_points(
-                    self.x, self.y, self.c, self.d
-                ) < distance_between_points(self.best.x, self.best.y, self.c, self.d):
+            if target_pos.x - self.x < 0:
+                if distance(self.pos, target_pos) < distance(self.best, target_pos):
                     self.touching = 2
 
         if self.touching == 1:
             bob = 0
-            if distance_between_points(
-                self.x, self.y, self.c, self.d
-            ) < distance_between_points(self.best.x, self.best.y, self.c, self.d):
-                self.best.x = self.x
-                self.best.y = self.y
+            if distance(self.pos, target_pos) < distance(self.best, target_pos):
+                self.best.update(self.pos)
             a, b = find_next(self)
             # debug_draw(a, b)
-            self.angle = find_angle(self.x, self.y, a, b)
+            self.angle = find_angle(self.pos, Vector2(a, b))
 
             # self.xf += 70*math.sin(self.angle)*20/200*2*3/20
             # self.yf += 70*math.cos(self.angle)*20/200*2*3/20
-            self.xv = 70 * math.sin(self.angle) * 20 / 200 * 2 * 3
-            self.yv = 70 * math.cos(self.angle) * 20 / 200 * 2 * 3
+            self.v.update(
+                70 * math.sin(self.angle) * 20 / 200 * 2 * 3,
+                70 * math.cos(self.angle) * 20 / 200 * 2 * 3,
+            )
 
         # role around
         else:
-            self.angle = find_angle(self.x, self.y, self.c, self.d)
-            if distance(self, self.target) <= 100:  # only slows down when gets close
+            self.angle = find_angle(self.pos, target_pos)
+            if distance(self.pos, target_pos) <= 100:  # only slows down when gets close
                 bob = 0
                 ##self.xf += 70*math.sin(self.angle)*distance_2(self.c, self.d, self.x, self.y)/200/2/20
                 ##self.yf += 70*math.cos(self.angle)*distance_2(self.c, self.d, self.x, self.y)/200/2/20
-                self.xv = (
-                    70
-                    * math.sin(self.angle)
-                    * distance_between_points(self.c, self.d, self.x, self.y)
-                    / 200
-                    / 2
-                )
-                self.yv = (
-                    70
-                    * math.cos(self.angle)
-                    * distance_between_points(self.c, self.d, self.x, self.y)
-                    / 200
-                    / 2
+                dist = distance(target_pos, self.pos)
+                self.v.update(
+                    70 * math.sin(self.angle) * dist / 200 / 2,
+                    70 * math.cos(self.angle) * dist / 200 / 2,
                 )
             else:
                 bob = 0
                 ##self.xf += 70*math.sin(self.angle)*2/2/20
                 ##self.yf += 70*math.cos(self.angle)*2/2/20
-                self.xv = 70 * math.sin(self.angle) * 2 / 2
-                self.yv = 70 * math.cos(self.angle) * 2 / 2
+                self.v.update(
+                    70 * math.sin(self.angle) * 2 / 2,
+                    70 * math.cos(self.angle) * 2 / 2,
+                )
 
         if bob == 0:
-            self.modifiedx = 1
-            self.modifiedy = 1
+            self.modified.update(1, 1)
 
-        self.gun.angle = math.pi + find_angle(self.x, self.y, self.c, self.d)
-        self.b.yf += 22 * world.man.scale / 100 * world.master_scale
+        self.gun.angle = math.pi + find_angle(self.pos, target_pos)
+        self.b.force.y += 22 * world.man.scale / 100 * world.master_scale
 
         if self.target in world.players:
             if (
@@ -169,22 +153,17 @@ class Bot(Man):
                 if self.b.hashit == 1:  # make sure in sync
                     self.b.explodecount = 0
                     self.b.explosive = 0
-                    pistolfire.play(distance(self, world.man))
+                    pistolfire.play(distance(self.pos, world.man.pos))
                     self.b.hashit = 0
                     self.b.angle = self.gun.angle
-                    self.b.x = int(self.x)
-                    self.b.y = int(self.y)
-                    self.b.xv = (
+                    self.b.pos.update(int(self.x), int(self.y))
+                    self.b.v.update(
                         int(500 * -math.sin(self.gun.angle) * (self.scale / 100))
                         * world.master_scale
-                        + self.xvlast
-                    )
-
-                    self.b.yv = (
+                        + self.last_vel.x,
                         int(500 * -math.cos(self.gun.angle) * (self.scale / 100))
                         * world.master_scale
-                        + self.yvlast
+                        + self.last_vel.y,
                     )  # possible fix me, changed from self.b.scale
 
-                    self.b.modifiedx = 1
-                    self.b.modifiedy = 1
+                    self.b.modified.update(1, 1)

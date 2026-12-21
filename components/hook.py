@@ -1,6 +1,7 @@
 import math
 
 import pygame
+from pygame import Vector2
 
 from game_state import world
 from sound import hookfire, hookhit
@@ -27,7 +28,7 @@ class Hook(Base):
 
             self.x = (self.endx + self.parent.x) / 2
             self.y = (self.endy + self.parent.y) / 2
-            end_pos = pygame.Vector2(self.endx, self.endy)
+            end_pos = Vector2(self.endx, self.endy)
             self.scale = distance(end_pos, self.parent.pos)
             # print self.scale
             self.angle = find_angle(

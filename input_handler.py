@@ -110,20 +110,16 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                         )
                         receive_data(data.client_server_sock)
                 gotlife.play(0)
-                man.x = man.init.x
-                man.y = man.init.y
-                man.xv = 0
-                man.modifiedx = 1
-                man.modifiedy = 1
-                man.b.modifiedx = 1
-                man.b.modifiedy = 1
+                man.pos.update(man.init)
+                man.v.update(0, 0)
+                man.modified.update(1, 1)
+                man.b.modified.update(1, 1)
 
                 for itemtmp in man.gunlist[0][1]:
                     itemtmp.hashit = 1
 
                 man.gun1.b.hashit = 1
 
-                man.yv = 0
                 man.scale = 30
                 man.hashitr = 0
                 man.hashitl = 0
@@ -149,12 +145,12 @@ def handle_input(events: list[pygame.event.Event]) -> None:
             elif event.key == K_SPACE:
                 if man.jumpcount == 0 or man.jumpcount == 1:
                     jump.play(0)
-                    man.modifiedy = 1
-                    if man.yvc >= 0:  # ie going down#to allow double jumping
-                        man.yv = -220 * (man.scale / 100) * world.master_scale
+                    man.modified.y = 1
+                    if man.vc.y >= 0:  # ie going down#to allow double jumping
+                        man.v.y = -220 * (man.scale / 100) * world.master_scale
 
                     else:
-                        man.yv += -220 * (man.scale / 100) * world.master_scale
+                        man.v.y += -220 * (man.scale / 100) * world.master_scale
 
                     man.jumpcount += 1
         elif event.type == MOUSEBUTTONDOWN:
@@ -217,28 +213,24 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                                 man.b.angle = man.gun.angle
                                 man.b.x = int(man.x)
                                 man.b.y = int(man.y)
-                                man.b.xv = (
+                                man.b.v.update(
                                     int(
                                         500
                                         * -math.sin(man.gun.angle)
                                         * (man.scale / 100)
                                     )
                                     * world.master_scale
-                                    + man.xvlast
-                                )
-
-                                man.b.yv = (
+                                    + man.last_vel.x,
                                     int(
                                         500
                                         * -math.cos(man.gun.angle)
                                         * (man.scale / 100)
                                     )
                                     * world.master_scale
-                                    + man.yvlast
+                                    + man.last_vel.y,
                                 )
 
-                                man.b.modifiedx = 1
-                                man.b.modifiedy = 1
+                                man.b.modified.update(1, 1)
                                 break
 
                     if man.scroll % len(man.gunlist) == 1:
@@ -250,20 +242,16 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                             man.b.angle = man.gun.angle
                             man.b.x = int(man.x)
                             man.b.y = int(man.y)
-                            man.b.xv = (
+                            man.b.v.update(
                                 int(200 * -math.sin(man.gun.angle) * (man.scale / 100))
                                 * world.master_scale
-                                + man.xvlast
-                            )
-
-                            man.b.yv = (
+                                + man.last_vel.x,
                                 int(200 * -math.cos(man.gun.angle) * (man.scale / 100))
                                 * world.master_scale
-                                + man.yvlast
+                                + man.last_vel.y,
                             )
 
-                            man.b.modifiedx = 1
-                            man.b.modifiedy = 1
+                            man.b.modified.update(1, 1)
                     if man.scroll % len(man.gunlist) == 2:
                         man.gunlist[2][0].laser0.on = 1
                     if man.scroll % len(man.gunlist) == 3:
@@ -277,10 +265,8 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                         display.d_sprite_list.append(man.clone.hook)
                         man.clone.x, man.clone.y = man.x, man.y
                         man.clone.scale = man.scale
-                        man.clone.xv = 0
-                        man.clone.yv = 0
-                        man.clone.modifiedx = 1
-                        man.clone.modifiedy = 1
+                        man.clone.v.update(0, 0)
+                        man.clone.modified.update(1, 1)
                         man.clone.state = 1
                         man.hook.weregoing = 0
                         man.hook.pressingbutton3 = 0
@@ -353,7 +339,7 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                 man.cross.relativey + man.cross.hookedobject.y,
             )  # in case hookedobject has moved
             man.hook.distance = distance(man.pos, man.cross.pos)
-            man.yf += (
+            man.force.y += (
                 0.4
                 * man.hook.distance
                 * math.cos(man.hook.angle)
@@ -361,7 +347,7 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                 * world.master_scale
             )  # not perfect, should be hookdistance-man.width. ie hook from closest side of man, not from center
 
-            man.xf += (
+            man.force.x += (
                 0.4
                 * man.hook.distance
                 * math.sin(man.hook.angle)
@@ -374,23 +360,23 @@ def handle_input(events: list[pygame.event.Event]) -> None:
         _local_state.tmpcount = 0  # so allow to go back into the setup
         man.hook.framecount = 1
     if _local_state.pressinga == 1:
-        if man.xvc >= 0:  # moving right
-            man.xf += -200 * (man.scale / 100) * world.master_scale
+        if man.vc.x >= 0:  # moving right
+            man.force.x += -200 * (man.scale / 100) * world.master_scale
 
         else:  # moving left
-            if man.xvc >= -10.0 * (man.scale / 100) * world.master_scale:
-                man.xf += -200 * (man.scale / 100) * world.master_scale
+            if man.vc.x >= -10.0 * (man.scale / 100) * world.master_scale:
+                man.force.x += -200 * (man.scale / 100) * world.master_scale
 
             else:  # maximum speed
-                man.xf += -20 * (man.scale / 100) * world.master_scale
+                man.force.x += -20 * (man.scale / 100) * world.master_scale
 
     if _local_state.pressingd == 1:
-        if man.xvc <= 0:  # moving left
-            man.xf += 200 * (man.scale / 100) * world.master_scale
+        if man.vc.x <= 0:  # moving left
+            man.force.x += 200 * (man.scale / 100) * world.master_scale
 
         else:  # moving right
-            if man.xvc <= 10.0 * (man.scale / 100) * world.master_scale:
-                man.xf += 200 * (man.scale / 100) * world.master_scale
+            if man.vc.x <= 10.0 * (man.scale / 100) * world.master_scale:
+                man.force.x += 200 * (man.scale / 100) * world.master_scale
 
             else:
-                man.xf += 20 * (man.scale / 100) * world.master_scale
+                man.force.x += 20 * (man.scale / 100) * world.master_scale

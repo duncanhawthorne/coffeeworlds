@@ -1,6 +1,7 @@
 import math
 
 import pygame
+from pygame import Vector2
 
 from game_state import input_state, world
 from sound import laserfire
@@ -12,7 +13,7 @@ from .base import Base
 class Laser(Base):
     def update(self) -> None:
         if self.on == 1 and self.onlast == 0:
-            self.start = pygame.Vector2()
+            self.start = Vector2()
             if self.lasercount == 0:
                 laserfire.play(distance(self.pos, input_state.focused.pos))
                 self.start.x = self.parent.x
@@ -102,7 +103,7 @@ class Laser(Base):
 
             self.x = (self.endx + self.start.x) / 2
             self.y = (self.endy + self.start.y) / 2
-            end_pos = pygame.Vector2(self.endx, self.endy)
+            end_pos = Vector2(self.endx, self.endy)
             self.scale = distance(end_pos, self.start)
             self.angle = find_angle(
                 self.start, end_pos

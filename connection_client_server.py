@@ -103,14 +103,10 @@ def _deal_with_data() -> None:
                             receive_data(client_server_sock)
                         # flag.flagtaken = 0
                         # flag.holder = None
-                        item.x = item.init.x
-                        item.y = item.init.y
-                        item.xv = 0
-                        item.yv = 0
-                        item.modifiedx = 1
-                        item.modifiedy = 1
-                        item.xf = 0
-                        item.yf = 0
+                        item.pos.update(item.init)
+                        item.v.update(0, 0)
+                        item.modified.update(1, 1)
+                        item.force.update(0, 0)
                         item.hook.weregoing = 0
                         item.scale = 30
                         item.b.hashit = 1
@@ -190,8 +186,10 @@ def _deal_with_data() -> None:
                     pass
                 opponent.lastscale = opponent.scale
 
-                opponent.xv = _local_state.chat[c]["velocity"]["man"][0]
-                opponent.yv = _local_state.chat[c]["velocity"]["man"][1]
+                opponent.v.update(
+                    _local_state.chat[c]["velocity"]["man"][0],
+                    _local_state.chat[c]["velocity"]["man"][1],
+                )
 
                 opponent.x = _local_state.chat[c]["position"]["man"][0]
                 opponent.y = _local_state.chat[c]["position"]["man"][1]
@@ -209,14 +207,11 @@ def _deal_with_data() -> None:
                             opponent.b.hashit = 0
                             opponent.b.x = _local_state.chat[c]["position"]["bullet"][0]
                             opponent.b.y = _local_state.chat[c]["position"]["bullet"][1]
-                            opponent.b.xv = _local_state.chat[c]["velocity"]["bullet"][
-                                0
-                            ]
-                            opponent.b.yv = _local_state.chat[c]["velocity"]["bullet"][
-                                1
-                            ]
-                            opponent.b.modifiedx = 1
-                            opponent.b.modifiedy = 1
+                            opponent.b.v.update(
+                                _local_state.chat[c]["velocity"]["bullet"][0],
+                                _local_state.chat[c]["velocity"]["bullet"][1],
+                            )
+                            opponent.b.modified.update(1, 1)
                             opponent.b.explosive = _local_state.chat[c]["explosive"]
                 # 			break
 
@@ -372,8 +367,8 @@ def _transfer_data() -> None:
                     "scale": int(item.scale),
                     "clonescale": int(item.clone.scale),
                     "velocity": {
-                        "man": [int(item.xvlast), int(item.yvlast)],
-                        "bullet": [int(item.b.xvlast), int(item.b.yvlast)],
+                        "man": [int(item.last_vel.x), int(item.last_vel.y)],
+                        "bullet": [int(item.b.last_vel.x), int(item.b.last_vel.y)],
                     },
                     "angle": item.gun.angle,
                     "explosive": item.b.explosive,

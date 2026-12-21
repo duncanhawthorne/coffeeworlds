@@ -6,6 +6,7 @@ import sys
 from typing import Any
 
 import pygame
+from pygame import Vector2
 from pygame.locals import BLEND_RGB_SUB
 
 import utils
@@ -96,13 +97,10 @@ class Base(pygame.sprite.Sprite):
         self.scalel = None
         self.scalelast = 0  # so that it will do the first scale
 
-        self.pos = pygame.Vector2(0, 0)
-        self.xvc = 0.0
-        self.yvc = 0.0
-        self.xv = 0.0  # x velocity supplied
-        self.yv = 0.0
-        self.xf = 0.0
-        self.yf = 0
+        self.pos = Vector2(0, 0)
+        self.vc = Vector2(0.0, 0.0)
+        self.v = Vector2(0.0, 0.0)  # velocity supplied
+        self.force = Vector2(0.0, 0.0)
 
         self.angle = 0
         self.anglel = None
@@ -110,8 +108,7 @@ class Base(pygame.sprite.Sprite):
 
         self.t = 0.2  # time step
         self.mu = 0.1
-        self.modifiedx = 0
-        self.modifiedy = 0
+        self.modified = Vector2(0, 0)
         self.jumpcount = 0
 
         self.hashit = 1
@@ -120,10 +117,8 @@ class Base(pygame.sprite.Sprite):
         self.hashitl = 0
         self.hashitr = 0
 
-        self.xvlast = 0
-        self.yvlast = 0
-        self.xflast = 0
-        self.yflast = 0
+        self.last_vel = Vector2(0.0, 0.0)
+        self.last_force = Vector2(0.0, 0.0)
 
         self.name = 0
         self.framecount = 100
@@ -149,9 +144,9 @@ class Base(pygame.sprite.Sprite):
         self.lastscale = 0
         self.score = 0
 
-        self.init = pygame.Vector2(0, 0)
-        self.fixed = pygame.Vector2(0, 0)
-        self.best = pygame.Vector2(0, 0)
+        self.init = Vector2(0, 0)
+        self.fixed = Vector2(0, 0)
+        self.best = Vector2(0, 0)
 
         self.random = random.random()
         self.hookhitcount = 0
@@ -195,8 +190,6 @@ class Base(pygame.sprite.Sprite):
         self.oldlength = 0
         self.touching = 0
 
-        self.best.x = 0
-        self.best.y = 0
         self.targetfound = 0
 
         self.capturedlist = []
@@ -206,7 +199,7 @@ class Base(pygame.sprite.Sprite):
         try:
             self.target = world.man.init
         except AttributeError:
-            self.target = pygame.Vector2()
+            self.target = Vector2()
         self.touchingcount = 0
 
         self.scroll = 0
@@ -259,26 +252,25 @@ class Base(pygame.sprite.Sprite):
         # add forces together
         # variable forces already added in, so these must be adding not absolute!
         if self in world.home or self in world.clones:
-            self.yf += -self.yvc * self.mu / 5  # /10   # friction, based on velocity
+            self.force.y += -self.vc.y * self.mu / 5  # /10   # friction, based on velocity
             if self.hashitlastb == 0:
-                self.xf += -self.xvc * self.mu
+                self.force.x += -self.vc.x * self.mu
             else:
-                self.xf += (
-                    -self.xvc * self.mu
+                self.force.x += (
+                    -self.vc.x * self.mu
                 )  # more friction if you are running on the bottom#possible
 
         # calculate new velocity based on acceleration
-        self.xvc += 2 * self.xf * self.t
-        self.yvc += 2 * self.yf * self.t
+        self.vc += 2 * self.force * self.t
 
         # apply non physical absolute velocties
-        if self.modifiedx == 1:
-            self.xvc = self.xv
-        if self.modifiedy == 1:
-            self.yvc = self.yv
+        if self.modified.x == 1:
+            self.vc.x = self.v.x
+        if self.modified.y == 1:
+            self.vc.y = self.v.y
 
         self.maxfrac = (
-            int(max(math.fabs(self.xvc), math.fabs(self.yvc)) / 20) + 1
+            int(max(math.fabs(self.vc.x), math.fabs(self.vc.y)) / 20) + 1
         )  # plus 1 to stop zero division#the faster you go, the more it will stop you going through walls. (can still go through really thin walls though)
         # print self.maxfrac
 
@@ -298,7 +290,7 @@ class Base(pygame.sprite.Sprite):
                         *scr_pos(
                             self.x
                             + self.scale / 2
-                            + self.xvc * self.t * (frac / self.maxfrac),
+                            + self.vc.x * self.t * (frac / self.maxfrac),
                             self.y,
                         )
                     )
@@ -306,7 +298,7 @@ class Base(pygame.sprite.Sprite):
                         *scr_pos(
                             self.x
                             + self.scale / 2
-                            + self.xvc * self.t * (frac / self.maxfrac),
+                            + self.vc.x * self.t * (frac / self.maxfrac),
                             self.y - self.height() / 4.0,
                         )
                     )
@@ -314,18 +306,18 @@ class Base(pygame.sprite.Sprite):
                         *scr_pos(
                             self.x
                             + self.scale / 2
-                            + self.xvc * self.t * (frac / self.maxfrac),
+                            + self.vc.x * self.t * (frac / self.maxfrac),
                             self.y + self.height() / 4.0,
                         )
                     )
                 ):
                     self.hashit = 1
                     self.hashitr = 1
-                    if self.xvc >= 0:
-                        self.xvc *= frac / self.maxfrac
+                    if self.vc.x >= 0:
+                        self.vc.x *= frac / self.maxfrac
                     break
-            if self.xvc >= 0:  # so we dont end up moving twice
-                self.x += self.xvc * self.t
+            if self.vc.x >= 0:  # so we dont end up moving twice
+                self.x += self.vc.x * self.t
             ########
             for frac in range(self.maxfrac + 1):
                 if (
@@ -333,7 +325,7 @@ class Base(pygame.sprite.Sprite):
                         *scr_pos(
                             self.x
                             - self.scale / 2
-                            + self.xvc * self.t * (frac / self.maxfrac),
+                            + self.vc.x * self.t * (frac / self.maxfrac),
                             self.y,
                         )
                     )
@@ -341,7 +333,7 @@ class Base(pygame.sprite.Sprite):
                         *scr_pos(
                             self.x
                             - self.scale / 2
-                            + self.xvc * self.t * (frac / self.maxfrac),
+                            + self.vc.x * self.t * (frac / self.maxfrac),
                             self.y - self.height() / 4.0,
                         )
                     )
@@ -349,18 +341,18 @@ class Base(pygame.sprite.Sprite):
                         *scr_pos(
                             self.x
                             - self.scale / 2
-                            + self.xvc * self.t * (frac / self.maxfrac),
+                            + self.vc.x * self.t * (frac / self.maxfrac),
                             self.y + self.height() / 4.0,
                         )
                     )
                 ):
                     self.hashit = 1
                     self.hashitl = 1
-                    if self.xvc <= 0:
-                        self.xvc *= frac / self.maxfrac
+                    if self.vc.x <= 0:
+                        self.vc.x *= frac / self.maxfrac
                     break
-            if self.xvc <= 0:
-                self.x += self.xvc * self.t
+            if self.vc.x <= 0:
+                self.x += self.vc.x * self.t
             ########
             for frac in range(self.maxfrac + 1):
                 if (
@@ -369,7 +361,7 @@ class Base(pygame.sprite.Sprite):
                             self.x,
                             self.y
                             + self.height() / 2
-                            + self.yvc * (frac / self.maxfrac) * self.t,
+                            + self.vc.y * (frac / self.maxfrac) * self.t,
                         )
                     )
                     or is_black(
@@ -377,7 +369,7 @@ class Base(pygame.sprite.Sprite):
                             self.x - self.scale / 4.0,
                             self.y
                             + self.height() / 2
-                            + self.yvc * (frac / self.maxfrac) * self.t,
+                            + self.vc.y * (frac / self.maxfrac) * self.t,
                         )
                     )
                     or is_black(
@@ -385,18 +377,18 @@ class Base(pygame.sprite.Sprite):
                             self.x + self.scale / 4.0,
                             self.y
                             + self.height() / 2
-                            + self.yvc * (frac / self.maxfrac) * self.t,
+                            + self.vc.y * (frac / self.maxfrac) * self.t,
                         )
                     )
                 ):
                     self.hashit = 1
                     self.hashitb = 1
                     self.jumpcount = 0  # say it has
-                    if self.yvc >= 0:
-                        self.yvc *= frac / self.maxfrac  # slow it down
+                    if self.vc.y >= 0:
+                        self.vc.y *= frac / self.maxfrac  # slow it down
                     break
-            if self.yvc >= 0:
-                self.y += self.yvc * self.t
+            if self.vc.y >= 0:
+                self.y += self.vc.y * self.t
             #########
             for frac in range(self.maxfrac + 1):
                 if (
@@ -405,7 +397,7 @@ class Base(pygame.sprite.Sprite):
                             self.x,
                             self.y
                             - self.height() / 2
-                            + self.yvc * (frac / self.maxfrac) * self.t,
+                            + self.vc.y * (frac / self.maxfrac) * self.t,
                         )
                     )
                     or is_black(
@@ -413,7 +405,7 @@ class Base(pygame.sprite.Sprite):
                             self.x - self.scale / 4.0,
                             self.y
                             - self.height() / 2
-                            + self.yvc * (frac / self.maxfrac) * self.t,
+                            + self.vc.y * (frac / self.maxfrac) * self.t,
                         )
                     )
                     or is_black(
@@ -421,7 +413,7 @@ class Base(pygame.sprite.Sprite):
                             self.x + self.scale / 4.0,
                             self.y
                             - self.height() / 2
-                            + self.yvc * (frac / self.maxfrac) * self.t,
+                            + self.vc.y * (frac / self.maxfrac) * self.t,
                         )
                     )
                 ):
@@ -429,14 +421,13 @@ class Base(pygame.sprite.Sprite):
                     self.hashitt = 1
                     # if self is bot:
                     # 	print "touchin top"
-                    if self.yvc <= 0:
-                        self.yvc *= frac / self.maxfrac
-            if self.yvc <= 0:
-                self.y += self.yvc * self.t
+                    if self.vc.y <= 0:
+                        self.vc.y *= frac / self.maxfrac
+            if self.vc.y <= 0:
+                self.y += self.vc.y * self.t
 
         else:
-            self.x += self.xvc * self.t
-            self.y += self.yvc * self.t
+            self.pos += self.vc * self.t
 
         if self.title == "bullet":
             if (
@@ -450,16 +441,14 @@ class Base(pygame.sprite.Sprite):
                         # need to abstract into setblack, for many backgrounds
                         utils.destroy(self.x, self.y, self)
 
-                self.x = self.parent.x
-                self.y = self.parent.y
-                self.xvc = 0
-                self.yvc = 0
+                self.pos.update(self.parent.pos)
+                self.vc.update(0, 0)
             else:
                 self.explodecount = 0
 
         # non phyiscal things
         if self.title == "bullet":  # ie if it is a bullet
-            self.angle = math.pi + math.atan2(self.xvc, self.yvc)
+            self.angle = math.pi + math.atan2(self.vc.x, self.vc.y)
 
         # this could be the thing blocking shooting when you are stuck between walls
         if self in world.home or self in world.clones:
@@ -580,18 +569,13 @@ class Base(pygame.sprite.Sprite):
         self.hashitlastl = self.hashitl
         self.hashitlastr = self.hashitr
 
-        self.xvlast = self.xvc
-        self.yvlast = self.yvc
-        self.xflast = self.xf
-        self.yflast = self.yf
+        self.last_vel.update(self.vc)
+        self.last_force.update(self.force)
 
         # reset
-        self.xv = 0
-        self.yv = 0
-        self.xf = 0
-        self.yf = 0
-        self.modifiedx = 0
-        self.modifiedy = 0
+        self.v.update(0, 0)
+        self.force.update(0, 0)
+        self.modified.update(0, 0)
 
         self.hashitt = 0
         self.hashitb = 0

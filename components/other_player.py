@@ -30,8 +30,7 @@ class OtherPlayer(Man):
             )  # sadly locks everyhting to being squares
 
         if self.timesinceupdate != 0:  # incase the server is slow
-            self.x += self.xv * self.t
-            self.y += self.yv * self.t
+            self.pos += self.v * self.t
         self.timesinceupdate += 1
         self.rect = self.image.get_rect()
         self.rect.center = scr_pos(self.x, self.y)

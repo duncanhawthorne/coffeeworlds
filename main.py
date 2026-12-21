@@ -264,13 +264,13 @@ def _play_size_change_sound() -> None:
 def _apply_gravity_and_hook_forces() -> None:
     # this should probably be moved inside update
     for player in world.opponents:
-        player.b.yf += 22 * player.scale / 100 * world.master_scale
+        player.b.force.y += 22 * player.scale / 100 * world.master_scale
 
-    world.man.yf += 22 * world.man.scale / 100 * world.master_scale  # gravity
+    world.man.force.y += 22 * world.man.scale / 100 * world.master_scale  # gravity
 
-    world.man.b.yf += 22 * world.man.scale / 100 * world.master_scale
+    world.man.b.force.y += 22 * world.man.scale / 100 * world.master_scale
 
-    world.man.clone.yf += 22 * world.man.clone.scale / 100 * world.master_scale
+    world.man.clone.force.y += 22 * world.man.clone.scale / 100 * world.master_scale
 
     # current state, force exerted on bots, but force overridden as use absolute velocities
     # used to be opponents, but now want to look out for "man"'s hook hitting bots#it will send a force now to the other opponents, but this will be ignored
@@ -290,14 +290,14 @@ def _apply_gravity_and_hook_forces() -> None:
                 ):
                     # print "initiate force"
                     player.hook.distance = distance(player.cross.pos, player.pos)
-                    home_player.yf -= (
+                    home_player.force.y -= (
                         0.4
                         * player.hook.distance
                         * math.cos(player.hook.angle)
                         * (player.scale / 100)
                         / (home_player.scale / 100)
                     )
-                    home_player.xf -= (
+                    home_player.force.x -= (
                         0.4
                         * player.hook.distance
                         * math.sin(player.hook.angle)
