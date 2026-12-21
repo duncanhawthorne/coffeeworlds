@@ -1,6 +1,10 @@
+from __future__ import annotations
+
 import math
+from typing import Any
 
 import pygame
+from pygame import Vector2
 from pygame.locals import BLEND_RGB_SUB
 
 from game_state import input_state, world
@@ -14,6 +18,17 @@ from .laser import Laser
 
 
 class Gun(Base):
+    def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
+        super().__init__(limage, limage2)
+        self.b: Any = None
+        self.laser0: Laser | None = None
+        self.laser1: Laser | None = None
+        self.flame: Flame | None = None
+        self.flamecross = Vector2(0, 0)
+        self.clone: Any = None
+        self.gunnumber = 0
+        self.rectfixed = Vector2(0, 0)
+
     def set_bullet(self, image: str) -> None:
         self.b = Bullet(image)
         self.b.image2, self.b.rect2 = load_image(image[0:-4] + "variable.png", None)

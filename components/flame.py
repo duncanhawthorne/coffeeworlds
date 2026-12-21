@@ -1,4 +1,5 @@
 import math
+from typing import Any
 
 import pygame
 from pygame import Vector2
@@ -11,6 +12,11 @@ from .base import Base
 
 
 class Flame(Base):
+    def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
+        super().__init__(limage, limage2)
+        self.pressingbutton1 = False
+        self.end = Vector2(0, 0)
+
     def update(self) -> None:
         if self.on:
             self.weregoing = True

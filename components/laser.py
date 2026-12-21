@@ -1,4 +1,5 @@
 import math
+from typing import Any
 
 import pygame
 from pygame import Vector2
@@ -11,6 +12,17 @@ from .base import Base
 
 
 class Laser(Base):
+    def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
+        super().__init__(limage, limage2)
+        self.start = Vector2(0, 0)
+        self.end = Vector2(0, 0)
+        self.lasercross = Vector2(0, 0)
+        self.remembered = Vector2(0, 0)
+        self.lasercount = 0
+        self.tmpangle = 0.0
+        self.secondfirecount = 0
+        self.reachedi = 0
+
     def update(self) -> None:
         if self.on and not self.onlast:
             self.start = Vector2()

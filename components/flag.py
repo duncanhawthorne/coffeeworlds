@@ -1,5 +1,6 @@
 import math
 import sys
+from typing import Any
 
 import pygame
 from pygame.locals import BLEND_RGB_SUB
@@ -11,6 +12,11 @@ from .base import Base
 
 
 class Flag(Base):
+    def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
+        super().__init__(limage, limage2)
+        self.holder: Any = None
+        self.flipstate = 1
+
     def update(self) -> None:
 
         if self.flagtaken:

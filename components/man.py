@@ -1,3 +1,7 @@
+from __future__ import annotations
+
+from typing import Any
+
 from pygame import Vector2
 
 from game_state import runtime, world
@@ -13,6 +17,22 @@ from .hook import Hook
 
 
 class Man(Base):
+    def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
+        super().__init__(limage, limage2)
+        self.gun: Gun | None = None
+        self.gun0: Gun | None = None
+        self.gun1: Gun | None = None
+        self.gun2: Gun | None = None
+        self.gun3: Gun | None = None
+        self.gun4: Gun | None = None
+        self.b: Any = None
+        self.clone: Any = None
+        self.hook: Hook | None = None
+        self.cross: Cross | None = None
+        self.flag: Flag | None = None
+        self.colortmpcalc = 1.0
+        self.position = 0
+
     def set_multi_bullet(self, image: str) -> None:
         for i in range(4):
             self.gunlist[0][1].append(Bullet(image))

@@ -1,4 +1,5 @@
 import math
+from typing import Any
 
 from pygame import Vector2
 
@@ -16,6 +17,11 @@ from .man import Man
 
 
 class Bot(Man):
+    def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
+        super().__init__(limage, limage2)
+        self.anticlockwise = 0
+        self.clonecount = 0
+
     def preupdate(self) -> None:
         target_pos = self.target.pos if hasattr(self.target, "pos") else self.target
 

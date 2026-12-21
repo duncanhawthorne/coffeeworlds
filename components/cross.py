@@ -1,4 +1,7 @@
+from typing import Any
+
 import pygame
+from pygame import Vector2
 from pygame.locals import BLEND_RGB_SUB
 
 from game_state import input_state, world
@@ -8,6 +11,11 @@ from .base import Base
 
 
 class Cross(Base):
+    def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
+        super().__init__(limage, limage2)
+        self.relative = Vector2(0, 0)
+        self.hookedobject: Any = None
+
     def update(self) -> None:
         if self is world.man.cross:  # fixme, cross should stop being a sprite soon
             if not self.parent.hook.firingstate:
