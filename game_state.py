@@ -1,5 +1,6 @@
 import sys
 
+import pygame
 from pygame import Vector2
 
 wasm = sys.platform == "emscripten"
@@ -31,7 +32,7 @@ class Display:
         self.screen = None
         self.canvas = None
         self.scaled_surface = None
-        self.viewport_rect = (0, 0, 1, 1)
+        self.viewport_rect = pygame.Rect(0, 0, 1, 1)
         self.clock = None
         self.blur = 0
         self.needs_mask = False
@@ -48,16 +49,16 @@ class Display:
         scaled_h = max(1, round(canvas_h * scale))
         offset_x = (window_w - scaled_w) // 2
         offset_y = (window_h - scaled_h) // 2
-        self.viewport_rect = (offset_x, offset_y, scaled_w, scaled_h)
+        self.viewport_rect = pygame.Rect(offset_x, offset_y, scaled_w, scaled_h)
         self.scaled_surface = None
 
     def window_to_canvas_pos(self, pos: tuple[int, int]) -> Vector2:
         if self.canvas is None:
             return Vector2(float(pos[0]), float(pos[1]))
-        offset_x, offset_y, scaled_w, scaled_h = self.viewport_rect
+        rect = self.viewport_rect
         canvas_w, canvas_h = self.canvas.get_size()
-        cx = (pos[0] - offset_x) * canvas_w / scaled_w
-        cy = (pos[1] - offset_y) * canvas_h / scaled_h
+        cx = (pos[0] - rect.x) * canvas_w / rect.width
+        cy = (pos[1] - rect.y) * canvas_h / rect.height
         cx = max(0.0, min(float(canvas_w), cx))
         cy = max(0.0, min(float(canvas_h), cy))
         return Vector2(cx, cy)

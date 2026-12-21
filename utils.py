@@ -113,7 +113,7 @@ def scr_pos_2(value: float, coord: str) -> float:
     if coord == "x":
         # this causes a problem i havent been able to work through due to circularity of ideas. means you can move the mouse and move the guy#done
         tmpdist = (
-            input_state.mouse_pos.x - input_state.gun_for_motion_tracking.xrectfixed
+            input_state.mouse_pos.x - input_state.gun_for_motion_tracking.rectfixed.x
         ) / 4  # so it moves with the mouse
         # tmpdist = (mpx - man.x)/4
         newpos = input_state.focused.fixed.x + tmpdist
@@ -130,7 +130,7 @@ def scr_pos_2(value: float, coord: str) -> float:
         ) + area.width / 2
         return returnvalue
     else:
-        tmpdist = (input_state.mouse_pos.y - input_state.gun_for_motion_tracking.yrectfixed) / 4
+        tmpdist = (input_state.mouse_pos.y - input_state.gun_for_motion_tracking.rectfixed.y) / 4
         # tmpdist = (mpy - man.y)/4
         newpos = input_state.focused.fixed.y + tmpdist
         if -(newpos - world.back.rect.height / 2) <= area.height / 2:
@@ -148,7 +148,7 @@ def _real_pos_2(value: float, coord: str) -> float:
     area = display.canvas.get_rect()
     if coord == "x":
         # tmpdist = 0
-        tmpdist = (input_state.mouse_pos.x - input_state.gun_for_motion_tracking.xrectfixed) / 4
+        tmpdist = (input_state.mouse_pos.x - input_state.gun_for_motion_tracking.rectfixed.x) / 4
         # tmpdist = (mpx - man.x)/4
         newpos = input_state.focused.fixed.x + tmpdist
         if -(newpos - world.back.rect.width / 2) <= area.width / 2:
@@ -166,7 +166,7 @@ def _real_pos_2(value: float, coord: str) -> float:
         ) - area.width / 2
     else:
         # tmpdist = 0
-        tmpdist = (input_state.mouse_pos.y - input_state.gun_for_motion_tracking.yrectfixed) / 4
+        tmpdist = (input_state.mouse_pos.y - input_state.gun_for_motion_tracking.rectfixed.y) / 4
         # tmpdist = (mpy - man.y)/4
         newpos = input_state.focused.fixed.y + tmpdist
         if -(newpos - world.back.rect.height / 2) <= area.height / 2:
@@ -192,7 +192,7 @@ def real_pos(pos: Vector2) -> Vector2:
     return Vector2(_real_pos_2(pos.x, "x"), _real_pos_2(pos.y, "y"))
 
 
-def find_empty_position(front: Any) -> tuple[int, int]:
+def find_empty_position(front: Any) -> Vector2:
     random.seed()
     count = 0
     foundstart = False
@@ -210,7 +210,7 @@ def find_empty_position(front: Any) -> tuple[int, int]:
                 if is_black(scr_pos(Vector2(x + i, y + j))):
                     foundstart = False
                     break
-    return x, y
+    return Vector2(x, y)
 
 
 def debug_draw(a: float, b: float) -> None:
@@ -269,7 +269,7 @@ def collide_point(self: Any) -> Vector2 | None:
 
 
 # anticlockwise = 1
-def find_next(self: Any) -> tuple[float, ...]:
+def find_next(self: Any) -> Vector2:
     found = False
     tmpangle = math.pi + find_angle(self.pos, collide_point(self))
     count = 1
@@ -291,43 +291,43 @@ def find_next(self: Any) -> tuple[float, ...]:
 
     if self.anticlockwise == 1:
         if self.lasttest == "t" and self.hashitlast.r == 0:
-            return a + 1 * self.scale, b
+            return Vector2(a + 1 * self.scale, b)
         if self.lasttest == "b" and self.hashitlast.l == 0:
-            return a - 1 * self.scale, b
+            return Vector2(a - 1 * self.scale, b)
         if self.lasttest == "l" and self.hashitlast.t == 0:
-            return a, b - 1 * self.scale
+            return Vector2(a, b - 1 * self.scale)
         if self.lasttest == "r" and self.hashitlast.b == 0:
-            return a, b + 1 * self.scale  # fixme origwidth
+            return Vector2(a, b + 1 * self.scale)  # fixme origwidth
     else:
         if self.lasttest == "t" and self.hashitlast.l == 0:
-            return a - 1 * self.scale, b
+            return Vector2(a - 1 * self.scale, b)
         if self.lasttest == "b" and self.hashitlast.r == 0:
-            return a + 1 * self.scale, b
+            return Vector2(a + 1 * self.scale, b)
         if self.lasttest == "l" and self.hashitlast.b == 0:
-            return a, b + 1 * self.scale
+            return Vector2(a, b + 1 * self.scale)
         if self.lasttest == "r" and self.hashitlast.t == 0:
-            return a, b - 1 * self.scale  # fixme origwidth
+            return Vector2(a, b - 1 * self.scale)  # fixme origwidth
 
     if self.anticlockwise == 1:
         if self.lasttest == "t" and self.hashitlast.r == 1:
-            return a, b + 1 * self.scale
+            return Vector2(a, b + 1 * self.scale)
         if self.lasttest == "b" and self.hashitlast.l == 1:
-            return a, b - 1 * self.scale
+            return Vector2(a, b - 1 * self.scale)
         if self.lasttest == "l" and self.hashitlast.t == 1:
-            return a + 1 * self.scale, b
+            return Vector2(a + 1 * self.scale, b)
         if self.lasttest == "r" and self.hashitlast.b == 1:
-            return (a - 1 * self.scale,)
+            return Vector2(a - 1 * self.scale, b)
     else:
         if self.lasttest == "t" and self.hashitlast.l == 1:
-            return a, b + 1 * self.scale
+            return Vector2(a, b + 1 * self.scale)
         if self.lasttest == "b" and self.hashitlast.r == 1:
-            return a, b - 1 * self.scale
+            return Vector2(a, b - 1 * self.scale)
         if self.lasttest == "l" and self.hashitlast.b == 1:
-            return a + 1 * self.scale, b
+            return Vector2(a + 1 * self.scale, b)
         if self.lasttest == "r" and self.hashitlast.t == 1:
-            return a - 1 * self.scale, b
+            return Vector2(a - 1 * self.scale, b)
 
-    return a, b
+    return Vector2(a, b)
 
 
 def choose_clock(self: Any) -> None:
@@ -411,11 +411,11 @@ def is_black(pos: Vector2) -> bool:
             ):  # makes sure that the later pixel test is really on the image
                 imagex, imagey = (
                     int(
-                        (item.origwidth / item.width())
+                        (item.orig_size.x / item.width())
                         * (rx - _real_pos_2(item.rect.left, "x"))
                     ),
                     int(
-                        (item.origheight / item.height())
+                        (item.orig_size.y / item.height())
                         * (ry - _real_pos_2(item.rect.top, "y"))
                     ),
                 )  # gets coords on image, relative to image
@@ -456,11 +456,11 @@ def destroy(x: float, y: float, self: Any) -> None:
         ):
             imagex, imagey = (
                 int(
-                    (item.origwidth / item.width())
+                    (item.orig_size.x / item.width())
                     * (x - _real_pos_2(item.rect.left, "x"))
                 ),
                 int(
-                    (item.origheight / item.height())
+                    (item.orig_size.y / item.height())
                     * (y - _real_pos_2(item.rect.top, "y"))
                 ),
             )
@@ -482,14 +482,14 @@ def destroy(x: float, y: float, self: Any) -> None:
                             if collision_pixel_is_solid(item, i, j):
                                 clear_collision_pixel(item, i, j)
                                 for k in range(
-                                    int(-(item.front.width() / item.origwidth) / 2),
-                                    int((item.front.width() / item.origwidth) / 2),
+                                    int(-(item.front.width() / item.orig_size.x) / 2),
+                                    int((item.front.width() / item.orig_size.x) / 2),
                                 ):
                                     for l in range(
                                         int(
-                                            -(item.front.height() / item.origheight / 2)
+                                            -(item.front.height() / item.orig_size.y / 2)
                                         ),
-                                        int(item.front.height() / item.origheight / 2),
+                                        int(item.front.height() / item.orig_size.y / 2),
                                     ):
                                         for imageq in [
                                             item.front.image1,
@@ -506,13 +506,13 @@ def destroy(x: float, y: float, self: Any) -> None:
                                                     y = (
                                                         i
                                                         * item.front.width()
-                                                        / item.origwidth
+                                                        / item.orig_size.x
                                                         + k
                                                     )
                                                     z = (
                                                         j
                                                         * item.front.height()
-                                                        / item.origheight
+                                                        / item.orig_size.y
                                                         + l
                                                     )
                                                     r, g, b, a = imageq.get_at(

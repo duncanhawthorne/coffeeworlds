@@ -210,10 +210,9 @@ def _spawn_entities() -> None:
     # this needs to be done first to allow the find_empty test to come up with REAL empty places
     #########hack
     world.man.fixed.update(world.man.pos)
-    (
-        input_state.gun_for_motion_tracking.xrectfixed,
-        input_state.gun_for_motion_tracking.yrectfixed,
-    ) = input_state.gun_for_motion_tracking.rect.center
+    input_state.gun_for_motion_tracking.rectfixed = pygame.Vector2(
+        input_state.gun_for_motion_tracking.rect.center
+    )
 
     input_state.mouse_pos.update(
         display.window_to_canvas_pos(pygame.mouse.get_pos())
@@ -222,10 +221,9 @@ def _spawn_entities() -> None:
     world.man.pos.update(world.man.init)
 
     world.man.fixed.update(world.man.pos)
-    (
-        input_state.gun_for_motion_tracking.xrectfixed,
-        input_state.gun_for_motion_tracking.yrectfixed,
-    ) = input_state.gun_for_motion_tracking.rect.center
+    input_state.gun_for_motion_tracking.rectfixed = pygame.Vector2(
+        input_state.gun_for_motion_tracking.rect.center
+    )
 
     for sprite in display.sprite_list:
         sprite.update()
@@ -316,10 +314,9 @@ def _save_entity_positions() -> None:
     world.man.fixed.update(world.man.pos)
     world.man.clone.fixed.update(world.man.clone.pos)
 
-    (
-        input_state.gun_for_motion_tracking.xrectfixed,
-        input_state.gun_for_motion_tracking.yrectfixed,
-    ) = input_state.gun_for_motion_tracking.rect.center
+    input_state.gun_for_motion_tracking.rectfixed = pygame.Vector2(
+        input_state.gun_for_motion_tracking.rect.center
+    )
 
 
 async def _update_game() -> None:
@@ -371,20 +368,19 @@ def _draw_frame() -> None:
         display.canvas.blit(sprite.image, sprite.rect)
 
     if display.canvas is not display.screen:
-        offset_x, offset_y, scaled_w, scaled_h = display.viewport_rect
-        window_w, window_h = display.screen.get_size()
-        if scaled_w != window_w or scaled_h != window_h:
+        rect = display.viewport_rect
+        if rect.size != display.screen.get_size():
             display.screen.fill((0, 0, 0))
 
-        if (scaled_w, scaled_h) == display.canvas.get_size():
-            display.screen.blit(display.canvas, (offset_x, offset_y))
+        if rect.size == display.canvas.get_size():
+            display.screen.blit(display.canvas, rect.topleft)
         else:
             if display.scaled_surface is None:
-                display.scaled_surface = pygame.Surface((scaled_w, scaled_h)).convert()
+                display.scaled_surface = pygame.Surface(rect.size).convert()
             pygame.transform.smoothscale(
-                display.canvas, (scaled_w, scaled_h), display.scaled_surface
+                display.canvas, rect.size, display.scaled_surface
             )
-            display.screen.blit(display.scaled_surface, (offset_x, offset_y))
+            display.screen.blit(display.scaled_surface, rect.topleft)
 
     pygame.display.flip()
 

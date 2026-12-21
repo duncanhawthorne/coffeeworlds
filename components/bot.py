@@ -102,9 +102,9 @@ class Bot(Man):
             bob = 0
             if distance(self.pos, target_pos) < distance(self.best, target_pos):
                 self.best.update(self.pos)
-            a, b = find_next(self)
-            # debug_draw(a, b)
-            self.angle = find_angle(self.pos, Vector2(a, b))
+            next_pos = find_next(self)
+            # debug_draw(next_pos.x, next_pos.y)
+            self.angle = find_angle(self.pos, next_pos)
 
             # self.xf += 70*math.sin(self.angle)*20/200*2*3/20
             # self.yf += 70*math.cos(self.angle)*20/200*2*3/20

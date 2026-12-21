@@ -18,8 +18,8 @@ class OtherPlayer(Man):
                 pygame.draw.circle(
                     self.image,
                     self.color,
-                    (int(self.origwidth / 2), int(self.origheight / 2)),
-                    int(self.origwidth * 0.4 + 1),
+                    (int(self.orig_size.x / 2), int(self.orig_size.y / 2)),
+                    int(self.orig_size.x * 0.4 + 1),
                     0,
                 )
             except (AttributeError, TypeError):

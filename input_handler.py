@@ -312,15 +312,11 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                     man.cross.hookedobject = (
                         input_state.is_black_object
                     )  # this is useful is the object moves, so the hook can stay stuck to the relative part
-                    man.cross.relativex = (
-                        man.cross.pos.x - input_state.is_black_object.pos.x
-                    )
-                    man.cross.relativey = (
-                        man.cross.pos.y - input_state.is_black_object.pos.y
+                    man.cross.relative = (
+                        man.cross.pos - input_state.is_black_object.pos
                     )
                     man.cross.pos.update(
-                        man.cross.relativex + man.cross.hookedobject.pos.x,
-                        man.cross.relativey + man.cross.hookedobject.pos.y,
+                        man.cross.relative + man.cross.hookedobject.pos
                     )
                     break
                 else:
@@ -335,8 +331,7 @@ def handle_input(events: list[pygame.event.Event]) -> None:
             man.hook.weregoing == 1 and man.hook.framecount == man.maxframe
         ):  # check this every click, every fraction of hold, but only act on good clikcs
             man.cross.pos.update(
-                man.cross.relativex + man.cross.hookedobject.pos.x,
-                man.cross.relativey + man.cross.hookedobject.pos.y,
+                man.cross.relative + man.cross.hookedobject.pos
             )  # in case hookedobject has moved
             man.hook.distance = distance(man.pos, man.cross.pos)
             man.force.y += (

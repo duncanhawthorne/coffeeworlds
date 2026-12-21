@@ -74,7 +74,7 @@ class Gun(Base):
             else:
                 base = pygame.transform.flip(self._tinted_original, 1, 0)
             rotated = pygame.transform.rotate(base, math.degrees(self.angle))
-            scale_ratio = self.scale / self.origwidth
+            scale_ratio = self.scale / self.orig_size.x
             self.image = pygame.transform.scale(
                 rotated,
                 (

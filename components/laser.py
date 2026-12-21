@@ -21,8 +21,7 @@ class Laser(Base):
                 self.secondfirecount = 0
                 self.reachedi = 0
             if self.lasercount == 1:  # for bounces
-                self.start.x = self.parent.gun2.laser0.rememberedx
-                self.start.y = self.parent.gun2.laser0.rememberedy
+                self.start.update(self.parent.gun2.laser0.remembered)
                 if (
                     math.pi + math.pi / 4
                     >= self.parent.gun2.laser0.tmpangle % (2 * math.pi)
@@ -77,10 +76,7 @@ class Laser(Base):
                     break
 
                 else:
-                    self.rememberedx, self.rememberedy = (
-                        self.lasercross.x,
-                        self.lasercross.y,
-                    )
+                    self.remembered = Vector2(self.lasercross)
 
             self.on = 0
         self.onlast = self.on

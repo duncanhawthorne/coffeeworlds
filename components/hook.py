@@ -49,7 +49,7 @@ class Hook(Base):
                                             self.parent.scale
                                             * 5
                                             * world.master_scale
-                                            / self.parent.origheight
+                                            / self.parent.orig_size.y
                                         )
                                     )
                                     + 1

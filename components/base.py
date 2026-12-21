@@ -82,7 +82,7 @@ class Base(pygame.sprite.Sprite):
         return self.scale
 
     def height(self) -> float:
-        return self.scale / self.origwidth * self.origheight
+        return self.scale / self.orig_size.x * self.orig_size.y
 
     def redraw(self) -> bool:
         if self.rescale() or self.recolor() or self.reangle():
@@ -125,8 +125,7 @@ class Base(pygame.sprite.Sprite):
         self.image3, self.rect3 = make_alpha_surface(self.image1, 100)
         self.original3, self.rect3 = make_alpha_surface(self.image1, 100)
 
-        self.origwidth = self.rect.width
-        self.origheight = self.rect.height
+        self.orig_size = Vector2(self.rect.width, self.rect.height)
         self.scale = self.rect.width
         self.scalel = None
         self.scalelast = 0  # so that it will do the first scale
@@ -580,8 +579,8 @@ class Base(pygame.sprite.Sprite):
                 pygame.draw.circle(
                     self.image,
                     self.color,
-                    (int(self.origwidth / 2), int(self.origheight / 2)),
-                    int(self.origwidth * 0.4 + 1),
+                    (int(self.orig_size.x / 2), int(self.orig_size.y / 2)),
+                    int(self.orig_size.x * 0.4 + 1),
                     0,
                 )  # could draw this circle onto a blank surface and then render that at subpixel places
 
