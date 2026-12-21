@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import colorsys
 import math
 import random
 import sys
@@ -21,6 +22,14 @@ class RGBColor(NamedTuple):
     g: float = 0
     b: float = 0
 
+    def invert(self) -> RGBColor:
+        return RGBColor(255 - self.r, 255 - self.g, 255 - self.b)
+
+    @classmethod
+    def from_hsv(cls, h: float, s: float, v: float) -> RGBColor:
+        r, g, b = colorsys.hsv_to_rgb(h, s, v)
+        return cls(r * 255, g * 255, b * 255)
+
 
 @dataclass
 class HitSides:
@@ -40,6 +49,20 @@ class HitSides:
         self.b = other.b
         self.l = other.l
         self.r = other.r
+
+    def any(self) -> bool:
+        return bool(self.t or self.b or self.l or self.r)
+
+    def is_pinched(self) -> bool:
+        return (self.t == 1 and self.b == 1) or (self.l == 1 and self.r == 1)
+
+    def any_new_hit(self, last: HitSides) -> bool:
+        return (
+            (self.t == 1 and last.t == 0)
+            or (self.b == 1 and last.b == 0)
+            or (self.l == 1 and last.l == 0)
+            or (self.r == 1 and last.r == 0)
+        )
 
 
 class Base(pygame.sprite.Sprite):
@@ -177,10 +200,7 @@ class Base(pygame.sprite.Sprite):
         # self.updated = 0
         self.flagbag = []
 
-        self.tfirst = -1
-        self.bfirst = -1
-        self.lfirst = -1
-        self.rfirst = -1
+        self.first = HitSides(-1, -1, -1, -1)
         self.lasttest = 0
         self.lasttest2 = 0
         self.listofblocks = []
@@ -477,17 +497,11 @@ class Base(pygame.sprite.Sprite):
         # this could be the thing blocking shooting when you are stuck between walls
         if self in world.home or self in world.clones:
             if (
-                self.hashit_sides.b == 1 and self.hashit_sides.t == 1
+                self.hashit_sides.is_pinched()
             ):  # not perfect, it should check if expanding is going to make it collide, rather than whether t is colliding already
                 if self.scaledifference > 0:
                     self.scale = self.lastscale
                     self.scaledifference = 0
-            elif self.hashit_sides.l == 1 and self.hashit_sides.r == 1:
-                if self.scaledifference > 0:
-                    self.scale = self.lastscale
-                    self.scaledifference = 0
-            else:
-                pass
 
         if self.scaledifference > 0:  # so when you shrink, just shrinks to the center
             if self.hashit_sides.b == 1:
@@ -550,15 +564,7 @@ class Base(pygame.sprite.Sprite):
                     self.pos.x -= self.scaledifference / 2
 
         if self is world.man:  # opponents dont use this routine :(
-            self.squishsoundcount = 0
-            if self.hashit_sides.t == 1 and self.hashitlast.t == 0:
-                self.squishsoundcount = 1
-            if self.hashit_sides.b == 1 and self.hashitlast.b == 0:
-                self.squishsoundcount = 1
-            if self.hashit_sides.l == 1 and self.hashitlast.l == 0:
-                self.squishsoundcount = 1
-            if self.hashit_sides.r == 1 and self.hashitlast.r == 0:
-                self.squishsoundcount = 1
+            self.squishsoundcount = int(self.hashit_sides.any_new_hit(self.hashitlast))
             if self.squishsoundcount == 1:
                 hitwall.play(0)
 
@@ -583,11 +589,7 @@ class Base(pygame.sprite.Sprite):
                 self.image = self.image.copy()
                 self.image2 = self.original2.copy()
                 self.image2.fill(
-                    (
-                        255 - self.parent.color.r,
-                        255 - self.parent.color.g,
-                        255 - self.parent.color.b,
-                    ),
+                    self.parent.color.invert(),
                     None,
                     BLEND_RGB_SUB,
                 )

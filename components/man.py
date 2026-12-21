@@ -1,5 +1,3 @@
-import colorsys
-
 from pygame import Vector2
 
 from game_state import runtime, world
@@ -176,5 +174,6 @@ class Man(Base):
             else:
                 self.colortmpcalc = 1  # ie full color
 
-        r, g, b = colorsys.hsv_to_rgb(self.random, self.lasthealth, self.colortmpcalc)
-        self.color = RGBColor(r * 255, g * 255, b * 255)
+        self.color = RGBColor.from_hsv(
+            self.random, self.lasthealth, self.colortmpcalc
+        )

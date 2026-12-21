@@ -26,11 +26,7 @@ class Cross(Base):
             )
             if self.title == "cursor":
                 self.image.fill(
-                    (
-                        255 - input_state.focused.color.r,
-                        255 - input_state.focused.color.g,
-                        255 - input_state.focused.color.b,
-                    ),
+                    input_state.focused.color.invert(),
                     None,
                     BLEND_RGB_SUB,
                 )  # awesome, just changes the non transparent colors#

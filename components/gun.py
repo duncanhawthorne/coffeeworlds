@@ -61,11 +61,7 @@ class Gun(Base):
             # remove this to turn off gun coloring
             self.image2 = self.original2.copy()
             self.image2.fill(
-                (
-                    255 - self.parent.color.r,
-                    255 - self.parent.color.g,
-                    255 - self.parent.color.b,
-                ),
+                self.parent.color.invert(),
                 None,
                 BLEND_RGB_SUB,
             )

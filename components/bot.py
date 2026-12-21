@@ -76,12 +76,7 @@ class Bot(Man):
             self.touchingcount = 0
 
         if self.touching == 0:
-            if (
-                self.hashitlast.t == 1
-                or self.hashitlast.b == 1
-                or self.hashitlast.l == 1
-                or self.hashitlast.r == 1
-            ):
+            if self.hashitlast.any():
                 choose_clock(self)
                 self.best.update(self.pos)
                 self.touching = 1
