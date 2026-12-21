@@ -110,7 +110,7 @@ class Base(pygame.sprite.Sprite):
         return result
 
     def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
-        self.parent = self  # by default, so always a parent exists. ultimately means the parent of man is man
+        self.parent: Any = self  # by default, so always a parent exists. ultimately means the parent of man is man
         super().__init__()  # call Sprite initializer
         self.image1, self.rect1 = load_image(limage, None)
         self.image, self.rect = self.image1, self.rect1
@@ -126,17 +126,17 @@ class Base(pygame.sprite.Sprite):
         self.original3, self.rect3 = make_alpha_surface(self.image1, 100)
 
         self.orig_size = Vector2(self.rect.width, self.rect.height)
-        self.scale = self.rect.width
-        self.scalel = None
-        self.scalelast = 0  # so that it will do the first scale
+        self.scale: float = self.rect.width
+        self.scalel: float | None = None
+        self.scalelast: float = 0  # so that it will do the first scale
 
         self.pos = Vector2(0, 0)
         self.vc = Vector2(0.0, 0.0)
         self.v = Vector2(0.0, 0.0)  # velocity supplied
         self.force = Vector2(0.0, 0.0)
 
-        self.angle = 0
-        self.anglel = None
+        self.angle: float = 0
+        self.anglel: float | None = None
         self.scaleincrement = 0.0
 
         self.t = 0.2  # time step
@@ -150,7 +150,7 @@ class Base(pygame.sprite.Sprite):
         self.last_vel = Vector2(0.0, 0.0)
         self.last_force = Vector2(0.0, 0.0)
 
-        self.name = 0
+        self.name: str | int = 0
         self.framecount = 100
         self.weregoing = False
         self.pressingbutton3 = False
@@ -159,7 +159,7 @@ class Base(pygame.sprite.Sprite):
 
         self.fullstate = 1
         self.timesincelasthealth = 9000
-        self.title = 0
+        self.title: str | int = 0
         self.firingstate = False
         self.timesinceupdate = 0
         self.explodecount = 1
@@ -167,8 +167,8 @@ class Base(pygame.sprite.Sprite):
         self.hashitlast = HitSides()
         self.catchcount = 0
         self.modifiedscale = 0
-        self.lasthealth = 1
-        self.lastscale = 0
+        self.lasthealth: float = 1
+        self.lastscale: float = 0
         self.score = 0
 
         self.init = Vector2(0, 0)
@@ -197,12 +197,12 @@ class Base(pygame.sprite.Sprite):
         self.sound.parent = self
 
         # self.updated = 0
-        self.flagbag = []
+        self.flagbag: list[Any] = []
 
         self.first = HitSides(-1, -1, -1, -1)
-        self.lasttest = 0
+        self.lasttest: str | int = 0
         self.lasttest2 = 0
-        self.listofblocks = []
+        self.listofblocks: list[Any] = []
         self.dealtwith = 0
         self.stopnow = 0
         self.werepoppin = 0
@@ -211,10 +211,11 @@ class Base(pygame.sprite.Sprite):
 
         self.targetfound = 0
 
-        self.capturedlist = []
+        self.capturedlist: list[str | int] = []
         self.captured = False
         self.returned = False
 
+        self.target: Any
         try:
             self.target = world.man.init
         except AttributeError:
@@ -222,8 +223,8 @@ class Base(pygame.sprite.Sprite):
         self.touchingcount = 0
 
         self.scroll = 0
-        self.gunlist = []
-        self.originallist = []
+        self.gunlist: list[list[Any]] = []
+        self.originallist: list[pygame.Surface] = []
         self.state = 0
         self.lastscroll = 0
         self.on = False
