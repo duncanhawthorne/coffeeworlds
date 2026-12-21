@@ -249,12 +249,12 @@ class Base(pygame.sprite.Sprite):
             if (
                 distance(self.init, self.pos) < self.scale / 1 + self.flag.height() / 2
             ):  # bring it home
-                if self.flag.x == self.init.x and self.flag.y == self.init.y:
+                if self.flag.pos == self.init:
                     self.captured = True
                 # if len(self.flagbag) != 0:
                 # 	returnedflag.play(distance(self, focused))
             if distance(self.pos, self.flag.pos) < self.scale / 2:  # return your own flag
-                if self.flag.x != self.init.x or self.flag.y != self.init.y:
+                if self.flag.pos != self.init:
                     if not self.flag.flagtaken:
                         self.returned = True
 
