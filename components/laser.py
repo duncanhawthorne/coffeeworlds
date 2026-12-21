@@ -73,7 +73,7 @@ class Laser(Base):
                 )
                 self.reachedi = i
 
-                if is_black(*scr_pos(self.lasercross)):
+                if is_black(scr_pos(self.lasercross)):
                     break
 
                 else:
@@ -106,7 +106,7 @@ class Laser(Base):
             if self.framecount == self.maxframe:
                 if self.lasercount == 0:
                     if self.secondfirecount == 0:
-                        if is_black(*scr_pos(self.end)):
+                        if is_black(scr_pos(self.end)):
                             self.parent.gun2.laser1.on = 1
                             self.secondfirecount = 1
             if self.framecount < self.maxframe + 1:
@@ -114,7 +114,7 @@ class Laser(Base):
             else:  # can never get here? fixme#we must be able to, as it runs this bit, but how?
                 input_state.hitter = self.parent
                 is_black(
-                    *scr_pos(self.end)
+                    scr_pos(self.end)
                 )  # should be true#just here to get isblackobject output
                 if (
                     input_state.is_black_object in world.bots
@@ -134,9 +134,7 @@ class Laser(Base):
                     self.image, (int(self.parent.scale / 6), int(math.fabs(self.scale)))
                 )
 
-                self.image.fill(
-                    (self.parent.rcolor, self.parent.gcolor, self.parent.bcolor), None
-                )
+                self.image.fill(self.parent.color, None)
                 self.image = pygame.transform.rotate(
                     self.image, math.degrees(self.angle)
                 )

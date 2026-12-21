@@ -64,9 +64,7 @@ class Hook(Base):
                         self.image, (50, math.fabs(self.scale))
                     )  # pygame crash if you scale too big
 
-                self.image.fill(
-                    (self.parent.rcolor, self.parent.gcolor, self.parent.bcolor), None
-                )
+                self.image.fill(self.parent.color, None)
                 self.image = pygame.transform.rotate(
                     self.image, math.degrees(self.angle)
                 )

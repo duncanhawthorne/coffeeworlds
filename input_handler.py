@@ -121,10 +121,7 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                 man.gun1.b.hashit = 1
 
                 man.scale = 30
-                man.hashitr = 0
-                man.hashitl = 0
-                man.hashitb = 0
-                man.hashitt = 0
+                man.hashit_sides.reset()
                 _local_state.pressingbutton3 = 0
                 man.hook.pressingbutton3 = 0
                 man.jumpcount = 0
@@ -300,7 +297,7 @@ def handle_input(events: list[pygame.event.Event]) -> None:
             for itmp in range(int(70 * man.scale / 32 * world.master_scale)):
                 hookfire.play(0)
                 if is_black(
-                    *scr_pos(
+                    scr_pos(
                         (
                             man.pos.x + math.sin(tmpangle) * itmp * 5,
                             man.pos.y + math.cos(tmpangle) * itmp * 5,

@@ -209,7 +209,7 @@ def find_empty_position(front: Any) -> tuple[int, int]:
         foundstart = True
         for i in range(-18, 18):
             for j in range(-18, 18):
-                if is_black(*scr_pos(Vector2(x + i, y + j))):
+                if is_black(scr_pos(Vector2(x + i, y + j))):
                     foundstart = False
                     break
     return x, y
@@ -247,16 +247,16 @@ def make_alpha_surface(
 
 
 def collide_point(self: Any) -> Vector2 | None:
-    if self.hashitlastt == 1:
+    if self.hashitlast.t == 1:
         self.lasttest = "t"
         return Vector2(self.pos.x, self.pos.y - self.scale / 2)
-    if self.hashitlastb == 1:
+    if self.hashitlast.b == 1:
         self.lasttest = "b"
         return Vector2(self.pos.x, self.pos.y + self.scale / 2)
-    if self.hashitlastl == 1:
+    if self.hashitlast.l == 1:
         self.lasttest = "l"
         return Vector2(self.pos.x - self.height() / 2, self.pos.y)
-    if self.hashitlastr == 1:
+    if self.hashitlast.r == 1:
         self.lasttest = "r"
         return Vector2(self.pos.x + self.height() / 2, self.pos.y)
 
@@ -287,46 +287,46 @@ def find_next(self: Any) -> tuple[float, ...]:
             collide_point(self)[1] + count * self.scale * math.cos(tmpangle),
         )  # fixme, needs origwidth trciks
         input_state.hitter = self
-        if is_black(*scr_pos(Vector2(a, b))):
+        if is_black(scr_pos(Vector2(a, b))):
             found = True
         count += circlefrac / 8
 
     if self.anticlockwise == 1:
-        if self.lasttest == "t" and self.hashitlastr == 0:
+        if self.lasttest == "t" and self.hashitlast.r == 0:
             return a + 1 * self.scale, b
-        if self.lasttest == "b" and self.hashitlastl == 0:
+        if self.lasttest == "b" and self.hashitlast.l == 0:
             return a - 1 * self.scale, b
-        if self.lasttest == "l" and self.hashitlastt == 0:
+        if self.lasttest == "l" and self.hashitlast.t == 0:
             return a, b - 1 * self.scale
-        if self.lasttest == "r" and self.hashitlastb == 0:
+        if self.lasttest == "r" and self.hashitlast.b == 0:
             return a, b + 1 * self.scale  # fixme origwidth
     else:
-        if self.lasttest == "t" and self.hashitlastl == 0:
+        if self.lasttest == "t" and self.hashitlast.l == 0:
             return a - 1 * self.scale, b
-        if self.lasttest == "b" and self.hashitlastr == 0:
+        if self.lasttest == "b" and self.hashitlast.r == 0:
             return a + 1 * self.scale, b
-        if self.lasttest == "l" and self.hashitlastb == 0:
+        if self.lasttest == "l" and self.hashitlast.b == 0:
             return a, b + 1 * self.scale
-        if self.lasttest == "r" and self.hashitlastt == 0:
+        if self.lasttest == "r" and self.hashitlast.t == 0:
             return a, b - 1 * self.scale  # fixme origwidth
 
     if self.anticlockwise == 1:
-        if self.lasttest == "t" and self.hashitlastr == 1:
+        if self.lasttest == "t" and self.hashitlast.r == 1:
             return a, b + 1 * self.scale
-        if self.lasttest == "b" and self.hashitlastl == 1:
+        if self.lasttest == "b" and self.hashitlast.l == 1:
             return a, b - 1 * self.scale
-        if self.lasttest == "l" and self.hashitlastt == 1:
+        if self.lasttest == "l" and self.hashitlast.t == 1:
             return a + 1 * self.scale, b
-        if self.lasttest == "r" and self.hashitlastb == 1:
+        if self.lasttest == "r" and self.hashitlast.b == 1:
             return (a - 1 * self.scale,)
     else:
-        if self.lasttest == "t" and self.hashitlastl == 1:
+        if self.lasttest == "t" and self.hashitlast.l == 1:
             return a, b + 1 * self.scale
-        if self.lasttest == "b" and self.hashitlastr == 1:
+        if self.lasttest == "b" and self.hashitlast.r == 1:
             return a, b - 1 * self.scale
-        if self.lasttest == "l" and self.hashitlastb == 1:
+        if self.lasttest == "l" and self.hashitlast.b == 1:
             return a + 1 * self.scale, b
-        if self.lasttest == "r" and self.hashitlastt == 1:
+        if self.lasttest == "r" and self.hashitlast.t == 1:
             return a - 1 * self.scale, b
 
     return a, b
@@ -334,22 +334,22 @@ def find_next(self: Any) -> tuple[float, ...]:
 
 def choose_clock(self: Any) -> None:
     plus = getattr(self, "anticlockwise", 0)
-    if self.hashitlastt == 1:
+    if self.hashitlast.t == 1:
         if self.v.x >= 0:
             plus = 1
         else:
             plus = 0
-    if self.hashitlastb == 1:
+    if self.hashitlast.b == 1:
         if self.v.x >= 0:
             plus = 0
         else:
             plus = 1
-    if self.hashitlastl == 1:
+    if self.hashitlast.l == 1:
         if self.v.y >= 0:
             plus = 0
         else:
             plus = 1
-    if self.hashitlastr == 1:
+    if self.hashitlast.r == 1:
         if self.v.y >= 0:
             plus = 1
         else:
@@ -388,7 +388,7 @@ def clear_collision_pixel(item: Any, x: int, y: int) -> None:
         item.array[x][y] = 16777215
 
 
-def is_black(x: float, y: float) -> bool:
+def is_black(pos: Vector2) -> bool:
     try:
         if (
             input_state.hitter.title == "bullet"
@@ -402,8 +402,8 @@ def is_black(x: float, y: float) -> bool:
 
     by = input_state.hitter
 
-    x = int(x)
-    y = int(y)
+    x = int(pos.x)
+    y = int(pos.y)
     rx, ry = real_pos(Vector2(x, y))  # needs top left to be at 0,0 to work
     for item in world.grounds:
         if not _objects_are_related(item, by):

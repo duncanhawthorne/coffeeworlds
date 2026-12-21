@@ -38,7 +38,7 @@ class Flame(Base):
                     self.parent.pos.y + math.cos(tmpangle) * i * 5,
                 )
 
-                if is_black(*scr_pos(self.parent.gun3.flamecross)):
+                if is_black(scr_pos(self.parent.gun3.flamecross)):
                     # saberhit.play(distance(focused,self))#doesnt work nicely fixme
                     break
 
@@ -60,7 +60,7 @@ class Flame(Base):
             else:
                 input_state.hitter = self.parent
                 is_black(
-                    *scr_pos(self.end)
+                    scr_pos(self.end)
                 )  # should be true#just here to get isblackobject output
                 if (
                     input_state.is_black_object in world.bots
@@ -81,9 +81,7 @@ class Flame(Base):
                     (int(self.parent.scale / 6 * 1.5), int(math.fabs(self.scale))),
                 )
 
-                self.image.fill(
-                    (self.parent.rcolor, self.parent.gcolor, self.parent.bcolor), None
-                )
+                self.image.fill(self.parent.color, None)
                 self.image = pygame.transform.rotate(
                     self.image, math.degrees(self.angle)
                 )

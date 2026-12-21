@@ -32,9 +32,9 @@ class Flag(Base):
             try:
                 self.image2.fill(
                     (
-                        255 - self.parent.rcolor,
-                        255 - self.parent.gcolor,
-                        255 - self.parent.bcolor,
+                        255 - self.parent.color.r,
+                        255 - self.parent.color.g,
+                        255 - self.parent.color.b,
                     ),
                     None,
                     BLEND_RGB_SUB,

@@ -27,9 +27,9 @@ class Cross(Base):
             if self.title == "cursor":
                 self.image.fill(
                     (
-                        255 - input_state.focused.rcolor,
-                        255 - input_state.focused.gcolor,
-                        255 - input_state.focused.bcolor,
+                        255 - input_state.focused.color.r,
+                        255 - input_state.focused.color.g,
+                        255 - input_state.focused.color.b,
                     ),
                     None,
                     BLEND_RGB_SUB,

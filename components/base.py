@@ -3,7 +3,8 @@ from __future__ import annotations
 import math
 import random
 import sys
-from typing import Any
+from dataclasses import dataclass
+from typing import Any, NamedTuple
 
 import pygame
 from pygame import Vector2
@@ -13,6 +14,32 @@ import utils
 from game_state import input_state, runtime, wasm, world
 from sound import Sound, get_sound_array, hitwall
 from utils import distance, is_black, load_image, make_alpha_surface, scr_pos
+
+
+class RGBColor(NamedTuple):
+    r: float = 0
+    g: float = 0
+    b: float = 0
+
+
+@dataclass
+class HitSides:
+    t: int = 0
+    b: int = 0
+    l: int = 0
+    r: int = 0
+
+    def reset(self) -> None:
+        self.t = 0
+        self.b = 0
+        self.l = 0
+        self.r = 0
+
+    def copy_from(self, other: HitSides) -> None:
+        self.t = other.t
+        self.b = other.b
+        self.l = other.l
+        self.r = other.r
 
 
 class Base(pygame.sprite.Sprite):
@@ -48,10 +75,10 @@ class Base(pygame.sprite.Sprite):
 
     def recolor(self) -> bool:
         result = (
-            self.parent.rcolor != self.rcolorl
-            or self.parent.rcolor != self.parent.rcolorl
+            self.parent.color != self.colorl
+            or self.parent.color != self.parent.colorl
         )
-        self.rcolorl = self.parent.rcolor
+        self.colorl = self.parent.color
         return result
 
     def rescale(self) -> bool:
@@ -96,10 +123,7 @@ class Base(pygame.sprite.Sprite):
         self.jumpcount = 0
 
         self.hashit = 1
-        self.hashitt = 0
-        self.hashitb = 0
-        self.hashitl = 0
-        self.hashitr = 0
+        self.hashit_sides = HitSides()
 
         self.last_vel = Vector2(0.0, 0.0)
         self.last_force = Vector2(0.0, 0.0)
@@ -118,10 +142,7 @@ class Base(pygame.sprite.Sprite):
         self.timesinceupdate = 0
         self.explodecount = 1
 
-        self.hashitlastt = 0
-        self.hashitlastb = 0
-        self.hashitlastl = 0
-        self.hashitlastr = 0
+        self.hashitlast = HitSides()
         self.catchcount = 0
         self.modifiedscale = 0
         self.lasthealth = 1
@@ -135,13 +156,8 @@ class Base(pygame.sprite.Sprite):
         self.random = random.random()
         self.hookhitcount = 0
 
-        self.rcolor = 0
-        self.bcolor = 0
-        self.gcolor = 0
-
-        self.rcolorl = 0
-        self.bcolorl = 0
-        self.gcolorl = 0
+        self.color = RGBColor(0, 0, 0)
+        self.colorl = RGBColor(0, 0, 0)
 
         self.explosive = 0
         self.hasflag = 0
@@ -237,7 +253,7 @@ class Base(pygame.sprite.Sprite):
         # variable forces already added in, so these must be adding not absolute!
         if self in world.home or self in world.clones:
             self.force.y += -self.vc.y * self.mu / 5  # /10   # friction, based on velocity
-            if self.hashitlastb == 0:
+            if self.hashitlast.b == 0:
                 self.force.x += -self.vc.x * self.mu
             else:
                 self.force.x += (
@@ -271,7 +287,7 @@ class Base(pygame.sprite.Sprite):
                 # is these is_black test come back true, no action taken, ie dont move the man
                 if (
                     is_black(
-                        *scr_pos(
+                        scr_pos(
                             Vector2(
                                 self.pos.x
                                 + self.scale / 2
@@ -281,7 +297,7 @@ class Base(pygame.sprite.Sprite):
                         )
                     )
                     or is_black(
-                        *scr_pos(
+                        scr_pos(
                             Vector2(
                                 self.pos.x
                                 + self.scale / 2
@@ -291,7 +307,7 @@ class Base(pygame.sprite.Sprite):
                         )
                     )
                     or is_black(
-                        *scr_pos(
+                        scr_pos(
                             Vector2(
                                 self.pos.x
                                 + self.scale / 2
@@ -302,7 +318,7 @@ class Base(pygame.sprite.Sprite):
                     )
                 ):
                     self.hashit = 1
-                    self.hashitr = 1
+                    self.hashit_sides.r = 1
                     if self.vc.x >= 0:
                         self.vc.x *= frac / self.maxfrac
                     break
@@ -312,7 +328,7 @@ class Base(pygame.sprite.Sprite):
             for frac in range(self.maxfrac + 1):
                 if (
                     is_black(
-                        *scr_pos(
+                        scr_pos(
                             Vector2(
                                 self.pos.x
                                 - self.scale / 2
@@ -322,7 +338,7 @@ class Base(pygame.sprite.Sprite):
                         )
                     )
                     or is_black(
-                        *scr_pos(
+                        scr_pos(
                             Vector2(
                                 self.pos.x
                                 - self.scale / 2
@@ -332,7 +348,7 @@ class Base(pygame.sprite.Sprite):
                         )
                     )
                     or is_black(
-                        *scr_pos(
+                        scr_pos(
                             Vector2(
                                 self.pos.x
                                 - self.scale / 2
@@ -343,7 +359,7 @@ class Base(pygame.sprite.Sprite):
                     )
                 ):
                     self.hashit = 1
-                    self.hashitl = 1
+                    self.hashit_sides.l = 1
                     if self.vc.x <= 0:
                         self.vc.x *= frac / self.maxfrac
                     break
@@ -353,7 +369,7 @@ class Base(pygame.sprite.Sprite):
             for frac in range(self.maxfrac + 1):
                 if (
                     is_black(
-                        *scr_pos(
+                        scr_pos(
                             Vector2(
                                 self.pos.x,
                                 self.pos.y
@@ -363,7 +379,7 @@ class Base(pygame.sprite.Sprite):
                         )
                     )
                     or is_black(
-                        *scr_pos(
+                        scr_pos(
                             Vector2(
                                 self.pos.x - self.scale / 4.0,
                                 self.pos.y
@@ -373,7 +389,7 @@ class Base(pygame.sprite.Sprite):
                         )
                     )
                     or is_black(
-                        *scr_pos(
+                        scr_pos(
                             Vector2(
                                 self.pos.x + self.scale / 4.0,
                                 self.pos.y
@@ -384,7 +400,7 @@ class Base(pygame.sprite.Sprite):
                     )
                 ):
                     self.hashit = 1
-                    self.hashitb = 1
+                    self.hashit_sides.b = 1
                     self.jumpcount = 0  # say it has
                     if self.vc.y >= 0:
                         self.vc.y *= frac / self.maxfrac  # slow it down
@@ -395,7 +411,7 @@ class Base(pygame.sprite.Sprite):
             for frac in range(self.maxfrac + 1):
                 if (
                     is_black(
-                        *scr_pos(
+                        scr_pos(
                             Vector2(
                                 self.pos.x,
                                 self.pos.y
@@ -405,7 +421,7 @@ class Base(pygame.sprite.Sprite):
                         )
                     )
                     or is_black(
-                        *scr_pos(
+                        scr_pos(
                             Vector2(
                                 self.pos.x - self.scale / 4.0,
                                 self.pos.y
@@ -415,7 +431,7 @@ class Base(pygame.sprite.Sprite):
                         )
                     )
                     or is_black(
-                        *scr_pos(
+                        scr_pos(
                             Vector2(
                                 self.pos.x + self.scale / 4.0,
                                 self.pos.y
@@ -426,7 +442,7 @@ class Base(pygame.sprite.Sprite):
                     )
                 ):
                     self.hashit = 1
-                    self.hashitt = 1
+                    self.hashit_sides.t = 1
                     # if self is bot:
                     # 	print "touchin top"
                     if self.vc.y <= 0:
@@ -461,12 +477,12 @@ class Base(pygame.sprite.Sprite):
         # this could be the thing blocking shooting when you are stuck between walls
         if self in world.home or self in world.clones:
             if (
-                self.hashitb == 1 and self.hashitt == 1
+                self.hashit_sides.b == 1 and self.hashit_sides.t == 1
             ):  # not perfect, it should check if expanding is going to make it collide, rather than whether t is colliding already
                 if self.scaledifference > 0:
                     self.scale = self.lastscale
                     self.scaledifference = 0
-            elif self.hashitl == 1 and self.hashitr == 1:
+            elif self.hashit_sides.l == 1 and self.hashit_sides.r == 1:
                 if self.scaledifference > 0:
                     self.scale = self.lastscale
                     self.scaledifference = 0
@@ -474,9 +490,9 @@ class Base(pygame.sprite.Sprite):
                 pass
 
         if self.scaledifference > 0:  # so when you shrink, just shrinks to the center
-            if self.hashitb == 1:
+            if self.hashit_sides.b == 1:
                 if is_black(
-                    *scr_pos(
+                    scr_pos(
                         Vector2(
                             self.pos.x,
                             self.pos.y
@@ -492,9 +508,9 @@ class Base(pygame.sprite.Sprite):
                     self.pos.y -= (
                         self.scaledifference * self.height() / (self.width() * 2)
                     )
-            if self.hashitt == 1:
+            if self.hashit_sides.t == 1:
                 if is_black(
-                    *scr_pos(
+                    scr_pos(
                         Vector2(
                             self.pos.x,
                             self.pos.y
@@ -510,9 +526,9 @@ class Base(pygame.sprite.Sprite):
                     self.pos.y += (
                         self.scaledifference * self.height() / (self.width() * 2)
                     )
-            if self.hashitl == 1:
+            if self.hashit_sides.l == 1:
                 if is_black(
-                    *scr_pos(
+                    scr_pos(
                         Vector2(
                             self.pos.x + (self.scale + self.scaledifference), self.pos.y
                         )
@@ -521,9 +537,9 @@ class Base(pygame.sprite.Sprite):
                     pass
                 else:
                     self.pos.x += self.scaledifference / 2
-            if self.hashitr == 1:
+            if self.hashit_sides.r == 1:
                 if is_black(
-                    *scr_pos(
+                    scr_pos(
                         Vector2(
                             self.pos.x - (self.scale + self.scaledifference), self.pos.y
                         )
@@ -535,13 +551,13 @@ class Base(pygame.sprite.Sprite):
 
         if self is world.man:  # opponents dont use this routine :(
             self.squishsoundcount = 0
-            if self.hashitt == 1 and self.hashitlastt == 0:
+            if self.hashit_sides.t == 1 and self.hashitlast.t == 0:
                 self.squishsoundcount = 1
-            if self.hashitb == 1 and self.hashitlastb == 0:
+            if self.hashit_sides.b == 1 and self.hashitlast.b == 0:
                 self.squishsoundcount = 1
-            if self.hashitl == 1 and self.hashitlastl == 0:
+            if self.hashit_sides.l == 1 and self.hashitlast.l == 0:
                 self.squishsoundcount = 1
-            if self.hashitr == 1 and self.hashitlastr == 0:
+            if self.hashit_sides.r == 1 and self.hashitlast.r == 0:
                 self.squishsoundcount = 1
             if self.squishsoundcount == 1:
                 hitwall.play(0)
@@ -557,7 +573,7 @@ class Base(pygame.sprite.Sprite):
             if self in world.home and not self in world.clones:
                 pygame.draw.circle(
                     self.image,
-                    (self.rcolor, self.gcolor, self.bcolor),
+                    self.color,
                     (int(self.origwidth / 2), int(self.origheight / 2)),
                     int(self.origwidth * 0.4 + 1),
                     0,
@@ -568,9 +584,9 @@ class Base(pygame.sprite.Sprite):
                 self.image2 = self.original2.copy()
                 self.image2.fill(
                     (
-                        255 - self.parent.rcolor,
-                        255 - self.parent.gcolor,
-                        255 - self.parent.bcolor,
+                        255 - self.parent.color.r,
+                        255 - self.parent.color.g,
+                        255 - self.parent.color.b,
                     ),
                     None,
                     BLEND_RGB_SUB,
@@ -588,10 +604,7 @@ class Base(pygame.sprite.Sprite):
         self.rect = self.image.get_rect()
         self.rect.center = scr_pos(self.pos)
 
-        self.hashitlastt = self.hashitt
-        self.hashitlastb = self.hashitb
-        self.hashitlastl = self.hashitl
-        self.hashitlastr = self.hashitr
+        self.hashitlast.copy_from(self.hashit_sides)
 
         self.last_vel.update(self.vc)
         self.last_force.update(self.force)
@@ -601,8 +614,5 @@ class Base(pygame.sprite.Sprite):
         self.force.update(0, 0)
         self.modified.update(0, 0)
 
-        self.hashitt = 0
-        self.hashitb = 0
-        self.hashitl = 0
-        self.hashitr = 0
+        self.hashit_sides.reset()
         self.scale /= world.master_scale

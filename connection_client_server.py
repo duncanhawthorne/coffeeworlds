@@ -3,6 +3,7 @@ from __future__ import annotations
 import random
 from typing import Any
 
+from components.base import RGBColor
 from game_state import display, input_state, runtime, wasm, world
 from sound import fire, gotlife, hookfire, injure, play_size_change_sample
 from utils import distance, make_collision_array, score_rank
@@ -114,7 +115,7 @@ def _deal_with_data() -> None:
                         item.b.hashit = 1
 
                         item.scalel = 0
-                        item.rcolorl = 0  # little hack to make colors update
+                        item.colorl = RGBColor(0, 0, 0)  # little hack to make colors update
 
                         send_data(
                             client_server_sock, ["update", "*", {"name": item.name}]

@@ -6,7 +6,7 @@ from game_state import runtime, world
 from sound import pistolhit
 from utils import load_image
 
-from .base import Base
+from .base import Base, RGBColor
 from .bullet import Bullet
 from .cross import Cross
 from .flag import Flag
@@ -176,17 +176,5 @@ class Man(Base):
             else:
                 self.colortmpcalc = 1  # ie full color
 
-        self.rcolor = (
-            colorsys.hsv_to_rgb(self.random, self.lasthealth, self.colortmpcalc)[0]
-            * 255
-        )
-        self.gcolor = (
-            colorsys.hsv_to_rgb(self.random, self.lasthealth, self.colortmpcalc)[1]
-            * 255
-        )
-        self.bcolor = (
-            colorsys.hsv_to_rgb(self.random, self.lasthealth, self.colortmpcalc)[2]
-            * 255
-        )
-
-        self.color = (self.rcolor, self.gcolor, self.bcolor)
+        r, g, b = colorsys.hsv_to_rgb(self.random, self.lasthealth, self.colortmpcalc)
+        self.color = RGBColor(r * 255, g * 255, b * 255)

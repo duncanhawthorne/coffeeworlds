@@ -17,7 +17,7 @@ class OtherPlayer(Man):
             try:
                 pygame.draw.circle(
                     self.image,
-                    (self.rcolor, self.gcolor, self.bcolor),
+                    self.color,
                     (int(self.origwidth / 2), int(self.origheight / 2)),
                     int(self.origwidth * 0.4 + 1),
                     0,

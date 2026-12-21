@@ -77,28 +77,28 @@ class Bot(Man):
 
         if self.touching == 0:
             if (
-                self.hashitlastt == 1
-                or self.hashitlastb == 1
-                or self.hashitlastl == 1
-                or self.hashitlastr == 1
+                self.hashitlast.t == 1
+                or self.hashitlast.b == 1
+                or self.hashitlast.l == 1
+                or self.hashitlast.r == 1
             ):
                 choose_clock(self)
                 self.best.update(self.pos)
                 self.touching = 1
 
-        if self.hashitlastt == 1:
+        if self.hashitlast.t == 1:
             if target_pos.y - self.pos.y > 0:
                 if distance(self.pos, target_pos) < distance(self.best, target_pos):
                     self.touching = 2
-        if self.hashitlastb == 1:
+        if self.hashitlast.b == 1:
             if target_pos.y - self.pos.y < 0:
                 if distance(self.pos, target_pos) < distance(self.best, target_pos):
                     self.touching = 2
-        if self.hashitlastl == 1:
+        if self.hashitlast.l == 1:
             if target_pos.x - self.pos.x > 0:
                 if distance(self.pos, target_pos) < distance(self.best, target_pos):
                     self.touching = 2
-        if self.hashitlastr == 1:
+        if self.hashitlast.r == 1:
             if target_pos.x - self.pos.x < 0:
                 if distance(self.pos, target_pos) < distance(self.best, target_pos):
                     self.touching = 2
