@@ -184,12 +184,14 @@ def _real_pos_2(value: float, coord: str) -> float:
         ) - area.height / 2
 
 
-def scr_pos(value0: float, value1: float) -> tuple[float, float]:
-    return scr_pos_2(value0, "x"), scr_pos_2(value1, "y")
+def scr_pos(pos: Vector2 | Sequence[float]) -> Vector2:
+    v = Vector2(pos)
+    return Vector2(scr_pos_2(v.x, "x"), scr_pos_2(v.y, "y"))
 
 
-def real_pos(value0: float, value1: float) -> tuple[float, float]:
-    return _real_pos_2(value0, "x"), _real_pos_2(value1, "y")
+def real_pos(pos: Vector2 | Sequence[float]) -> Vector2:
+    v = Vector2(pos)
+    return Vector2(_real_pos_2(v.x, "x"), _real_pos_2(v.y, "y"))
 
 
 def find_empty_position(front: Any) -> tuple[int, int]:
@@ -207,7 +209,7 @@ def find_empty_position(front: Any) -> tuple[int, int]:
         foundstart = True
         for i in range(-18, 18):
             for j in range(-18, 18):
-                if is_black(*scr_pos(x + i, y + j)):
+                if is_black(*scr_pos(Vector2(x + i, y + j))):
                     foundstart = False
                     break
     return x, y
@@ -244,28 +246,28 @@ def make_alpha_surface(
     return tmpsurf, tmpsurf.get_rect()
 
 
-def collide_point(self: Any) -> tuple[float, float] | None:
+def collide_point(self: Any) -> Vector2 | None:
     if self.hashitlastt == 1:
         self.lasttest = "t"
-        return self.pos.x, self.pos.y - self.scale / 2
+        return Vector2(self.pos.x, self.pos.y - self.scale / 2)
     if self.hashitlastb == 1:
         self.lasttest = "b"
-        return self.pos.x, self.pos.y + self.scale / 2
+        return Vector2(self.pos.x, self.pos.y + self.scale / 2)
     if self.hashitlastl == 1:
         self.lasttest = "l"
-        return self.pos.x - self.height() / 2, self.pos.y
+        return Vector2(self.pos.x - self.height() / 2, self.pos.y)
     if self.hashitlastr == 1:
         self.lasttest = "r"
-        return self.pos.x + self.height() / 2, self.pos.y
+        return Vector2(self.pos.x + self.height() / 2, self.pos.y)
 
     if self.lasttest == "t":
-        return self.pos.x, self.pos.y - self.scale / 2
+        return Vector2(self.pos.x, self.pos.y - self.scale / 2)
     if self.lasttest == "b":
-        return self.pos.x, self.pos.y + self.scale / 2
+        return Vector2(self.pos.x, self.pos.y + self.scale / 2)
     if self.lasttest == "l":
-        return self.pos.x - self.height() / 2, self.pos.y
+        return Vector2(self.pos.x - self.height() / 2, self.pos.y)
     if self.lasttest == "r":
-        return self.pos.x + self.height() / 2, self.pos.y
+        return Vector2(self.pos.x + self.height() / 2, self.pos.y)
 
 
 # anticlockwise = 1
@@ -285,7 +287,7 @@ def find_next(self: Any) -> tuple[float, ...]:
             collide_point(self)[1] + count * self.scale * math.cos(tmpangle),
         )  # fixme, needs origwidth trciks
         input_state.hitter = self
-        if is_black(*scr_pos(a, b)):
+        if is_black(*scr_pos(Vector2(a, b))):
             found = True
         count += circlefrac / 8
 
@@ -402,7 +404,7 @@ def is_black(x: float, y: float) -> bool:
 
     x = int(x)
     y = int(y)
-    rx, ry = real_pos(x, y)  # needs top left to be at 0,0 to work
+    rx, ry = real_pos(Vector2(x, y))  # needs top left to be at 0,0 to work
     for item in world.grounds:
         if not _objects_are_related(item, by):
             # fixme, for speed, should only do perpixel test on back in grounds, for everything else, just do rectcollide test

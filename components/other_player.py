@@ -33,5 +33,5 @@ class OtherPlayer(Man):
             self.pos += self.v * self.t
         self.timesinceupdate += 1
         self.rect = self.image.get_rect()
-        self.rect.center = scr_pos(self.pos.x, self.pos.y)
+        self.rect.center = scr_pos(self.pos)
         self.scale /= world.master_scale

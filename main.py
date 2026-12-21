@@ -281,7 +281,7 @@ def _apply_gravity_and_hook_forces() -> None:
                 if (
                     home_player is not player  # so you dont hook yourself
                     and home_player.rect.collidepoint(
-                        *scr_pos(player.cross.pos.x, player.cross.pos.y)
+                        *scr_pos(player.cross.pos)
                     )
                 ):
                     # print "initiate force"

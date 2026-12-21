@@ -13,7 +13,7 @@ class Cross(Base):
             if self.parent.hook.firingstate == 0:
                 self.pos.update(world.man.pos)
         if self.title == "cursor":
-            self.pos.update(real_pos(input_state.mpx, input_state.mpy))
+            self.pos.update(real_pos((input_state.mpx, input_state.mpy)))
             self.scale = (
                 input_state.focused.scale / 2
             )  # could cause problems with the two threads, due to setting scale somewhere in the middle....(mastersclae type problem)
@@ -36,5 +36,5 @@ class Cross(Base):
                 )  # awesome, just changes the non transparent colors#
 
         self.rect = self.image.get_rect()
-        self.rect.center = scr_pos(self.pos.x, self.pos.y)
+        self.rect.center = scr_pos(self.pos)
         self.scale /= world.master_scale

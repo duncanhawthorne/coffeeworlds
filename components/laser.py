@@ -73,7 +73,7 @@ class Laser(Base):
                 )
                 self.reachedi = i
 
-                if is_black(*scr_pos(self.lasercross.x, self.lasercross.y)):
+                if is_black(*scr_pos(self.lasercross)):
                     break
 
                 else:
@@ -93,27 +93,20 @@ class Laser(Base):
             self.scale *= world.master_scale
 
             self.firingstate = 1
-            self.endx = self.start.x + (self.framecount / self.maxframe) * (
-                self.lasercross.x - self.start.x
-            )
-            self.endy = self.start.y + (self.framecount / self.maxframe) * (
-                self.lasercross.y - self.start.y
+            self.end = self.start + (self.framecount / self.maxframe) * (
+                self.lasercross - self.start
             )
 
-            self.pos.update(
-                (self.endx + self.start.x) / 2,
-                (self.endy + self.start.y) / 2,
-            )
-            end_pos = Vector2(self.endx, self.endy)
-            self.scale = distance(end_pos, self.start)
+            self.pos.update((self.end + self.start) / 2)
+            self.scale = distance(self.end, self.start)
             self.angle = find_angle(
-                self.start, end_pos
+                self.start, self.end
             )  # same as if used cross coordinates
 
             if self.framecount == self.maxframe:
                 if self.lasercount == 0:
                     if self.secondfirecount == 0:
-                        if is_black(*scr_pos(self.endx, self.endy)):
+                        if is_black(*scr_pos(self.end)):
                             self.parent.gun2.laser1.on = 1
                             self.secondfirecount = 1
             if self.framecount < self.maxframe + 1:
@@ -121,7 +114,7 @@ class Laser(Base):
             else:  # can never get here? fixme#we must be able to, as it runs this bit, but how?
                 input_state.hitter = self.parent
                 is_black(
-                    *scr_pos(self.endx, self.endy)
+                    *scr_pos(self.end)
                 )  # should be true#just here to get isblackobject output
                 if (
                     input_state.is_black_object in world.bots
@@ -149,7 +142,7 @@ class Laser(Base):
                 )
 
                 self.rect = self.image.get_rect()
-                self.rect.center = scr_pos(self.pos.x, self.pos.y)
+                self.rect.center = scr_pos(self.pos)
 
             self.scale /= world.master_scale
 
@@ -159,4 +152,4 @@ class Laser(Base):
             self.pos.update(self.parent.pos)  # ie inside the parent
             self.image = pygame.transform.scale(self.original, (0, 0))  # ie disappear
             self.rect = self.image.get_rect()
-            self.rect.center = scr_pos(self.pos.x, self.pos.y)
+            self.rect.center = scr_pos(self.pos)

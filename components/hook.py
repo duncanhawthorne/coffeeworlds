@@ -19,22 +19,15 @@ class Hook(Base):
             self.scale *= world.master_scale
 
             self.firingstate = 1
-            self.endx = self.parent.pos.x + (self.framecount / self.maxframe) * (
-                self.parent.cross.pos.x - self.parent.pos.x
-            )
-            self.endy = self.parent.pos.y + (self.framecount / self.maxframe) * (
-                self.parent.cross.pos.y - self.parent.pos.y
+            self.end = self.parent.pos + (self.framecount / self.maxframe) * (
+                self.parent.cross.pos - self.parent.pos
             )
 
-            self.pos.update(
-                (self.endx + self.parent.pos.x) / 2,
-                (self.endy + self.parent.pos.y) / 2,
-            )
-            end_pos = Vector2(self.endx, self.endy)
-            self.scale = distance(end_pos, self.parent.pos)
+            self.pos.update((self.end + self.parent.pos) / 2)
+            self.scale = distance(self.end, self.parent.pos)
             # print self.scale
             self.angle = find_angle(
-                self.parent.pos, end_pos
+                self.parent.pos, self.end
             )  # same as if used cross coordinates
 
             try:  # crash if too big
@@ -79,7 +72,7 @@ class Hook(Base):
                 )
 
             self.rect = self.image.get_rect()
-            self.rect.center = scr_pos(self.pos.x, self.pos.y)
+            self.rect.center = scr_pos(self.pos)
             if self.framecount < self.maxframe:
                 self.framecount += 1
             if self.framecount == self.maxframe:
@@ -98,4 +91,4 @@ class Hook(Base):
             self.pos.update(self.parent.pos)  # ie inside the parent
             self.image = pygame.transform.scale(self.original, (0, 0))  # ie disappear
             self.rect = self.image.get_rect()
-            self.rect.center = scr_pos(self.pos.x, self.pos.y)
+            self.rect.center = scr_pos(self.pos)

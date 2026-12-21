@@ -272,26 +272,32 @@ class Base(pygame.sprite.Sprite):
                 if (
                     is_black(
                         *scr_pos(
-                            self.pos.x
-                            + self.scale / 2
-                            + self.vc.x * self.t * (frac / self.maxfrac),
-                            self.pos.y,
+                            Vector2(
+                                self.pos.x
+                                + self.scale / 2
+                                + self.vc.x * self.t * (frac / self.maxfrac),
+                                self.pos.y,
+                            )
                         )
                     )
                     or is_black(
                         *scr_pos(
-                            self.pos.x
-                            + self.scale / 2
-                            + self.vc.x * self.t * (frac / self.maxfrac),
-                            self.pos.y - self.height() / 4.0,
+                            Vector2(
+                                self.pos.x
+                                + self.scale / 2
+                                + self.vc.x * self.t * (frac / self.maxfrac),
+                                self.pos.y - self.height() / 4.0,
+                            )
                         )
                     )
                     or is_black(
                         *scr_pos(
-                            self.pos.x
-                            + self.scale / 2
-                            + self.vc.x * self.t * (frac / self.maxfrac),
-                            self.pos.y + self.height() / 4.0,
+                            Vector2(
+                                self.pos.x
+                                + self.scale / 2
+                                + self.vc.x * self.t * (frac / self.maxfrac),
+                                self.pos.y + self.height() / 4.0,
+                            )
                         )
                     )
                 ):
@@ -307,26 +313,32 @@ class Base(pygame.sprite.Sprite):
                 if (
                     is_black(
                         *scr_pos(
-                            self.pos.x
-                            - self.scale / 2
-                            + self.vc.x * self.t * (frac / self.maxfrac),
-                            self.pos.y,
+                            Vector2(
+                                self.pos.x
+                                - self.scale / 2
+                                + self.vc.x * self.t * (frac / self.maxfrac),
+                                self.pos.y,
+                            )
                         )
                     )
                     or is_black(
                         *scr_pos(
-                            self.pos.x
-                            - self.scale / 2
-                            + self.vc.x * self.t * (frac / self.maxfrac),
-                            self.pos.y - self.height() / 4.0,
+                            Vector2(
+                                self.pos.x
+                                - self.scale / 2
+                                + self.vc.x * self.t * (frac / self.maxfrac),
+                                self.pos.y - self.height() / 4.0,
+                            )
                         )
                     )
                     or is_black(
                         *scr_pos(
-                            self.pos.x
-                            - self.scale / 2
-                            + self.vc.x * self.t * (frac / self.maxfrac),
-                            self.pos.y + self.height() / 4.0,
+                            Vector2(
+                                self.pos.x
+                                - self.scale / 2
+                                + self.vc.x * self.t * (frac / self.maxfrac),
+                                self.pos.y + self.height() / 4.0,
+                            )
                         )
                     )
                 ):
@@ -342,26 +354,32 @@ class Base(pygame.sprite.Sprite):
                 if (
                     is_black(
                         *scr_pos(
-                            self.pos.x,
-                            self.pos.y
-                            + self.height() / 2
-                            + self.vc.y * (frac / self.maxfrac) * self.t,
+                            Vector2(
+                                self.pos.x,
+                                self.pos.y
+                                + self.height() / 2
+                                + self.vc.y * (frac / self.maxfrac) * self.t,
+                            )
                         )
                     )
                     or is_black(
                         *scr_pos(
-                            self.pos.x - self.scale / 4.0,
-                            self.pos.y
-                            + self.height() / 2
-                            + self.vc.y * (frac / self.maxfrac) * self.t,
+                            Vector2(
+                                self.pos.x - self.scale / 4.0,
+                                self.pos.y
+                                + self.height() / 2
+                                + self.vc.y * (frac / self.maxfrac) * self.t,
+                            )
                         )
                     )
                     or is_black(
                         *scr_pos(
-                            self.pos.x + self.scale / 4.0,
-                            self.pos.y
-                            + self.height() / 2
-                            + self.vc.y * (frac / self.maxfrac) * self.t,
+                            Vector2(
+                                self.pos.x + self.scale / 4.0,
+                                self.pos.y
+                                + self.height() / 2
+                                + self.vc.y * (frac / self.maxfrac) * self.t,
+                            )
                         )
                     )
                 ):
@@ -378,26 +396,32 @@ class Base(pygame.sprite.Sprite):
                 if (
                     is_black(
                         *scr_pos(
-                            self.pos.x,
-                            self.pos.y
-                            - self.height() / 2
-                            + self.vc.y * (frac / self.maxfrac) * self.t,
+                            Vector2(
+                                self.pos.x,
+                                self.pos.y
+                                - self.height() / 2
+                                + self.vc.y * (frac / self.maxfrac) * self.t,
+                            )
                         )
                     )
                     or is_black(
                         *scr_pos(
-                            self.pos.x - self.scale / 4.0,
-                            self.pos.y
-                            - self.height() / 2
-                            + self.vc.y * (frac / self.maxfrac) * self.t,
+                            Vector2(
+                                self.pos.x - self.scale / 4.0,
+                                self.pos.y
+                                - self.height() / 2
+                                + self.vc.y * (frac / self.maxfrac) * self.t,
+                            )
                         )
                     )
                     or is_black(
                         *scr_pos(
-                            self.pos.x + self.scale / 4.0,
-                            self.pos.y
-                            - self.height() / 2
-                            + self.vc.y * (frac / self.maxfrac) * self.t,
+                            Vector2(
+                                self.pos.x + self.scale / 4.0,
+                                self.pos.y
+                                - self.height() / 2
+                                + self.vc.y * (frac / self.maxfrac) * self.t,
+                            )
                         )
                     )
                 ):
@@ -453,41 +477,57 @@ class Base(pygame.sprite.Sprite):
             if self.hashitb == 1:
                 if is_black(
                     *scr_pos(
-                        self.pos.x,
-                        self.pos.y
-                        - (self.scale + self.scaledifference)
-                        * self.height()
-                        / self.width()
-                        / 2,
+                        Vector2(
+                            self.pos.x,
+                            self.pos.y
+                            - (self.scale + self.scaledifference)
+                            * self.height()
+                            / self.width()
+                            / 2,
+                        )
                     )
                 ):  # odd code#shouldnt this just have self.scale, as difference is already added
                     pass
                 else:
-                    self.pos.y -= self.scaledifference * self.height() / (self.width() * 2)
+                    self.pos.y -= (
+                        self.scaledifference * self.height() / (self.width() * 2)
+                    )
             if self.hashitt == 1:
                 if is_black(
                     *scr_pos(
-                        self.pos.x,
-                        self.pos.y
-                        + (self.scale + self.scaledifference)
-                        * self.height()
-                        / self.width()
-                        / 2,
+                        Vector2(
+                            self.pos.x,
+                            self.pos.y
+                            + (self.scale + self.scaledifference)
+                            * self.height()
+                            / self.width()
+                            / 2,
+                        )
                     )
                 ):
                     pass
                 else:
-                    self.pos.y += self.scaledifference * self.height() / (self.width() * 2)
+                    self.pos.y += (
+                        self.scaledifference * self.height() / (self.width() * 2)
+                    )
             if self.hashitl == 1:
                 if is_black(
-                    *scr_pos(self.pos.x + (self.scale + self.scaledifference), self.pos.y)
+                    *scr_pos(
+                        Vector2(
+                            self.pos.x + (self.scale + self.scaledifference), self.pos.y
+                        )
+                    )
                 ):
                     pass
                 else:
                     self.pos.x += self.scaledifference / 2
             if self.hashitr == 1:
                 if is_black(
-                    *scr_pos(self.pos.x - (self.scale + self.scaledifference), self.pos.y)
+                    *scr_pos(
+                        Vector2(
+                            self.pos.x - (self.scale + self.scaledifference), self.pos.y
+                        )
+                    )
                 ):
                     pass
                 else:
@@ -546,7 +586,7 @@ class Base(pygame.sprite.Sprite):
                 )
 
         self.rect = self.image.get_rect()
-        self.rect.center = scr_pos(self.pos.x, self.pos.y)
+        self.rect.center = scr_pos(self.pos)
 
         self.hashitlastt = self.hashitt
         self.hashitlastb = self.hashitb

@@ -295,14 +295,16 @@ def handle_input(events: list[pygame.event.Event]) -> None:
     if _local_state.pressingbutton3 == 1:
         if _local_state.tmpcount == 0:  # set it up, one time only, but on every click
             tmpangle = find_angle(
-                man.pos, real_pos(input_state.mpx, input_state.mpy)
+                man.pos, real_pos((input_state.mpx, input_state.mpy))
             )
             for itmp in range(int(70 * man.scale / 32 * world.master_scale)):
                 hookfire.play(0)
                 if is_black(
                     *scr_pos(
-                        man.pos.x + math.sin(tmpangle) * itmp * 5,
-                        man.pos.y + math.cos(tmpangle) * itmp * 5,
+                        (
+                            man.pos.x + math.sin(tmpangle) * itmp * 5,
+                            man.pos.y + math.cos(tmpangle) * itmp * 5,
+                        )
                     )
                 ):
                     man.hook.weregoing = 1
