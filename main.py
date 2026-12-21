@@ -289,7 +289,7 @@ def _apply_gravity_and_hook_forces() -> None:
                     )
                 ):
                     # print "initiate force"
-                    player.hook.distance = distance(player.cross, player)
+                    player.hook.distance = distance(player.cross.pos, player.pos)
                     home_player.yf -= (
                         0.4
                         * player.hook.distance
@@ -386,9 +386,7 @@ def _draw_frame() -> None:
             display.screen.blit(display.canvas, (offset_x, offset_y))
         else:
             if display.scaled_surface is None:
-                display.scaled_surface = pygame.Surface(
-                    (scaled_w, scaled_h)
-                ).convert()
+                display.scaled_surface = pygame.Surface((scaled_w, scaled_h)).convert()
             pygame.transform.smoothscale(
                 display.canvas, (scaled_w, scaled_h), display.scaled_surface
             )

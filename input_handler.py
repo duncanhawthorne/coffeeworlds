@@ -194,7 +194,7 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                     world.man.clone.hook.pressingbutton3 = 0
                     for playertmp in world.opponents + world.home:
                         if (
-                            distance(playertmp, world.man.clone) <= 80
+                            distance(playertmp.pos, world.man.clone.pos) <= 80
                         ):  # so no advantage to scaling
                             if (
                                 not [playertmp, world.man] in world.list_of_deaths
@@ -311,8 +311,8 @@ def handle_input(events: list[pygame.event.Event]) -> None:
     if _local_state.pressingbutton3 == 1:
         if _local_state.tmpcount == 0:  # set it up, one time only, but on every click
             tmpangle = find_angle(
-                man.x, man.y, *real_pos(input_state.mpx, input_state.mpy)
-            )  # *to turn into tuple
+                man.pos, real_pos(input_state.mpx, input_state.mpy)
+            )
             for itmp in range(int(70 * man.scale / 32 * world.master_scale)):
                 hookfire.play(0)
                 if is_black(
@@ -352,7 +352,7 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                 man.cross.relativex + man.cross.hookedobject.x,
                 man.cross.relativey + man.cross.hookedobject.y,
             )  # in case hookedobject has moved
-            man.hook.distance = distance(man, man.cross)
+            man.hook.distance = distance(man.pos, man.cross.pos)
             man.yf += (
                 0.4
                 * man.hook.distance

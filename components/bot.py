@@ -20,7 +20,7 @@ class Bot(Man):
 
         if self.touching == 0:  # youve only got there once youve left a wall
             if self.targetfound == 1:
-                if distance(self, self.target) <= 30:
+                if distance(self.pos, target_pos) <= 30:
                     self.targetfound = 0
 
         if self.touching == 0 or self.targetfound == 0:
@@ -53,7 +53,7 @@ class Bot(Man):
                     possibles[0].append(player.flag)
 
             for item in possibles[0]:
-                possibles[1].append(distance(item, self))
+                possibles[1].append(distance(item.pos, self.pos))
 
             # fixme all nonsense, not even comparing distances#####THIS IS A SERIOUS FIXME
             for i in range(len(possibles[1])):

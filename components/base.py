@@ -228,20 +228,20 @@ class Base(pygame.sprite.Sprite):
                     ):  # so bot  cant pick up network image of self
                         if opponent.flag.flagtaken == 0:  # grab a flag
                             if (
-                                distance(opponent.flag, self)
+                                distance(opponent.flag.pos, self.pos)
                                 < self.scale / 1 + opponent.flag.height() / 2
                             ):
                                 self.flagbag.append(opponent.flag)
                                 self.capturedlist.append(opponent.name)
 
             if (
-                distance(self.init, self) < self.scale / 1 + self.flag.height() / 2
+                distance(self.init, self.pos) < self.scale / 1 + self.flag.height() / 2
             ):  # bring it home
                 if self.flag.x == self.init.x and self.flag.y == self.init.y:
                     self.captured = 1
                 # if len(self.flagbag) != 0:
                 # 	returnedflag.play(distance(self, focused))
-            if distance(self, self.flag) < self.scale / 2:  # return your own flag
+            if distance(self.pos, self.flag.pos) < self.scale / 2:  # return your own flag
                 if self.flag.x != self.init.x or self.flag.y != self.init.y:
                     if self.flag.flagtaken == 0:
                         self.returned = 1
@@ -443,7 +443,7 @@ class Base(pygame.sprite.Sprite):
                 self.hashit == 1
             ):  # ie if it is a bullet, which has hit an object, ie ignore complicated bit above, and override
                 if self.explodecount == 0:
-                    self.explode.play(distance(self, world.man))
+                    self.explode.play(distance(self.pos, world.man.pos))
                     self.explodecount = 1
 
                     if self.explosive == 1:

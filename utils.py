@@ -69,29 +69,19 @@ def _objects_are_related(first: Any, second: Any) -> bool:
     return second in world.bots and first in world.players
 
 
-def _to_vector2(point: Any) -> pygame.Vector2:
-    if isinstance(point, pygame.Vector2):
-        return point
-    if hasattr(point, "pos"):
-        return point.pos
-    return pygame.Vector2(point[0], point[1])
-
-
-def distance(point_a: Any, point_b: Any) -> float:
-    return _to_vector2(point_a).distance_to(_to_vector2(point_b))
-
-
-# distance_2(p1[0], p1[1], p2[0], p2[1])
-
-
-def distance_between_points(x1: float, y1: float, x2: float, y2: float) -> float:
-    return pygame.Vector2(x1, y1).distance_to((x2, y2))
+def distance(
+    point_a: pygame.Vector2 | Sequence[float],
+    point_b: pygame.Vector2 | Sequence[float],
+) -> float:
+    return pygame.Vector2(point_a).distance_to(point_b)
 
 
 def find_angle(
-    from_x: float, from_y: float, to_x: float, to_y: float
+    from_pos: pygame.Vector2 | Sequence[float],
+    to_pos: pygame.Vector2 | Sequence[float],
 ) -> float:  # angle a to b
-    return math.pi + math.atan2((from_x - to_x), (from_y - to_y))
+    delta = pygame.Vector2(from_pos) - pygame.Vector2(to_pos)
+    return math.pi + math.atan2(delta.x, delta.y)
 
 
 def score_rank(score: float, scores: Sequence[float]) -> int:
@@ -280,7 +270,7 @@ def collide_point(self: Any) -> tuple[float, float] | None:
 # anticlockwise = 1
 def find_next(self: Any) -> tuple[float, ...]:
     found = False
-    tmpangle = math.pi + find_angle(self.x, self.y, *collide_point(self))
+    tmpangle = math.pi + find_angle(self.pos, collide_point(self))
     count = 1
     circlefrac = 1 / 32
     a, b = self.x, self.y
@@ -485,7 +475,7 @@ def destroy(x: float, y: float, self: Any) -> None:
                 ):
                     try:
                         if (
-                            distance_between_points(imagex, imagey, i, j)
+                            distance((imagex, imagey), (i, j))
                             <= 7 * self.parent.scale / 30
                         ):
                             if collision_pixel_is_solid(item, i, j):

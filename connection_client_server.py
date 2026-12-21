@@ -122,7 +122,7 @@ def _deal_with_data() -> None:
                             client_server_sock, ["update", "*", {"name": item.name}]
                         )
                         receive_data(client_server_sock)
-                        gotlife.play(distance(world.man, item))
+                        gotlife.play(distance(world.man.pos, item.pos))
 
         if botcontinue == 1:
             botcontinue = 0
@@ -169,10 +169,10 @@ def _deal_with_data() -> None:
                 opponent.score = _local_state.chat[c]["score"]
                 opponent.position = score_rank(opponent.score, _local_state.scores)
                 if _local_state.chat[c]["health"] < opponent.lasthealth:
-                    injure.play(distance(world.man, opponent))
+                    injure.play(distance(world.man.pos, opponent.pos))
 
                 if _local_state.chat[c]["health"] > opponent.lasthealth:
-                    gotlife.play(distance(world.man, opponent))
+                    gotlife.play(distance(world.man.pos, opponent.pos))
 
                 opponent.lasthealth = _local_state.chat[c]["health"]
 
@@ -184,7 +184,7 @@ def _deal_with_data() -> None:
                             play_size_change_sample(
                                 opponent.sound,
                                 opponent.scale,
-                                distance(opponent, world.man),
+                                distance(opponent.pos, world.man.pos),
                             )
                 except Exception:
                     pass
@@ -203,7 +203,7 @@ def _deal_with_data() -> None:
                         _local_state.chat[c]["velocity"]["bullet"][0] != 0
                         or _local_state.chat[c]["velocity"]["bullet"][1] != 0
                     ) and opponent.b.hashit == 1:  # send out bullet
-                        fire.play(distance(world.man, opponent))
+                        fire.play(distance(world.man.pos, opponent.pos))
 
                         if opponent.b.hashit == 1:
                             opponent.b.hashit = 0
@@ -228,7 +228,7 @@ def _deal_with_data() -> None:
 
                 opponent.gun.angle = _local_state.chat[c]["angle"]
                 if _local_state.chat[c]["hook"] == 1:
-                    hookfire.play(distance(world.man, opponent))
+                    hookfire.play(distance(world.man.pos, opponent.pos))
                     opponent.hook.weregoing = 1
                     opponent.hook.pressingbutton3 = 1
                 else:  # ieit is a "-"
@@ -250,7 +250,9 @@ def _deal_with_data() -> None:
                     opponent.clone.scale = _local_state.chat[c]["clonescale"]
 
                     if _local_state.chat[c]["clonehook"] == 1:
-                        hookfire.play(distance(input_state.focused, opponent.clone))
+                        hookfire.play(
+                            distance(input_state.focused.pos, opponent.clone.pos)
+                        )
                         opponent.clone.hook.weregoing = 1
                         opponent.clone.hook.pressingbutton3 = 1
                     else:  # ieit is a "-"
@@ -421,7 +423,7 @@ def _transfer_data() -> None:
             if heartpiece.fullstate == 1:
                 for item in world.home:
                     if (
-                        distance(item, heartpiece)
+                        distance(item.pos, heartpiece.pos)
                         <= heartpiece.width() / 2 + item.scale / 2
                     ):
                         if heartpiece.catchcount == 0:

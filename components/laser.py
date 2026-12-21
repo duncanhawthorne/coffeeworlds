@@ -4,7 +4,7 @@ import pygame
 
 from game_state import input_state, world
 from sound import laserfire
-from utils import distance, distance_between_points, find_angle, is_black, scr_pos
+from utils import distance, find_angle, is_black, scr_pos
 
 from .base import Base
 
@@ -14,7 +14,7 @@ class Laser(Base):
         if self.on == 1 and self.onlast == 0:
             self.start = pygame.Vector2()
             if self.lasercount == 0:
-                laserfire.play(distance(self, input_state.focused))
+                laserfire.play(distance(self.pos, input_state.focused.pos))
                 self.start.x = self.parent.x
                 self.start.y = self.parent.y
                 self.tmpangle = math.pi + self.parent.gun.angle
@@ -102,11 +102,10 @@ class Laser(Base):
 
             self.x = (self.endx + self.start.x) / 2
             self.y = (self.endy + self.start.y) / 2
-            self.scale = distance_between_points(
-                self.endx, self.endy, self.start.x, self.start.y
-            )
+            end_pos = pygame.Vector2(self.endx, self.endy)
+            self.scale = distance(end_pos, self.start)
             self.angle = find_angle(
-                self.start.x, self.start.y, self.endx, self.endy
+                self.start, end_pos
             )  # same as if used cross coordinates
 
             if self.framecount == self.maxframe:
