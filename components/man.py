@@ -1,5 +1,7 @@
 import colorsys
 
+import pygame
+
 from game_state import runtime, world
 from sound import pistolhit
 from utils import load_image
@@ -10,7 +12,6 @@ from .cross import Cross
 from .flag import Flag
 from .gun import Gun
 from .hook import Hook
-from .ob import Ob
 
 
 class Man(Base):
@@ -81,8 +82,8 @@ class Man(Base):
         self.gun2.parent = self
 
         self.gun2.set_laser()
-        self.gun2.laser0.lasercross = Ob()
-        self.gun2.laser1.lasercross = Ob()
+        self.gun2.laser0.lasercross = pygame.Vector2()
+        self.gun2.laser1.lasercross = pygame.Vector2()
 
         self.gun2.laser0.lasercount = 0
         self.gun2.laser1.lasercount = 1
@@ -102,7 +103,7 @@ class Man(Base):
         self.originallist.append(self.gun3.original2)
 
         self.gun3.parent = self
-        self.gun3.flamecross = Ob()
+        self.gun3.flamecross = pygame.Vector2()
 
         self.gun3.set_flame()
         self.gun3.b = self.gun3.flame

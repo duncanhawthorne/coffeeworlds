@@ -69,18 +69,23 @@ def _objects_are_related(first: Any, second: Any) -> bool:
     return second in world.bots and first in world.players
 
 
-def distance(point_a: Sequence[float], point_b: Sequence[float]) -> float:
-    total = 0
-    for i in range(len(point_a)):
-        total += (point_a[i] - point_b[i]) ** 2
-    return total ** (1 / 2)
+def _to_vector2(point: Any) -> pygame.Vector2:
+    if isinstance(point, pygame.Vector2):
+        return point
+    if hasattr(point, "pos"):
+        return point.pos
+    return pygame.Vector2(point[0], point[1])
+
+
+def distance(point_a: Any, point_b: Any) -> float:
+    return _to_vector2(point_a).distance_to(_to_vector2(point_b))
 
 
 # distance_2(p1[0], p1[1], p2[0], p2[1])
 
 
 def distance_between_points(x1: float, y1: float, x2: float, y2: float) -> float:
-    return math.sqrt((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2))
+    return pygame.Vector2(x1, y1).distance_to((x2, y2))
 
 
 def find_angle(

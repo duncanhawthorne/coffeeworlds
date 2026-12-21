@@ -13,11 +13,25 @@ from game_state import input_state, runtime, wasm, world
 from sound import Sound, get_sound_array, hitwall
 from utils import distance, is_black, load_image, make_alpha_surface, scr_pos
 
-from .ob import Ob
 
-
-class Base(pygame.sprite.Sprite, Ob):
+class Base(pygame.sprite.Sprite):
     """Base class defining all the objects"""
+
+    @property
+    def x(self) -> float:
+        return self.pos.x
+
+    @x.setter
+    def x(self, value: float) -> None:
+        self.pos.x = value
+
+    @property
+    def y(self) -> float:
+        return self.pos.y
+
+    @y.setter
+    def y(self, value: float) -> None:
+        self.pos.y = value
 
     def get_global_names(self) -> list[str]:
         result = []
@@ -82,8 +96,7 @@ class Base(pygame.sprite.Sprite, Ob):
         self.scalel = None
         self.scalelast = 0  # so that it will do the first scale
 
-        self.x = 0
-        self.y = 0
+        self.pos = pygame.Vector2(0, 0)
         self.xvc = 0.0
         self.yvc = 0.0
         self.xv = 0.0  # x velocity supplied
@@ -136,9 +149,9 @@ class Base(pygame.sprite.Sprite, Ob):
         self.lastscale = 0
         self.score = 0
 
-        self.init = Ob(0, 0)
-        self.fixed = Ob(0, 0)
-        self.best = Ob(0.0)
+        self.init = pygame.Vector2(0, 0)
+        self.fixed = pygame.Vector2(0, 0)
+        self.best = pygame.Vector2(0, 0)
 
         self.random = random.random()
         self.hookhitcount = 0
@@ -193,7 +206,7 @@ class Base(pygame.sprite.Sprite, Ob):
         try:
             self.target = world.man.init
         except AttributeError:
-            self.target = Ob()
+            self.target = pygame.Vector2()
         self.touchingcount = 0
 
         self.scroll = 0

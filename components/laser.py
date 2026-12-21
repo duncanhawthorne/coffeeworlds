@@ -7,13 +7,12 @@ from sound import laserfire
 from utils import distance, distance_between_points, find_angle, is_black, scr_pos
 
 from .base import Base
-from .ob import Ob
 
 
 class Laser(Base):
     def update(self) -> None:
         if self.on == 1 and self.onlast == 0:
-            self.start = Ob()
+            self.start = pygame.Vector2()
             if self.lasercount == 0:
                 laserfire.play(distance(self, input_state.focused))
                 self.start.x = self.parent.x
