@@ -71,17 +71,17 @@ def _objects_are_related(first: Any, second: Any) -> bool:
 
 
 def distance(
-    point_a: Vector2 | Sequence[float],
-    point_b: Vector2 | Sequence[float],
+    point_a: Vector2,
+    point_b: Vector2,
 ) -> float:
-    return Vector2(point_a).distance_to(point_b)
+    return point_a.distance_to(point_b)
 
 
 def find_angle(
-    from_pos: Vector2 | Sequence[float],
-    to_pos: Vector2 | Sequence[float],
+    from_pos: Vector2,
+    to_pos: Vector2,
 ) -> float:  # angle a to b
-    delta = Vector2(from_pos) - Vector2(to_pos)
+    delta = from_pos - to_pos
     return math.pi + math.atan2(delta.x, delta.y)
 
 
@@ -184,14 +184,12 @@ def _real_pos_2(value: float, coord: str) -> float:
         ) - area.height / 2
 
 
-def scr_pos(pos: Vector2 | Sequence[float]) -> Vector2:
-    v = Vector2(pos)
-    return Vector2(scr_pos_2(v.x, "x"), scr_pos_2(v.y, "y"))
+def scr_pos(pos: Vector2) -> Vector2:
+    return Vector2(scr_pos_2(pos.x, "x"), scr_pos_2(pos.y, "y"))
 
 
-def real_pos(pos: Vector2 | Sequence[float]) -> Vector2:
-    v = Vector2(pos)
-    return Vector2(_real_pos_2(v.x, "x"), _real_pos_2(v.y, "y"))
+def real_pos(pos: Vector2) -> Vector2:
+    return Vector2(_real_pos_2(pos.x, "x"), _real_pos_2(pos.y, "y"))
 
 
 def find_empty_position(front: Any) -> tuple[int, int]:
@@ -478,7 +476,7 @@ def destroy(x: float, y: float, self: Any) -> None:
                 ):
                     try:
                         if (
-                            distance((imagex, imagey), (i, j))
+                            distance(Vector2(imagex, imagey), Vector2(i, j))
                             <= 7 * self.parent.scale / 30
                         ):
                             if collision_pixel_is_solid(item, i, j):
