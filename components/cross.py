@@ -10,7 +10,7 @@ from .base import Base
 class Cross(Base):
     def update(self) -> None:
         if self is world.man.cross:  # fixme, cross should stop being a sprite soon
-            if self.parent.hook.firingstate == 0:
+            if not self.parent.hook.firingstate:
                 self.pos.update(world.man.pos)
         if self.title == "cursor":
             self.pos.update(real_pos(input_state.mouse_pos))

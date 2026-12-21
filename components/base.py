@@ -144,7 +144,7 @@ class Base(pygame.sprite.Sprite):
         self.modified = Vector2(0, 0)
         self.jumpcount = 0
 
-        self.hashit = 1
+        self.hashit = True
         self.hashit_sides = HitSides()
 
         self.last_vel = Vector2(0.0, 0.0)
@@ -152,15 +152,15 @@ class Base(pygame.sprite.Sprite):
 
         self.name = 0
         self.framecount = 100
-        self.weregoing = 0
-        self.pressingbutton3 = 0
+        self.weregoing = False
+        self.pressingbutton3 = False
         self.maxfrac = 10
         self.maxframe = 8
 
         self.fullstate = 1
         self.timesincelasthealth = 9000
         self.title = 0
-        self.firingstate = 0
+        self.firingstate = False
         self.timesinceupdate = 0
         self.explodecount = 1
 
@@ -181,10 +181,10 @@ class Base(pygame.sprite.Sprite):
         self.color = RGBColor(0, 0, 0)
         self.colorl = RGBColor(0, 0, 0)
 
-        self.explosive = 0
-        self.hasflag = 0
+        self.explosive = False
+        self.hasflag = False
 
-        self.flagtaken = 0
+        self.flagtaken = False
 
         self.sound = Sound("sample.wav")
         if not wasm:
@@ -212,8 +212,8 @@ class Base(pygame.sprite.Sprite):
         self.targetfound = 0
 
         self.capturedlist = []
-        self.captured = 0
-        self.returned = 0
+        self.captured = False
+        self.returned = False
 
         try:
             self.target = world.man.init
@@ -226,8 +226,8 @@ class Base(pygame.sprite.Sprite):
         self.originallist = []
         self.state = 0
         self.lastscroll = 0
-        self.on = 0
-        self.onlast = 0
+        self.on = False
+        self.onlast = False
         self.blur = 0
 
     def update(self) -> None:  # man and otherss
@@ -238,7 +238,7 @@ class Base(pygame.sprite.Sprite):
                     if (
                         (opponent is not self) and opponent.name != self.name
                     ):  # so bot  cant pick up network image of self
-                        if opponent.flag.flagtaken == 0:  # grab a flag
+                        if not opponent.flag.flagtaken:  # grab a flag
                             if (
                                 distance(opponent.flag.pos, self.pos)
                                 < self.scale / 1 + opponent.flag.height() / 2
@@ -250,13 +250,13 @@ class Base(pygame.sprite.Sprite):
                 distance(self.init, self.pos) < self.scale / 1 + self.flag.height() / 2
             ):  # bring it home
                 if self.flag.x == self.init.x and self.flag.y == self.init.y:
-                    self.captured = 1
+                    self.captured = True
                 # if len(self.flagbag) != 0:
                 # 	returnedflag.play(distance(self, focused))
             if distance(self.pos, self.flag.pos) < self.scale / 2:  # return your own flag
                 if self.flag.x != self.init.x or self.flag.y != self.init.y:
-                    if self.flag.flagtaken == 0:
-                        self.returned = 1
+                    if not self.flag.flagtaken:
+                        self.returned = True
 
         if self.title == "bullet":
             self.scale = self.parent.scale / 290 * 75
@@ -296,7 +296,7 @@ class Base(pygame.sprite.Sprite):
         input_state.hitter = self
         if (
             self is world.man
-            or (self.title == "bullet" and self.hashit == 0)
+            or (self.title == "bullet" and not self.hashit)
             or self in world.bots
             or self in world.clones
         ):  # correct line
@@ -336,7 +336,7 @@ class Base(pygame.sprite.Sprite):
                         )
                     )
                 ):
-                    self.hashit = 1
+                    self.hashit = True
                     self.hashit_sides.r = 1
                     if self.vc.x >= 0:
                         self.vc.x *= frac / self.maxfrac
@@ -377,7 +377,7 @@ class Base(pygame.sprite.Sprite):
                         )
                     )
                 ):
-                    self.hashit = 1
+                    self.hashit = True
                     self.hashit_sides.l = 1
                     if self.vc.x <= 0:
                         self.vc.x *= frac / self.maxfrac
@@ -418,7 +418,7 @@ class Base(pygame.sprite.Sprite):
                         )
                     )
                 ):
-                    self.hashit = 1
+                    self.hashit = True
                     self.hashit_sides.b = 1
                     self.jumpcount = 0  # say it has
                     if self.vc.y >= 0:
@@ -460,7 +460,7 @@ class Base(pygame.sprite.Sprite):
                         )
                     )
                 ):
-                    self.hashit = 1
+                    self.hashit = True
                     self.hashit_sides.t = 1
                     # if self is bot:
                     # 	print "touchin top"
@@ -474,13 +474,13 @@ class Base(pygame.sprite.Sprite):
 
         if self.title == "bullet":
             if (
-                self.hashit == 1
+                self.hashit
             ):  # ie if it is a bullet, which has hit an object, ie ignore complicated bit above, and override
                 if self.explodecount == 0:
                     self.explode.play(distance(self.pos, world.man.pos))
                     self.explodecount = 1
 
-                    if self.explosive == 1:
+                    if self.explosive:
                         # need to abstract into setblack, for many backgrounds
                         utils.destroy(self.pos.x, self.pos.y, self)
 

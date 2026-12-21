@@ -13,7 +13,7 @@ from .base import Base
 class Flag(Base):
     def update(self) -> None:
 
-        if self.flagtaken == 1:
+        if self.flagtaken:
             self.pos.x = self.holder.pos.x + self.holder.scale / 2 / 2
             self.pos.y = (
                 self.holder.pos.y - self.height() / 2
@@ -49,7 +49,7 @@ class Flag(Base):
             self.image = self.imagestraight
             self.flipstate = 1
 
-        if self.flagtaken == 1:
+        if self.flagtaken:
             if math.pi < self.holder.gun.angle < 2 * math.pi:
                 if self.flipstate == 1:
                     self.image = pygame.transform.flip(self.imagestraight, 1, 0)

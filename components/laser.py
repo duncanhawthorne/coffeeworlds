@@ -12,7 +12,7 @@ from .base import Base
 
 class Laser(Base):
     def update(self) -> None:
-        if self.on == 1 and self.onlast == 0:
+        if self.on and not self.onlast:
             self.start = Vector2()
             if self.lasercount == 0:
                 laserfire.play(distance(self.pos, input_state.focused.pos))
@@ -64,7 +64,7 @@ class Laser(Base):
                     self.tmpangle = math.pi / 2
 
             for i in range(int(70 * self.parent.scale / 32 * world.master_scale * 1.5)):
-                self.weregoing = 0
+                self.weregoing = False
                 self.framecount = 1
                 self.lasercross.x, self.lasercross.y = (
                     self.start.x + math.sin(self.tmpangle) * i * 5,
@@ -78,17 +78,17 @@ class Laser(Base):
                 else:
                     self.remembered = Vector2(self.lasercross)
 
-            self.on = 0
+            self.on = False
         self.onlast = self.on
 
         self.maxframe = 3
 
-        if self.weregoing == 1 or (
-            self.weregoing == 0 and self.framecount < self.maxframe + 1
+        if self.weregoing or (
+            not self.weregoing and self.framecount < self.maxframe + 1
         ):  # and self.pressingbutton1 == 1:
             self.scale *= world.master_scale
 
-            self.firingstate = 1
+            self.firingstate = True
             self.end = self.start + (self.framecount / self.maxframe) * (
                 self.lasercross - self.start
             )
@@ -103,7 +103,7 @@ class Laser(Base):
                 if self.lasercount == 0:
                     if self.secondfirecount == 0:
                         if is_black(scr_pos(self.end)):
-                            self.parent.gun2.laser1.on = 1
+                            self.parent.gun2.laser1.on = True
                             self.secondfirecount = 1
             if self.framecount < self.maxframe + 1:
                 self.framecount += 1
@@ -142,7 +142,7 @@ class Laser(Base):
 
         else:
             self.parent.hookhitcount = 0
-            self.firingstate = 0
+            self.firingstate = False
             self.pos.update(self.parent.pos)  # ie inside the parent
             self.image = pygame.transform.scale(self.original, (0, 0))  # ie disappear
             self.rect = self.image.get_rect()

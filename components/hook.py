@@ -13,12 +13,12 @@ from .base import Base
 class Hook(Base):
     def update(self) -> None:
         if (
-            self.weregoing == 1
-            or (self.weregoing == 0 and self.framecount < self.maxframe)
-        ) and self.pressingbutton3 == 1:
+            self.weregoing
+            or (not self.weregoing and self.framecount < self.maxframe)
+        ) and self.pressingbutton3:
             self.scale *= world.master_scale
 
-            self.firingstate = 1
+            self.firingstate = True
             self.end = self.parent.pos + (self.framecount / self.maxframe) * (
                 self.parent.cross.pos - self.parent.pos
             )
@@ -85,7 +85,7 @@ class Hook(Base):
 
         else:
             self.parent.hookhitcount = 0
-            self.firingstate = 0
+            self.firingstate = False
             self.pos.update(self.parent.pos)  # ie inside the parent
             self.image = pygame.transform.scale(self.original, (0, 0))  # ie disappear
             self.rect = self.image.get_rect()

@@ -105,7 +105,7 @@ class Man(Base):
 
         self.gun3.set_flame()
         self.gun3.b = self.gun3.flame
-        self.gun3.flame.weregoing = 0
+        self.gun3.flame.weregoing = False
 
         self.gunlist.append([self.gun3, [self.gun3.flame]])
         self.gun3.gunnumber = 3

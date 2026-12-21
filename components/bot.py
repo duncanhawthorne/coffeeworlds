@@ -39,7 +39,7 @@ class Bot(Man):
                     self.flag.pos != self.init
                 ):  # go and rescue your flag, higher priority (ie later) than capturing enemy's flag
                     # should be your flag but rather the network image of your flag?
-                    if self.flag.flagtaken == 1:
+                    if self.flag.flagtaken:
                         self.target = self.flag.holder
                     else:
                         self.target = self.flag
@@ -144,11 +144,11 @@ class Bot(Man):
             if (
                 runtime.while_count // 10 - runtime.while_count / 10 == 0
             ):  # not such rapid firing
-                if self.b.hashit == 1:  # make sure in sync
+                if self.b.hashit:  # make sure in sync
                     self.b.explodecount = 0
-                    self.b.explosive = 0
+                    self.b.explosive = False
                     pistolfire.play(distance(self.pos, world.man.pos))
-                    self.b.hashit = 0
+                    self.b.hashit = False
                     self.b.angle = self.gun.angle
                     self.b.pos.update(int(self.pos.x), int(self.pos.y))
                     self.b.v.update(
