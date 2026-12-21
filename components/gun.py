@@ -47,8 +47,8 @@ class Gun(Base):
 
         if self.parent == world.man and input_state.focused == world.man:
             self.angle = math.pi + math.atan2(
-                input_state.mpx - scr_pos_2(self.pos.x, "x"),
-                input_state.mpy - scr_pos_2(self.pos.y, "y"),
+                input_state.mouse_pos.x - scr_pos_2(self.pos.x, "x"),
+                input_state.mouse_pos.y - scr_pos_2(self.pos.y, "y"),
             )
 
         rescaled = self.rescale()

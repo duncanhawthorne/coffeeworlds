@@ -1,5 +1,7 @@
 import sys
 
+from pygame import Vector2
+
 wasm = sys.platform == "emscripten"
 
 
@@ -49,22 +51,21 @@ class Display:
         self.viewport_rect = (offset_x, offset_y, scaled_w, scaled_h)
         self.scaled_surface = None
 
-    def window_to_canvas_pos(self, pos: tuple[int, int]) -> tuple[float, float]:
+    def window_to_canvas_pos(self, pos: tuple[int, int]) -> Vector2:
         if self.canvas is None:
-            return float(pos[0]), float(pos[1])
+            return Vector2(float(pos[0]), float(pos[1]))
         offset_x, offset_y, scaled_w, scaled_h = self.viewport_rect
         canvas_w, canvas_h = self.canvas.get_size()
         cx = (pos[0] - offset_x) * canvas_w / scaled_w
         cy = (pos[1] - offset_y) * canvas_h / scaled_h
         cx = max(0.0, min(float(canvas_w), cx))
         cy = max(0.0, min(float(canvas_h), cy))
-        return cx, cy
+        return Vector2(cx, cy)
 
 
 class InputState:
     def __init__(self) -> None:
-        self.mpx = 0
-        self.mpy = 0
+        self.mouse_pos = Vector2(0, 0)
         self.hitter = None
         self.is_black_object = None
         self.focused = None

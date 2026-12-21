@@ -55,8 +55,8 @@ _local_state = _LocalState()
 def handle_input(events: list[pygame.event.Event]) -> None:
     man = input_state.focused
     input_state.hitter = man
-    input_state.mpx, input_state.mpy = display.window_to_canvas_pos(
-        pygame.mouse.get_pos()
+    input_state.mouse_pos.update(
+        display.window_to_canvas_pos(pygame.mouse.get_pos())
     )
     if man.scale < 5:  # provides minimum scaling
         man.scaleincrement = 0
@@ -292,9 +292,7 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                     ].flame.on = 0  # cant just check man, but man only gets updated at top of this routine
     if _local_state.pressingbutton3 == 1:
         if _local_state.tmpcount == 0:  # set it up, one time only, but on every click
-            tmpangle = find_angle(
-                man.pos, real_pos(Vector2(input_state.mpx, input_state.mpy))
-            )
+            tmpangle = find_angle(man.pos, real_pos(input_state.mouse_pos))
             for itmp in range(int(70 * man.scale / 32 * world.master_scale)):
                 hookfire.play(0)
                 if is_black(

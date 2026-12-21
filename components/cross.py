@@ -1,5 +1,4 @@
 import pygame
-from pygame import Vector2
 from pygame.locals import BLEND_RGB_SUB
 
 from game_state import input_state, world
@@ -14,7 +13,7 @@ class Cross(Base):
             if self.parent.hook.firingstate == 0:
                 self.pos.update(world.man.pos)
         if self.title == "cursor":
-            self.pos.update(real_pos(Vector2(input_state.mpx, input_state.mpy)))
+            self.pos.update(real_pos(input_state.mouse_pos))
             self.scale = (
                 input_state.focused.scale / 2
             )  # could cause problems with the two threads, due to setting scale somewhere in the middle....(mastersclae type problem)

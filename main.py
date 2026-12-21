@@ -215,8 +215,8 @@ def _spawn_entities() -> None:
         input_state.gun_for_motion_tracking.yrectfixed,
     ) = input_state.gun_for_motion_tracking.rect.center
 
-    input_state.mpx, input_state.mpy = display.window_to_canvas_pos(
-        pygame.mouse.get_pos()
+    input_state.mouse_pos.update(
+        display.window_to_canvas_pos(pygame.mouse.get_pos())
     )
     world.man.init.update(find_empty_position(world.front))
     world.man.pos.update(world.man.init)
