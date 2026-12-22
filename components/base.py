@@ -2,16 +2,14 @@ from __future__ import annotations
 
 import colorsys
 import math
+import pygame
 import random
 import sys
 from dataclasses import dataclass
-from typing import Any, NamedTuple
-
-import pygame
 from pygame import Vector2
 from pygame.locals import BLEND_RGB_SUB
+from typing import Any, NamedTuple
 
-import utils
 from game_state import input_state, runtime, world
 from utils import is_black, load_image, make_alpha_surface, scr_pos
 
@@ -97,8 +95,7 @@ class Base(pygame.sprite.Sprite):
 
     def recolor(self) -> bool:
         result = (
-            self.parent.color != self.colorl
-            or self.parent.color != self.parent.colorl
+            self.parent.color != self.colorl or self.parent.color != self.parent.colorl
         )
         self.colorl = self.parent.color
         return result
@@ -174,7 +171,9 @@ class Base(pygame.sprite.Sprite):
         pass
 
     def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
-        self.parent: Any = self  # by default, so always a parent exists. ultimately means the parent of man is man
+        self.parent: Any = (
+            self  # by default, so always a parent exists. ultimately means the parent of man is man
+        )
         super().__init__()  # call Sprite initializer
         self.image1, self.rect1 = load_image(limage, None)
         self.image, self.rect = self.image1, self.rect1
@@ -252,13 +251,13 @@ class Base(pygame.sprite.Sprite):
         # add forces together
         # variable forces already added in, so these must be adding not absolute!
         if self in world.home or self in world.clones:
-            self.force.y += -self.vc.y * self.mu / 5  # /10   # friction, based on velocity
+            # friction, based on velocity
+            self.force.y += -self.vc.y * self.mu / 5  # /10
             if self.hashitlast.b == 0:
                 self.force.x += -self.vc.x * self.mu
             else:
-                self.force.x += (
-                    -self.vc.x * self.mu
-                )  # more friction if you are running on the bottom#possible
+                # more friction if you are running on the bottom#possible
+                self.force.x += -self.vc.x * self.mu
 
         # calculate new velocity based on acceleration
         self.vc += 2 * self.force * self.t
@@ -302,10 +301,18 @@ class Base(pygame.sprite.Sprite):
             dx_probe = self.scale + self.scaledifference
             dx_shift = self.scaledifference / 2
 
-            self._push_from_wall_on_grow("b", Vector2(0, -dy_probe), Vector2(0, -dy_shift))
-            self._push_from_wall_on_grow("t", Vector2(0, dy_probe), Vector2(0, dy_shift))
-            self._push_from_wall_on_grow("l", Vector2(dx_probe, 0), Vector2(dx_shift, 0))
-            self._push_from_wall_on_grow("r", Vector2(-dx_probe, 0), Vector2(-dx_shift, 0))
+            self._push_from_wall_on_grow(
+                "b", Vector2(0, -dy_probe), Vector2(0, -dy_shift)
+            )
+            self._push_from_wall_on_grow(
+                "t", Vector2(0, dy_probe), Vector2(0, dy_shift)
+            )
+            self._push_from_wall_on_grow(
+                "l", Vector2(dx_probe, 0), Vector2(dx_shift, 0)
+            )
+            self._push_from_wall_on_grow(
+                "r", Vector2(-dx_probe, 0), Vector2(-dx_shift, 0)
+            )
 
         self._post_grow()
 
