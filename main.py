@@ -68,7 +68,6 @@ def _setup_players() -> None:
     """Create the local player, optional bots, and pre-allocated opponent pool with equipment."""
     world.man = Man("man.png")
     input_state.focused = world.man
-    world.man.scale = config.DEFAULT_PLAYER_SCALE  # or man.scale/6
     world.man.name = data.name
 
     # bots_enabled = input("Bots on (experimental)? (y/N)  ")
