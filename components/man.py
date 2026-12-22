@@ -79,17 +79,12 @@ class Man(Base):
 
         gun2 = self._create_gun("gun2.png", 2)
         gun2.set_laser()
-        gun2.laser0.laser_cross = Vector2()
-        gun2.laser1.laser_cross = Vector2()
-        gun2.laser0.laser_count = 0
         gun2.laser1.laser_count = 1
         self.gun_list.append(WeaponSlot(gun2, [gun2.laser0, gun2.laser1]))
 
         gun3 = self._create_gun("gun3.png", 3)
-        gun3.flame_cross = Vector2()
         gun3.set_flame()
         gun3.b = gun3.flame
-        gun3.flame.were_going = False
         self.gun_list.append(WeaponSlot(gun3, [gun3.flame]))
 
         gun4 = self._create_gun("gun4.png", 4)
@@ -134,31 +129,34 @@ class Man(Base):
         )
 
     def _pre_physics(self) -> None:
-        if self in world.home and not self in world.clones:
-            for opponent in world.players:
-                if opponent in world.grounds or opponent in world.bots:
-                    if (
-                        (opponent is not self) and opponent.name != self.name
-                    ):  # so bot  cant pick up network image of self
-                        if not opponent.flag.flag_taken:  # grab a flag
-                            if (
-                                distance(opponent.flag.pos, self.pos)
-                                < self.scale / 1 + opponent.flag.height() / 2
-                            ):
-                                self.flag_bag.append(opponent.flag)
-                                self.captured_list.append(opponent.name)
+        if self not in world.home or self in world.clones:
+            return
 
+        for opponent in world.players:
+            if opponent not in world.grounds and opponent not in world.bots:
+                continue
+            if opponent is self or opponent.name == self.name:
+                continue  # so bot cant pick up network image of self
+            if opponent.flag.flag_taken:  # grab a flag
+                continue
             if (
-                distance(self.init, self.pos) < self.scale / 1 + self.flag.height() / 2
-            ):  # bring it home
-                if self.flag.pos == self.init:
-                    self.captured = True
-                # if len(self.flag_bag) != 0:
-                # 	returnedflag.play(distance(self, focused))
-            if distance(self.pos, self.flag.pos) < self.scale / 2:  # return your own flag
-                if self.flag.pos != self.init:
-                    if not self.flag.flag_taken:
-                        self.returned = True
+                distance(opponent.flag.pos, self.pos)
+                < self.scale + opponent.flag.height() / 2
+            ):
+                self.flag_bag.append(opponent.flag)
+                self.captured_list.append(opponent.name)
+
+        if (
+            distance(self.init, self.pos) < self.scale + self.flag.height() / 2
+            and self.flag.pos == self.init
+        ):  # bring it home
+            self.captured = True
+        if (
+            distance(self.pos, self.flag.pos) < self.scale / 2
+            and self.flag.pos != self.init
+            and not self.flag.flag_taken
+        ):  # return your own flag
+            self.returned = True
 
     def _should_collide(self) -> bool:
         return self is world.man or self in world.bots or self in world.clones

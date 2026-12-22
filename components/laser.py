@@ -23,7 +23,6 @@ class Laser(Beam):
 
     def update(self) -> None:
         if self.on and not self.on_last:
-            self.start = Vector2()
             if self.laser_count == 0:
                 laserfire.play(distance(self.pos, input_state.focused.pos))
                 self.start.update(self.parent.pos)
@@ -71,10 +70,7 @@ class Laser(Beam):
                         if is_black(scr_pos(self.end)):
                             self.parent.gun_list[2].gun.laser1.on = True
                             self._second_fire_count = 1
-            if self.frame_count < self.max_frame + 1:
-                self.frame_count += 1
-            else:  # can never get here? fixme#we must be able to, as it runs this bit, but how?
-                self._check_beam_kill()
+            self.frame_count += 1
         else:
             self._reset_beam()
 

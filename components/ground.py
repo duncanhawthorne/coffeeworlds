@@ -11,14 +11,12 @@ class Ground(Base):
     def update(self) -> None:
         # blurring stuff
         if (
-            self is world.front
+            self is world.front and not display.needs_mask
         ):  # more general needed for more fronts#general fixme on thihs point#ie if self in fronts
-            if display.blur == 2:
-                if not display.needs_mask and self.image3 is not None:
-                    self.image = self.image3
-            if display.blur == 0:
-                if not display.needs_mask:
-                    self.image = self.image1
+            if display.blur == 2 and self.image3 is not None:
+                self.image = self.image3
+            elif display.blur == 0:
+                self.image = self.image1
 
         if self is world.back:
             # Keep world.back.rect synced during update() because is_black()

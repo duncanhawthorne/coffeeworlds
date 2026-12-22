@@ -32,37 +32,28 @@ class Bot(Man):
         except AttributeError:
             self.target = Vector2()
 
-    def preupdate(self) -> None:
-        target_pos = self.target.pos if hasattr(self.target, "pos") else self.target
-
-        if self.touching == 0:  # youve only got there once youve left a wall
-            if self.target_found == 1:
-                if distance(self.pos, target_pos) <= 30:
-                    self.target_found = 0
+    def _update_target(self, target_pos: Vector2) -> None:
+        if self.touching == 0 and self.target_found == 1:  # youve only got there once youve left a wall
+            if distance(self.pos, target_pos) <= 30:
+                self.target_found = 0
 
         if self.touching == 0 or self.target_found == 0:
             if (
                 len(self.flag_bag) != 0
             ):  # so updates if get new flag#should only do this once, as soon as disconnects from wall
-                # self.target_found == 0
                 self.target = self.init
                 self.target_found = 1
                 self.touching = 0
+            if runtime.while_count >= 10 and self.flag.pos != self.init:  # littel start up hack
+                # go and rescue your flag, higher priority (ie later) than capturing enemy's flag
+                # should be your flag but rather the network image of your flag?
+                self.target = (
+                    self.flag.holder if self.flag.flag_taken else self.flag
+                )
+                self.target_found = 1
+                self.touching = 0  # to break off objects
 
-        if self.touching == 0 or self.target_found == 0:
-            if runtime.while_count >= 10:  # littel start up hack
-                if (
-                    self.flag.pos != self.init
-                ):  # go and rescue your flag, higher priority (ie later) than capturing enemy's flag
-                    # should be your flag but rather the network image of your flag?
-                    if self.flag.flag_taken:
-                        self.target = self.flag.holder
-                    else:
-                        self.target = self.flag
-                    self.target_found = 1
-                    self.touching = 0  # to break off objects
-
-        if self.target_found == 0:  # and 1==2:
+        if self.target_found == 0:
             candidates = [
                 target
                 for player in world.players
@@ -82,19 +73,18 @@ class Bot(Man):
             self.target_found = 1
             self.touching = 2
 
+    def _update_movement(self, target_pos: Vector2) -> None:
         if self.touching == 2:
             if self._touching_count >= 4:
                 self.touching = 0
             self._touching_count += 1
-
         else:
             self._touching_count = 0
 
-        if self.touching == 0:
-            if self.last_hit_sides.any():
-                choose_clock(self)
-                self.best.update(self.pos)
-                self.touching = 1
+        if self.touching == 0 and self.last_hit_sides.any():
+            choose_clock(self)
+            self.best.update(self.pos)
+            self.touching = 1
 
         delta = target_pos - self.pos
         moving_away_from_wall = (
@@ -112,17 +102,14 @@ class Bot(Man):
             if distance(self.pos, target_pos) < distance(self.best, target_pos):
                 self.best.update(self.pos)
             next_pos = find_next(self)
-            # debug_draw(next_pos.x, next_pos.y)
             self.angle = find_angle(self.pos, next_pos)
             speed = 42.0
         # role around
         else:
             self.angle = find_angle(self.pos, target_pos)
             dist = distance(self.pos, target_pos)
-            if dist <= 100:  # only slows down when gets close
-                speed = 70 * dist / 400
-            else:
-                speed = 70.0
+            # only slows down when gets close
+            speed = 70 * dist / 400 if dist <= 100 else 70.0
 
         self.v.update(
             speed * math.sin(self.angle),
@@ -130,23 +117,30 @@ class Bot(Man):
         )
         self.modified.update(1, 1)
 
+    def _try_fire(self) -> None:
+        if (
+            self.target in world.players
+            and runtime.while_count % 10 == 0  # not such rapid firing
+            and self.b.has_hit  # make sure in sync
+        ):
+            self.b.explode_count = 0
+            self.b.explosive = False
+            pistolfire.play(distance(self.pos, world.man.pos))
+            self.b.has_hit = False
+            self.b.angle = self.gun.angle
+            self.b.pos.update(int(self.pos.x), int(self.pos.y))
+            self.b.v.update(
+                int(500 * -math.sin(self.gun.angle) * (self.scale / 100))
+                + self.last_vel.x,
+                int(500 * -math.cos(self.gun.angle) * (self.scale / 100))
+                + self.last_vel.y,
+            )  # possible fix me, changed from self.b.scale
+            self.b.modified.update(1, 1)
+
+    def preupdate(self) -> None:
+        target_pos = self.target.pos if hasattr(self.target, "pos") else self.target
+        self._update_target(target_pos)
+        self._update_movement(target_pos)
         self.gun.angle = math.pi + find_angle(self.pos, target_pos)
         self.b.force.y += 22 * world.man.scale / 100
-
-        if self.target in world.players:
-            if runtime.while_count % 10 == 0:  # not such rapid firing
-                if self.b.has_hit:  # make sure in sync
-                    self.b.explode_count = 0
-                    self.b.explosive = False
-                    pistolfire.play(distance(self.pos, world.man.pos))
-                    self.b.has_hit = False
-                    self.b.angle = self.gun.angle
-                    self.b.pos.update(int(self.pos.x), int(self.pos.y))
-                    self.b.v.update(
-                        int(500 * -math.sin(self.gun.angle) * (self.scale / 100))
-                        + self.last_vel.x,
-                        int(500 * -math.cos(self.gun.angle) * (self.scale / 100))
-                        + self.last_vel.y,
-                    )  # possible fix me, changed from self.b.scale
-
-                    self.b.modified.update(1, 1)
+        self._try_fire()
