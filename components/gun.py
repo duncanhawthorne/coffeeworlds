@@ -26,7 +26,6 @@ class Gun(Base):
         self.laser1: Laser | None = None
         self.flame: Flame | None = None
         self.flame_cross = Vector2(0, 0)
-        self.clone: Any = None
         self.gun_number = 0
 
     def set_bullet(self, image: str) -> None:

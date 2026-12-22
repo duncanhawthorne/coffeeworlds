@@ -15,6 +15,7 @@ class Hook(Beam):
         super().__init__(image_path, secondary_image_path)
         self.distance = 0.0
         self.pressing_button3 = False
+        self._otherscale = 0.0
 
     def _apply_forces(self) -> None:
         player = self.parent
@@ -54,9 +55,9 @@ class Hook(Beam):
             self._update_beam_geometry(self.parent.pos, self.parent.cross.pos)
 
             try:  # crash if too big
-                self.otherscale = 600 / (self.scale - 1) + 1
+                self._otherscale = 600 / (self.scale - 1) + 1
             except ZeroDivisionError:
-                self.otherscale = 600
+                self._otherscale = 600
 
             if self.frame_count < self.max_frame:
                 self.frame_count += 1
@@ -75,7 +76,7 @@ class Hook(Beam):
             return int(
                 math.fabs(
                     int(
-                        self.otherscale
+                        self._otherscale
                         * (self.parent.scale * 5 / self.parent.orig_size.y)
                     )
                     + 1

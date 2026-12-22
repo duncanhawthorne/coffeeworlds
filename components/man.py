@@ -104,12 +104,11 @@ class Man(Base):
         self.clone.scale = 50
         self.clone.name = "clone"
         self.clone.parent = self
-        gun4.clone = self.clone
-        gun4.clone.set_hook()
-        gun4.clone.set_cross()
-        world.clones.append(gun4.clone)
+        self.clone.set_hook()
+        self.clone.set_cross()
+        world.clones.append(self.clone)
         self.gun_list.append(
-            WeaponSlot(gun4, [gun4.clone, gun4.clone.hook, gun4.clone.cross])
+            WeaponSlot(gun4, [self.clone, self.clone.hook, self.clone.cross])
         )
 
     def set_hook(self) -> None:
