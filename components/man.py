@@ -7,7 +7,7 @@ import pygame
 from pygame import Vector2
 
 from game_state import runtime, world
-from sound import hitwall, pistolhit
+from sound import Sound, hitwall, pistolhit
 from utils import distance, load_image
 
 from .base import Base, RGBColor
@@ -47,6 +47,7 @@ class Man(Base):
         self.state = 0
         self.gunlist: list[list[Any]] = []
         self.originallist: list[pygame.Surface] = []
+        self.sound = Sound("sample.wav", parent=self, load_array=True)
 
     def set_multi_bullet(self, image: str) -> None:
         for i in range(4):

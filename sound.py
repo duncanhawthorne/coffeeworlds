@@ -168,11 +168,20 @@ def play_size_change_sample(sound: Sound, scale: float, distance: float = 0) -> 
 
 
 class Sound:
-    def __init__(self, name: str) -> None:
+    def __init__(
+        self, name: str, parent: Any = None, load_array: bool = False
+    ) -> None:
         self.name = name
         self.sound = None if wasm else load_sound(name)
         self.array = None
-        self.parent = None
+        if load_array and not wasm:
+            try:
+                self.array = get_sound_array(self.sound)
+            except Exception:
+                print(
+                    "please install numeric for your version of python, a version for python 2.5 (windows) can be found on the pygame download page"
+                )
+        self.parent = parent
         self.on = False
         self.onlast = False
 

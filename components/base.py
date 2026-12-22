@@ -12,9 +12,8 @@ from pygame import Vector2
 from pygame.locals import BLEND_RGB_SUB
 
 import utils
-from game_state import input_state, runtime, wasm, world
-from sound import Sound, get_sound_array, hitwall
-from utils import distance, is_black, load_image, make_alpha_surface, scr_pos
+from game_state import input_state, runtime, world
+from utils import is_black, load_image, make_alpha_surface, scr_pos
 
 
 class RGBColor(NamedTuple):
@@ -237,16 +236,6 @@ class Base(pygame.sprite.Sprite):
 
         self.color = RGBColor(0, 0, 0)
         self.colorl = RGBColor(0, 0, 0)
-
-        self.sound = Sound("sample.wav")
-        if not wasm:
-            try:
-                self.sound.array = get_sound_array(self.sound.sound)
-            except Exception:
-                print(
-                    "please install numeric for your version of python, a version for python 2.5 (windows) can be found on the pygame download page"
-                )
-        self.sound.parent = self
 
         self.on = False
         self.onlast = False
