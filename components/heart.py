@@ -16,9 +16,7 @@ class Heart(Ground):
         self.catch_count = 0
 
     def _swap_images(self) -> None:
-        self.image3 = self.image
-        self.image = self.image2
-        self.image2 = self.image3
+        self.image, self.image2 = self.image2, self.image
 
     def tick_pickup(self, on_heal: Callable[[Any], None]) -> None:
         if self.time_since_last_health < 900:
@@ -43,4 +41,3 @@ class Heart(Ground):
                         self.time_since_last_health = 0
                         on_heal(item)  # should be based on scale fixme
                         self.full_state = 0
-                        self.time_since_last_health = 0

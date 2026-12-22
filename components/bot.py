@@ -109,51 +109,32 @@ class Bot(Man):
             self.touching = 2
 
         if self.touching == 1:
-            bob = 0
             if distance(self.pos, target_pos) < distance(self.best, target_pos):
                 self.best.update(self.pos)
             next_pos = find_next(self)
             # debug_draw(next_pos.x, next_pos.y)
             self.angle = find_angle(self.pos, next_pos)
-
-            # self.xf += 70*math.sin(self.angle)*20/200*2*3/20
-            # self.yf += 70*math.cos(self.angle)*20/200*2*3/20
-            self.v.update(
-                70 * math.sin(self.angle) * 20 / 200 * 2 * 3,
-                70 * math.cos(self.angle) * 20 / 200 * 2 * 3,
-            )
-
+            speed = 42.0
         # role around
         else:
             self.angle = find_angle(self.pos, target_pos)
-            if distance(self.pos, target_pos) <= 100:  # only slows down when gets close
-                bob = 0
-                ##self.xf += 70*math.sin(self.angle)*distance_2(self.c, self.d, self.x, self.y)/200/2/20
-                ##self.yf += 70*math.cos(self.angle)*distance_2(self.c, self.d, self.x, self.y)/200/2/20
-                dist = distance(target_pos, self.pos)
-                self.v.update(
-                    70 * math.sin(self.angle) * dist / 200 / 2,
-                    70 * math.cos(self.angle) * dist / 200 / 2,
-                )
+            dist = distance(self.pos, target_pos)
+            if dist <= 100:  # only slows down when gets close
+                speed = 70 * dist / 400
             else:
-                bob = 0
-                ##self.xf += 70*math.sin(self.angle)*2/2/20
-                ##self.yf += 70*math.cos(self.angle)*2/2/20
-                self.v.update(
-                    70 * math.sin(self.angle) * 2 / 2,
-                    70 * math.cos(self.angle) * 2 / 2,
-                )
+                speed = 70.0
 
-        if bob == 0:
-            self.modified.update(1, 1)
+        self.v.update(
+            speed * math.sin(self.angle),
+            speed * math.cos(self.angle),
+        )
+        self.modified.update(1, 1)
 
         self.gun.angle = math.pi + find_angle(self.pos, target_pos)
         self.b.force.y += 22 * world.man.scale / 100
 
         if self.target in world.players:
-            if (
-                runtime.while_count // 10 - runtime.while_count / 10 == 0
-            ):  # not such rapid firing
+            if runtime.while_count % 10 == 0:  # not such rapid firing
                 if self.b.has_hit:  # make sure in sync
                     self.b.explode_count = 0
                     self.b.explosive = False
