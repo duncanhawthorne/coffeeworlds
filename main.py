@@ -1,3 +1,5 @@
+"""Application entry point, world initialization, and main game loop."""
+
 import asyncio
 import pygame
 import sys
@@ -23,6 +25,8 @@ TARGET_FPS = 60
 
 
 class _LocalState:
+    """Module-private rendering state (blur timer and mask background surface)."""
+
     def __init__(self) -> None:
         self.blur_start_frame = 0
         self.background: pygame.Surface | None = None
@@ -32,6 +36,7 @@ _local_state = _LocalState()
 
 
 def _setup_background() -> None:
+    """Create the semi-transparent background mask used for motion-blur trails."""
     # hack. use convert instead of convert_alpha to let later set whole surface alpha. pygame doesn't allow to do this when surface has per pixel alpha
     _local_state.background = pygame.Surface(display.canvas.get_size()).convert()
     _local_state.background.fill((250, 250, 250))
@@ -41,6 +46,7 @@ def _setup_background() -> None:
 
 
 def _setup_map() -> None:
+    """Load and link the foreground visual map (world.front) and collision map (world.back)."""
     scene = config.SCENE
     # hack for ease: unless we are doing blurring, may as well leave as True,
     # but really depends on whether front background is transparent, or a pattern. transparent needs mask
@@ -59,6 +65,7 @@ def _setup_map() -> None:
 
 
 def _setup_players() -> None:
+    """Create the local player, optional bots, and pre-allocated opponent pool with equipment."""
     world.man = Man("man.png")
     input_state.focused = world.man
     world.man.scale = config.DEFAULT_PLAYER_SCALE  # or man.scale/6
@@ -86,6 +93,7 @@ def _setup_players() -> None:
 
 
 def _setup_world_objects() -> None:
+    """Build collision arrays for solid surfaces and create health pickups and the aiming cursor."""
     world.solids = [
         world.back,
         world.man,
@@ -101,6 +109,7 @@ def _setup_world_objects() -> None:
 
 
 def _setup_draw_list() -> None:
+    """Assemble display.draw_list in back-to-front rendering order."""
     display.draw_list = [world.front, *world.hearts]
     display.draw_list.extend(world.man.sprites_to_draw())
     for bot in world.bots:
@@ -109,6 +118,7 @@ def _setup_draw_list() -> None:
 
 
 def _setup_update_list() -> None:
+    """Assemble display.update_list in physics update order (map first, then parents before children)."""
     display.update_list = [world.back]
     display.update_list.extend(world.man.sprites_to_update())
     for bot in world.bots:
@@ -117,6 +127,7 @@ def _setup_update_list() -> None:
 
 
 def _warmup_world() -> None:
+    """Run an initial camera/update/render pass so world.back.rect is scaled and centered."""
     # world.back.rect starts unscaled from load_image(), so initialize
     # camera_center and run update_list (which scales and centers
     # world.back.rect) before find_empty_position() tests against the real map.
@@ -135,6 +146,7 @@ def _warmup_world() -> None:
 
 
 def _spawn_entities() -> None:
+    """Place local players, bots, and health pickups at valid empty positions on the map."""
     for item in world.man_and_bots:
         item.spawn_pos.update(find_empty_position(world.front))
         item.pos.update(item.spawn_pos)
@@ -144,6 +156,7 @@ def _spawn_entities() -> None:
 
 
 async def _check_and_execute_quit() -> None:
+    """On desktop, wait for network cleanup and exit cleanly when a quit has been requested."""
     if wasm or not runtime.going_down_for_quit:
         return
     while data.cleanup_still_in_progress():
@@ -154,6 +167,7 @@ async def _check_and_execute_quit() -> None:
 
 
 async def _update_game() -> None:
+    """Process input events, update the camera, and advance all sprites by one tick."""
     input_handler.handle_input(pygame.event.get())
     await _check_and_execute_quit()
 
@@ -163,6 +177,7 @@ async def _update_game() -> None:
 
 
 def _draw_frame() -> None:
+    """Update blur state, render all sprites onto the logical canvas, and flip the display."""
     if display.blur == 1:
         display.blur = 2
         _local_state.blur_start_frame = runtime.while_count
@@ -187,6 +202,7 @@ def _draw_frame() -> None:
 
 
 def _present_canvas() -> None:
+    """Scale and letterbox display.canvas onto display.screen when their sizes differ."""
     if display.canvas is display.screen:
         return
 
@@ -204,6 +220,7 @@ def _present_canvas() -> None:
 
 
 async def _run_game() -> None:
+    """Run the async 60 FPS main loop (yielding each frame for pygbag/WASM compatibility)."""
     game_clock = pygame.time.Clock()
     runtime.while_count = 0
 
@@ -217,6 +234,7 @@ async def _run_game() -> None:
 
 
 def main() -> None:
+    """Initialize Pygame, set up the world, start network sync, and launch the game loop."""
     runtime.while_count = 0
 
     pygame_setup.initialize()
