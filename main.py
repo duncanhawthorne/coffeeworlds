@@ -32,7 +32,7 @@ _local_state = _LocalState()
 
 
 def _setup_background() -> None:
-    # hack. i use convert instead of convert_alpha to let me later set whole surface alpha. pygame doesn't allow to do this when surface has per pixel alpha
+    # hack. use convert instead of convert_alpha to let later set whole surface alpha. pygame doesn't allow to do this when surface has per pixel alpha
     _local_state.background = pygame.Surface(display.canvas.get_size()).convert()
     _local_state.background.fill((250, 250, 250))
 
@@ -90,7 +90,7 @@ def _setup_world_objects() -> None:
         world.back,
         world.man,
         *world.bots,
-    ]  # had bot in, but now he is on the network so doesnt need to be on grounds
+    ]  # had bot in, but now is on the network so doesn't need to be on grounds
     for ground in world.solids:
         ground.array = make_collision_array(ground.image)
 
@@ -116,10 +116,10 @@ def _setup_update_list() -> None:
     display.update_list.extend([world.front, *world.hearts, world.cursor])
 
 
-def _spawn_entities() -> None:
-    # Warm-up pass: world.back.rect starts unscaled from load_image(), so we must
-    # initialize camera_center and run update_list (which scales and centers
-    # world.back.rect) before find_empty_position() can test against the real map.
+def _warmup_world() -> None:
+    # world.back.rect starts unscaled from load_image(), so initialize
+    # camera_center and run update_list (which scales and centers
+    # world.back.rect) before find_empty_position() tests against the real map.
     input_state.mouse_pos.update(display.window_to_canvas_pos(pygame.mouse.get_pos()))
     update_camera()
 
@@ -131,8 +131,10 @@ def _spawn_entities() -> None:
         for sprite in display.update_list:
             sprite.update()
             sprite.render()
+    # Now that world.back.rect is scaled and positioned, can place entities in real empty spots
 
-    # Now that world.back.rect is scaled and positioned, place entities in real empty spots
+
+def _spawn_entities() -> None:
     for item in world.man_and_bots:
         item.spawn_pos.update(find_empty_position(world.front))
         item.pos.update(item.spawn_pos)
@@ -224,6 +226,7 @@ def main() -> None:
     _setup_world_objects()
     _setup_draw_list()
     _setup_update_list()
+    _warmup_world()
     _spawn_entities()
 
     data.initial_and_ongoing_transfer()  # get initial data from server, including other players
