@@ -49,20 +49,19 @@ class Laser(Beam):
                     print("this shoudnt have happened")
                     self.tmpangle = math.pi / 2
 
-            for i in range(int(70 * self.parent.scale / 32 * world.master_scale * 1.5)):
+            steps = int(70 * self.parent.scale / 32 * world.master_scale * 1.5)
+            if steps > 0:
                 self.weregoing = False
                 self.framecount = 1
-                self.lasercross.x, self.lasercross.y = (
-                    self.start.x + math.sin(self.tmpangle) * i * 5,
-                    self.start.y + math.cos(self.tmpangle) * i * 5,
-                )
-                self.reachedi = i
-
-                if is_black(scr_pos(self.lasercross)):
-                    break
-
-                else:
-                    self.remembered = Vector2(self.lasercross)
+            _, hit_point, last_clear, reached_i = self.raycast(
+                self.start, self.tmpangle, steps
+            )
+            if hit_point is not None:
+                self.lasercross.update(hit_point)
+            if last_clear is not None:
+                self.remembered = Vector2(last_clear)
+            if reached_i is not None:
+                self.reachedi = reached_i
 
             self.on = False
         self.onlast = self.on

@@ -23,6 +23,7 @@ from pygame.locals import (
 )
 
 import connection_client_server as data
+from components.beam import Beam
 from game_state import display, input_state, runtime, wasm, world
 from sound import (
     changegun,
@@ -289,36 +290,23 @@ def handle_input(events: list[pygame.event.Event]) -> None:
     if _local_state.pressingbutton3:
         if _local_state.tmpcount == 0:  # set it up, one time only, but on every click
             tmpangle = find_angle(man.pos, real_pos(input_state.mouse_pos))
-            for itmp in range(int(70 * man.scale / 32 * world.master_scale)):
+            steps = int(70 * man.scale / 32 * world.master_scale)
+            if steps > 0:
                 hookfire.play(0)
-                if is_black(
-                    scr_pos(
-                        Vector2(
-                            man.pos.x + math.sin(tmpangle) * itmp * 5,
-                            man.pos.y + math.cos(tmpangle) * itmp * 5,
-                        )
-                    )
-                ):
-                    man.hook.weregoing = True
-
-                    man.cross.pos.update(
-                        man.pos.x + math.sin(tmpangle) * itmp * 5,
-                        man.pos.y + math.cos(tmpangle) * itmp * 5,
-                    )
-                    man.cross.hookedobject = (
-                        input_state.is_black_object
-                    )  # this is useful is the object moves, so the hook can stay stuck to the relative part
-                    man.cross.relative = man.cross.pos - input_state.is_black_object.pos
-                    man.cross.pos.update(
-                        man.cross.relative + man.cross.hookedobject.pos
-                    )
-                    break
-                else:
-                    man.hook.weregoing = False
-                    man.cross.pos.update(
-                        man.pos.x + math.sin(tmpangle) * itmp * 5,
-                        man.pos.y + math.cos(tmpangle) * itmp * 5,
-                    )
+            hit, hit_point, _, _ = Beam.raycast(man.pos, tmpangle, steps)
+            if hit_point is not None:
+                man.cross.pos.update(hit_point)
+            if hit:
+                man.hook.weregoing = True
+                man.cross.hookedobject = (
+                    input_state.is_black_object
+                )  # this is useful is the object moves, so the hook can stay stuck to the relative part
+                man.cross.relative = man.cross.pos - input_state.is_black_object.pos
+                man.cross.pos.update(
+                    man.cross.relative + man.cross.hookedobject.pos
+                )
+            elif steps > 0:
+                man.hook.weregoing = False
 
             _local_state.tmpcount = 1  # so we dont redo the setup
         if (

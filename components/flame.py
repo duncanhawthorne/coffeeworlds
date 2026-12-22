@@ -38,15 +38,13 @@ class Flame(Beam):
             tmpangle = (
                 math.pi + self.parent.gun3.angle
             )  # find_angle(man.x, man.y, *real_pos(mpx, mpy))#*to turn into tuple
-            for i in range(int(70 * self.parent.scale / 32 * world.master_scale / 2)):
-                self.parent.gun3.flamecross.update(
-                    self.parent.pos.x + math.sin(tmpangle) * i * 5,
-                    self.parent.pos.y + math.cos(tmpangle) * i * 5,
-                )
-
-                if is_black(scr_pos(self.parent.gun3.flamecross)):
-                    # saberhit.play(distance(focused,self))#doesnt work nicely fixme
-                    break
+            _, hit_point, _, _ = self.raycast(
+                self.parent.pos,
+                tmpangle,
+                int(70 * self.parent.scale / 32 * world.master_scale / 2),
+            )
+            if hit_point is not None:
+                self.parent.gun3.flamecross.update(hit_point)
 
             self.scale *= world.master_scale
 

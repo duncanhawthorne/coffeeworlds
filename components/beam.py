@@ -10,6 +10,23 @@ from .base import Base
 
 
 class Beam(Base):
+    @staticmethod
+    def raycast(
+        start: Vector2, angle: float, steps: int, step_size: float = 5
+    ) -> tuple[bool, Vector2 | None, Vector2 | None, int | None]:
+        dx = math.sin(angle) * step_size
+        dy = math.cos(angle) * step_size
+        point: Vector2 | None = None
+        last_clear: Vector2 | None = None
+        reached_i: int | None = None
+        for i in range(steps):
+            point = Vector2(start.x + dx * i, start.y + dy * i)
+            reached_i = i
+            if is_black(scr_pos(point)):
+                return True, point, last_clear, reached_i
+            last_clear = point
+        return False, point, last_clear, reached_i
+
     def _update_beam_geometry(self, start: Vector2, target: Vector2) -> None:
         self.firingstate = True
         self.end = start + (self.framecount / self.maxframe) * (target - start)
