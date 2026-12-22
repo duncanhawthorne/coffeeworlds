@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import platform
 import pygame
 from pygame.locals import (
     K_ESCAPE,
@@ -23,6 +22,7 @@ import connection_client_server as data
 from game_state import display, input_state, runtime, wasm, world
 from protocol import FLAG_RETURN, NAME
 from sound import changegun, initialize_audio
+from utils import toggle_fullscreen
 
 
 class _LocalState:
@@ -32,29 +32,6 @@ class _LocalState:
 
 
 _local_state = _LocalState()
-
-
-def _toggle_fullscreen() -> None:
-    if wasm:
-        doc = platform.window.document
-        if doc.fullscreenElement:
-            doc.exitFullscreen()
-            display.fullscreen = False
-        else:
-            doc.documentElement.requestFullscreen()
-            display.fullscreen = True
-    elif not display.fullscreen:
-        display.fullscreen = True
-        pygame.event.set_grab(True)
-        display.screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
-        display.update_viewport()
-    else:
-        display.fullscreen = False
-        pygame.event.set_grab(False)
-        display.screen = pygame.display.set_mode(
-            display.small_resolution, pygame.RESIZABLE
-        )
-        display.update_viewport()
 
 
 def _reset_player(man: object) -> None:
@@ -67,7 +44,7 @@ def _reset_player(man: object) -> None:
 
 def _handle_keydown(event: pygame.event.Event, man: object) -> None:
     if event.key == K_f:
-        _toggle_fullscreen()
+        toggle_fullscreen()
     if event.key == K_r:  # reset key
         _reset_player(man)
     if event.key == K_w:

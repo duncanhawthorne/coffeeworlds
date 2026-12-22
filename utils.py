@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+import platform
 import pygame
 import random
 from collections.abc import Sequence
@@ -12,6 +13,29 @@ from typing import Any
 from game_state import display, input_state, wasm, world
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
+
+
+def toggle_fullscreen() -> None:
+    if wasm:
+        doc = platform.window.document
+        if doc.fullscreenElement:
+            doc.exitFullscreen()
+            display.fullscreen = False
+        else:
+            doc.documentElement.requestFullscreen()
+            display.fullscreen = True
+    elif not display.fullscreen:
+        display.fullscreen = True
+        pygame.event.set_grab(True)
+        display.screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+        display.update_viewport()
+    else:
+        display.fullscreen = False
+        pygame.event.set_grab(False)
+        display.screen = pygame.display.set_mode(
+            display.small_resolution, pygame.RESIZABLE
+        )
+        display.update_viewport()
 
 
 def _objects_are_related(first: Any, second: Any) -> bool:
