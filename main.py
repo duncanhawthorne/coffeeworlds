@@ -97,7 +97,7 @@ def _setup_players() -> None:
         player.set_cross()  # for the purposes of hooking, everything needs a cross
 
         player.gun = player.gun_list[0].gun
-        player.b = player.gun_list[0].projectiles[0]
+        player.projectile = player.gun_list[0].projectiles[0]
 
 
 def _setup_world_objects() -> None:

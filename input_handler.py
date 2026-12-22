@@ -83,12 +83,12 @@ def _handle_keydown(event: pygame.event.Event, man: object) -> None:
         man.pos.update(man.init)
         man.v.update(0, 0)
         man.modified.update(1, 1)
-        man.b.modified.update(1, 1)
+        man.projectile.modified.update(1, 1)
 
         for itemtmp in man.gun_list[0].projectiles:
             itemtmp.has_hit = True
 
-        man.gun_list[1].gun.b.has_hit = True
+        man.gun_list[1].gun.projectile.has_hit = True
 
         man.scale = 30
         man.hit_sides.reset()
@@ -154,12 +154,12 @@ def _handle_mousedown(event: pygame.event.Event, man: object) -> None:
             weapon_index = man.scroll % len(man.gun_list)
             if weapon_index == 0:
                 for itemtmp in man.gun_list[0].projectiles:
-                    man.b = itemtmp
-                    if man.b.has_hit:  # make sure in sync
+                    man.projectile = itemtmp
+                    if man.projectile.has_hit:  # make sure in sync
                         man.fire_bullet(500, False, pistolfire)
                         break
             elif weapon_index == 1:
-                if man.b.has_hit:  # make sure in sync
+                if man.projectile.has_hit:  # make sure in sync
                     man.fire_bullet(200, True, fire)
             elif weapon_index == 2:
                 man.gun_list[2].gun.laser0.on = True

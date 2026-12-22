@@ -19,7 +19,7 @@ from .laser import Laser
 class Gun(Base):
     def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
         super().__init__(limage, limage2)
-        self.b: Any = None
+        self.projectile: Any = None
         self.laser0: Laser | None = None
         self.laser1: Laser | None = None
         self.flame: Flame | None = None
@@ -29,9 +29,9 @@ class Gun(Base):
         self.rect_fixed = Vector2(0, 0)
 
     def set_bullet(self, image: str) -> None:
-        self.b = Bullet(image, image[:-4] + "variable.png")
-        self.b.parent = self.parent
-        self.b.explode = explode
+        self.projectile = Bullet(image, image[:-4] + "variable.png")
+        self.projectile.parent = self.parent
+        self.projectile.explode = explode
 
     def set_laser(self) -> None:
         self.laser0 = Laser("hook.png")

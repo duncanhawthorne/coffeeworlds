@@ -1,7 +1,6 @@
 import math
-from typing import Any
-
 from pygame import Vector2
+from typing import Any
 
 from game_state import runtime, world
 from sound import pistolfire
@@ -12,7 +11,6 @@ from utils import (
     find_next,
     score_rank,
 )
-
 from .man import Man
 
 
@@ -123,16 +121,16 @@ class Bot(Man):
         if (
             self.target in world.players
             and runtime.while_count % 10 == 0  # not such rapid firing
-            and self.b.has_hit  # make sure in sync
+            and self.projectile.has_hit  # make sure in sync
         ):
             self.fire_bullet(
                 500, False, pistolfire, distance(self.pos, world.man.pos)
-            )  # possible fix me, changed from self.b.scale
+            )  # possible fix me, changed from self.projectile.scale
 
     def preupdate(self) -> None:
         target_pos = self.target.pos if hasattr(self.target, "pos") else self.target
         self._update_target(target_pos)
         self._update_movement(target_pos)
         self.gun.angle = math.pi + find_angle(self.pos, target_pos)
-        self.b.force.y += 22 * world.man.scale / 100
+        self.projectile.force.y += 22 * world.man.scale / 100
         self._try_fire()

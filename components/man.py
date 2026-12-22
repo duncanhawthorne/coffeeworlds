@@ -1,24 +1,22 @@
 from __future__ import annotations
 
 import math
+import pygame
 import random
 from dataclasses import dataclass
-from typing import Any
-
-import pygame
 from pygame import Vector2
+from typing import Any
 
 from game_state import display, runtime, world
 from sound import Sound, hitwall, pistolhit
 from utils import distance
-
 from .base import Base
-from .rgb_color import RGBColor
 from .bullet import Bullet
 from .cross import Cross
 from .flag import Flag
 from .gun import Gun
 from .hook import Hook
+from .rgb_color import RGBColor
 
 
 @dataclass
@@ -31,7 +29,7 @@ class Man(Base):
     def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
         super().__init__(limage, limage2)
         self.gun: Gun | None = None
-        self.b: Any = None
+        self.projectile: Any = None
         self.clone: Any = None
         self.hook: Hook | None = None
         self.cross: Cross | None = None
@@ -80,7 +78,7 @@ class Man(Base):
 
         gun1 = self._create_gun("gun1.png", 1)
         gun1.set_bullet("bullet1.png")
-        self.gun_list.append(WeaponSlot(gun1, [gun1.b]))
+        self.gun_list.append(WeaponSlot(gun1, [gun1.projectile]))
 
         gun2 = self._create_gun("gun2.png", 2)
         gun2.set_laser()
@@ -89,7 +87,7 @@ class Man(Base):
 
         gun3 = self._create_gun("gun3.png", 3)
         gun3.set_flame()
-        gun3.b = gun3.flame
+        gun3.projectile = gun3.flame
         self.gun_list.append(WeaponSlot(gun3, [gun3.flame]))
 
         gun4 = self._create_gun("gun4.png", 4)
@@ -123,25 +121,25 @@ class Man(Base):
         self.scroll = new_scroll
         slot = self.gun_list[self.scroll % len(self.gun_list)]
         self.gun = slot.gun
-        self.b = slot.projectiles[0]
+        self.projectile = slot.projectiles[0]
         display.d_sprite_list[display.d_sprite_list.index(prev_slot.gun)] = slot.gun
 
     def fire_bullet(
         self, speed: float, explosive: bool, sound: Any, sound_dist: float = 0
     ) -> None:
-        self.b.explode_count = 0
-        self.b.explosive = explosive
+        self.projectile.explode_count = 0
+        self.projectile.explosive = explosive
         sound.play(sound_dist)
-        self.b.has_hit = False
-        self.b.angle = self.gun.angle
-        self.b.pos.update(int(self.pos.x), int(self.pos.y))
-        self.b.v.update(
+        self.projectile.has_hit = False
+        self.projectile.angle = self.gun.angle
+        self.projectile.pos.update(int(self.pos.x), int(self.pos.y))
+        self.projectile.v.update(
             int(speed * -math.sin(self.gun.angle) * (self.scale / 100))
             + self.last.vel.x,
             int(speed * -math.cos(self.gun.angle) * (self.scale / 100))
             + self.last.vel.y,
         )
-        self.b.modified.update(1, 1)
+        self.projectile.modified.update(1, 1)
 
     def sprites_to_draw(self, include_hook: bool = True) -> list[Any]:
         sprites: list[Any] = [self.flag]

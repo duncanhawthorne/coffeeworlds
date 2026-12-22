@@ -122,7 +122,7 @@ def _register_opponent(opponent: Any, player_name: str) -> None:
         opponent.image
     )  # could move to where opponent created
     opponent.gun = opponent.gun_list[0].gun  # redundant fixme
-    opponent.b = opponent.gun_list[0].projectiles[0]
+    opponent.projectile = opponent.gun_list[0].projectiles[0]
 
     display.d_sprite_list.extend(opponent.sprites_to_draw())
     display.sprite_list.extend(opponent.sprites_to_update())
@@ -143,7 +143,7 @@ def _build_sync_payload(item: Any) -> dict[str, Any]:
         NAME: item.name,
         POSITION: {
             MAN: [int(item.pos.x), int(item.pos.y)],
-            BULLET: [int(item.b.pos.x), int(item.b.pos.y)],
+            BULLET: [int(item.projectile.pos.x), int(item.projectile.pos.y)],
             HOOK: [int(item.cross.pos.x), int(item.cross.pos.y)],
             CLONE: [int(item.clone.pos.x), int(item.clone.pos.y)],
             CLONE_HOOK: [
@@ -155,10 +155,10 @@ def _build_sync_payload(item: Any) -> dict[str, Any]:
         CLONE_SCALE: int(item.clone.scale),
         VELOCITY: {
             MAN: [int(item.last.vel.x), int(item.last.vel.y)],
-            BULLET: [int(item.b.last.vel.x), int(item.b.last.vel.y)],
+            BULLET: [int(item.projectile.last.vel.x), int(item.projectile.last.vel.y)],
         },
         ANGLE: item.gun.angle,
-        EXPLOSIVE: item.b.explosive,
+        EXPLOSIVE: item.projectile.explosive,
         CLONE_STATE: item.clone.state,
         GUN: item.scroll,
         FLAME: item.gun_list[3].gun.flame.on,
@@ -206,7 +206,7 @@ def _update_local_player(item: Any, player_data: dict[str, Any]) -> None:
         item.force.update(0, 0)
         item.hook.were_going = False
         item.scale = 30
-        item.b.has_hit = True
+        item.projectile.has_hit = True
 
         item.invalidate_render_cache()  # little hack to make colors update
 
@@ -265,19 +265,19 @@ def _update_opponent(opponent: Any, player_data: dict[str, Any]) -> None:
     if player_data[CLONE_STATE] == 0:
         if (
             bullet_vel[0] != 0 or bullet_vel[1] != 0
-        ) and opponent.b.has_hit:  # send out bullet
+        ) and opponent.projectile.has_hit:  # send out bullet
             fire.play(distance(world.man.pos, opponent.pos))
-            opponent.b.has_hit = False
-            opponent.b.pos.update(
+            opponent.projectile.has_hit = False
+            opponent.projectile.pos.update(
                 player_data[POSITION][BULLET][0],
                 player_data[POSITION][BULLET][1],
             )
-            opponent.b.v.update(bullet_vel[0], bullet_vel[1])
-            opponent.b.modified.update(1, 1)
-            opponent.b.explosive = player_data[EXPLOSIVE]
+            opponent.projectile.v.update(bullet_vel[0], bullet_vel[1])
+            opponent.projectile.modified.update(1, 1)
+            opponent.projectile.explosive = player_data[EXPLOSIVE]
 
     if bullet_vel[0] == 0 and bullet_vel[1] == 0:  # it must be back
-        opponent.b.has_hit = True  # should cause a place reset
+        opponent.projectile.has_hit = True  # should cause a place reset
 
     opponent.gun.angle = player_data[ANGLE]
     _sync_hook(
