@@ -469,7 +469,11 @@ def initial_and_ongoing_transfer() -> None:
     _thread.start_new_thread(_mass_transfer, ())
 
 
-def cleanup_still_in_progress() -> None:
+def is_server_connected() -> bool:
+    return not wasm and client_server_sock is not None
+
+
+def cleanup_still_in_progress() -> bool:
     if wasm:
         return False
     return cleanupcomplete == 0

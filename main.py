@@ -81,9 +81,12 @@ def _setup_players() -> None:
 
     # Pre-allocate opponent slots on the main thread so their Pygame surfaces are
     # loaded safely before the background network thread activates them on join.
-    world.potential_opponents = [
-        OtherPlayer("man.png") for _ in range(config.NUM_OPPONENTS)
-    ]
+    if data.is_server_connected():
+        world.potential_opponents = [
+            OtherPlayer("man.png") for _ in range(config.NUM_OPPONENTS)
+        ]
+    else:
+        world.potential_opponents = []
     world.players = [*world.man_and_bots, *world.potential_opponents]
 
     for player in world.players:
