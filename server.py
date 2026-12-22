@@ -55,6 +55,66 @@ from protocol import (
 )
 
 
+_SYNC_POS_KEYS = (MAN, BULLET, HOOK, CLONE, CLONE_HOOK)
+_SYNC_VEL_KEYS = (MAN, BULLET)
+_SYNC_SCALAR_KEYS = (
+    SCALE,
+    CLONE_SCALE,
+    ANGLE,
+    EXPLOSIVE,
+    CLONE_STATE,
+    GUN,
+    FLAME,
+    LASER,
+    HOOK,
+    CLONE_HOOK,
+)
+
+
+def _new_player_state() -> dict[str, Any]:
+    return {
+        POSITION: {
+            MAN: [0.0, 0.0],
+            BULLET: [0.0, 0.0],
+            HOOK: [0.0, 0.0],
+            CLONE: [0.0, 0.0],
+            CLONE_HOOK: [0.0, 0.0],
+        },
+        HEALTH: 1,
+        SCALE: 0.0,
+        VELOCITY: {MAN: [0.0, 0.0], BULLET: [0.0, 0.0]},
+        ANGLE: 0,
+        SCORE: 0,
+        EXPLOSIVE: 0,
+        FLAG: {CURRENT: [0, 0], OWNER: 0, INIT: [0, 0]},
+        CLONE_STATE: 0,
+        GUN: 0,
+        FLAME: 0,
+        LASER: 0,
+        HOOK: 0,
+        CLONE_HOOK: 0,
+        CLONE_SCALE: 0,
+    }  # name, position, health, scale, velocity, angle, score, explosive, flag
+
+
+def _reset_flag(player_state: dict[str, Any]) -> None:
+    flag = player_state[FLAG]
+    flag[OWNER] = FLAG_OWNER_NONE
+    flag[CURRENT][0] = flag[INIT][0]
+    flag[CURRENT][1] = flag[INIT][1]
+
+
+def _apply_sync(player_state: dict[str, Any], payload: dict[str, Any]) -> None:
+    for key in _SYNC_POS_KEYS:
+        player_state[POSITION][key][0] = payload[POSITION][key][0]
+        player_state[POSITION][key][1] = payload[POSITION][key][1]
+    for key in _SYNC_VEL_KEYS:
+        player_state[VELOCITY][key][0] = payload[VELOCITY][key][0]
+        player_state[VELOCITY][key][1] = payload[VELOCITY][key][1]
+    for key in _SYNC_SCALAR_KEYS:
+        player_state[key] = payload[key]
+
+
 class ServerHandler(Server):
     def __init__(self) -> None:
         Server.__init__(self)
@@ -95,8 +155,7 @@ class ServerHandler(Server):
         if len(self.chat) >= 60:
             self.chat = self.chat[1:]
 
-    def handle_data(self, data: Any) -> None:
-
+    def _check_crashers(self, data: Any) -> None:
         # crash detection##still sucks if sveral disconnect at once
         if self.warninglightscount != 0:
             print(self.warninglightscount)
@@ -113,88 +172,22 @@ class ServerHandler(Server):
             for crasher in self.potentialcrashers:
                 for item in self.chat:
                     if self.chat[item][FLAG][OWNER] == crasher:
-                        self.chat[item][FLAG][OWNER] = FLAG_OWNER_NONE
-                        self.chat[item][FLAG][CURRENT][0] = self.chat[item][
-                            FLAG
-                        ][INIT][
-                            0
-                        ]  # need to return it as could have dropped to infinity
-                        self.chat[item][FLAG][CURRENT][1] = self.chat[item][
-                            FLAG
-                        ][INIT][1]
+                        # need to return it as could have dropped to infinity
+                        _reset_flag(self.chat[item])
 
             self.warninglightscount = 0
             print("warning lights going off")
         # crash detection#################
+
+    def handle_data(self, data: Any) -> None:
+        self._check_crashers(data)
 
         self.wantdataback = 0
         if data[1] == SYNC:
             self.wantdataback = 1
             print(self.chat)
             # fixme this should all be automatic, based on what data is sent
-
-            self.chat[data[2][NAME]][POSITION][MAN][0] = data[2][
-                POSITION
-            ][MAN][0]
-            self.chat[data[2][NAME]][POSITION][MAN][1] = data[2][
-                POSITION
-            ][MAN][
-                1
-            ]  ##these are the position
-            self.chat[data[2][NAME]][POSITION][BULLET][0] = data[2][
-                POSITION
-            ][BULLET][0]
-            self.chat[data[2][NAME]][POSITION][BULLET][1] = data[2][
-                POSITION
-            ][BULLET][1]
-            self.chat[data[2][NAME]][POSITION][HOOK][0] = data[2][
-                POSITION
-            ][HOOK][0]
-            self.chat[data[2][NAME]][POSITION][HOOK][1] = data[2][
-                POSITION
-            ][HOOK][1]
-            self.chat[data[2][NAME]][POSITION][CLONE][0] = data[2][
-                POSITION
-            ][CLONE][0]
-            self.chat[data[2][NAME]][POSITION][CLONE][1] = data[2][
-                POSITION
-            ][CLONE][1]
-            self.chat[data[2][NAME]][POSITION][CLONE_HOOK][0] = data[2][
-                POSITION
-            ][CLONE_HOOK][0]
-            self.chat[data[2][NAME]][POSITION][CLONE_HOOK][1] = data[2][
-                POSITION
-            ][CLONE_HOOK][1]
-
-            self.chat[data[2][NAME]][SCALE] = data[2][SCALE]  # scale, moved
-            self.chat[data[2][NAME]][CLONE_SCALE] = data[2][
-                CLONE_SCALE
-            ]  # scale, moved
-
-            self.chat[data[2][NAME]][VELOCITY][MAN][0] = data[2][
-                VELOCITY
-            ][MAN][0]
-            self.chat[data[2][NAME]][VELOCITY][MAN][1] = data[2][
-                VELOCITY
-            ][MAN][
-                1
-            ]  ##these are the velocity
-            self.chat[data[2][NAME]][VELOCITY][BULLET][0] = data[2][
-                VELOCITY
-            ][BULLET][0]
-            self.chat[data[2][NAME]][VELOCITY][BULLET][1] = data[2][
-                VELOCITY
-            ][BULLET][1]
-            self.chat[data[2][NAME]][ANGLE] = data[2][
-                ANGLE
-            ]  # this is the angle, not an integer, unlike the others
-            self.chat[data[2][NAME]][EXPLOSIVE] = data[2][EXPLOSIVE]
-            self.chat[data[2][NAME]][CLONE_STATE] = data[2][CLONE_STATE]
-            self.chat[data[2][NAME]][GUN] = data[2][GUN]
-            self.chat[data[2][NAME]][FLAME] = data[2][FLAME]
-            self.chat[data[2][NAME]][LASER] = data[2][LASER]
-            self.chat[data[2][NAME]][HOOK] = data[2][HOOK]
-            self.chat[data[2][NAME]][CLONE_HOOK] = data[2][CLONE_HOOK]
+            _apply_sync(self.chat[data[2][NAME]], data[2])
         elif data[1] == DAMAGE:
             self.chat[data[2][NAME]][HEALTH] -= (
                 0.2 * data[2][KILLER_SCALE] / (self.chat[data[2][NAME]][SCALE])
@@ -214,29 +207,7 @@ class ServerHandler(Server):
                 self.chat[data[2][NAME]][HEALTH], 1
             )
         elif data[1] == JOIN:
-            self.chat[data[2][NAME]] = {
-                POSITION: {
-                    MAN: [0.0, 0.0],
-                    BULLET: [0.0, 0.0],
-                    HOOK: [0.0, 0.0],
-                    CLONE: [0.0, 0.0],
-                    CLONE_HOOK: [0.0, 0.0],
-                },
-                HEALTH: 1,
-                SCALE: 0.0,
-                VELOCITY: {MAN: [0.0, 0.0], BULLET: [0.0, 0.0]},
-                ANGLE: 0,
-                SCORE: 0,
-                EXPLOSIVE: 0,
-                FLAG: {CURRENT: [0, 0], OWNER: 0, INIT: [0, 0]},
-                CLONE_STATE: 0,
-                GUN: 0,
-                FLAME: 0,
-                LASER: 0,
-                HOOK: 0,
-                CLONE_HOOK: 0,
-                CLONE_SCALE: 0,
-            }  # name, position, health, scale, velocity, angle, score, explosive, flag
+            self.chat[data[2][NAME]] = _new_player_state()
             print(self.chat)
         elif data[1] == LEAVE:
             del self.chat[data[2][NAME]]
@@ -249,35 +220,15 @@ class ServerHandler(Server):
             self.chat[data[2][NAME]][FLAG][OWNER] = FLAG_OWNER_RETURNABLE
             self.chat[data[2][NAME]][FLAG][CURRENT][0] = data[2][WHERE][0]
             self.chat[data[2][NAME]][FLAG][CURRENT][1] = data[2][WHERE][1]
-
         elif data[1] == FLAG_CAPTURE:
-            self.chat[data[2][NAME]][FLAG][OWNER] = FLAG_OWNER_NONE
             self.chat[data[2][BY]][SCORE] += 7  # 7 points for a flag full capture
-            self.chat[data[2][NAME]][FLAG][CURRENT][0] = self.chat[
-                data[2][NAME]
-            ][FLAG][INIT][0]
-            self.chat[data[2][NAME]][FLAG][CURRENT][1] = self.chat[
-                data[2][NAME]
-            ][FLAG][INIT][1]
-
+            _reset_flag(self.chat[data[2][NAME]])
         elif data[1] == FLAG_SET_START:
             self.chat[data[2][NAME]][FLAG][INIT][0] = data[2][INIT][0]
             self.chat[data[2][NAME]][FLAG][INIT][1] = data[2][INIT][1]
-            self.chat[data[2][NAME]][FLAG][CURRENT][0] = self.chat[
-                data[2][NAME]
-            ][FLAG][INIT][0]
-            self.chat[data[2][NAME]][FLAG][CURRENT][1] = self.chat[
-                data[2][NAME]
-            ][FLAG][INIT][1]
-            self.chat[data[2][NAME]][FLAG][OWNER] = FLAG_OWNER_NONE
+            _reset_flag(self.chat[data[2][NAME]])
         elif data[1] == FLAG_RETURN:
-            self.chat[data[2][NAME]][FLAG][CURRENT][0] = self.chat[
-                data[2][NAME]
-            ][FLAG][INIT][0]
-            self.chat[data[2][NAME]][FLAG][CURRENT][1] = self.chat[
-                data[2][NAME]
-            ][FLAG][INIT][1]
-            self.chat[data[2][NAME]][FLAG][OWNER] = FLAG_OWNER_NONE
+            _reset_flag(self.chat[data[2][NAME]])
         elif data[1] == NO_MESSAGE:
             self.wantdataback = 1
 
