@@ -18,6 +18,12 @@ from utils import find_empty_position, make_collision_array, update_camera
 if not pygame.font:
     print("Warning, fonts disabled")
 
+NUM_HEARTS = 8
+BLUR_DURATION_FRAMES = 150
+BLUR_MASK_ALPHA = 100
+DEFAULT_MASK_ALPHA = 250
+TARGET_FPS = 60
+
 
 class _LocalState:
     def __init__(self) -> None:
@@ -41,10 +47,9 @@ def _setup_background() -> None:
 
 def _setup_map() -> None:
     scene = config.SCENE
-    if scene == config.TRANSPARENT_MASK_SCENE:  # hack for ease
-        display.needs_mask = True  # unless we are doing blurring, may as well leave as True, but really depends on whether front background is transparent, or a pattern. transparent needs mask
-    else:
-        display.needs_mask = False  # hack
+    # hack for ease: unless we are doing blurring, may as well leave as True,
+    # but really depends on whether front background is transparent, or a pattern. transparent needs mask
+    display.needs_mask = scene == config.TRANSPARENT_MASK_SCENE
     world.front = Ground("map" + scene + "front.png")
     if not display.needs_mask:
         world.front.original1 = world.front.original1.convert()
@@ -64,28 +69,18 @@ def _setup_players() -> None:
     world.man.scale = config.DEFAULT_PLAYER_SCALE  # or man.scale/6
     world.man.name = data.name
 
-    all_bots = list(Bot("man.png") for _ in range(config.NUM_BOTS))
+    all_bots = [Bot("man.png") for _ in range(config.NUM_BOTS)]
     for bot, suffix in zip(all_bots, ["-", "1", "2", "3"]):
         bot.scale = config.DEFAULT_BOT_SCALE
         bot.name = data.name + "bot" + suffix
 
-    world.home = [world.man]
-
     # bots_enabled = input("Bots on (experimental)? (y/N)  ")
     bots_enabled = "n"
-    if bots_enabled == "y":  # ie bots turned on
-        world.bots = all_bots[0]
-    else:
-        world.bots = []
-    for bot in world.bots:
-        world.home.append(bot)
+    world.bots = [all_bots[0]] if bots_enabled == "y" else []  # ie bots turned on
+    world.home = [world.man, *world.bots]
 
-    world.opponents = list(OtherPlayer("man.png") for _ in range(config.NUM_OPPONENTS))
-    world.players = []
-    for home_player in world.home:
-        world.players.append(home_player)
-    for opponent in world.opponents:
-        world.players.append(opponent)
+    world.opponents = [OtherPlayer("man.png") for _ in range(config.NUM_OPPONENTS)]
+    world.players = [*world.home, *world.opponents]
 
     for player in world.players:
         player.setup_weapons()
@@ -102,13 +97,12 @@ def _setup_world_objects() -> None:
     world.grounds = [
         world.back,
         world.man,
+        *world.bots,
     ]  # had bot in, but now he is on the network so doesnt need to be on grounds
-    for bot in world.bots:
-        world.grounds.append(bot)
     for ground in world.grounds:
         ground.array = make_collision_array(ground.image)
 
-    world.hearts = [Heart("heart.png", "heartempty.png") for _ in range(8)]
+    world.hearts = [Heart("heart.png", "heartempty.png") for _ in range(NUM_HEARTS)]
 
     world.cursor = Cross("cross.png")
     world.cursor.parent = world.man
@@ -140,12 +134,10 @@ def _spawn_entities() -> None:
     world.man.pos.update(world.man.init)
     update_camera()
 
-    for sprite in display.update_list:
-        sprite.update()
-        sprite.render()
-    for sprite in display.update_list:
-        sprite.update()
-        sprite.render()
+    for _ in range(2):
+        for sprite in display.update_list:
+            sprite.update()
+            sprite.render()
     ########end of hack
 
     for item in world.home:
@@ -179,34 +171,41 @@ def _draw_frame() -> None:
     if display.blur == 1:
         display.blur = 2
         _local_state.blurcount = runtime.while_count
-    if display.blur == 2:
-        if runtime.while_count - _local_state.blurcount > 150:
-            display.blur = 0
+    elif (
+        display.blur == 2
+        and runtime.while_count - _local_state.blurcount > BLUR_DURATION_FRAMES
+    ):
+        display.blur = 0
 
     if display.needs_mask:
-        _local_state.background.set_alpha(100 if display.blur == 2 else 250)
+        _local_state.background.set_alpha(
+            BLUR_MASK_ALPHA if display.blur == 2 else DEFAULT_MASK_ALPHA
+        )
         display.canvas.blit(_local_state.background, (0, 0))
 
     for sprite in display.draw_list:
         sprite.render()
         display.canvas.blit(sprite.image, sprite.rect)
 
-    if display.canvas is not display.screen:
-        rect = display.viewport_rect
-        if rect.size != display.screen.get_size():
-            display.screen.fill((0, 0, 0))
-
-        if rect.size == display.canvas.get_size():
-            display.screen.blit(display.canvas, rect.topleft)
-        else:
-            if display.scaled_surface is None:
-                display.scaled_surface = pygame.Surface(rect.size).convert()
-            pygame.transform.smoothscale(
-                display.canvas, rect.size, display.scaled_surface
-            )
-            display.screen.blit(display.scaled_surface, rect.topleft)
-
+    _present_canvas()
     pygame.display.flip()
+
+
+def _present_canvas() -> None:
+    if display.canvas is display.screen:
+        return
+
+    rect = display.viewport_rect
+    if rect.size != display.screen.get_size():
+        display.screen.fill((0, 0, 0))
+
+    if rect.size == display.canvas.get_size():
+        display.screen.blit(display.canvas, rect.topleft)
+    else:
+        if display.scaled_surface is None:
+            display.scaled_surface = pygame.Surface(rect.size).convert()
+        pygame.transform.smoothscale(display.canvas, rect.size, display.scaled_surface)
+        display.screen.blit(display.scaled_surface, rect.topleft)
 
 
 async def _run_game() -> None:
@@ -219,28 +218,24 @@ async def _run_game() -> None:
         runtime.while_count += 1
         await _update_game()
         _draw_frame()
-        game_clock.tick(60)
+        game_clock.tick(TARGET_FPS)
 
 
-if __name__ == "__main__":
+def main() -> None:
     runtime.while_count = 0
 
     pygame_setup.initialize()
-
     _setup_background()
-
     _setup_map()
-
     _setup_players()
-
     _setup_world_objects()
-
     _setup_draw_list()
-
     _setup_update_list()
-
     _spawn_entities()
 
     data.initial_and_ongoing_transfer()  # get initial data from server, including other players
-
     asyncio.run(_run_game())
+
+
+if __name__ == "__main__":
+    main()

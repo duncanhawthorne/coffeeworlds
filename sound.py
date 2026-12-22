@@ -9,6 +9,7 @@ import pygame
 from game_state import wasm
 from utils import load_sound
 
+
 class _TonePlayer:
     def __init__(self) -> None:
         self.audio_initialized = not wasm
