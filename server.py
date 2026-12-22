@@ -18,7 +18,6 @@ from protocol import (
     HEAL,
     JOIN,
     LEAVE,
-    NO_MESSAGE,
     RESET_HEALTH,
     SYNC,
     FLAG_OWNER_NONE,
@@ -145,15 +144,7 @@ class ServerHandler(Server):
         #    self.chat=[]#blank it because it wont update by itself
         #    self.warninglightscount = 0
         #    print "warning lights going off"
-        self.potentialcrashers = []
-        for first in self.chat:
-            # self.potentialcrashers.append(line["name"])
-            self.potentialcrashers.append(first)
-
-    def add_message(self, message: Any) -> None:
-        self.chat.append(message)
-        if len(self.chat) >= 60:
-            self.chat = self.chat[1:]
+        self.potentialcrashers = list(self.chat)
 
     def _check_crashers(self, data: Any) -> None:
         # crash detection##still sucks if sveral disconnect at once
@@ -182,60 +173,53 @@ class ServerHandler(Server):
     def handle_data(self, data: Any) -> None:
         self._check_crashers(data)
 
-        self.wantdataback = 0
-        if data[1] == SYNC:
-            self.wantdataback = 1
+        cmd = data[1]
+        payload = data[2] if len(data) > 2 else None
+
+        if cmd == SYNC:
             print(self.chat)
             # fixme this should all be automatic, based on what data is sent
-            _apply_sync(self.chat[data[2][NAME]], data[2])
-        elif data[1] == DAMAGE:
-            self.chat[data[2][NAME]][HEALTH] -= (
-                0.2 * data[2][KILLER_SCALE] / (self.chat[data[2][NAME]][SCALE])
-            )
-            if self.chat[data[2][NAME]][HEALTH] <= 0:
-                self.chat[data[2][NAME]][HEALTH] = 0
-                self.chat[data[2][KILLER_NAME]][
+            _apply_sync(self.chat[payload[NAME]], payload)
+        elif cmd == DAMAGE:
+            target = self.chat[payload[NAME]]
+            target[HEALTH] -= 0.2 * payload[KILLER_SCALE] / target[SCALE]
+            if target[HEALTH] <= 0:
+                target[HEALTH] = 0
+                self.chat[payload[KILLER_NAME]][
                     SCORE
                 ] += 1  # add 1 to the score of the shooter
-        elif data[1] == RESET_HEALTH:
-            self.chat[data[2][NAME]][HEALTH] = 1
-        elif data[1] == HEAL:
-            self.chat[data[2][NAME]][HEALTH] += (
-                0.2 / (self.chat[data[2][NAME]][SCALE]) * 30
-            )
-            self.chat[data[2][NAME]][HEALTH] = min(
-                self.chat[data[2][NAME]][HEALTH], 1
-            )
-        elif data[1] == JOIN:
-            self.chat[data[2][NAME]] = _new_player_state()
+        elif cmd == RESET_HEALTH:
+            self.chat[payload[NAME]][HEALTH] = 1
+        elif cmd == HEAL:
+            target = self.chat[payload[NAME]]
+            target[HEALTH] = min(target[HEALTH] + 0.2 / target[SCALE] * 30, 1)
+        elif cmd == JOIN:
+            self.chat[payload[NAME]] = _new_player_state()
             print(self.chat)
-        elif data[1] == LEAVE:
-            del self.chat[data[2][NAME]]
-        elif data[1] == FLAG_TAKE:
-            self.chat[data[2][NAME]][FLAG][OWNER] = data[2][TAKER]
-            self.chat[data[2][TAKER]][
+        elif cmd == LEAVE:
+            del self.chat[payload[NAME]]
+        elif cmd == FLAG_TAKE:
+            self.chat[payload[NAME]][FLAG][OWNER] = payload[TAKER]
+            self.chat[payload[TAKER]][
                 SCORE
             ] += 3  # 3 points for a flag half capture
-        elif data[1] == FLAG_DROP:
-            self.chat[data[2][NAME]][FLAG][OWNER] = FLAG_OWNER_RETURNABLE
-            self.chat[data[2][NAME]][FLAG][CURRENT][0] = data[2][WHERE][0]
-            self.chat[data[2][NAME]][FLAG][CURRENT][1] = data[2][WHERE][1]
-        elif data[1] == FLAG_CAPTURE:
-            self.chat[data[2][BY]][SCORE] += 7  # 7 points for a flag full capture
-            _reset_flag(self.chat[data[2][NAME]])
-        elif data[1] == FLAG_SET_START:
-            self.chat[data[2][NAME]][FLAG][INIT][0] = data[2][INIT][0]
-            self.chat[data[2][NAME]][FLAG][INIT][1] = data[2][INIT][1]
-            _reset_flag(self.chat[data[2][NAME]])
-        elif data[1] == FLAG_RETURN:
-            _reset_flag(self.chat[data[2][NAME]])
-        elif data[1] == NO_MESSAGE:
-            self.wantdataback = 1
+        elif cmd == FLAG_DROP:
+            flag = self.chat[payload[NAME]][FLAG]
+            flag[OWNER] = FLAG_OWNER_RETURNABLE
+            flag[CURRENT][0] = payload[WHERE][0]
+            flag[CURRENT][1] = payload[WHERE][1]
+        elif cmd == FLAG_CAPTURE:
+            self.chat[payload[BY]][SCORE] += 7  # 7 points for a flag full capture
+            _reset_flag(self.chat[payload[NAME]])
+        elif cmd == FLAG_SET_START:
+            flag = self.chat[payload[NAME]][FLAG]
+            flag[INIT][0] = payload[INIT][0]
+            flag[INIT][1] = payload[INIT][1]
+            _reset_flag(self.chat[payload[NAME]])
+        elif cmd == FLAG_RETURN:
+            _reset_flag(self.chat[payload[NAME]])
 
-        self.wantdataback = 1
-        if self.wantdataback == 1:  # possible way to reduce bandwidth later
-            # print "sending it back"
-            self.send_data(self.chat)
+        self.send_data(self.chat)
 
 
 def _main() -> None:

@@ -202,221 +202,186 @@ def _build_sync_payload(item: Any) -> dict[str, Any]:
     }
 
 
+def _update_local_player(item: Any, player_data: dict[str, Any]) -> None:
+    _sync_flag(
+        item.flag,
+        player_data[FLAG],
+        [
+            p
+            for p in world.opponents + world.bots + [world.man]
+            if p is not item
+        ],
+    )
+
+    if player_data[HEALTH] < item.last_health:
+        item.prev_scale = 0  # little hack to make colors update
+        injure.play(0)
+
+        if display.blurring and item is world.man:
+            display.blur = 1
+
+    item.last_health = player_data[HEALTH]
+    item.score = player_data[SCORE]
+    item.position = score_rank(item.score, _local_state.scores)
+
+    if player_data[HEALTH] == 0:  # ie dead
+        if item is world.man:
+            display.blur = 0  # hacky
+        item.target_found = 0
+
+        for flag in list(item.flag_bag):
+            item.flag_bag.remove(flag)
+            _send_update(
+                FLAG_DROP,
+                {
+                    NAME: flag.parent.name,
+                    WHERE: [item.pos.x, item.pos.y],
+                },
+            )
+        item.pos.update(item.init)
+        item.v.update(0, 0)
+        item.modified.update(1, 1)
+        item.force.update(0, 0)
+        item.hook.were_going = False
+        item.scale = 30
+        item.b.has_hit = True
+
+        item.prev_scale = 0
+        item.prev_color = RGBColor(0, 0, 0)  # little hack to make colors update
+
+        _send_update(RESET_HEALTH, {NAME: item.name})
+        gotlife.play(distance(world.man.pos, item.pos))
+
+
+def _update_opponent(opponent: Any, player_data: dict[str, Any]) -> None:
+    opponent.scroll = player_data[GUN]
+    if opponent.scroll != opponent.last_scroll:
+        slot = opponent.gun_list[opponent.scroll % len(opponent.gun_list)]
+        last_slot = opponent.gun_list[
+            opponent.last_scroll % len(opponent.gun_list)
+        ]
+        opponent.gun = slot.gun
+        opponent.b = slot.projectiles[0]
+        display.d_sprite_list[
+            display.d_sprite_list.index(last_slot.gun)
+        ] = slot.gun
+    opponent.last_scroll = opponent.scroll
+
+    _sync_flag(
+        opponent.flag,
+        player_data[FLAG],
+        world.opponents + [world.man],
+    )
+
+    opponent.score = player_data[SCORE]
+    opponent.position = score_rank(opponent.score, _local_state.scores)
+    if player_data[HEALTH] < opponent.last_health:
+        injure.play(distance(world.man.pos, opponent.pos))
+
+    if player_data[HEALTH] > opponent.last_health:
+        gotlife.play(distance(world.man.pos, opponent.pos))
+
+    opponent.last_health = player_data[HEALTH]
+
+    opponent.scale = player_data[SCALE]
+    try:
+        if opponent.scale != opponent.last_scale:
+            if runtime.while_count % 2 == 0:  # and 1 == 2:
+                # probably should have the sound belonging to the opponent
+                play_size_change_sample(
+                    opponent.sound,
+                    opponent.scale,
+                    distance(opponent.pos, world.man.pos),
+                )
+    except Exception:
+        pass
+    opponent.last_scale = opponent.scale
+
+    opponent.v.update(
+        player_data[VELOCITY][MAN][0],
+        player_data[VELOCITY][MAN][1],
+    )
+    opponent.pos.update(
+        player_data[POSITION][MAN][0],
+        player_data[POSITION][MAN][1],
+    )
+    opponent.time_since_update = 0
+
+    bullet_vel = player_data[VELOCITY][BULLET]
+    if player_data[CLONE_STATE] == 0:
+        if (bullet_vel[0] != 0 or bullet_vel[1] != 0) and opponent.b.has_hit:  # send out bullet
+            fire.play(distance(world.man.pos, opponent.pos))
+            opponent.b.has_hit = False
+            opponent.b.pos.update(
+                player_data[POSITION][BULLET][0],
+                player_data[POSITION][BULLET][1],
+            )
+            opponent.b.v.update(bullet_vel[0], bullet_vel[1])
+            opponent.b.modified.update(1, 1)
+            opponent.b.explosive = player_data[EXPLOSIVE]
+
+    if bullet_vel[0] == 0 and bullet_vel[1] == 0:  # it must be back
+        opponent.b.has_hit = True  # should cause a place reset
+
+    opponent.gun.angle = player_data[ANGLE]
+    _sync_hook(
+        opponent.hook,
+        player_data[HOOK],
+        distance(world.man.pos, opponent.pos),
+    )
+
+    opponent.cross.pos.update(
+        player_data[POSITION][HOOK][0],
+        player_data[POSITION][HOOK][1],
+    )
+
+    if player_data[CLONE_STATE] == 1:
+        if opponent.clone not in display.d_sprite_list:
+            display.d_sprite_list.append(opponent.clone)
+            display.d_sprite_list.append(opponent.clone.hook)
+        opponent.clone.pos.update(
+            player_data[POSITION][CLONE][0],
+            player_data[POSITION][CLONE][1],
+        )
+        opponent.clone.scale = player_data[CLONE_SCALE]
+
+        _sync_hook(
+            opponent.clone.hook,
+            player_data[CLONE_HOOK],
+            distance(input_state.focused.pos, opponent.clone.pos),
+        )
+        opponent.hook.were_going = False
+    else:
+        if opponent.clone in display.d_sprite_list:
+            display.d_sprite_list.remove(opponent.clone)
+            display.d_sprite_list.remove(opponent.clone.hook)
+
+    opponent.clone.cross.pos.update(
+        player_data[POSITION][CLONE_HOOK][0],
+        player_data[POSITION][CLONE_HOOK][1],
+    )
+    opponent.gun_list[3].gun.flame.on = player_data[FLAME]
+    opponent.gun_list[2].gun.laser0.on = player_data[LASER]
+
+
 def _deal_with_data() -> None:
-    botcontinue = 0
     runtime.number_of_players = len(_local_state.chat)
+    _local_state.scores = [p[SCORE] for p in _local_state.chat.values()]
+    _local_state.scoreaverage = sum(_local_state.scores) / runtime.number_of_players
 
-    scoretotal = 0
-    for c in _local_state.chat:
-        scoretotal += _local_state.chat[c][SCORE]
-    _local_state.scoreaverage = scoretotal / runtime.number_of_players
-
-    _local_state.scores = []
-    for c in _local_state.chat:
-        _local_state.scores.append(_local_state.chat[c][SCORE])
-
-    for c in _local_state.chat:
-        for item in world.home:  # fixme rename the bot2
-            if botcontinue == 0:
-                if c == item.name:  # stuff for me
-                    botcontinue = 1
-                    # if c[8][1] == "r":
-                    # 	send_data(client_server_sock,[ACTION_UPDATE,FLAG_RETURN,(name, "empty"), (man.init.x, man.init.y)])
-
-                    _sync_flag(
-                        item.flag,
-                        _local_state.chat[c][FLAG],
-                        [
-                            p
-                            for p in world.opponents + world.bots + [world.man]
-                            if p is not item
-                        ],
-                    )
-
-                    if _local_state.chat[c][HEALTH] < item.last_health:
-                        item.prev_scale = 0  # little hack to make colors update
-                        injure.play(0)
-
-                        if display.blurring:
-                            if item is world.man:
-                                # front.blur = 1
-                                display.blur = 1
-
-                    item.last_health = _local_state.chat[c][HEALTH]
-
-                    item.score = _local_state.chat[c][SCORE]
-                    item.position = score_rank(item.score, _local_state.scores)
-
-                    if _local_state.chat[c][HEALTH] == 0:  # ie dead
-                        if item is world.man:
-                            display.blur = 0  # hacky
-                        item.target_found = 0
-                        # print "resetting position"
-
-                        for flag in item.flag_bag:
-                            item.flag_bag.remove(flag)
-                            _send_update(
-                                FLAG_DROP,
-                                {
-                                    NAME: flag.parent.name,
-                                    WHERE: [item.pos.x, item.pos.y],
-                                },
-                            )
-                        # flag.flag_taken = 0
-                        # flag.holder = None
-                        item.pos.update(item.init)
-                        item.v.update(0, 0)
-                        item.modified.update(1, 1)
-                        item.force.update(0, 0)
-                        item.hook.were_going = False
-                        item.scale = 30
-                        item.b.has_hit = True
-
-                        item.prev_scale = 0
-                        item.prev_color = RGBColor(
-                            0, 0, 0
-                        )  # little hack to make colors update
-
-                        _send_update(RESET_HEALTH, {NAME: item.name})
-                        gotlife.play(distance(world.man.pos, item.pos))
-
-        if botcontinue == 1:
-            botcontinue = 0
+    for c, player_data in _local_state.chat.items():
+        local_match = next((item for item in world.home if item.name == c), None)
+        if local_match is not None:
+            _update_local_player(local_match, player_data)
             continue  # uncomment this will turn off seeing network image of bots#not redundant
 
         for opponent in world.opponents:
             if opponent.name == c:
-                opponent.scroll = _local_state.chat[c][GUN]
-                if opponent.scroll != opponent.last_scroll:
-                    slot = opponent.gun_list[opponent.scroll % len(opponent.gun_list)]
-                    last_slot = opponent.gun_list[
-                        opponent.last_scroll % len(opponent.gun_list)
-                    ]
-                    opponent.gun = slot.gun
-                    opponent.b = slot.projectiles[0]
-                    display.d_sprite_list[
-                        display.d_sprite_list.index(last_slot.gun)
-                    ] = slot.gun
-                opponent.last_scroll = opponent.scroll
-
-                _sync_flag(
-                    opponent.flag,
-                    _local_state.chat[c][FLAG],
-                    world.opponents + [world.man],
-                )
-
-                opponent.score = _local_state.chat[c][SCORE]
-                opponent.position = score_rank(opponent.score, _local_state.scores)
-                if _local_state.chat[c][HEALTH] < opponent.last_health:
-                    injure.play(distance(world.man.pos, opponent.pos))
-
-                if _local_state.chat[c][HEALTH] > opponent.last_health:
-                    gotlife.play(distance(world.man.pos, opponent.pos))
-
-                opponent.last_health = _local_state.chat[c][HEALTH]
-
-                opponent.scale = _local_state.chat[c][SCALE]
-                try:
-                    if opponent.scale != opponent.last_scale:
-                        if runtime.while_count % 2 == 0:  # and 1 == 2:
-                            # probably should have the sound belonging to the opponent
-                            play_size_change_sample(
-                                opponent.sound,
-                                opponent.scale,
-                                distance(opponent.pos, world.man.pos),
-                            )
-                except Exception:
-                    pass
-                opponent.last_scale = opponent.scale
-
-                opponent.v.update(
-                    _local_state.chat[c][VELOCITY][MAN][0],
-                    _local_state.chat[c][VELOCITY][MAN][1],
-                )
-
-                opponent.pos.update(
-                    _local_state.chat[c][POSITION][MAN][0],
-                    _local_state.chat[c][POSITION][MAN][1],
-                )
-
-                opponent.time_since_update = 0
-
-                if _local_state.chat[c][CLONE_STATE] == 0:
-                    if (
-                        _local_state.chat[c][VELOCITY][BULLET][0] != 0
-                        or _local_state.chat[c][VELOCITY][BULLET][1] != 0
-                    ) and opponent.b.has_hit:  # send out bullet
-                        fire.play(distance(world.man.pos, opponent.pos))
-
-                        if opponent.b.has_hit:
-                            opponent.b.has_hit = False
-                            opponent.b.pos.update(
-                                _local_state.chat[c][POSITION][BULLET][0],
-                                _local_state.chat[c][POSITION][BULLET][1],
-                            )
-                            opponent.b.v.update(
-                                _local_state.chat[c][VELOCITY][BULLET][0],
-                                _local_state.chat[c][VELOCITY][BULLET][1],
-                            )
-                            opponent.b.modified.update(1, 1)
-                            opponent.b.explosive = _local_state.chat[c][EXPLOSIVE]
-                # 			break
-
-                if (
-                    _local_state.chat[c][VELOCITY][BULLET][0] == 0
-                    and _local_state.chat[c][VELOCITY][BULLET][1] == 0
-                ):  # it must be back
-                    opponent.b.has_hit = True  # should cause a place reset
-
-                opponent.gun.angle = _local_state.chat[c][ANGLE]
-                _sync_hook(
-                    opponent.hook,
-                    _local_state.chat[c][HOOK],
-                    distance(world.man.pos, opponent.pos),
-                )
-
-                opponent.cross.pos.update(
-                    _local_state.chat[c][POSITION][HOOK][0],
-                    _local_state.chat[c][POSITION][HOOK][1],
-                )
-
-                if _local_state.chat[c][CLONE_STATE] == 1:
-                    if not opponent.clone in display.d_sprite_list:
-                        display.d_sprite_list.append(opponent.clone)
-                        display.d_sprite_list.append(opponent.clone.hook)
-                    opponent.clone.pos.update(
-                        _local_state.chat[c][POSITION][CLONE][0],
-                        _local_state.chat[c][POSITION][CLONE][1],
-                    )
-                    opponent.clone.scale = _local_state.chat[c][CLONE_SCALE]
-
-                    _sync_hook(
-                        opponent.clone.hook,
-                        _local_state.chat[c][CLONE_HOOK],
-                        distance(input_state.focused.pos, opponent.clone.pos),
-                    )
-
-                    opponent.hook.were_going = False
-                else:
-                    if opponent.clone in display.d_sprite_list:
-                        display.d_sprite_list.remove(opponent.clone)
-                        display.d_sprite_list.remove(opponent.clone.hook)
-
-                opponent.clone.cross.pos.update(
-                    _local_state.chat[c][POSITION][CLONE_HOOK][0],
-                    _local_state.chat[c][POSITION][CLONE_HOOK][1],
-                )
-
-                opponent.gun_list[3].gun.flame.on = _local_state.chat[c][FLAME]
-
-                opponent.gun_list[2].gun.laser0.on = _local_state.chat[c][LASER]
-
+                _update_opponent(opponent, player_data)
                 break  # as we have found one to update
             if opponent.name == 0:  # need to create another opponent
                 _register_opponent(opponent, c)
                 break  # as we have found one to set
-
-        continue  # redundant
 
     for ground in world.grounds:  # to need to remove an opponent
         if (
@@ -434,7 +399,7 @@ def _transfer_data() -> None:
 
     _deal_with_data()  # create a new ground setup basically
 
-    for item in world.list_of_deaths:  # process the deaths from the is_black function
+    for item in list(world.list_of_deaths):  # process the deaths from the is_black function
         _send_update(
             DAMAGE,
             {
@@ -454,7 +419,7 @@ def _transfer_data() -> None:
     for player in world.home:  # ie man and all bots
         if player.captured:
             amountcaptured = 0
-            for flag in player.flag_bag:
+            for flag in list(player.flag_bag):
                 if amountcaptured == 0:
                     # returnedflag.play(distance(player, focused))#soudns awful
                     amountcaptured = 1
@@ -464,7 +429,7 @@ def _transfer_data() -> None:
         if player.returned:
             _send_update(FLAG_RETURN, {NAME: player.name})
             player.returned = False
-        for item in player.captured_list:
+        for item in list(player.captured_list):
             _send_update(FLAG_TAKE, {NAME: item, TAKER: player.name})
             player.captured_list.remove(item)
 
@@ -506,36 +471,20 @@ def _mass_transfer() -> None:
             _transfer_data()
 
 
-def _set_name() -> None:
-    nametmp = ""
-    namecount = 0
-    namelist = []
-    while (namecount == 0) or (
-        namecount == 1
-        and (
-            nametmp in namelist
+def _set_name() -> str:
+    prompt = "What is your screen name?  "
+    while True:
+        nametmp = input(prompt)
+        prompt = "Sorry, name already taken. Please enter a new one: "
+        if not nametmp.strip(" "):
+            continue
+        if (
+            nametmp in _local_state.chat
             or nametmp == FLAG_OWNER_NONE
             or nametmp == FLAG_OWNER_RETURNABLE
-        )
-    ):
-        cont = True
-
-        namelist = []
-        # for i in range(0, len(_local_state.Chat)):
-        # 	namelist.append(_local_state.Chat[i][NAME])
-        for line in _local_state.chat:
-            namelist.append(line)
-        while cont:
-            if namecount == 0:
-                nametmp = input("What is your screen name?  ")
-            else:
-                nametmp = input("Sorry, name already taken. Please enter a new one: ")
-            namecount = 1
-            for char in nametmp:
-                if char != " ":
-                    cont = False
-                    break
-    return nametmp
+        ):
+            continue
+        return nametmp
 
 
 def initial_and_ongoing_transfer() -> None:
