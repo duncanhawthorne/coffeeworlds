@@ -252,8 +252,6 @@ class Base(pygame.sprite.Sprite):
         except AttributeError:
             pass
 
-        self.render()
-
         self.last_hit_sides.copy_from(self.hit_sides)
 
         self.last_vel.update(self.vc)
@@ -265,6 +263,7 @@ class Base(pygame.sprite.Sprite):
         self.modified.update(0, 0)
 
         self.hit_sides.reset()
+        self.render()
 
     def render(self) -> None:
         if self.redraw() or runtime.while_count <= 10:

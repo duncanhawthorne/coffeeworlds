@@ -30,7 +30,6 @@ class Hook(Beam):
             except ZeroDivisionError:
                 self.otherscale = 600
 
-            self.render()
             if self.frame_count < self.max_frame:
                 self.frame_count += 1
             if self.frame_count == self.max_frame:
@@ -40,6 +39,7 @@ class Hook(Beam):
                     self.parent.hook_hit_count = 2
                 if self.parent.hook_hit_count == 0:
                     self.parent.hook_hit_count = 1
+            self.render()
 
         else:
             self._reset_beam()
