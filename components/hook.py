@@ -32,42 +32,7 @@ class Hook(Beam):
             except ZeroDivisionError:
                 self.otherscale = 600
 
-            if self.redraw():
-                self.image = self.original
-                try:
-                    self.image = pygame.transform.scale(
-                        self.image,
-                        (
-                            int(
-                                math.fabs(
-                                    int(
-                                        self.otherscale
-                                        * (
-                                            self.parent.scale
-                                            * 5
-                                            * world.master_scale
-                                            / self.parent.orig_size.y
-                                        )
-                                    )
-                                    + 1
-                                )
-                            ),
-                            int(math.fabs(self.scale)),
-                        ),
-                    )
-
-                except (pygame.error, ValueError, OverflowError):
-                    self.image = pygame.transform.scale(
-                        self.image, (50, math.fabs(self.scale))
-                    )  # pygame crash if you scale too big
-
-                self.image.fill(self.parent.color, None)
-                self.image = pygame.transform.rotate(
-                    self.image, math.degrees(self.angle)
-                )
-
-            self.rect = self.image.get_rect()
-            self.rect.center = scr_pos(self.pos)
+            self.render()
             if self.frame_count < self.max_frame:
                 self.frame_count += 1
             if self.frame_count == self.max_frame:
@@ -82,3 +47,41 @@ class Hook(Beam):
 
         else:
             self._reset_beam()
+
+    def render(self) -> None:
+        if self.redraw():
+            self.image = self.original
+            try:
+                self.image = pygame.transform.scale(
+                    self.image,
+                    (
+                        int(
+                            math.fabs(
+                                int(
+                                    self.otherscale
+                                    * (
+                                        self.parent.scale
+                                        * 5
+                                        * world.master_scale
+                                        / self.parent.orig_size.y
+                                    )
+                                )
+                                + 1
+                            )
+                        ),
+                        int(math.fabs(self.scale)),
+                    ),
+                )
+
+            except (pygame.error, ValueError, OverflowError):
+                self.image = pygame.transform.scale(
+                    self.image, (50, math.fabs(self.scale))
+                )  # pygame crash if you scale too big
+
+            self.image.fill(self.parent.color, None)
+            self.image = pygame.transform.rotate(
+                self.image, math.degrees(self.angle)
+            )
+
+        self.rect = self.image.get_rect()
+        self.rect.center = scr_pos(self.pos)

@@ -21,7 +21,10 @@ class Ground(Base):
                     self.image = self.image1
 
         self.scale *= world.master_scale
+        self.render()
+        self.scale /= world.master_scale
 
+    def render(self) -> None:
         if (
             self.redraw()
         ):  # we dont want to have to redo scaling images for these big images everytime
@@ -43,4 +46,3 @@ class Ground(Base):
 
                 self.rect = self.image.get_rect()  # can be tabbed, as this only changes if the image changes, ie needs a redraw (FIXME, ie put me everywhere)
         self.rect.center = scr_pos(self.pos)
-        self.scale /= world.master_scale

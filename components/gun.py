@@ -59,6 +59,10 @@ class Gun(Base):
                 input_state.mouse_pos.y - scr_pos_2(self.pos.y, "y"),
             )
 
+        self.render()
+        self.scale /= world.master_scale
+
+    def render(self) -> None:
         rescaled = self.rescale()
         recolored = self.recolor()
         reangled = self.reangle()
@@ -83,4 +87,3 @@ class Gun(Base):
 
         self.rect = self.image.get_rect()
         self.rect.center = scr_pos(self.pos)
-        self.scale /= world.master_scale

@@ -12,6 +12,14 @@ class OtherPlayer(Man):
 
         self.updatecolor()
 
+        if self.time_since_update != 0:  # incase the server is slow
+            self.pos += self.v * self.t
+        self.time_since_update += 1
+
+        self.render()
+        self.scale /= world.master_scale
+
+    def render(self) -> None:
         if self.redraw():
             self.image = self.original
             try:
@@ -29,9 +37,5 @@ class OtherPlayer(Man):
                 self.image, (int(self.scale), int(self.height()))
             )  # sadly locks everyhting to being squares
 
-        if self.time_since_update != 0:  # incase the server is slow
-            self.pos += self.v * self.t
-        self.time_since_update += 1
         self.rect = self.image.get_rect()
         self.rect.center = scr_pos(self.pos)
-        self.scale /= world.master_scale

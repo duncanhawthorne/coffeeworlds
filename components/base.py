@@ -253,6 +253,22 @@ class Base(pygame.sprite.Sprite):
         except AttributeError:
             pass
 
+        self.render()
+
+        self.last_hit_sides.copy_from(self.hit_sides)
+
+        self.last_vel.update(self.vc)
+        self._last_force.update(self.force)
+
+        # reset
+        self.v.update(0, 0)
+        self.force.update(0, 0)
+        self.modified.update(0, 0)
+
+        self.hit_sides.reset()
+        self.scale /= world.master_scale
+
+    def render(self) -> None:
         if self.redraw() or runtime.while_count <= 10:
             self.image = self.original
             self._prepare_redraw_image()
@@ -267,16 +283,3 @@ class Base(pygame.sprite.Sprite):
 
         self.rect = self.image.get_rect()
         self.rect.center = scr_pos(self.pos)
-
-        self.last_hit_sides.copy_from(self.hit_sides)
-
-        self.last_vel.update(self.vc)
-        self._last_force.update(self.force)
-
-        # reset
-        self.v.update(0, 0)
-        self.force.update(0, 0)
-        self.modified.update(0, 0)
-
-        self.hit_sides.reset()
-        self.scale /= world.master_scale

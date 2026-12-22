@@ -26,7 +26,10 @@ class Cross(Base):
                 input_state.focused.scale / 2
             )  # could cause problems with the two threads, due to setting scale somewhere in the middle....(mastersclae type problem)
         self.scale *= world.master_scale
+        self.render()
+        self.scale /= world.master_scale
 
+    def render(self) -> None:
         if self.redraw():
             self.image = self.original
             self.image = pygame.transform.scale(
@@ -41,4 +44,3 @@ class Cross(Base):
 
         self.rect = self.image.get_rect()
         self.rect.center = scr_pos(self.pos)
-        self.scale /= world.master_scale

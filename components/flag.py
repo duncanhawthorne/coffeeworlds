@@ -28,6 +28,9 @@ class Flag(Base):
         else:
             self.scale = 30
 
+        self.render()
+
+    def render(self) -> None:
         rescaled = self.rescale()
         recolored = self.recolor()
 

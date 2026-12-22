@@ -83,13 +83,15 @@ class Laser(Beam):
             else:  # can never get here? fixme#we must be able to, as it runs this bit, but how?
                 self._check_beam_kill()
 
-            if self.redraw():
-                self._render_beam(int(self.parent.scale / 6))
-
-                self.rect = self.image.get_rect()
-                self.rect.center = scr_pos(self.pos)
-
+            self.render()
             self.scale /= world.master_scale
 
         else:
             self._reset_beam()
+
+    def render(self) -> None:
+        if self.redraw():
+            self._render_beam(int(self.parent.scale / 6))
+
+            self.rect = self.image.get_rect()
+            self.rect.center = scr_pos(self.pos)
