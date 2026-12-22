@@ -109,6 +109,42 @@ class Base(pygame.sprite.Sprite):
         self.scalel = self.scale
         return result
 
+    def _check_side_collision(self, axis: str, direction: int, side: str) -> None:
+        h = self.height()
+        vel = self.vc.x if axis == "x" else self.vc.y
+        for frac in range(self.maxfrac + 1):
+            step = vel * self.t * (frac / self.maxfrac)
+            if axis == "x":
+                edge_x = self.pos.x + direction * (self.scale / 2) + step
+                points = (
+                    Vector2(edge_x, self.pos.y),
+                    Vector2(edge_x, self.pos.y - h / 4.0),
+                    Vector2(edge_x, self.pos.y + h / 4.0),
+                )
+            else:
+                edge_y = self.pos.y + direction * (h / 2) + step
+                points = (
+                    Vector2(self.pos.x, edge_y),
+                    Vector2(self.pos.x - self.scale / 4.0, edge_y),
+                    Vector2(self.pos.x + self.scale / 4.0, edge_y),
+                )
+            if any(is_black(scr_pos(p)) for p in points):
+                self.hashit = True
+                setattr(self.hashit_sides, side, 1)
+                if side == "b":
+                    self.jumpcount = 0
+                if direction * vel >= 0:
+                    if axis == "x":
+                        self.vc.x *= frac / self.maxfrac
+                    else:
+                        self.vc.y *= frac / self.maxfrac
+                break
+
+        if axis == "x" and direction * self.vc.x >= 0:
+            self.pos.x += self.vc.x * self.t
+        elif axis == "y" and direction * self.vc.y >= 0:
+            self.pos.y += self.vc.y * self.t
+
     def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
         self.parent: Any = self  # by default, so always a parent exists. ultimately means the parent of man is man
         super().__init__()  # call Sprite initializer
@@ -301,174 +337,10 @@ class Base(pygame.sprite.Sprite):
             or self in world.bots
             or self in world.clones
         ):  # correct line
-            # if self is man:
-            ########
-            for frac in range(self.maxfrac + 1):
-                # is these is_black test come back true, no action taken, ie dont move the man
-                if (
-                    is_black(
-                        scr_pos(
-                            Vector2(
-                                self.pos.x
-                                + self.scale / 2
-                                + self.vc.x * self.t * (frac / self.maxfrac),
-                                self.pos.y,
-                            )
-                        )
-                    )
-                    or is_black(
-                        scr_pos(
-                            Vector2(
-                                self.pos.x
-                                + self.scale / 2
-                                + self.vc.x * self.t * (frac / self.maxfrac),
-                                self.pos.y - self.height() / 4.0,
-                            )
-                        )
-                    )
-                    or is_black(
-                        scr_pos(
-                            Vector2(
-                                self.pos.x
-                                + self.scale / 2
-                                + self.vc.x * self.t * (frac / self.maxfrac),
-                                self.pos.y + self.height() / 4.0,
-                            )
-                        )
-                    )
-                ):
-                    self.hashit = True
-                    self.hashit_sides.r = 1
-                    if self.vc.x >= 0:
-                        self.vc.x *= frac / self.maxfrac
-                    break
-            if self.vc.x >= 0:  # so we dont end up moving twice
-                self.pos.x += self.vc.x * self.t
-            ########
-            for frac in range(self.maxfrac + 1):
-                if (
-                    is_black(
-                        scr_pos(
-                            Vector2(
-                                self.pos.x
-                                - self.scale / 2
-                                + self.vc.x * self.t * (frac / self.maxfrac),
-                                self.pos.y,
-                            )
-                        )
-                    )
-                    or is_black(
-                        scr_pos(
-                            Vector2(
-                                self.pos.x
-                                - self.scale / 2
-                                + self.vc.x * self.t * (frac / self.maxfrac),
-                                self.pos.y - self.height() / 4.0,
-                            )
-                        )
-                    )
-                    or is_black(
-                        scr_pos(
-                            Vector2(
-                                self.pos.x
-                                - self.scale / 2
-                                + self.vc.x * self.t * (frac / self.maxfrac),
-                                self.pos.y + self.height() / 4.0,
-                            )
-                        )
-                    )
-                ):
-                    self.hashit = True
-                    self.hashit_sides.l = 1
-                    if self.vc.x <= 0:
-                        self.vc.x *= frac / self.maxfrac
-                    break
-            if self.vc.x <= 0:
-                self.pos.x += self.vc.x * self.t
-            ########
-            for frac in range(self.maxfrac + 1):
-                if (
-                    is_black(
-                        scr_pos(
-                            Vector2(
-                                self.pos.x,
-                                self.pos.y
-                                + self.height() / 2
-                                + self.vc.y * (frac / self.maxfrac) * self.t,
-                            )
-                        )
-                    )
-                    or is_black(
-                        scr_pos(
-                            Vector2(
-                                self.pos.x - self.scale / 4.0,
-                                self.pos.y
-                                + self.height() / 2
-                                + self.vc.y * (frac / self.maxfrac) * self.t,
-                            )
-                        )
-                    )
-                    or is_black(
-                        scr_pos(
-                            Vector2(
-                                self.pos.x + self.scale / 4.0,
-                                self.pos.y
-                                + self.height() / 2
-                                + self.vc.y * (frac / self.maxfrac) * self.t,
-                            )
-                        )
-                    )
-                ):
-                    self.hashit = True
-                    self.hashit_sides.b = 1
-                    self.jumpcount = 0  # say it has
-                    if self.vc.y >= 0:
-                        self.vc.y *= frac / self.maxfrac  # slow it down
-                    break
-            if self.vc.y >= 0:
-                self.pos.y += self.vc.y * self.t
-            #########
-            for frac in range(self.maxfrac + 1):
-                if (
-                    is_black(
-                        scr_pos(
-                            Vector2(
-                                self.pos.x,
-                                self.pos.y
-                                - self.height() / 2
-                                + self.vc.y * (frac / self.maxfrac) * self.t,
-                            )
-                        )
-                    )
-                    or is_black(
-                        scr_pos(
-                            Vector2(
-                                self.pos.x - self.scale / 4.0,
-                                self.pos.y
-                                - self.height() / 2
-                                + self.vc.y * (frac / self.maxfrac) * self.t,
-                            )
-                        )
-                    )
-                    or is_black(
-                        scr_pos(
-                            Vector2(
-                                self.pos.x + self.scale / 4.0,
-                                self.pos.y
-                                - self.height() / 2
-                                + self.vc.y * (frac / self.maxfrac) * self.t,
-                            )
-                        )
-                    )
-                ):
-                    self.hashit = True
-                    self.hashit_sides.t = 1
-                    # if self is bot:
-                    # 	print "touchin top"
-                    if self.vc.y <= 0:
-                        self.vc.y *= frac / self.maxfrac
-            if self.vc.y <= 0:
-                self.pos.y += self.vc.y * self.t
+            self._check_side_collision("x", 1, "r")
+            self._check_side_collision("x", -1, "l")
+            self._check_side_collision("y", 1, "b")
+            self._check_side_collision("y", -1, "t")
 
         else:
             self.pos += self.vc * self.t
