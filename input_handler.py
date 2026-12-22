@@ -4,7 +4,6 @@ import math
 import platform
 
 import pygame
-from pygame import Vector2
 from pygame.locals import (
     K_ESCAPE,
     K_SPACE,
@@ -51,53 +50,61 @@ class _LocalState:
 _local_state = _LocalState()
 
 
+def _toggle_fullscreen() -> None:
+    if wasm:
+        doc = platform.window.document
+        if doc.fullscreenElement:
+            doc.exitFullscreen()
+            display.fullscreen = False
+        else:
+            doc.documentElement.requestFullscreen()
+            display.fullscreen = True
+    elif not display.fullscreen:
+        display.fullscreen = True
+        pygame.event.set_grab(True)
+        display.screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
+        display.update_viewport()
+    else:
+        display.fullscreen = False
+        pygame.event.set_grab(False)
+        display.screen = pygame.display.set_mode(
+            display.small_resolution, pygame.RESIZABLE
+        )
+        display.update_viewport()
+
+
+def _reset_player(man: object) -> None:
+    for flag in man.flag_bag:
+        # print "flag dropped"
+        man.flag_bag.remove(flag)
+        if data.client_server_sock is not None:
+            data._send_update(FLAG_RETURN, {NAME: flag.parent.name})
+    gotlife.play(0)
+    man.pos.update(man.spawn_pos)
+    man.vel_override.update(0, 0)
+    man.modified.update(1, 1)
+    man.projectile.modified.update(1, 1)
+
+    for itemtmp in man.gun_list[0].projectiles:
+        itemtmp.has_hit = True
+
+    man.gun_list[1].gun.projectile.has_hit = True
+
+    man.scale = 30
+    man.hit_sides.reset()
+    _local_state.pressing_button3 = False
+    man.hook.pressing_button3 = False
+    man.jump_count = 0
+
+    if display.blurring:
+        display.blur = display.BLUR_REQUESTED
+
+
 def _handle_keydown(event: pygame.event.Event, man: object) -> None:
     if event.key == K_f:
-        if wasm:
-            doc = platform.window.document
-            if doc.fullscreenElement:
-                doc.exitFullscreen()
-                display.fullscreen = False
-            else:
-                doc.documentElement.requestFullscreen()
-                display.fullscreen = True
-        elif not display.fullscreen:
-            display.fullscreen = True
-            pygame.event.set_grab(True)
-            display.screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
-            display.update_viewport()
-        else:
-            display.fullscreen = False
-            pygame.event.set_grab(False)
-            display.screen = pygame.display.set_mode(
-                display.small_resolution, pygame.RESIZABLE
-            )
-            display.update_viewport()
+        _toggle_fullscreen()
     if event.key == K_r:  # reset key
-        for flag in man.flag_bag:
-            # print "flag dropped"
-            man.flag_bag.remove(flag)
-            if data.client_server_sock is not None:
-                data._send_update(FLAG_RETURN, {NAME: flag.parent.name})
-        gotlife.play(0)
-        man.pos.update(man.spawn_pos)
-        man.vel_override.update(0, 0)
-        man.modified.update(1, 1)
-        man.projectile.modified.update(1, 1)
-
-        for itemtmp in man.gun_list[0].projectiles:
-            itemtmp.has_hit = True
-
-        man.gun_list[1].gun.projectile.has_hit = True
-
-        man.scale = 30
-        man.hit_sides.reset()
-        _local_state.pressing_button3 = False
-        man.hook.pressing_button3 = False
-        man.jump_count = 0
-
-        if display.blurring:
-            display.blur = display.BLUR_REQUESTED
+        _reset_player(man)
     if event.key == K_w:
         man.scale_increment = +5
         man.modified_scale = 1
@@ -120,6 +127,64 @@ def _handle_keydown(event: pygame.event.Event, man: object) -> None:
             man.jump_count += 1
 
 
+def _detonate_clone() -> None:
+    world.cursor.parent = world.man
+    world.cursor.invalidate_render_cache()  # hack to make colors update
+    explode.play(0)
+    world.man.clone.scale_increment = 0
+    world.man.clone.state = 0
+
+    world.man.clone.hook.were_going = False
+    world.man.clone.hook.pressing_button3 = False
+    for playertmp in world.potential_opponents + world.man_and_bots:
+        if (
+            distance(playertmp.pos, world.man.clone.pos) <= 80
+        ):  # so no advantage to scaling
+            if (
+                not [playertmp, world.man] in world.list_of_deaths
+            ):  # only add new deaths.
+                world.list_of_deaths.append([playertmp, world.man])
+    display.draw_list.remove(world.man.clone)
+    display.draw_list.remove(world.man.clone.hook)
+    input_state.focused = world.man
+
+
+def _spawn_clone(man: object) -> None:
+    clone.play(0)
+    world.cursor.parent = world.man.clone
+    world.cursor.invalidate_render_cache()  # hack to make colors update
+    display.draw_list.append(man.clone)
+    display.draw_list.append(man.clone.hook)
+    man.clone.pos.update(man.pos)
+    man.clone.scale = man.scale
+    man.clone.vel_override.update(0, 0)
+    man.clone.modified.update(1, 1)
+    man.clone.state = 1
+    man.hook.were_going = False
+    man.hook.pressing_button3 = False
+    man.scale_increment = 0
+    input_state.focused = man.clone
+
+
+def _fire_weapon(man: object) -> None:
+    weapon_index = man.scroll % len(man.gun_list)
+    if weapon_index == 0:
+        for itemtmp in man.gun_list[0].projectiles:
+            man.projectile = itemtmp
+            if man.projectile.has_hit:  # make sure in sync
+                man.fire_bullet(500, False, pistolfire)
+                break
+    elif weapon_index == 1:
+        if man.projectile.has_hit:  # make sure in sync
+            man.fire_bullet(200, True, fire)
+    elif weapon_index == 2:
+        man.gun_list[2].gun.laser0.on = True
+    elif weapon_index == 3:
+        man.gun_list[3].gun.flame.on = True
+    elif weapon_index == 4:
+        _spawn_clone(man)
+
+
 def _handle_mousedown(event: pygame.event.Event, man: object) -> None:
     if event.button in (4, 5) and man is world.man:
         changegun.play(0)
@@ -129,56 +194,9 @@ def _handle_mousedown(event: pygame.event.Event, man: object) -> None:
         if (
             input_state.focused == world.man.clone
         ):  # needs to above where it is set to be man.clone
-            world.cursor.parent = world.man
-            world.cursor.invalidate_render_cache()  # hack to make colors update
-            explode.play(0)
-            world.man.clone.scale_increment = 0
-            world.man.clone.state = 0
-
-            world.man.clone.hook.were_going = False
-            world.man.clone.hook.pressing_button3 = False
-            for playertmp in world.potential_opponents + world.man_and_bots:
-                if (
-                    distance(playertmp.pos, world.man.clone.pos) <= 80
-                ):  # so no advantage to scaling
-                    if (
-                        not [playertmp, world.man] in world.list_of_deaths
-                    ):  # only add new deaths.
-                        world.list_of_deaths.append([playertmp, world.man])
-            display.draw_list.remove(world.man.clone)
-            display.draw_list.remove(world.man.clone.hook)
-            input_state.focused = world.man
-
+            _detonate_clone()
         if man is world.man:
-            weapon_index = man.scroll % len(man.gun_list)
-            if weapon_index == 0:
-                for itemtmp in man.gun_list[0].projectiles:
-                    man.projectile = itemtmp
-                    if man.projectile.has_hit:  # make sure in sync
-                        man.fire_bullet(500, False, pistolfire)
-                        break
-            elif weapon_index == 1:
-                if man.projectile.has_hit:  # make sure in sync
-                    man.fire_bullet(200, True, fire)
-            elif weapon_index == 2:
-                man.gun_list[2].gun.laser0.on = True
-            elif weapon_index == 3:
-                man.gun_list[3].gun.flame.on = True
-            elif weapon_index == 4:
-                clone.play(0)
-                world.cursor.parent = world.man.clone
-                world.cursor.invalidate_render_cache()  # hack to make colors update
-                display.draw_list.append(man.clone)
-                display.draw_list.append(man.clone.hook)
-                man.clone.pos.update(man.pos)
-                man.clone.scale = man.scale
-                man.clone.vel_override.update(0, 0)
-                man.clone.modified.update(1, 1)
-                man.clone.state = 1
-                man.hook.were_going = False
-                man.hook.pressing_button3 = False
-                man.scale_increment = 0
-                input_state.focused = man.clone
+            _fire_weapon(man)
     if event.button == 3:
         _local_state.pressing_button3 = True
         _local_state.tmpcount = 0
