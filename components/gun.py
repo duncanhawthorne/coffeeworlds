@@ -31,21 +31,17 @@ class Gun(Base):
     def set_bullet(self, image: str) -> None:
         self.b = Bullet(image, image[:-4] + "variable.png")
         self.b.parent = self.parent
-        self.b.title = "bullet"
         self.b.explode = explode
 
     def set_laser(self) -> None:
         self.laser0 = Laser("hook.png")
         self.laser0.parent = self.parent
-        self.laser0.title = "bullet"
         self.laser1 = Laser("hook.png")
         self.laser1.parent = self.parent
-        self.laser1.title = "bullet"
 
     def set_flame(self) -> None:
         self.flame = Flame("hook.png")
         self.flame.parent = self.parent
-        self.flame.title = "bullet"
 
     def update(self) -> None:
         self.original2 = world.man.original_list[

@@ -74,7 +74,6 @@ def _setup_players() -> None:
     input_state.focused = world.man
     world.man.scale = config.DEFAULT_PLAYER_SCALE  # or man.scale/6
     world.man.name = data.name
-    world.man.title = world.man
 
     all_bots = list(Bot("man.png") for _ in range(config.NUM_BOTS))
     for bot, suffix in zip(all_bots, ["-", "1", "2", "3"]):
@@ -90,7 +89,6 @@ def _setup_players() -> None:
     else:
         world.bots = []
     for bot in world.bots:
-        bot.title = "bot"
         world.home.append(bot)
 
     world.opponents = list(OtherPlayer("man.png") for _ in range(config.NUM_OPPONENTS))
@@ -137,7 +135,6 @@ def _setup_world_objects() -> None:
     world.hearts = list(Ground("heart.png", "heartempty.png") for _ in range(8))
 
     world.cursor = Cross("cross.png")
-    world.cursor.title = "cursor"
     world.cursor.parent = world.man
 
 

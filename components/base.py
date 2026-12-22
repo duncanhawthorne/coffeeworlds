@@ -222,7 +222,6 @@ class Base(pygame.sprite.Sprite):
 
         self.full_state = 1
         self.time_since_last_health = 9000
-        self.title: str | int = 0
         self.firing_state = False
         self.time_since_update = 0
 

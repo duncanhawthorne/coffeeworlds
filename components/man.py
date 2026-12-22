@@ -61,17 +61,12 @@ class Man(Base):
             bullet = Bullet(image, variable_image)
             bullet.parent = self
             bullet.explode = pistolhit
-            bullet.title = "bullet"
             self.gun_list[0].projectiles.append(bullet)
 
-    def _create_gun(
-        self, image: str, number: int, title: str | None = "gun"
-    ) -> Gun:
+    def _create_gun(self, image: str, number: int) -> Gun:
         gun = Gun(image, image[:-4] + "variable.png")
         self.original_list.append(gun.original2)
         gun.parent = self
-        if title is not None:
-            gun.title = title
         gun.gun_number = number
         return gun
 
@@ -86,7 +81,7 @@ class Man(Base):
         self.gun_list.append(WeaponSlot(self.gun1, [self.gun1.b]))
 
     def set_gun_2(self, image: str) -> None:
-        self.gun2 = self._create_gun(image, 2, title=None)
+        self.gun2 = self._create_gun(image, 2)
         self.gun2.set_laser()
         self.gun2.laser0.laser_cross = Vector2()
         self.gun2.laser1.laser_cross = Vector2()
@@ -95,7 +90,7 @@ class Man(Base):
         self.gun_list.append(WeaponSlot(self.gun2, [self.gun2.laser0, self.gun2.laser1]))
 
     def set_gun_3(self, image: str) -> None:
-        self.gun3 = self._create_gun(image, 3, title=None)
+        self.gun3 = self._create_gun(image, 3)
         self.gun3.flame_cross = Vector2()
         self.gun3.set_flame()
         self.gun3.b = self.gun3.flame
@@ -128,17 +123,14 @@ class Man(Base):
     def set_hook(self) -> None:
         self.hook = Hook("hook.png")
         self.hook.parent = self
-        self.hook.title = "hook"
 
     def set_cross(self) -> None:
         self.cross = Cross("cross.png")
         self.cross.parent = self
-        self.cross.title = "cross"
 
     def set_flag(self, image: str) -> None:
         self.flag = Flag(image, image[:-4] + "variable.png")
         self.flag.parent = self
-        self.flag.title = "flag"
 
     def updatecolor(self) -> None:
         try:  # otherwise it is a race condition between the two threads
