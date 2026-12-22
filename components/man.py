@@ -62,103 +62,50 @@ class Man(Base):
             self.gunlist[0][1][i].explode = pistolhit
             self.gunlist[0][1][i].title = "bullet"
 
+    def _create_gun(
+        self, image: str, number: int, title: str | None = "gun"
+    ) -> Gun:
+        gun = Gun(image)
+        gun.image2, gun.rect2 = load_image(image[0:-4] + "variable.png", None)
+        gun.original2, gun.rect2 = load_image(image[0:-4] + "variable.png", None)
+        self.originallist.append(gun.original2)
+        gun.parent = self
+        if title is not None:
+            gun.title = title
+        gun.gunnumber = number
+        return gun
+
     def set_gun_0(self, image: str) -> None:
-
-        self.gun0 = Gun(image)
-        self.gun0.image2, self.gun0.rect2 = load_image(
-            image[0:-4] + "variable.png", None
-        )
-        self.gun0.original2, self.gun0.rect2 = load_image(
-            image[0:-4] + "variable.png", None
-        )
-        self.originallist.append(self.gun0.original2)
-
-        self.gun0.parent = self
-        self.gun0.title = "gun"
-
+        self.gun0 = self._create_gun(image, 0)
         self.gunlist.append([self.gun0, []])
         self.set_multi_bullet("bullet0.png")
 
-        self.gun0.gunnumber = 0
-
     def set_gun_1(self, image: str) -> None:
-
-        self.gun1 = Gun(image)
-        self.gun1.image2, self.gun1.rect2 = load_image(
-            image[0:-4] + "variable.png", None
-        )
-        self.gun1.original2, self.gun1.rect2 = load_image(
-            image[0:-4] + "variable.png", None
-        )
-        self.originallist.append(self.gun1.original2)
-
-        self.gun1.parent = self
-        self.gun1.title = "gun"
-
+        self.gun1 = self._create_gun(image, 1)
         self.gun1.set_bullet("bullet1.png")
-
         self.gunlist.append([self.gun1, [self.gun1.b]])
 
-        self.gun1.gunnumber = 1
-
     def set_gun_2(self, image: str) -> None:
-
-        self.gun2 = Gun(image)
-        self.gun2.image2, self.gun2.rect2 = load_image(
-            image[0:-4] + "variable.png", None
-        )
-        self.gun2.original2, self.gun2.rect2 = load_image(
-            image[0:-4] + "variable.png", None
-        )
-        self.originallist.append(self.gun2.original2)
-
-        self.gun2.parent = self
-
+        self.gun2 = self._create_gun(image, 2, title=None)
         self.gun2.set_laser()
         self.gun2.laser0.lasercross = Vector2()
         self.gun2.laser1.lasercross = Vector2()
-
         self.gun2.laser0.lasercount = 0
         self.gun2.laser1.lasercount = 1
-
         self.gunlist.append([self.gun2, [self.gun2.laser0, self.gun2.laser1]])
-        self.gun2.gunnumber = 2
 
     def set_gun_3(self, image: str) -> None:
-
-        self.gun3 = Gun(image)
-        self.gun3.image2, self.gun3.rect2 = load_image(
-            image[0:-4] + "variable.png", None
-        )
-        self.gun3.original2, self.gun3.rect2 = load_image(
-            image[0:-4] + "variable.png", None
-        )
-        self.originallist.append(self.gun3.original2)
-
-        self.gun3.parent = self
+        self.gun3 = self._create_gun(image, 3, title=None)
         self.gun3.flamecross = Vector2()
-
         self.gun3.set_flame()
         self.gun3.b = self.gun3.flame
         self.gun3.flame.weregoing = False
-
         self.gunlist.append([self.gun3, [self.gun3.flame]])
-        self.gun3.gunnumber = 3
 
     def set_gun_4(self, image: str) -> None:
         from components.bot import Bot
 
-        self.gun4 = Gun(image)
-        self.gun4.image2, self.gun4.rect2 = load_image(
-            image[0:-4] + "variable.png", None
-        )
-        self.gun4.original2, self.gun4.rect2 = load_image(
-            image[0:-4] + "variable.png", None
-        )
-        self.originallist.append(self.gun4.original2)
-
-        self.gun4.parent = self
-        self.gun4.title = "gun"
+        self.gun4 = self._create_gun(image, 4)
 
         self.clone = Bot("mantransparent.png")
         self.clone.scale = 50
@@ -175,7 +122,6 @@ class Man(Base):
         self.gunlist.append(
             [self.gun4, [self.gun4.clone, self.gun4.clone.hook, self.gun4.clone.cross]]
         )
-        self.gun4.gunnumber = 4
 
     def set_hook(self) -> None:
         self.hook = Hook("hook.png")
