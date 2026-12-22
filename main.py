@@ -202,15 +202,13 @@ async def _check_and_execute_quit() -> None:
 
 
 async def _update_game() -> None:
+    input_handler.handle_input(pygame.event.get())
+    await _check_and_execute_quit()
+
     _play_size_change_sound()
 
     for sprite in display.update_list:
         sprite.apply_forces()
-
-    input_handler.handle_input(pygame.event.get())
-    await _check_and_execute_quit()
-
-    for sprite in display.update_list:
         sprite.update()
 
 
