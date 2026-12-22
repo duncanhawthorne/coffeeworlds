@@ -99,6 +99,11 @@ class Base(pygame.sprite.Sprite):
         tinted.blit(self.image2, (0, 0))
         return tinted
 
+    def _get_tinted_original(self, recolored: bool) -> pygame.Surface:
+        if recolored or not hasattr(self, "_tinted_original"):
+            self._tinted_original = self._make_tinted_surface()
+        return self._tinted_original
+
     def _pre_physics(self) -> None:
         pass
 

@@ -1,12 +1,11 @@
 import math
 from typing import Any
 
-import pygame
 from pygame import Vector2
 
-from game_state import input_state, world
+from game_state import input_state
 from sound import laserfire
-from utils import distance, find_angle, is_black, scr_pos
+from utils import distance, is_black, scr_pos
 
 from .beam import Beam
 
@@ -83,12 +82,5 @@ class Laser(Beam):
         else:
             self._reset_beam()
 
-    def render(self) -> None:
-        if not self.firing_state:
-            self._render_hidden()
-            return
-        if self.redraw():
-            self._render_beam(int(self.parent.scale / 6))
-
-            self.rect = self.image.get_rect()
-            self.rect.center = scr_pos(self.pos)
+    def _beam_width(self) -> int:
+        return int(self.parent.scale / 6)

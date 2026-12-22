@@ -63,14 +63,13 @@ class Gun(Base):
         recolored = self.recolor()
         reangled = self.reangle()
 
-        if recolored or not hasattr(self, "_tinted_original"):
-            self._tinted_original = self._make_tinted_surface()
+        tinted = self._get_tinted_original(recolored)
 
         if rescaled or recolored or reangled:
             if math.pi < self.angle < 2 * math.pi:
-                base = self._tinted_original
+                base = tinted
             else:
-                base = pygame.transform.flip(self._tinted_original, 1, 0)
+                base = pygame.transform.flip(tinted, 1, 0)
             rotated = pygame.transform.rotate(base, math.degrees(self.angle))
             scale_ratio = self.scale / self.orig_size.x
             self.image = pygame.transform.scale(

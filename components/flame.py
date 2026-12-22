@@ -1,12 +1,11 @@
 import math
 from typing import Any
 
-import pygame
 from pygame import Vector2
 
-from game_state import input_state, runtime, world
+from game_state import input_state, runtime
 from sound import saber
-from utils import distance, find_angle, is_black, scr_pos
+from utils import distance
 
 from .beam import Beam
 
@@ -55,12 +54,5 @@ class Flame(Beam):
         else:
             self._reset_beam()
 
-    def render(self) -> None:
-        if not self.firing_state:
-            self._render_hidden()
-            return
-        if self.redraw():
-            self._render_beam(int(self.parent.scale / 6 * 1.5))
-
-        self.rect = self.image.get_rect()
-        self.rect.center = scr_pos(self.pos)
+    def _beam_width(self) -> int:
+        return int(self.parent.scale / 6 * 1.5)

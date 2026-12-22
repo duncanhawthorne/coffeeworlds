@@ -1,5 +1,4 @@
 import math
-import sys
 from typing import Any
 
 import pygame
@@ -32,16 +31,11 @@ class Flag(Base):
         rescaled = self.rescale()
         recolored = self.recolor()
 
-        if recolored or not hasattr(self, "_tinted_original"):
-            try:
-                self._tinted_original = self._make_tinted_surface()
-            except pygame.error:
-                print("requires pygame 1.8.1")
-                sys.exit()  # fixme, put this back in
+        tinted = self._get_tinted_original(recolored)
 
-        if rescaled or recolored or not hasattr(self, "imagestraight"):
+        if rescaled or recolored or not hasattr(self, "_image_straight"):
             self._image_straight = pygame.transform.scale(
-                self._tinted_original, (int(self.scale), int(self.height()))
+                tinted, (int(self.scale), int(self.height()))
             )
             self.image = self._image_straight
             self._flip_state = 1

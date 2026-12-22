@@ -56,11 +56,19 @@ class Beam(Base):
             if [input_state.is_black_object, self.parent] not in world.list_of_deaths:
                 world.list_of_deaths.append([input_state.is_black_object, self.parent])
 
+    def _beam_width(self) -> int:
+        return int(self.parent.scale / 6)
+
     def _render_beam(self, width: int) -> None:
         self.image = self.original
-        self.image = pygame.transform.scale(
-            self.image, (width, int(math.fabs(self.scale)))
-        )
+        try:
+            self.image = pygame.transform.scale(
+                self.image, (width, int(math.fabs(self.scale)))
+            )
+        except (pygame.error, ValueError, OverflowError):
+            self.image = pygame.transform.scale(
+                self.image, (50, int(math.fabs(self.scale)))
+            )  # pygame crash if you scale too big
         self.image.fill(self.parent.color, None)
         self.image = pygame.transform.rotate(self.image, math.degrees(self.angle))
 
@@ -71,5 +79,15 @@ class Beam(Base):
 
     def _render_hidden(self) -> None:
         self.image = pygame.transform.scale(self.original, (0, 0))  # ie disappear
+        self.rect = self.image.get_rect()
+        self.rect.center = scr_pos(self.pos)
+
+    def render(self) -> None:
+        if not self.firing_state:
+            self._render_hidden()
+            return
+        if self.redraw():
+            self._render_beam(self._beam_width())
+
         self.rect = self.image.get_rect()
         self.rect.center = scr_pos(self.pos)
