@@ -23,10 +23,10 @@ class Gun(Base):
         self.laser0: Laser | None = None
         self.laser1: Laser | None = None
         self.flame: Flame | None = None
-        self.flamecross = Vector2(0, 0)
+        self.flame_cross = Vector2(0, 0)
         self.clone: Any = None
-        self.gunnumber = 0
-        self.rectfixed = Vector2(0, 0)
+        self.gun_number = 0
+        self.rect_fixed = Vector2(0, 0)
 
     def set_bullet(self, image: str) -> None:
         self.b = Bullet(image, image[:-4] + "variable.png")
@@ -48,8 +48,8 @@ class Gun(Base):
         self.flame.title = "bullet"
 
     def update(self) -> None:
-        self.original2 = world.man.originallist[
-            self.gunnumber % len(world.man.gunlist)
+        self.original2 = world.man.original_list[
+            self.gun_number % len(world.man.gun_list)
         ]  # hack
 
         self.scale = self.parent.scale * 1.5

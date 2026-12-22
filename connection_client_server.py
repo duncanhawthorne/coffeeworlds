@@ -61,16 +61,16 @@ def _deal_with_data() -> None:
                             if opponent2.name == _local_state.chat[c]["flag"]["owner"]:
                                 item.flag.holder = opponent2
                                 flagowner = 1
-                                item.flag.flagtaken = True
+                                item.flag.flag_taken = True
                     if flagowner == 0:
                         item.flag.holder = 0
                         item.flag.pos.update(
                             _local_state.chat[c]["flag"]["current"][0],
                             _local_state.chat[c]["flag"]["current"][1],
                         )
-                        item.flag.flagtaken = False
+                        item.flag.flag_taken = False
 
-                    if _local_state.chat[c]["health"] < item.lasthealth:
+                    if _local_state.chat[c]["health"] < item.last_health:
                         item.prev_scale = 0  # little hack to make colors update
                         injure.play(0)
 
@@ -79,7 +79,7 @@ def _deal_with_data() -> None:
                                 # front.blur = 1
                                 display.blur = 1
 
-                    item.lasthealth = _local_state.chat[c]["health"]
+                    item.last_health = _local_state.chat[c]["health"]
 
                     item.score = _local_state.chat[c]["score"]
                     item.position = score_rank(item.score, _local_state.scores)
@@ -87,11 +87,11 @@ def _deal_with_data() -> None:
                     if _local_state.chat[c]["health"] == 0:  # ie dead
                         if item is world.man:
                             display.blur = 0  # hacky
-                        item.targetfound = 0
+                        item.target_found = 0
                         # print "resetting position"
 
-                        for flag in item.flagbag:
-                            item.flagbag.remove(flag)
+                        for flag in item.flag_bag:
+                            item.flag_bag.remove(flag)
                             send_data(
                                 client_server_sock,
                                 [
@@ -104,7 +104,7 @@ def _deal_with_data() -> None:
                                 ],
                             )
                             receive_data(client_server_sock)
-                        # flag.flagtaken = 0
+                        # flag.flag_taken = 0
                         # flag.holder = None
                         item.pos.update(item.init)
                         item.v.update(0, 0)
@@ -132,29 +132,29 @@ def _deal_with_data() -> None:
         for opponent in world.opponents:
             if opponent.name == c:
                 opponent.scroll = _local_state.chat[c]["gun"]
-                if opponent.scroll != opponent.lastscroll:
-                    slot = opponent.gunlist[opponent.scroll % len(opponent.gunlist)]
-                    last_slot = opponent.gunlist[
-                        opponent.lastscroll % len(opponent.gunlist)
+                if opponent.scroll != opponent.last_scroll:
+                    slot = opponent.gun_list[opponent.scroll % len(opponent.gun_list)]
+                    last_slot = opponent.gun_list[
+                        opponent.last_scroll % len(opponent.gun_list)
                     ]
                     opponent.gun = slot.gun
                     opponent.b = slot.projectiles[0]
                     display.d_sprite_list[
                         display.d_sprite_list.index(last_slot.gun)
                     ] = slot.gun
-                opponent.lastscroll = opponent.scroll
+                opponent.last_scroll = opponent.scroll
 
                 flagowner = 0
                 for opponent2 in world.opponents:  # and man?
                     if opponent2.name == _local_state.chat[c]["flag"]["owner"]:
                         opponent.flag.holder = opponent2
-                        opponent.flag.flagtaken = True
+                        opponent.flag.flag_taken = True
                         flagowner = 1
 
                 if flagowner == 0:
                     if world.man.name == _local_state.chat[c]["flag"]["owner"]:
                         opponent.flag.holder = world.man
-                        opponent.flag.flagtaken = True
+                        opponent.flag.flag_taken = True
                         flagowner = 1
 
                 if flagowner == 0:
@@ -163,17 +163,17 @@ def _deal_with_data() -> None:
                         _local_state.chat[c]["flag"]["current"][0],
                         _local_state.chat[c]["flag"]["current"][1],
                     )
-                    opponent.flag.flagtaken = False
+                    opponent.flag.flag_taken = False
 
                 opponent.score = _local_state.chat[c]["score"]
                 opponent.position = score_rank(opponent.score, _local_state.scores)
-                if _local_state.chat[c]["health"] < opponent.lasthealth:
+                if _local_state.chat[c]["health"] < opponent.last_health:
                     injure.play(distance(world.man.pos, opponent.pos))
 
-                if _local_state.chat[c]["health"] > opponent.lasthealth:
+                if _local_state.chat[c]["health"] > opponent.last_health:
                     gotlife.play(distance(world.man.pos, opponent.pos))
 
-                opponent.lasthealth = _local_state.chat[c]["health"]
+                opponent.last_health = _local_state.chat[c]["health"]
 
                 opponent.scale = _local_state.chat[c]["scale"]
                 try:
@@ -232,11 +232,11 @@ def _deal_with_data() -> None:
                 if _local_state.chat[c]["hook"] == 1:
                     hookfire.play(distance(world.man.pos, opponent.pos))
                     opponent.hook.were_going = True
-                    opponent.hook.pressingbutton3 = True
+                    opponent.hook.pressing_button3 = True
                 else:  # ieit is a "-"
                     opponent.hook.were_going = False
                     opponent.hook.frame_count = 1
-                    opponent.hook.pressingbutton3 = False
+                    opponent.hook.pressing_button3 = False
 
                 opponent.cross.pos.update(
                     _local_state.chat[c]["position"]["hook"][0],
@@ -258,11 +258,11 @@ def _deal_with_data() -> None:
                             distance(input_state.focused.pos, opponent.clone.pos)
                         )
                         opponent.clone.hook.were_going = True
-                        opponent.clone.hook.pressingbutton3 = True
+                        opponent.clone.hook.pressing_button3 = True
                     else:  # ieit is a "-"
                         opponent.clone.hook.were_going = False
                         opponent.clone.hook.frame_count = 1
-                        opponent.clone.hook.pressingbutton3 = False
+                        opponent.clone.hook.pressing_button3 = False
 
                     opponent.hook.were_going = False
                 else:
@@ -290,24 +290,24 @@ def _deal_with_data() -> None:
                 opponent.array = make_collision_array(
                     opponent.image
                 )  # could move to where opponent created
-                opponent.gun = opponent.gunlist[0].gun  # redundant fixme
-                opponent.b = opponent.gunlist[0].projectiles[0]
+                opponent.gun = opponent.gun_list[0].gun  # redundant fixme
+                opponent.b = opponent.gun_list[0].projectiles[0]
 
                 display.d_sprite_list += [opponent.flag, opponent.hook]
-                for i, slot in enumerate(opponent.gunlist):
+                for i, slot in enumerate(opponent.gun_list):
                     if i != 4:  # remove the clone
                         display.d_sprite_list.extend(slot.projectiles)  # ie the bullets
-                display.d_sprite_list += [opponent.gunlist[0].gun]
+                display.d_sprite_list += [opponent.gun_list[0].gun]
                 display.d_sprite_list += [opponent]
 
                 #####################
                 display.sprite_list += [opponent, opponent.flag]
                 display.sprite_list += [opponent.hook, opponent.cross]
 
-                for slot in opponent.gunlist:
+                for slot in opponent.gun_list:
                     display.sprite_list.append(slot.gun)  # ie the guns
 
-                for slot in opponent.gunlist:
+                for slot in opponent.gun_list:
                     display.sprite_list.extend(slot.projectiles)  # ie the bullets
 
                 break  # as we have found one to set
@@ -329,12 +329,12 @@ def _deal_with_data() -> None:
 
                 display.d_sprite_list.remove(ground.flag)
                 display.d_sprite_list.remove(ground.hook)
-                for i, slot in enumerate(ground.gunlist):
+                for i, slot in enumerate(ground.gun_list):
                     if i != 4:  # remove the clone
                         for item in slot.projectiles:
                             display.d_sprite_list.remove(item)  # ie the bullets
                 display.d_sprite_list.remove(
-                    ground.gunlist[ground.scroll % len(ground.gunlist)].gun
+                    ground.gun_list[ground.scroll % len(ground.gun_list)].gun
                 )
                 display.d_sprite_list.remove(ground)
 
@@ -345,10 +345,10 @@ def _deal_with_data() -> None:
                 display.sprite_list.remove(ground.hook)
                 display.sprite_list.remove(ground.cross)
 
-                for slot in ground.gunlist:
+                for slot in ground.gun_list:
                     display.sprite_list.remove(slot.gun)  # ie the guns
 
-                for slot in ground.gunlist:
+                for slot in ground.gun_list:
                     for item in slot.projectiles:
                         display.sprite_list.remove(item)  # ie the bullets
 
@@ -449,11 +449,11 @@ def _transfer_data() -> None:
     for player in world.home:  # ie man and all bots
         if player.captured:
             amountcaptured = 0
-            for flag in player.flagbag:
+            for flag in player.flag_bag:
                 if amountcaptured == 0:
                     # returnedflag.play(distance(player, focused))#soudns awful
                     amountcaptured = 1
-                player.flagbag.remove(flag)
+                player.flag_bag.remove(flag)
                 send_data(
                     client_server_sock,
                     ["update", "FC", {"name": flag.parent.name, "by": player.name}],
@@ -464,13 +464,13 @@ def _transfer_data() -> None:
             send_data(client_server_sock, ["update", "FR", {"name": player.name}])
             receive_data(client_server_sock)
             player.returned = False
-        for item in player.capturedlist:
+        for item in player.captured_list:
             send_data(
                 client_server_sock,
                 ["update", "FO", {"name": item, "taker": player.name}],
             )
             receive_data(client_server_sock)
-            player.capturedlist.remove(item)
+            player.captured_list.remove(item)
 
 
 def _mass_transfer() -> None:
@@ -483,7 +483,7 @@ def _mass_transfer() -> None:
             try:
                 client_server_sock.settimeout(5)
                 for homer in world.home:
-                    for flag in homer.flagbag:
+                    for flag in homer.flag_bag:
                         send_data(
                             client_server_sock,
                             [

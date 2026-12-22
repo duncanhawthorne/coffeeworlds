@@ -14,12 +14,12 @@ class Flag(Base):
     def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
         super().__init__(limage, limage2)
         self.holder: Any = None
-        self.flipstate = 1
-        self.flagtaken = False
+        self._flip_state = 1
+        self.flag_taken = False
 
     def update(self) -> None:
 
-        if self.flagtaken:
+        if self.flag_taken:
             self.pos.x = self.holder.pos.x + self.holder.scale / 2 / 2
             self.pos.y = (
                 self.holder.pos.y - self.height() / 2
@@ -39,25 +39,25 @@ class Flag(Base):
                 sys.exit()  # fixme, put this back in
 
         if rescaled or recolored or not hasattr(self, "imagestraight"):
-            self.imagestraight = pygame.transform.scale(
+            self._image_straight = pygame.transform.scale(
                 self._tinted_original, (int(self.scale), int(self.height()))
             )
-            self.image = self.imagestraight
-            self.flipstate = 1
+            self.image = self._image_straight
+            self._flip_state = 1
 
-        if self.flagtaken:
+        if self.flag_taken:
             if math.pi < self.holder.gun.angle < 2 * math.pi:
-                if self.flipstate == 1:
-                    self.image = pygame.transform.flip(self.imagestraight, 1, 0)
-                    self.flipstate = 0
+                if self._flip_state == 1:
+                    self.image = pygame.transform.flip(self._image_straight, 1, 0)
+                    self._flip_state = 0
                 try:
                     self.pos.x -= self.holder.scale / 2
                 except AttributeError:  # must be held by no one
                     pass
             else:
-                if self.flipstate == 0:
-                    self.image = self.imagestraight
-                    self.flipstate = 1
+                if self._flip_state == 0:
+                    self.image = self._image_straight
+                    self._flip_state = 1
 
         self.scale *= world.master_scale
 

@@ -20,12 +20,12 @@ class Bot(Man):
     def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
         super().__init__(limage, limage2)
         self.anticlockwise = 0
-        self.clonecount = 0
+        self.clone_count = 0
         self.best = Vector2(0, 0)
-        self.lasttest: str | int = 0
+        self.last_test: str | int = 0
         self.touching = 0
-        self.touchingcount = 0
-        self.targetfound = 0
+        self._touching_count = 0
+        self.target_found = 0
         self.target: Any
         try:
             self.target = world.man.init
@@ -36,33 +36,33 @@ class Bot(Man):
         target_pos = self.target.pos if hasattr(self.target, "pos") else self.target
 
         if self.touching == 0:  # youve only got there once youve left a wall
-            if self.targetfound == 1:
+            if self.target_found == 1:
                 if distance(self.pos, target_pos) <= 30:
-                    self.targetfound = 0
+                    self.target_found = 0
 
-        if self.touching == 0 or self.targetfound == 0:
+        if self.touching == 0 or self.target_found == 0:
             if (
-                len(self.flagbag) != 0
+                len(self.flag_bag) != 0
             ):  # so updates if get new flag#should only do this once, as soon as disconnects from wall
-                # self.targetfound == 0
+                # self.target_found == 0
                 self.target = self.init
-                self.targetfound = 1
+                self.target_found = 1
                 self.touching = 0
 
-        if self.touching == 0 or self.targetfound == 0:
+        if self.touching == 0 or self.target_found == 0:
             if runtime.while_count >= 10:  # littel start up hack
                 if (
                     self.flag.pos != self.init
                 ):  # go and rescue your flag, higher priority (ie later) than capturing enemy's flag
                     # should be your flag but rather the network image of your flag?
-                    if self.flag.flagtaken:
+                    if self.flag.flag_taken:
                         self.target = self.flag.holder
                     else:
                         self.target = self.flag
-                    self.targetfound = 1
+                    self.target_found = 1
                     self.touching = 0  # to break off objects
 
-        if self.targetfound == 0:  # and 1==2:
+        if self.target_found == 0:  # and 1==2:
             candidates = [
                 target
                 for player in world.players
@@ -79,16 +79,16 @@ class Bot(Man):
             if self.target == world.man:  # bodge safety
                 self.target = world.man.fixed
 
-            self.targetfound = 1
+            self.target_found = 1
             self.touching = 2
 
         if self.touching == 2:
-            if self.touchingcount >= 4:
+            if self._touching_count >= 4:
                 self.touching = 0
-            self.touchingcount += 1
+            self._touching_count += 1
 
         else:
-            self.touchingcount = 0
+            self._touching_count = 0
 
         if self.touching == 0:
             if self.last_hit_sides.any():
@@ -155,7 +155,7 @@ class Bot(Man):
                 runtime.while_count // 10 - runtime.while_count / 10 == 0
             ):  # not such rapid firing
                 if self.b.has_hit:  # make sure in sync
-                    self.b.explodecount = 0
+                    self.b.explode_count = 0
                     self.b.explosive = False
                     pistolfire.play(distance(self.pos, world.man.pos))
                     self.b.has_hit = False

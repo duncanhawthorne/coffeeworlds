@@ -113,8 +113,8 @@ def _setup_players() -> None:
         player.set_flag("flag.png")  # just want the network version of this for the bot
         player.set_cross()  # for the purposes of hooking, everything needs a cross
 
-        player.gun = player.gunlist[0].gun
-        player.b = player.gunlist[0].projectiles[0]
+        player.gun = player.gun_list[0].gun
+        player.b = player.gun_list[0].projectiles[0]
 
 
 def _setup_world_objects() -> None:
@@ -131,7 +131,7 @@ def _setup_world_objects() -> None:
         "blank.png"
     )  # hack # there is inherent circularity in the way we choose the screen center, based on the mouse position, which can only be found relative to other objects by knowing the screen center. therefore we make a dummy image (hopefully drawn at the bottom) to resolve this, by being able to reference something else
     input_state.gun_for_motion_tracking.parent = world.man
-    input_state.gun_for_motion_tracking.gunnumber = 0
+    input_state.gun_for_motion_tracking.gun_number = 0
     # gunformotiontracking.original2, gunformotiontracking.rect2 = load_image("blank.png", None)#dont need this as not rendered
 
     world.hearts = list(Ground("heart.png", "heartempty.png") for _ in range(8))
@@ -149,18 +149,18 @@ def _setup_draw_list() -> None:
         display.d_sprite_list.append(heart)
 
     display.d_sprite_list += [world.man.flag, world.man.hook]
-    for gun_index, slot in enumerate(world.man.gunlist):
+    for gun_index, slot in enumerate(world.man.gun_list):
         if gun_index != 4:  # remove the clone
             display.d_sprite_list.extend(slot.projectiles)  # ie the bullets
-    display.d_sprite_list += [world.man.gunlist[0].gun]
+    display.d_sprite_list += [world.man.gun_list[0].gun]
     display.d_sprite_list += [world.man]
 
     for bot in world.bots:
         display.d_sprite_list += [bot.flag]
-        for gun_index, slot in enumerate(bot.gunlist):
+        for gun_index, slot in enumerate(bot.gun_list):
             if gun_index != 4:  # removes the clone#hack
                 display.d_sprite_list.extend(slot.projectiles)  # ie the bullets
-        display.d_sprite_list += [bot.gunlist[0].gun]
+        display.d_sprite_list += [bot.gun_list[0].gun]
         display.d_sprite_list += [bot]
 
     display.d_sprite_list.append(world.cursor)
@@ -177,20 +177,20 @@ def _setup_update_list() -> None:
     display.sprite_list += [world.man, world.man.flag]
     display.sprite_list += [world.man.hook, world.man.cross]
 
-    for slot in world.man.gunlist:
+    for slot in world.man.gun_list:
         display.sprite_list.append(slot.gun)  # ie the guns
 
-    for slot in world.man.gunlist:
+    for slot in world.man.gun_list:
         display.sprite_list.extend(slot.projectiles)  # ie the bullets
 
     for bot in world.bots:
         display.sprite_list += [bot, bot.flag]
 
     for bot in world.bots:
-        for slot in bot.gunlist:
+        for slot in bot.gun_list:
             display.sprite_list.append(slot.gun)  # ie the guns
 
-        for slot in bot.gunlist:
+        for slot in bot.gun_list:
             display.sprite_list.extend(slot.projectiles)  # ie the bullets
 
     display.sprite_list.append(world.front)
@@ -206,7 +206,7 @@ def _spawn_entities() -> None:
     # this needs to be done first to allow the find_empty test to come up with REAL empty places
     #########hack
     world.man.fixed.update(world.man.pos)
-    input_state.gun_for_motion_tracking.rectfixed = pygame.Vector2(
+    input_state.gun_for_motion_tracking.rect_fixed = pygame.Vector2(
         input_state.gun_for_motion_tracking.rect.center
     )
 
@@ -215,7 +215,7 @@ def _spawn_entities() -> None:
     world.man.pos.update(world.man.init)
 
     world.man.fixed.update(world.man.pos)
-    input_state.gun_for_motion_tracking.rectfixed = pygame.Vector2(
+    input_state.gun_for_motion_tracking.rect_fixed = pygame.Vector2(
         input_state.gun_for_motion_tracking.rect.center
     )
 
@@ -266,7 +266,7 @@ def _apply_gravity_and_hook_forces() -> None:
         if (
             player in world.grounds
             and player.hook.were_going
-            and player.hook.pressingbutton3
+            and player.hook.pressing_button3
             and player.hook.frame_count == player.max_frame
         ):
             for home_player in world.home:
@@ -306,7 +306,7 @@ def _save_entity_positions() -> None:
     world.man.fixed.update(world.man.pos)
     world.man.clone.fixed.update(world.man.clone.pos)
 
-    input_state.gun_for_motion_tracking.rectfixed = pygame.Vector2(
+    input_state.gun_for_motion_tracking.rect_fixed = pygame.Vector2(
         input_state.gun_for_motion_tracking.rect.center
     )
 

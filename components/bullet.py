@@ -12,7 +12,7 @@ class Bullet(Base):
     def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
         super().__init__(limage, limage2)
         self.explode: Any = None
-        self.explodecount = 1
+        self.explode_count = 1
         self.explosive = False
 
     def _pre_physics(self) -> None:
@@ -26,9 +26,9 @@ class Bullet(Base):
         if (
             self.has_hit
         ):  # ie if it is a bullet, which has hit an object, ie ignore complicated bit above, and override
-            if self.explodecount == 0:
+            if self.explode_count == 0:
                 self.explode.play(distance(self.pos, world.man.pos))
-                self.explodecount = 1
+                self.explode_count = 1
 
                 if self.explosive:
                     # need to abstract into setblack, for many backgrounds
@@ -37,7 +37,7 @@ class Bullet(Base):
             self.pos.update(self.parent.pos)
             self.vc.update(0, 0)
         else:
-            self.explodecount = 0
+            self.explode_count = 0
 
         self.angle = math.pi + math.atan2(self.vc.x, self.vc.y)
 

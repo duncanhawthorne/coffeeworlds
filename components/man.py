@@ -39,21 +39,21 @@ class Man(Base):
         self.hook: Hook | None = None
         self.cross: Cross | None = None
         self.flag: Flag | None = None
-        self.colortmpcalc = 1.0
+        self._color_tmp_calc = 1.0
         self.position = 0
         self.random = random.random()
-        self.lasthealth: float = 1
+        self.last_health: float = 1
         self.score = 0
-        self.hookhitcount = 0
-        self.flagbag: list[Any] = []
-        self.capturedlist: list[str | int] = []
+        self.hook_hit_count = 0
+        self.flag_bag: list[Any] = []
+        self.captured_list: list[str | int] = []
         self.captured = False
         self.returned = False
         self.scroll = 0
-        self.lastscroll = 0
+        self.last_scroll = 0
         self.state = 0
-        self.gunlist: list[WeaponSlot] = []
-        self.originallist: list[pygame.Surface] = []
+        self.gun_list: list[WeaponSlot] = []
+        self.original_list: list[pygame.Surface] = []
         self.sound = Sound("sample.wav", parent=self, load_array=True)
 
     def set_multi_bullet(self, image: str) -> None:
@@ -63,45 +63,45 @@ class Man(Base):
             bullet.parent = self
             bullet.explode = pistolhit
             bullet.title = "bullet"
-            self.gunlist[0].projectiles.append(bullet)
+            self.gun_list[0].projectiles.append(bullet)
 
     def _create_gun(
         self, image: str, number: int, title: str | None = "gun"
     ) -> Gun:
         gun = Gun(image, image[:-4] + "variable.png")
-        self.originallist.append(gun.original2)
+        self.original_list.append(gun.original2)
         gun.parent = self
         if title is not None:
             gun.title = title
-        gun.gunnumber = number
+        gun.gun_number = number
         return gun
 
     def set_gun_0(self, image: str) -> None:
         self.gun0 = self._create_gun(image, 0)
-        self.gunlist.append(WeaponSlot(self.gun0, []))
+        self.gun_list.append(WeaponSlot(self.gun0, []))
         self.set_multi_bullet("bullet0.png")
 
     def set_gun_1(self, image: str) -> None:
         self.gun1 = self._create_gun(image, 1)
         self.gun1.set_bullet("bullet1.png")
-        self.gunlist.append(WeaponSlot(self.gun1, [self.gun1.b]))
+        self.gun_list.append(WeaponSlot(self.gun1, [self.gun1.b]))
 
     def set_gun_2(self, image: str) -> None:
         self.gun2 = self._create_gun(image, 2, title=None)
         self.gun2.set_laser()
-        self.gun2.laser0.lasercross = Vector2()
-        self.gun2.laser1.lasercross = Vector2()
-        self.gun2.laser0.lasercount = 0
-        self.gun2.laser1.lasercount = 1
-        self.gunlist.append(WeaponSlot(self.gun2, [self.gun2.laser0, self.gun2.laser1]))
+        self.gun2.laser0.laser_cross = Vector2()
+        self.gun2.laser1.laser_cross = Vector2()
+        self.gun2.laser0.laser_count = 0
+        self.gun2.laser1.laser_count = 1
+        self.gun_list.append(WeaponSlot(self.gun2, [self.gun2.laser0, self.gun2.laser1]))
 
     def set_gun_3(self, image: str) -> None:
         self.gun3 = self._create_gun(image, 3, title=None)
-        self.gun3.flamecross = Vector2()
+        self.gun3.flame_cross = Vector2()
         self.gun3.set_flame()
         self.gun3.b = self.gun3.flame
         self.gun3.flame.were_going = False
-        self.gunlist.append(WeaponSlot(self.gun3, [self.gun3.flame]))
+        self.gun_list.append(WeaponSlot(self.gun3, [self.gun3.flame]))
 
     def set_gun_4(self, image: str) -> None:
         from components.bot import Bot
@@ -111,7 +111,7 @@ class Man(Base):
         self.clone = Bot("mantransparent.png")
         self.clone.scale = 50
         self.clone.name = "clone"
-        self.clone.clonecount = 0
+        self.clone.clone_count = 0
         self.clone.parent = self
 
         self.gun4.clone = self.clone
@@ -120,7 +120,7 @@ class Man(Base):
 
         world.clones.append(self.gun4.clone)
 
-        self.gunlist.append(
+        self.gun_list.append(
             WeaponSlot(
                 self.gun4, [self.gun4.clone, self.gun4.clone.hook, self.gun4.clone.cross]
             )
@@ -143,17 +143,17 @@ class Man(Base):
 
     def updatecolor(self) -> None:
         try:  # otherwise it is a race condition between the two threads
-            self.colortmpcalc = (
+            self._color_tmp_calc = (
                 self.position / runtime.number_of_players * 0.8 + 0.2
             )  ##scale 0.2 to 1
         except (AttributeError, ZeroDivisionError):
             if self in world.clones:
-                self.colortmpcalc = 0  # black
+                self._color_tmp_calc = 0  # black
             else:
-                self.colortmpcalc = 1  # ie full color
+                self._color_tmp_calc = 1  # ie full color
 
         self.color = RGBColor.from_hsv(
-            self.random, self.lasthealth, self.colortmpcalc
+            self.random, self.last_health, self._color_tmp_calc
         )
 
     def _pre_physics(self) -> None:
@@ -163,24 +163,24 @@ class Man(Base):
                     if (
                         (opponent is not self) and opponent.name != self.name
                     ):  # so bot  cant pick up network image of self
-                        if not opponent.flag.flagtaken:  # grab a flag
+                        if not opponent.flag.flag_taken:  # grab a flag
                             if (
                                 distance(opponent.flag.pos, self.pos)
                                 < self.scale / 1 + opponent.flag.height() / 2
                             ):
-                                self.flagbag.append(opponent.flag)
-                                self.capturedlist.append(opponent.name)
+                                self.flag_bag.append(opponent.flag)
+                                self.captured_list.append(opponent.name)
 
             if (
                 distance(self.init, self.pos) < self.scale / 1 + self.flag.height() / 2
             ):  # bring it home
                 if self.flag.pos == self.init:
                     self.captured = True
-                # if len(self.flagbag) != 0:
+                # if len(self.flag_bag) != 0:
                 # 	returnedflag.play(distance(self, focused))
             if distance(self.pos, self.flag.pos) < self.scale / 2:  # return your own flag
                 if self.flag.pos != self.init:
-                    if not self.flag.flagtaken:
+                    if not self.flag.flag_taken:
                         self.returned = True
 
     def _should_collide(self) -> bool:
@@ -188,8 +188,8 @@ class Man(Base):
 
     def _post_grow(self) -> None:
         if self is world.man:  # opponents dont use this routine :(
-            self.squishsoundcount = int(self.hit_sides.any_new_hit(self.last_hit_sides))
-            if self.squishsoundcount == 1:
+            self._squish_sound_count = int(self.hit_sides.any_new_hit(self.last_hit_sides))
+            if self._squish_sound_count == 1:
                 hitwall.play(0)
 
     def _prepare_redraw_image(self) -> None:

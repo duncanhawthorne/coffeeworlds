@@ -46,7 +46,7 @@ class _LocalState:
     def __init__(self) -> None:
         self.pressinga = 0
         self.pressingd = 0
-        self.pressingbutton3 = False
+        self.pressing_button3 = False
         self.tmpcount = 0
 
 
@@ -98,9 +98,9 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                     )
                     display.update_viewport()
             if event.key == K_r:  # reset key
-                for flag in man.flagbag:
+                for flag in man.flag_bag:
                     # print "flag dropped"
-                    man.flagbag.remove(flag)
+                    man.flag_bag.remove(flag)
                     if data.client_server_sock is not None:
                         send_data(
                             data.client_server_sock,
@@ -113,15 +113,15 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                 man.modified.update(1, 1)
                 man.b.modified.update(1, 1)
 
-                for itemtmp in man.gunlist[0].projectiles:
+                for itemtmp in man.gun_list[0].projectiles:
                     itemtmp.has_hit = True
 
                 man.gun1.b.has_hit = True
 
                 man.scale = 30
                 man.hit_sides.reset()
-                _local_state.pressingbutton3 = False
-                man.hook.pressingbutton3 = False
+                _local_state.pressing_button3 = False
+                man.hook.pressing_button3 = False
                 man.jump_count = 0
 
                 if display.blurring:
@@ -153,8 +153,8 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                 if man is world.man:
                     changegun.play(0)
                     man.scroll += 1
-                    slot = man.gunlist[man.scroll % len(man.gunlist)]
-                    prev_slot = man.gunlist[(man.scroll - 1) % len(man.gunlist)]
+                    slot = man.gun_list[man.scroll % len(man.gun_list)]
+                    prev_slot = man.gun_list[(man.scroll - 1) % len(man.gun_list)]
                     man.gun = slot.gun
                     man.b = slot.projectiles[0]
                     display.d_sprite_list[
@@ -164,8 +164,8 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                 if man is world.man:
                     changegun.play(0)
                     man.scroll -= 1
-                    slot = man.gunlist[man.scroll % len(man.gunlist)]
-                    prev_slot = man.gunlist[(man.scroll + 1) % len(man.gunlist)]
+                    slot = man.gun_list[man.scroll % len(man.gun_list)]
+                    prev_slot = man.gun_list[(man.scroll + 1) % len(man.gun_list)]
                     man.gun = slot.gun
                     man.b = slot.projectiles[0]
                     display.d_sprite_list[
@@ -182,7 +182,7 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                     world.man.clone.state = 0
 
                     world.man.clone.hook.were_going = False
-                    world.man.clone.hook.pressingbutton3 = False
+                    world.man.clone.hook.pressing_button3 = False
                     for playertmp in world.opponents + world.home:
                         if (
                             distance(playertmp.pos, world.man.clone.pos) <= 80
@@ -197,11 +197,11 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                     input_state.gun_for_motion_tracking.parent = input_state.focused
 
                 if man is world.man:
-                    if man.scroll % len(man.gunlist) == 0:
-                        for itemtmp in man.gunlist[0].projectiles:
+                    if man.scroll % len(man.gun_list) == 0:
+                        for itemtmp in man.gun_list[0].projectiles:
                             man.b = itemtmp
                             if man.b.has_hit:  # make sure in sync
-                                man.b.explodecount = 0
+                                man.b.explode_count = 0
                                 man.b.explosive = False
                                 pistolfire.play(0)
                                 man.b.has_hit = False
@@ -227,9 +227,9 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                                 man.b.modified.update(1, 1)
                                 break
 
-                    if man.scroll % len(man.gunlist) == 1:
+                    if man.scroll % len(man.gun_list) == 1:
                         if man.b.has_hit:  # make sure in sync
-                            man.b.explodecount = 0
+                            man.b.explode_count = 0
                             man.b.explosive = True
                             fire.play(0)
                             man.b.has_hit = False
@@ -245,12 +245,12 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                             )
 
                             man.b.modified.update(1, 1)
-                    if man.scroll % len(man.gunlist) == 2:
-                        man.gunlist[2].gun.laser0.on = True
-                    if man.scroll % len(man.gunlist) == 3:
-                        man.gunlist[3].gun.flame.on = True
+                    if man.scroll % len(man.gun_list) == 2:
+                        man.gun_list[2].gun.laser0.on = True
+                    if man.scroll % len(man.gun_list) == 3:
+                        man.gun_list[3].gun.flame.on = True
 
-                    if man.scroll % len(man.gunlist) == 4:
+                    if man.scroll % len(man.gun_list) == 4:
                         clone.play(0)
                         world.cursor.parent = world.man.clone
                         world.cursor.prev_scale = 0  # hack to make colors update
@@ -262,13 +262,13 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                         man.clone.modified.update(1, 1)
                         man.clone.state = 1
                         man.hook.were_going = False
-                        man.hook.pressingbutton3 = False
+                        man.hook.pressing_button3 = False
                         man.scale_increment = 0
                         input_state.gun_for_motion_tracking.parent = man.clone
                         input_state.focused = man.clone
             if event.button == 3:
-                _local_state.pressingbutton3 = True
-                man.hook.pressingbutton3 = True
+                _local_state.pressing_button3 = True
+                man.hook.pressing_button3 = True
         elif event.type == KEYUP:
             if event.key == K_w or event.key == K_s:
                 man.scale_increment = 0
@@ -279,15 +279,15 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                 _local_state.pressingd = 0
         elif event.type == MOUSEBUTTONUP:
             if event.button == 3:
-                _local_state.pressingbutton3 = False
-                man.hook.pressingbutton3 = False
+                _local_state.pressing_button3 = False
+                man.hook.pressing_button3 = False
 
             if event.button == 1:
                 if input_state.focused is world.man:
-                    input_state.focused.gunlist[
+                    input_state.focused.gun_list[
                         3
                     ].gun.flame.on = False  # cant just check man, but man only gets updated at top of this routine
-    if _local_state.pressingbutton3:
+    if _local_state.pressing_button3:
         if _local_state.tmpcount == 0:  # set it up, one time only, but on every click
             tmpangle = find_angle(man.pos, real_pos(input_state.mouse_pos))
             steps = int(70 * man.scale / 32 * world.master_scale)
@@ -298,12 +298,12 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                 man.cross.pos.update(hit_point)
             if hit:
                 man.hook.were_going = True
-                man.cross.hookedobject = (
+                man.cross.hooked_object = (
                     input_state.is_black_object
                 )  # this is useful is the object moves, so the hook can stay stuck to the relative part
                 man.cross.relative = man.cross.pos - input_state.is_black_object.pos
                 man.cross.pos.update(
-                    man.cross.relative + man.cross.hookedobject.pos
+                    man.cross.relative + man.cross.hooked_object.pos
                 )
             elif steps > 0:
                 man.hook.were_going = False
@@ -313,7 +313,7 @@ def handle_input(events: list[pygame.event.Event]) -> None:
             man.hook.were_going and man.hook.frame_count == man.max_frame
         ):  # check this every click, every fraction of hold, but only act on good clikcs
             man.cross.pos.update(
-                man.cross.relative + man.cross.hookedobject.pos
+                man.cross.relative + man.cross.hooked_object.pos
             )  # in case hookedobject has moved
             man.hook.distance = distance(man.pos, man.cross.pos)
             man.force.y += (

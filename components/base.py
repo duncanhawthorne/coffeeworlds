@@ -211,7 +211,7 @@ class Base(pygame.sprite.Sprite):
         self.hit_sides = HitSides()
 
         self.last_vel = Vector2(0.0, 0.0)
-        self.last_force = Vector2(0.0, 0.0)
+        self._last_force = Vector2(0.0, 0.0)
 
         self.name: str | int = 0
         self.frame_count = 100
@@ -339,7 +339,7 @@ class Base(pygame.sprite.Sprite):
         self.last_hit_sides.copy_from(self.hit_sides)
 
         self.last_vel.update(self.vc)
-        self.last_force.update(self.force)
+        self._last_force.update(self.force)
 
         # reset
         self.v.update(0, 0)

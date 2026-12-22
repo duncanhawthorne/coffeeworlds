@@ -16,13 +16,13 @@ class Hook(Beam):
         super().__init__(limage, limage2)
         self.end = Vector2(0, 0)
         self.distance = 0.0
-        self.pressingbutton3 = False
+        self.pressing_button3 = False
 
     def update(self) -> None:
         if (
             self.were_going
             or (not self.were_going and self.frame_count < self.max_frame)
-        ) and self.pressingbutton3:
+        ) and self.pressing_button3:
             self.scale *= world.master_scale
 
             self._update_beam_geometry(self.parent.pos, self.parent.cross.pos)
@@ -71,12 +71,12 @@ class Hook(Beam):
             if self.frame_count < self.max_frame:
                 self.frame_count += 1
             if self.frame_count == self.max_frame:
-                if self.parent.hookhitcount == 1:
+                if self.parent.hook_hit_count == 1:
                     hookfire.stop()
                     hookhit.play(distance(self.pos, world.man.pos))
-                    self.parent.hookhitcount = 2
-                if self.parent.hookhitcount == 0:
-                    self.parent.hookhitcount = 1
+                    self.parent.hook_hit_count = 2
+                if self.parent.hook_hit_count == 0:
+                    self.parent.hook_hit_count = 1
 
             self.scale /= world.master_scale
 

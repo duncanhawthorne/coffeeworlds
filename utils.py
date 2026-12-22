@@ -113,7 +113,7 @@ def scr_pos_2(value: float, coord: str) -> float:
     if coord == "x":
         # this causes a problem i havent been able to work through due to circularity of ideas. means you can move the mouse and move the guy#done
         tmpdist = (
-            input_state.mouse_pos.x - input_state.gun_for_motion_tracking.rectfixed.x
+            input_state.mouse_pos.x - input_state.gun_for_motion_tracking.rect_fixed.x
         ) / 4  # so it moves with the mouse
         # tmpdist = (mpx - man.x)/4
         newpos = input_state.focused.fixed.x + tmpdist
@@ -131,7 +131,7 @@ def scr_pos_2(value: float, coord: str) -> float:
         return returnvalue
     else:
         tmpdist = (
-            input_state.mouse_pos.y - input_state.gun_for_motion_tracking.rectfixed.y
+            input_state.mouse_pos.y - input_state.gun_for_motion_tracking.rect_fixed.y
         ) / 4
         # tmpdist = (mpy - man.y)/4
         newpos = input_state.focused.fixed.y + tmpdist
@@ -151,7 +151,7 @@ def _real_pos_2(value: float, coord: str) -> float:
     if coord == "x":
         # tmpdist = 0
         tmpdist = (
-            input_state.mouse_pos.x - input_state.gun_for_motion_tracking.rectfixed.x
+            input_state.mouse_pos.x - input_state.gun_for_motion_tracking.rect_fixed.x
         ) / 4
         # tmpdist = (mpx - man.x)/4
         newpos = input_state.focused.fixed.x + tmpdist
@@ -171,7 +171,7 @@ def _real_pos_2(value: float, coord: str) -> float:
     else:
         # tmpdist = 0
         tmpdist = (
-            input_state.mouse_pos.y - input_state.gun_for_motion_tracking.rectfixed.y
+            input_state.mouse_pos.y - input_state.gun_for_motion_tracking.rect_fixed.y
         ) / 4
         # tmpdist = (mpy - man.y)/4
         newpos = input_state.focused.fixed.y + tmpdist
@@ -252,25 +252,25 @@ def make_alpha_surface(
 
 def collide_point(self: Any) -> Vector2 | None:
     if self.last_hit_sides.t == 1:
-        self.lasttest = "t"
+        self.last_test = "t"
         return Vector2(self.pos.x, self.pos.y - self.scale / 2)
     if self.last_hit_sides.b == 1:
-        self.lasttest = "b"
+        self.last_test = "b"
         return Vector2(self.pos.x, self.pos.y + self.scale / 2)
     if self.last_hit_sides.l == 1:
-        self.lasttest = "l"
+        self.last_test = "l"
         return Vector2(self.pos.x - self.height() / 2, self.pos.y)
     if self.last_hit_sides.r == 1:
-        self.lasttest = "r"
+        self.last_test = "r"
         return Vector2(self.pos.x + self.height() / 2, self.pos.y)
 
-    if self.lasttest == "t":
+    if self.last_test == "t":
         return Vector2(self.pos.x, self.pos.y - self.scale / 2)
-    if self.lasttest == "b":
+    if self.last_test == "b":
         return Vector2(self.pos.x, self.pos.y + self.scale / 2)
-    if self.lasttest == "l":
+    if self.last_test == "l":
         return Vector2(self.pos.x - self.height() / 2, self.pos.y)
-    if self.lasttest == "r":
+    if self.last_test == "r":
         return Vector2(self.pos.x + self.height() / 2, self.pos.y)
 
 
@@ -296,41 +296,41 @@ def find_next(self: Any) -> Vector2:
         count += circlefrac / 8
 
     if self.anticlockwise == 1:
-        if self.lasttest == "t" and self.last_hit_sides.r == 0:
+        if self.last_test == "t" and self.last_hit_sides.r == 0:
             return Vector2(a + 1 * self.scale, b)
-        if self.lasttest == "b" and self.last_hit_sides.l == 0:
+        if self.last_test == "b" and self.last_hit_sides.l == 0:
             return Vector2(a - 1 * self.scale, b)
-        if self.lasttest == "l" and self.last_hit_sides.t == 0:
+        if self.last_test == "l" and self.last_hit_sides.t == 0:
             return Vector2(a, b - 1 * self.scale)
-        if self.lasttest == "r" and self.last_hit_sides.b == 0:
+        if self.last_test == "r" and self.last_hit_sides.b == 0:
             return Vector2(a, b + 1 * self.scale)  # fixme origwidth
     else:
-        if self.lasttest == "t" and self.last_hit_sides.l == 0:
+        if self.last_test == "t" and self.last_hit_sides.l == 0:
             return Vector2(a - 1 * self.scale, b)
-        if self.lasttest == "b" and self.last_hit_sides.r == 0:
+        if self.last_test == "b" and self.last_hit_sides.r == 0:
             return Vector2(a + 1 * self.scale, b)
-        if self.lasttest == "l" and self.last_hit_sides.b == 0:
+        if self.last_test == "l" and self.last_hit_sides.b == 0:
             return Vector2(a, b + 1 * self.scale)
-        if self.lasttest == "r" and self.last_hit_sides.t == 0:
+        if self.last_test == "r" and self.last_hit_sides.t == 0:
             return Vector2(a, b - 1 * self.scale)  # fixme origwidth
 
     if self.anticlockwise == 1:
-        if self.lasttest == "t" and self.last_hit_sides.r == 1:
+        if self.last_test == "t" and self.last_hit_sides.r == 1:
             return Vector2(a, b + 1 * self.scale)
-        if self.lasttest == "b" and self.last_hit_sides.l == 1:
+        if self.last_test == "b" and self.last_hit_sides.l == 1:
             return Vector2(a, b - 1 * self.scale)
-        if self.lasttest == "l" and self.last_hit_sides.t == 1:
+        if self.last_test == "l" and self.last_hit_sides.t == 1:
             return Vector2(a + 1 * self.scale, b)
-        if self.lasttest == "r" and self.last_hit_sides.b == 1:
+        if self.last_test == "r" and self.last_hit_sides.b == 1:
             return Vector2(a - 1 * self.scale, b)
     else:
-        if self.lasttest == "t" and self.last_hit_sides.l == 1:
+        if self.last_test == "t" and self.last_hit_sides.l == 1:
             return Vector2(a, b + 1 * self.scale)
-        if self.lasttest == "b" and self.last_hit_sides.r == 1:
+        if self.last_test == "b" and self.last_hit_sides.r == 1:
             return Vector2(a, b - 1 * self.scale)
-        if self.lasttest == "l" and self.last_hit_sides.b == 1:
+        if self.last_test == "l" and self.last_hit_sides.b == 1:
             return Vector2(a + 1 * self.scale, b)
-        if self.lasttest == "r" and self.last_hit_sides.t == 1:
+        if self.last_test == "r" and self.last_hit_sides.t == 1:
             return Vector2(a - 1 * self.scale, b)
 
     return Vector2(a, b)
