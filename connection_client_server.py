@@ -115,7 +115,9 @@ def _deal_with_data() -> None:
                         item.b.hashit = True
 
                         item.scalel = 0
-                        item.colorl = RGBColor(0, 0, 0)  # little hack to make colors update
+                        item.colorl = RGBColor(
+                            0, 0, 0
+                        )  # little hack to make colors update
 
                         send_data(
                             client_server_sock, ["update", "*", {"name": item.name}]

@@ -214,9 +214,7 @@ def _spawn_entities() -> None:
         input_state.gun_for_motion_tracking.rect.center
     )
 
-    input_state.mouse_pos.update(
-        display.window_to_canvas_pos(pygame.mouse.get_pos())
-    )
+    input_state.mouse_pos.update(display.window_to_canvas_pos(pygame.mouse.get_pos()))
     world.man.init.update(find_empty_position(world.front))
     world.man.pos.update(world.man.init)
 
@@ -278,9 +276,7 @@ def _apply_gravity_and_hook_forces() -> None:
             for home_player in world.home:
                 if (
                     home_player is not player  # so you dont hook yourself
-                    and home_player.rect.collidepoint(
-                        *scr_pos(player.cross.pos)
-                    )
+                    and home_player.rect.collidepoint(*scr_pos(player.cross.pos))
                 ):
                     # print "initiate force"
                     player.hook.distance = distance(player.cross.pos, player.pos)

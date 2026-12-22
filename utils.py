@@ -130,7 +130,9 @@ def scr_pos_2(value: float, coord: str) -> float:
         ) + area.width / 2
         return returnvalue
     else:
-        tmpdist = (input_state.mouse_pos.y - input_state.gun_for_motion_tracking.rectfixed.y) / 4
+        tmpdist = (
+            input_state.mouse_pos.y - input_state.gun_for_motion_tracking.rectfixed.y
+        ) / 4
         # tmpdist = (mpy - man.y)/4
         newpos = input_state.focused.fixed.y + tmpdist
         if -(newpos - world.back.rect.height / 2) <= area.height / 2:
@@ -148,7 +150,9 @@ def _real_pos_2(value: float, coord: str) -> float:
     area = display.canvas.get_rect()
     if coord == "x":
         # tmpdist = 0
-        tmpdist = (input_state.mouse_pos.x - input_state.gun_for_motion_tracking.rectfixed.x) / 4
+        tmpdist = (
+            input_state.mouse_pos.x - input_state.gun_for_motion_tracking.rectfixed.x
+        ) / 4
         # tmpdist = (mpx - man.x)/4
         newpos = input_state.focused.fixed.x + tmpdist
         if -(newpos - world.back.rect.width / 2) <= area.width / 2:
@@ -166,7 +170,9 @@ def _real_pos_2(value: float, coord: str) -> float:
         ) - area.width / 2
     else:
         # tmpdist = 0
-        tmpdist = (input_state.mouse_pos.y - input_state.gun_for_motion_tracking.rectfixed.y) / 4
+        tmpdist = (
+            input_state.mouse_pos.y - input_state.gun_for_motion_tracking.rectfixed.y
+        ) / 4
         # tmpdist = (mpy - man.y)/4
         newpos = input_state.focused.fixed.y + tmpdist
         if -(newpos - world.back.rect.height / 2) <= area.height / 2:
@@ -487,7 +493,11 @@ def destroy(x: float, y: float, self: Any) -> None:
                                 ):
                                     for l in range(
                                         int(
-                                            -(item.front.height() / item.orig_size.y / 2)
+                                            -(
+                                                item.front.height()
+                                                / item.orig_size.y
+                                                / 2
+                                            )
                                         ),
                                         int(item.front.height() / item.orig_size.y / 2),
                                     ):

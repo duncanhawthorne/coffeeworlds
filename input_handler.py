@@ -55,9 +55,7 @@ _local_state = _LocalState()
 def handle_input(events: list[pygame.event.Event]) -> None:
     man = input_state.focused
     input_state.hitter = man
-    input_state.mouse_pos.update(
-        display.window_to_canvas_pos(pygame.mouse.get_pos())
-    )
+    input_state.mouse_pos.update(display.window_to_canvas_pos(pygame.mouse.get_pos()))
     if man.scale < 5:  # provides minimum scaling
         man.scaleincrement = 0
     for event in events:
@@ -89,9 +87,7 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                 elif not display.fullscreen:
                     display.fullscreen = True
                     pygame.event.set_grab(True)
-                    display.screen = pygame.display.set_mode(
-                        (0, 0), pygame.FULLSCREEN
-                    )
+                    display.screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
                     display.update_viewport()
                 else:
                     display.fullscreen = False
@@ -312,9 +308,7 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                     man.cross.hookedobject = (
                         input_state.is_black_object
                     )  # this is useful is the object moves, so the hook can stay stuck to the relative part
-                    man.cross.relative = (
-                        man.cross.pos - input_state.is_black_object.pos
-                    )
+                    man.cross.relative = man.cross.pos - input_state.is_black_object.pos
                     man.cross.pos.update(
                         man.cross.relative + man.cross.hookedobject.pos
                     )
