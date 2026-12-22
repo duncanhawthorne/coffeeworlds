@@ -176,7 +176,7 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                     input_state.focused == world.man.clone
                 ):  # needs to above where it is set to be man.clone
                     world.cursor.parent = world.man
-                    world.cursor.prev_scale = 0  # hack to make colors update
+                    world.cursor.invalidate_render_cache()  # hack to make colors update
                     explode.play(0)
                     world.man.clone.scale_increment = 0
                     world.man.clone.state = 0
@@ -249,7 +249,7 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                     if man.scroll % len(man.gun_list) == 4:
                         clone.play(0)
                         world.cursor.parent = world.man.clone
-                        world.cursor.prev_scale = 0  # hack to make colors update
+                        world.cursor.invalidate_render_cache()  # hack to make colors update
                         display.d_sprite_list.append(man.clone)
                         display.d_sprite_list.append(man.clone.hook)
                         man.clone.pos.update(man.pos)

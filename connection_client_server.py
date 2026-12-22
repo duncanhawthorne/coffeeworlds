@@ -214,7 +214,7 @@ def _update_local_player(item: Any, player_data: dict[str, Any]) -> None:
     )
 
     if player_data[HEALTH] < item.last_health:
-        item.prev_scale = 0  # little hack to make colors update
+        item.invalidate_render_cache()  # little hack to make colors update
         injure.play(0)
 
         if display.blurring and item is world.man:
@@ -246,8 +246,7 @@ def _update_local_player(item: Any, player_data: dict[str, Any]) -> None:
         item.scale = 30
         item.b.has_hit = True
 
-        item.prev_scale = 0
-        item.prev_color = RGBColor(0, 0, 0)  # little hack to make colors update
+        item.invalidate_render_cache()  # little hack to make colors update
 
         _send_update(RESET_HEALTH, {NAME: item.name})
         gotlife.play(distance(world.man.pos, item.pos))

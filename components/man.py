@@ -47,6 +47,10 @@ class Man(Base):
         self.scroll = 0
         self.last_scroll = 0
         self.state = 0
+        self.jump_count = 0
+        self.modified_scale = 0
+        self.init = Vector2(0, 0)
+        self.fixed = Vector2(0, 0)
         self.gun_list: list[WeaponSlot] = []
         self.original_list: list[pygame.Surface] = []
         self.sound = Sound("sample.wav", parent=self, load_array=True)

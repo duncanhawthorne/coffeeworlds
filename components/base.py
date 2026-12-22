@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import math
+from dataclasses import dataclass, field
 from typing import Any
 
 import pygame
@@ -8,10 +9,22 @@ from pygame import Vector2
 from pygame.locals import BLEND_RGB_SUB
 
 from game_state import input_state, runtime, world
-from utils import is_black, load_image, make_alpha_surface, scr_pos
+from utils import is_black, load_image, scr_pos
 
 from .hit_sides import HitSides
 from .rgb_color import RGBColor
+
+
+@dataclass
+class RenderCache:
+    prev_scale: float | None = None
+    angle_last: float | None = None
+    prev_color: RGBColor = field(default_factory=lambda: RGBColor(0, 0, 0))
+    tinted_original: pygame.Surface | None = None
+
+    def invalidate(self) -> None:
+        self.prev_scale = 0
+        self.prev_color = RGBColor(0, 0, 0)
 
 
 class Base(pygame.sprite.Sprite):
@@ -27,21 +40,25 @@ class Base(pygame.sprite.Sprite):
         return self.rescale() or self.recolor() or self.reangle()
 
     def reangle(self) -> bool:
-        result = self.angle != self._angle_last
-        self._angle_last = self.angle
+        result = self.angle != self._render_cache.angle_last
+        self._render_cache.angle_last = self.angle
         return result
 
     def recolor(self) -> bool:
         result = (
-            self.parent.color != self.prev_color or self.parent.color != self.parent.prev_color
+            self.parent.color != self._render_cache.prev_color
+            or self.parent.color != self.parent._render_cache.prev_color
         )
-        self.prev_color = self.parent.color
+        self._render_cache.prev_color = self.parent.color
         return result
 
     def rescale(self) -> bool:
-        result = self.scale != self.prev_scale
-        self.prev_scale = self.scale
+        result = self.scale != self._render_cache.prev_scale
+        self._render_cache.prev_scale = self.scale
         return result
+
+    def invalidate_render_cache(self) -> None:
+        self._render_cache.invalidate()
 
     def _check_side_collision(
         self, axis: str, direction: int, side: str, max_frac: int
@@ -96,9 +113,9 @@ class Base(pygame.sprite.Sprite):
         return tinted
 
     def _get_tinted_original(self, recolored: bool) -> pygame.Surface:
-        if recolored or not hasattr(self, "_tinted_original"):
-            self._tinted_original = self._make_tinted_surface()
-        return self._tinted_original
+        if recolored or self._render_cache.tinted_original is None:
+            self._render_cache.tinted_original = self._make_tinted_surface()
+        return self._render_cache.tinted_original
 
     def _pre_physics(self) -> None:
         pass
@@ -133,12 +150,8 @@ class Base(pygame.sprite.Sprite):
             self.original2, _ = load_image(limage2, None)  # for hearts
             self.image2 = self.original2.copy()  # for hearts
 
-        self.original3, _ = make_alpha_surface(self.image1, 100)
-        self.image3 = self.original3.copy()
-
         self.orig_size = Vector2(self.rect.width, self.rect.height)
         self.scale: float = self.rect.width
-        self.prev_scale: float | None = None
         self.scale_last: float = 0  # so that it will do the first scale
 
         self.pos = Vector2(0, 0)
@@ -147,33 +160,22 @@ class Base(pygame.sprite.Sprite):
         self.force = Vector2(0.0, 0.0)
 
         self.angle: float = 0
-        self._angle_last: float | None = None
         self.scale_increment = 0.0
 
         self.t = 0.2  # time step
         self._mu = 0.1
         self.modified = Vector2(0, 0)
-        self.jump_count = 0
 
         self.has_hit = True
         self.hit_sides = HitSides()
+        self.last_hit_sides = HitSides()
 
         self.last_vel = Vector2(0.0, 0.0)
-        self._last_force = Vector2(0.0, 0.0)
-
-        self.name: str | int = 0
-
-        self.time_since_update = 0
-
-        self.last_hit_sides = HitSides()
-        self.modified_scale = 0
         self.last_scale: float = 0
 
-        self.init = Vector2(0, 0)
-        self.fixed = Vector2(0, 0)
-
+        self.name: str | int = 0
         self.color = RGBColor(0, 0, 0)
-        self.prev_color = RGBColor(0, 0, 0)
+        self._render_cache = RenderCache()
 
     def update(self) -> None:  # man and otherss
         self._pre_physics()
@@ -256,7 +258,6 @@ class Base(pygame.sprite.Sprite):
         self.last_hit_sides.copy_from(self.hit_sides)
 
         self.last_vel.update(self.vc)
-        self._last_force.update(self.force)
 
         # reset
         self.v.update(0, 0)

@@ -1,13 +1,20 @@
+from typing import Any
+
 import pygame
 
 import config
 from game_state import display, wasm, world
-from utils import scr_pos
+from utils import make_alpha_surface, scr_pos
 
 from .base import Base
 
 
 class Ground(Base):
+    def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
+        super().__init__(limage, limage2)
+        self.original3, _ = make_alpha_surface(self.image1, 100)
+        self.image3: pygame.Surface | None = self.original3.copy()
+
     def update(self) -> None:
         # blurring stuff
         if (
