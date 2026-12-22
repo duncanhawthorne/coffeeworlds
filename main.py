@@ -46,22 +46,22 @@ def _setup_background() -> None:
 
 
 def _setup_map() -> None:
-    """Load and link the foreground visual map (world.front) and collision map (world.back)."""
+    """Load and link the visual map (drawn on screen) and collision map (used for hit testing)."""
     scene = config.SCENE
     # hack for ease: unless we are doing blurring, may as well leave as True,
     # but really depends on whether front background is transparent, or a pattern. transparent needs mask
     display.needs_mask = scene == config.TRANSPARENT_MASK_SCENE
-    world.front = Ground(f"map{scene}front.png")
+    world.visual_map = Ground(f"map{scene}front.png")
     if not display.needs_mask:
-        world.front.original = world.front.original.convert()
-    world.back = Ground(f"map{scene}back.png")
+        world.visual_map.original = world.visual_map.original.convert()
+    world.collision_map = Ground(f"map{scene}back.png")
 
-    world.front.back = world.back
-    world.back.front = world.front
+    # Link collision map to visual map so destroy() can darken craters on the visual layer
+    world.collision_map.visual_map = world.visual_map
 
-    world.back.scale = config.MAP_SCALE
-    world.front.scale = world.back.scale
-    # these are 4800,6400 for map1,map2
+    # Both maps share the same world-space width (4800px; 6400px for map2) so collision and visuals align 1:1
+    world.collision_map.scale = config.MAP_SCALE
+    world.visual_map.scale = config.MAP_SCALE
 
 
 def _setup_players() -> None:
@@ -94,7 +94,7 @@ def _setup_players() -> None:
 def _setup_world_objects() -> None:
     """Build collision arrays for solid surfaces and create health pickups and the aiming cursor."""
     world.solids = [
-        world.back,
+        world.collision_map,
         world.man,
         *world.bots,
     ]  # had bot in, but now is on the network so doesn't need to be on grounds
@@ -109,7 +109,7 @@ def _setup_world_objects() -> None:
 
 def _setup_draw_list() -> None:
     """Assemble display.draw_list in back-to-front rendering order."""
-    display.draw_list = [world.front, *world.hearts]
+    display.draw_list = [world.visual_map, *world.hearts]
     display.draw_list.extend(world.man.sprites_to_draw())
     for bot in world.bots:
         display.draw_list.extend(bot.sprites_to_draw(include_hook=False))
@@ -118,22 +118,22 @@ def _setup_draw_list() -> None:
 
 def _setup_update_list() -> None:
     """Assemble display.update_list in physics update order (map first, then parents before children)."""
-    display.update_list = [world.back]
+    display.update_list = [world.collision_map]
     display.update_list.extend(world.man.sprites_to_update())
     for bot in world.bots:
         display.update_list.extend(bot.sprites_to_update(include_hook=False))
-    display.update_list.extend([world.front, *world.hearts, world.cursor])
+    display.update_list.extend([world.visual_map, *world.hearts, world.cursor])
 
 
 def _warmup_world() -> None:
-    """Run an initial camera/update/render pass so world.back.rect is scaled and centered."""
-    # world.back.rect starts unscaled from load_image(), so initialize
+    """Run an initial camera/update/render pass so world.collision_map.rect is scaled and centered."""
+    # world.collision_map.rect starts unscaled from load_image(), so initialize
     # camera_center and run update_list (which scales and centers
-    # world.back.rect) before find_empty_position() tests against the real map.
+    # world.collision_map.rect) before find_empty_position() tests against the real map.
     input_state.mouse_pos.update(display.window_to_canvas_pos(pygame.mouse.get_pos()))
     update_camera()
 
-    world.man.spawn_pos.update(find_empty_position(world.front))
+    world.man.spawn_pos.update(find_empty_position(world.visual_map))
     world.man.pos.update(world.man.spawn_pos)
     update_camera()
 
@@ -141,17 +141,17 @@ def _warmup_world() -> None:
         for sprite in display.update_list:
             sprite.update()
             sprite.render()
-    # Now that world.back.rect is scaled and positioned, can place entities in real empty spots
+    # Now that world.collision_map.rect is scaled and positioned, can place entities in real empty spots
 
 
 def _spawn_entities() -> None:
     """Place local players, bots, and health pickups at valid empty positions on the map."""
     for item in world.man_and_bots:
-        item.spawn_pos.update(find_empty_position(world.front))
+        item.spawn_pos.update(find_empty_position(world.visual_map))
         item.pos.update(item.spawn_pos)
 
     for heart_piece in world.hearts:
-        heart_piece.pos.update(find_empty_position(world.front))
+        heart_piece.pos.update(find_empty_position(world.visual_map))
 
 
 async def _check_and_execute_quit() -> None:

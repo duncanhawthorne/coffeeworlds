@@ -8,8 +8,8 @@ wasm = sys.platform == "emscripten"
 class World:
     def __init__(self) -> None:
         self.clones = []
-        self.front = None
-        self.back = None
+        self.visual_map = None
+        self.collision_map = None
         self.man = None
         self.cursor = None
         self.solids = []

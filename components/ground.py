@@ -19,22 +19,22 @@ class Ground(Base):
     def update(self) -> None:
         # blurring stuff
         if (
-            self is world.front and not display.needs_mask
+            self is world.visual_map and not display.needs_mask
         ):  # more general needed for more fronts#general fixme on thihs point#ie if self in fronts
             if display.blur == 2 and self.image3 is not None:
                 self.image = self.image3
             elif display.blur == 0:
                 self.image = self.image1
 
-        if self is world.back:
-            # Keep world.back.rect synced during update() because is_black()
-            # tests screen-space collisions against world.back.rect during physics.
+        if self is world.collision_map:
+            # Keep world.collision_map.rect synced during update() because is_black()
+            # tests screen-space collisions against world.collision_map.rect during physics.
             if self._redraw():
                 self.rect = pygame.Rect(0, 0, int(self.scale), int(self.height()))
             self.rect.center = scr_pos(self.pos)
 
     def render(self) -> None:
-        if self is world.back:
+        if self is world.collision_map:
             return
         if (
             self._redraw()

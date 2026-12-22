@@ -81,12 +81,12 @@ def _camera_center(coord: str) -> tuple[float, float]:
             input_state.mouse_pos.x - display._focused_screen_pos.x
         ) / 4  # so it moves with the mouse
         newpos = input_state.focused.pos.x + tmpdist
-        half_world = world.back.rect.width / 2
+        half_world = world.collision_map.rect.width / 2
         half_area = area.width / 2
     else:
         tmpdist = (input_state.mouse_pos.y - display._focused_screen_pos.y) / 4
         newpos = input_state.focused.pos.y + tmpdist
-        half_world = world.back.rect.height / 2
+        half_world = world.collision_map.rect.height / 2
         half_area = area.height / 2
 
     if -(newpos - half_world) <= half_area:  # so it is block from going off the map
@@ -153,9 +153,9 @@ def find_empty_position(front: Any) -> Vector2:
 
 def debug_draw(a: float, b: float) -> None:
     pygame.draw.circle(
-        world.front.image,
+        world.visual_map.image,
         (0, 0, 0),
-        (int(a + world.front.scale / 2), int(b + world.front.height())),
+        (int(a + world.visual_map.scale / 2), int(b + world.visual_map.height())),
         2,
         0,
     )
@@ -166,7 +166,7 @@ def make_alpha_surface(
 ) -> tuple[pygame.Surface, pygame.Rect]:  # thanks claudio canepa
     global tmpsurf
     try:
-        if world.front.scale != world.front.last.scale or 1 == 1:
+        if world.visual_map.scale != world.visual_map.last.scale or 1 == 1:
             tmpsurf = pygame.transform.scale(
                 tmpsurf, (int(surf.scale), int(surf.height()))
             )
@@ -381,16 +381,16 @@ def destroy(x: float, y: float, self: Any) -> None:
         imagey = int(
             (item.orig_size.y / item.height()) * (y - _real_pos_2(item.rect.top, "y"))
         )
-        scale_x = item.front.width() / item.orig_size.x
-        scale_y = item.front.height() / item.orig_size.y
+        scale_x = item.visual_map.width() / item.orig_size.x
+        scale_y = item.visual_map.height() / item.orig_size.y
         k_range = range(int(-scale_x / 2), int(scale_x / 2))
         l_range = range(int(-scale_y / 2), int(scale_y / 2))
         images = [
             img
-            for img in (item.front.image1, item.front.image3)
+            for img in (item.visual_map.image1, item.visual_map.image3)
             if img is not None
             and not (
-                img == item.front.image3 and not display.blurring
+                img == item.visual_map.image3 and not display.blurring
             )  # image3 being the blur layer; little hacky to speed up when not blurring
         ]
 
