@@ -237,10 +237,8 @@ def _draw_frame() -> None:
         _local_state.background.set_alpha(100 if display.blur == 2 else 250)
         display.canvas.blit(_local_state.background, (0, 0))
 
-    for sprite in display.update_list:
-        sprite.render()
-
     for sprite in display.draw_list:
+        sprite.render()
         display.canvas.blit(sprite.image, sprite.rect)
 
     if display.canvas is not display.screen:
