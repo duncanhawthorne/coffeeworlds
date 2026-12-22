@@ -45,7 +45,7 @@ class Man(Base):
         self.cross: Cross | None = None
         self.flag: Flag | None = None
         self.position = 0
-        self.random = random.random()
+        self._random = random.random()
         self.last_health: float = 1
         self.score = 0
         self.hook_hit_count = 0
@@ -63,7 +63,7 @@ class Man(Base):
         self.original_list: list[pygame.Surface] = []
         self.sound = Sound("sample.wav", parent=self, load_array=True)
 
-    def set_multi_bullet(self, image: str) -> None:
+    def _set_multi_bullet(self, image: str) -> None:
         variable_image = image[:-4] + "variable.png"
         for i in range(4):
             bullet = Bullet(image, variable_image)
@@ -83,7 +83,7 @@ class Man(Base):
 
         gun0 = self._create_gun("gun0.png", 0)
         self.gun_list.append(WeaponSlot(gun0, []))
-        self.set_multi_bullet("bullet0.png")
+        self._set_multi_bullet("bullet0.png")
 
         gun1 = self._create_gun("gun1.png", 1)
         gun1.set_bullet("bullet1.png")
@@ -103,7 +103,6 @@ class Man(Base):
         self.clone = Bot("mantransparent.png")
         self.clone.scale = 50
         self.clone.name = "clone"
-        self.clone.clone_count = 0
         self.clone.parent = self
         gun4.clone = self.clone
         gun4.clone.set_hook()
@@ -182,7 +181,7 @@ class Man(Base):
             else:
                 color_tmp_calc = 1  # ie full color
 
-        self.color = RGBColor.from_hsv(self.random, self.last_health, color_tmp_calc)
+        self.color = RGBColor.from_hsv(self._random, self.last_health, color_tmp_calc)
 
     def _apply_forces(self) -> None:
         if self is world.man or self is world.man.clone:

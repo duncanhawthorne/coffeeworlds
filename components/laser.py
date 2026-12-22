@@ -16,8 +16,9 @@ class Laser(Beam):
     ) -> None:
         super().__init__(image_path, secondary_image_path)
         self.max_frame = 3
-        self.start = Vector2(0, 0)
-        self.laser_cross = Vector2(0, 0)
+        self.on_last = False
+        self._start = Vector2(0, 0)
+        self._laser_cross = Vector2(0, 0)
         self.remembered = Vector2(0, 0)
         self.laser_count = 0
         self.tmp_angle = 0.0
@@ -27,12 +28,12 @@ class Laser(Beam):
         if self.on and not self.on_last:
             if self.laser_count == 0:
                 laserfire.play(distance(self.pos, input_state.focused.pos))
-                self.start.update(self.parent.pos)
+                self._start.update(self.parent.pos)
                 self.tmp_angle = math.pi + self.parent.gun.angle
                 self._second_fire_count = 0
             if self.laser_count == 1:  # for bounces
                 laser0 = self.parent.gun_list[2].gun.laser0
-                self.start.update(laser0.remembered)
+                self._start.update(laser0.remembered)
                 angle = laser0.tmp_angle
                 norm = angle % (2 * math.pi)
                 flipped = (math.pi + angle) % (2 * math.pi)
@@ -50,31 +51,29 @@ class Laser(Beam):
 
             steps = int(70 * self.parent.scale / 32 * 1.5)
             if steps > 0:
-                self.were_going = False
                 self.frame_count = 1
             _, hit_point, last_clear, _ = self.raycast(
-                self.start, self.tmp_angle, steps
+                self._start, self.tmp_angle, steps
             )
             if hit_point is not None:
-                self.laser_cross.update(hit_point)
+                self._laser_cross.update(hit_point)
             if last_clear is not None:
                 self.remembered = Vector2(last_clear)
 
             self.on = False
         self.on_last = self.on
 
-        if self.were_going or self.frame_count < self.max_frame + 1:
-            self._update_beam_geometry(self.start, self.laser_cross)
+        if self.frame_count < self.max_frame + 1:
+            self._update_beam_geometry(self._start, self._laser_cross)
 
-            if self.frame_count == self.max_frame:
-                if self.laser_count == 0:
-                    if self._second_fire_count == 0:
-                        if is_black(scr_pos(self.end)):
-                            self.parent.gun_list[2].gun.laser1.on = True
-                            self._second_fire_count = 1
+            if (
+                self.frame_count == self.max_frame
+                and self.laser_count == 0
+                and self._second_fire_count == 0
+                and is_black(scr_pos(self.end))
+            ):
+                self.parent.gun_list[2].gun.laser1.on = True
+                self._second_fire_count = 1
             self.frame_count += 1
         else:
             self._reset_beam()
-
-    def _beam_width(self) -> int:
-        return int(self.parent.scale / 6)

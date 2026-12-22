@@ -20,42 +20,41 @@ class Bot(Man):
     ) -> None:
         super().__init__(image_path, secondary_image_path)
         self.anticlockwise = 0
-        self.clone_count = 0
-        self.best = Vector2(0, 0)
+        self._best = Vector2(0, 0)
         self.last_test: str | int = 0
-        self.touching = 0
+        self._touching = 0
         self._touching_count = 0
-        self.target_found = 0
-        self.target: Any
+        self._target_found = 0
+        self._target: Any
         try:
-            self.target = world.man.init
+            self._target = world.man.init
         except AttributeError:
-            self.target = Vector2()
+            self._target = Vector2()
 
     def _update_target(self, target_pos: Vector2) -> None:
         if (
-            self.touching == 0 and self.target_found == 1
+            self._touching == 0 and self._target_found == 1
         ):  # youve only got there once youve left a wall
             if distance(self.pos, target_pos) <= 30:
-                self.target_found = 0
+                self._target_found = 0
 
-        if self.touching == 0 or self.target_found == 0:
+        if self._touching == 0 or self._target_found == 0:
             if (
                 len(self.flag_bag) != 0
             ):  # so updates if get new flag#should only do this once, as soon as disconnects from wall
-                self.target = self.init
-                self.target_found = 1
-                self.touching = 0
+                self._target = self.init
+                self._target_found = 1
+                self._touching = 0
             if (
                 runtime.while_count >= 10 and self.flag.pos != self.init
             ):  # littel start up hack
                 # go and rescue your flag, higher priority (ie later) than capturing enemy's flag
                 # should be your flag but rather the network image of your flag?
-                self.target = self.flag.holder if self.flag.flag_taken else self.flag
-                self.target_found = 1
-                self.touching = 0  # to break off objects
+                self._target = self.flag.holder if self.flag.flag_taken else self.flag
+                self._target_found = 1
+                self._touching = 0  # to break off objects
 
-        if self.target_found == 0:
+        if self._target_found == 0:
             candidates = [
                 target
                 for player in world.players
@@ -67,26 +66,26 @@ class Bot(Man):
             # fixme all nonsense, not even comparing distances#####THIS IS A SERIOUS FIXME
             for candidate, dist in zip(candidates, distances):
                 if score_rank(dist, distances) == 1:
-                    self.target = candidate
+                    self._target = candidate
 
-            if self.target == world.man:  # bodge safety
-                self.target = world.man.pos.copy()
+            if self._target == world.man:  # bodge safety
+                self._target = world.man.pos.copy()
 
-            self.target_found = 1
-            self.touching = 2
+            self._target_found = 1
+            self._touching = 2
 
     def _update_movement(self, target_pos: Vector2) -> None:
-        if self.touching == 2:
+        if self._touching == 2:
             if self._touching_count >= 4:
-                self.touching = 0
+                self._touching = 0
             self._touching_count += 1
         else:
             self._touching_count = 0
 
-        if self.touching == 0 and self.last.hit_sides.any():
+        if self._touching == 0 and self.last.hit_sides.any():
             choose_clock(self)
-            self.best.update(self.pos)
-            self.touching = 1
+            self._best.update(self.pos)
+            self._touching = 1
 
         delta = target_pos - self.pos
         moving_away_from_wall = (
@@ -96,13 +95,13 @@ class Bot(Man):
             or (self.last.hit_sides.r and delta.x < 0)
         )
         if moving_away_from_wall and distance(self.pos, target_pos) < distance(
-            self.best, target_pos
+            self._best, target_pos
         ):
-            self.touching = 2
+            self._touching = 2
 
-        if self.touching == 1:
-            if distance(self.pos, target_pos) < distance(self.best, target_pos):
-                self.best.update(self.pos)
+        if self._touching == 1:
+            if distance(self.pos, target_pos) < distance(self._best, target_pos):
+                self._best.update(self.pos)
             next_pos = find_next(self)
             self.angle = find_angle(self.pos, next_pos)
             speed = 42.0
@@ -121,7 +120,7 @@ class Bot(Man):
 
     def _try_fire(self) -> None:
         if (
-            self.target in world.players
+            self._target in world.players
             and runtime.while_count % 10 == 0  # not such rapid firing
             and self.projectile.has_hit  # make sure in sync
         ):
@@ -131,11 +130,11 @@ class Bot(Man):
 
     def update(self) -> None:
         if self in world.bots:
-            self.preupdate()
+            self._preupdate()
         super().update()
 
-    def preupdate(self) -> None:
-        target_pos = self.target.pos if hasattr(self.target, "pos") else self.target
+    def _preupdate(self) -> None:
+        target_pos = self._target.pos if hasattr(self._target, "pos") else self._target
         self._update_target(target_pos)
         self._update_movement(target_pos)
         self.gun.angle = math.pi + find_angle(self.pos, target_pos)

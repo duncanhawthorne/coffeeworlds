@@ -3,7 +3,6 @@ from typing import Any
 
 import pygame
 
-from game_state import world
 from utils import scr_pos
 
 from .base import Base
@@ -47,10 +46,7 @@ class Flag(Base):
                 if self._flip_state == 1:
                     self.image = pygame.transform.flip(self._image_straight, 1, 0)
                     self._flip_state = 0
-                try:
-                    self.pos.x -= self.holder.scale / 2
-                except AttributeError:  # must be held by no one
-                    pass
+                self.pos.x -= self.holder.scale / 2
             else:
                 if self._flip_state == 0:
                     self.image = self._image_straight

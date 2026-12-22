@@ -9,7 +9,6 @@ from .beam import Beam
 
 class Flame(Beam):
     def update(self) -> None:
-        self.were_going = self.on
         if self.on:
             if runtime.while_count % 5 == 0:
                 saber.play(distance(input_state.focused.pos, self.pos))

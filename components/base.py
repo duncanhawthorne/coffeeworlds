@@ -61,8 +61,8 @@ class Base(pygame.sprite.Sprite):
         return self._rescale() | self._recolor() | self._reangle()
 
     def _reangle(self) -> bool:
-        result = self.angle != self._render_cache.angle_last
-        self._render_cache.angle_last = self.angle
+        result = self.angle != self._render_cache.prev_angle
+        self._render_cache.prev_angle = self.angle
         return result
 
     def _recolor(self) -> bool:

@@ -10,7 +10,7 @@ from .rgb_color import RGBColor
 @dataclass
 class RenderCache:
     prev_scale: float | None = None
-    angle_last: float | None = None
+    prev_angle: float | None = None
     prev_color: RGBColor = field(default_factory=lambda: RGBColor(0, 0, 0))
     tinted_original: pygame.Surface | None = None
 
