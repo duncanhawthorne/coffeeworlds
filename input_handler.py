@@ -75,20 +75,6 @@ def _handle_mousedown(event: pygame.event.Event, man: object) -> None:
         man.hook.start_firing()
 
 
-def _apply_horizontal_force(man: object, direction: int) -> None:
-    if direction * man.vel.x <= 10.0 * (man.scale / 100):
-        man.force.x += direction * 200 * (man.scale / 100)
-    else:  # maximum speed
-        man.force.x += direction * 20 * (man.scale / 100)
-
-
-def _apply_movement(man: object) -> None:
-    if _local_state.pressing_a == 1:
-        _apply_horizontal_force(man, -1)
-    if _local_state.pressing_d == 1:
-        _apply_horizontal_force(man, 1)
-
-
 def handle_input(events: list[pygame.event.Event]) -> None:
     man = input_state.focused
     input_state.hitter = man
@@ -132,4 +118,7 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                         False  # cant just check man, but man only gets updated at top of this routine
                     )
     man.hook.update_input()
-    _apply_movement(man)
+    if _local_state.pressing_a == 1:
+        man.apply_horizontal_force(-1)
+    if _local_state.pressing_d == 1:
+        man.apply_horizontal_force(1)

@@ -171,6 +171,12 @@ class Man(Base):
         self.scale_increment = 0
         self._modified_scale = 0
 
+    def apply_horizontal_force(self, direction: int) -> None:
+        if direction * self.vel.x <= 10.0 * (self.scale / 100):
+            self.force.x += direction * 200 * (self.scale / 100)
+        else:  # maximum speed
+            self.force.x += direction * 20 * (self.scale / 100)
+
     def jump(self) -> None:
         if self._jump_count == 0 or self._jump_count == 1:
             jump.play(0)
