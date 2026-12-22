@@ -103,7 +103,7 @@ class Base(pygame.sprite.Sprite):
             if any(is_black(scr_pos(p)) for p in points):
                 setattr(self.hit_sides, side, True)
                 if side == "b":
-                    self.jump_count = 0
+                    self._jump_count = 0
                 if direction * vel >= 0:
                     if axis == "x":
                         self.vel.x *= frac / max_frac

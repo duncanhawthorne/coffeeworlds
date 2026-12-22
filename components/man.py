@@ -3,15 +3,22 @@ from __future__ import annotations
 import math
 import pygame
 import random
+from collections.abc import Callable
 from dataclasses import dataclass
 from pygame import Vector2
 from typing import Any
 
 import config
-from game_state import display, runtime, world
+from game_state import display, input_state, runtime, world
 from sound import (
     Sound,
+    clone,
+    explode,
+    fire,
+    gotlife,
     hitwall,
+    jump,
+    pistolfire,
     pistolhit,
     play_size_change_sample,
     play_tone,
@@ -55,8 +62,8 @@ class Man(Base):
         self.scroll = 0
         self.last_scroll = 0
         self.state = 0
-        self.jump_count = 0
-        self.modified_scale = 0
+        self._jump_count = 0
+        self._modified_scale = 0
         self.spawn_pos = Vector2(0, 0)
         self.gun_list: list[WeaponSlot] = []
         self.original_list: list[pygame.Surface] = []
@@ -155,6 +162,104 @@ class Man(Base):
         )
         self.projectile.modified.update(1, 1)
 
+    def start_scaling(self, delta: float) -> None:
+        if delta > 0 or self.scale > 5:
+            self.scale_increment = delta
+        self._modified_scale = 1
+
+    def stop_scaling(self) -> None:
+        self.scale_increment = 0
+        self._modified_scale = 0
+
+    def jump(self) -> None:
+        if self._jump_count == 0 or self._jump_count == 1:
+            jump.play(0)
+            self.modified.y = 1
+            if self.vel.y >= 0:  # ie going down#to allow double jumping
+                self.vel_override.y = -220 * (self.scale / 100)
+            else:
+                self.vel_override.y += -220 * (self.scale / 100)
+            self._jump_count += 1
+
+    def reset(self, on_flag_dropped: Callable[[Any], None] | None = None) -> None:
+        for flag in list(self.flag_bag):
+            # print "flag dropped"
+            self.flag_bag.remove(flag)
+            if on_flag_dropped is not None:
+                on_flag_dropped(flag)
+        gotlife.play(0)
+        self.pos.update(self.spawn_pos)
+        self.vel_override.update(0, 0)
+        self.modified.update(1, 1)
+        self.projectile.modified.update(1, 1)
+
+        for itemtmp in self.gun_list[0].projectiles:
+            itemtmp.has_hit = True
+        self.gun_list[1].gun.projectile.has_hit = True
+
+        self.scale = 30
+        self.hit_sides.reset()
+        self.hook.pressing_button3 = False
+        self._jump_count = 0
+
+        if display.blurring:
+            display.blur = display.BLUR_REQUESTED
+
+    def spawn_clone(self) -> None:
+        clone.play(0)
+        world.cursor.parent = self.clone
+        world.cursor.invalidate_render_cache()  # hack to make colors update
+        display.draw_list.append(self.clone)
+        display.draw_list.append(self.clone.hook)
+        self.clone.pos.update(self.pos)
+        self.clone.scale = self.scale
+        self.clone.vel_override.update(0, 0)
+        self.clone.modified.update(1, 1)
+        self.clone.state = 1
+        self.hook.were_going = False
+        self.hook.pressing_button3 = False
+        self.scale_increment = 0
+        input_state.focused = self.clone
+
+    def detonate_clone(self) -> None:
+        world.cursor.parent = self
+        world.cursor.invalidate_render_cache()  # hack to make colors update
+        explode.play(0)
+        self.clone.scale_increment = 0
+        self.clone.state = 0
+
+        self.clone.hook.were_going = False
+        self.clone.hook.pressing_button3 = False
+        for playertmp in world.potential_opponents + world.man_and_bots:
+            if (
+                distance(playertmp.pos, self.clone.pos) <= 80
+            ):  # so no advantage to scaling
+                if (
+                    not [playertmp, self] in world.list_of_deaths
+                ):  # only add new deaths.
+                    world.list_of_deaths.append([playertmp, self])
+        display.draw_list.remove(self.clone)
+        display.draw_list.remove(self.clone.hook)
+        input_state.focused = self
+
+    def fire_weapon(self) -> None:
+        weapon_index = self.scroll % len(self.gun_list)
+        if weapon_index == 0:
+            for itemtmp in self.gun_list[0].projectiles:
+                self.projectile = itemtmp
+                if self.projectile.has_hit:  # make sure in sync
+                    self.fire_bullet(500, False, pistolfire)
+                    break
+        elif weapon_index == 1:
+            if self.projectile.has_hit:  # make sure in sync
+                self.fire_bullet(200, True, fire)
+        elif weapon_index == 2:
+            self.gun_list[2].gun.laser0.on = True
+        elif weapon_index == 3:
+            self.gun_list[3].gun.flame.on = True
+        elif weapon_index == 4:
+            self.spawn_clone()
+
     def sprites_to_draw(self, include_hook: bool = True) -> list[Any]:
         sprites: list[Any] = [self.flag]
         if include_hook:
@@ -195,7 +300,7 @@ class Man(Base):
 
     def _play_size_change_sound(self, scale_difference: float) -> None:
         if True:  # wasm branch
-            if self.modified_scale == 1 and scale_difference != 0:
+            if self._modified_scale == 1 and scale_difference != 0:
                 play_tone(800 * (config.DEFAULT_PLAYER_SCALE / self.scale) ** 0.5)
             else:
                 stop_tone()
@@ -203,7 +308,7 @@ class Man(Base):
 
         try:
             if runtime.while_count % 2 == 0:  # and 1 == 2:
-                if self.modified_scale == 1:
+                if self._modified_scale == 1:
                     play_size_change_sample(self.sound, self.scale)
         except Exception:
             pass  # if you dont have numeric

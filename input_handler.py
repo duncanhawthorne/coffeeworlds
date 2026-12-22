@@ -25,17 +25,7 @@ import connection_client_server as data
 from components.beam import Beam
 from game_state import display, input_state, runtime, wasm, world
 from protocol import FLAG_RETURN, NAME
-from sound import (
-    changegun,
-    clone,
-    explode,
-    fire,
-    gotlife,
-    hookfire,
-    initialize_audio,
-    jump,
-    pistolfire,
-)
+from sound import changegun, hookfire, initialize_audio
 from utils import distance, find_angle, real_pos
 
 
@@ -74,30 +64,12 @@ def _toggle_fullscreen() -> None:
 
 
 def _reset_player(man: object) -> None:
-    for flag in man.flag_bag:
-        # print "flag dropped"
-        man.flag_bag.remove(flag)
+    def _return_flag(flag: object) -> None:
         if data.client_server_sock is not None:
             data._send_update(FLAG_RETURN, {NAME: flag.parent.name})
-    gotlife.play(0)
-    man.pos.update(man.spawn_pos)
-    man.vel_override.update(0, 0)
-    man.modified.update(1, 1)
-    man.projectile.modified.update(1, 1)
 
-    for itemtmp in man.gun_list[0].projectiles:
-        itemtmp.has_hit = True
-
-    man.gun_list[1].gun.projectile.has_hit = True
-
-    man.scale = 30
-    man.hit_sides.reset()
+    man.reset(on_flag_dropped=_return_flag)
     _local_state.pressing_button3 = False
-    man.hook.pressing_button3 = False
-    man.jump_count = 0
-
-    if display.blurring:
-        display.blur = display.BLUR_REQUESTED
 
 
 def _handle_keydown(event: pygame.event.Event, man: object) -> None:
@@ -106,83 +78,15 @@ def _handle_keydown(event: pygame.event.Event, man: object) -> None:
     if event.key == K_r:  # reset key
         _reset_player(man)
     if event.key == K_w:
-        man.scale_increment = +5
-        man.modified_scale = 1
+        man.start_scaling(+5)
     elif event.key == K_s:
-        if man.scale > 5:
-            man.scale_increment = -5
-        man.modified_scale = 1
+        man.start_scaling(-5)
     elif event.key == K_a:
         _local_state.pressinga = 1
     elif event.key == K_d:
         _local_state.pressingd = 1
     elif event.key == K_SPACE:
-        if man.jump_count == 0 or man.jump_count == 1:
-            jump.play(0)
-            man.modified.y = 1
-            if man.vel.y >= 0:  # ie going down#to allow double jumping
-                man.vel_override.y = -220 * (man.scale / 100)
-            else:
-                man.vel_override.y += -220 * (man.scale / 100)
-            man.jump_count += 1
-
-
-def _detonate_clone() -> None:
-    world.cursor.parent = world.man
-    world.cursor.invalidate_render_cache()  # hack to make colors update
-    explode.play(0)
-    world.man.clone.scale_increment = 0
-    world.man.clone.state = 0
-
-    world.man.clone.hook.were_going = False
-    world.man.clone.hook.pressing_button3 = False
-    for playertmp in world.potential_opponents + world.man_and_bots:
-        if (
-            distance(playertmp.pos, world.man.clone.pos) <= 80
-        ):  # so no advantage to scaling
-            if (
-                not [playertmp, world.man] in world.list_of_deaths
-            ):  # only add new deaths.
-                world.list_of_deaths.append([playertmp, world.man])
-    display.draw_list.remove(world.man.clone)
-    display.draw_list.remove(world.man.clone.hook)
-    input_state.focused = world.man
-
-
-def _spawn_clone(man: object) -> None:
-    clone.play(0)
-    world.cursor.parent = world.man.clone
-    world.cursor.invalidate_render_cache()  # hack to make colors update
-    display.draw_list.append(man.clone)
-    display.draw_list.append(man.clone.hook)
-    man.clone.pos.update(man.pos)
-    man.clone.scale = man.scale
-    man.clone.vel_override.update(0, 0)
-    man.clone.modified.update(1, 1)
-    man.clone.state = 1
-    man.hook.were_going = False
-    man.hook.pressing_button3 = False
-    man.scale_increment = 0
-    input_state.focused = man.clone
-
-
-def _fire_weapon(man: object) -> None:
-    weapon_index = man.scroll % len(man.gun_list)
-    if weapon_index == 0:
-        for itemtmp in man.gun_list[0].projectiles:
-            man.projectile = itemtmp
-            if man.projectile.has_hit:  # make sure in sync
-                man.fire_bullet(500, False, pistolfire)
-                break
-    elif weapon_index == 1:
-        if man.projectile.has_hit:  # make sure in sync
-            man.fire_bullet(200, True, fire)
-    elif weapon_index == 2:
-        man.gun_list[2].gun.laser0.on = True
-    elif weapon_index == 3:
-        man.gun_list[3].gun.flame.on = True
-    elif weapon_index == 4:
-        _spawn_clone(man)
+        man.jump()
 
 
 def _handle_mousedown(event: pygame.event.Event, man: object) -> None:
@@ -194,9 +98,9 @@ def _handle_mousedown(event: pygame.event.Event, man: object) -> None:
         if (
             input_state.focused == world.man.clone
         ):  # needs to above where it is set to be man.clone
-            _detonate_clone()
+            world.man.detonate_clone()
         if man is world.man:
-            _fire_weapon(man)
+            man.fire_weapon()
     if event.button == 3:
         _local_state.pressing_button3 = True
         _local_state.tmpcount = 0
@@ -287,8 +191,7 @@ def handle_input(events: list[pygame.event.Event]) -> None:
             _handle_mousedown(event, man)
         elif event.type == KEYUP:
             if event.key == K_w or event.key == K_s:
-                man.scale_increment = 0
-                man.modified_scale = 0
+                man.stop_scaling()
             elif event.key == K_a:
                 _local_state.pressinga = 0
             elif event.key == K_d:
