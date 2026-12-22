@@ -167,7 +167,7 @@ class Man(Base):
 
     def _post_grow(self) -> None:
         if self is world.man:  # opponents dont use this routine :(
-            if self.hit_sides.any_new_hit(self.last_hit_sides):
+            if self.hit_sides.any_new_hit(self.last.hit_sides):
                 hitwall.play(0)
 
     def _prepare_redraw_image(self) -> None:

@@ -81,17 +81,17 @@ class Bot(Man):
         else:
             self._touching_count = 0
 
-        if self.touching == 0 and self.last_hit_sides.any():
+        if self.touching == 0 and self.last.hit_sides.any():
             choose_clock(self)
             self.best.update(self.pos)
             self.touching = 1
 
         delta = target_pos - self.pos
         moving_away_from_wall = (
-            (self.last_hit_sides.t and delta.y > 0)
-            or (self.last_hit_sides.b and delta.y < 0)
-            or (self.last_hit_sides.l and delta.x > 0)
-            or (self.last_hit_sides.r and delta.x < 0)
+            (self.last.hit_sides.t and delta.y > 0)
+            or (self.last.hit_sides.b and delta.y < 0)
+            or (self.last.hit_sides.l and delta.x > 0)
+            or (self.last.hit_sides.r and delta.x < 0)
         )
         if moving_away_from_wall and distance(self.pos, target_pos) < distance(
             self.best, target_pos
@@ -131,9 +131,9 @@ class Bot(Man):
             self.b.pos.update(int(self.pos.x), int(self.pos.y))
             self.b.v.update(
                 int(500 * -math.sin(self.gun.angle) * (self.scale / 100))
-                + self.last_vel.x,
+                + self.last.vel.x,
                 int(500 * -math.cos(self.gun.angle) * (self.scale / 100))
-                + self.last_vel.y,
+                + self.last.vel.y,
             )  # possible fix me, changed from self.b.scale
             self.b.modified.update(1, 1)
 

@@ -213,13 +213,13 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                                         * -math.sin(man.gun.angle)
                                         * (man.scale / 100)
                                     )
-                                    + man.last_vel.x,
+                                    + man.last.vel.x,
                                     int(
                                         500
                                         * -math.cos(man.gun.angle)
                                         * (man.scale / 100)
                                     )
-                                    + man.last_vel.y,
+                                    + man.last.vel.y,
                                 )
 
                                 man.b.modified.update(1, 1)
@@ -235,9 +235,9 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                             man.b.pos.update(int(man.pos.x), int(man.pos.y))
                             man.b.v.update(
                                 int(200 * -math.sin(man.gun.angle) * (man.scale / 100))
-                                + man.last_vel.x,
+                                + man.last.vel.x,
                                 int(200 * -math.cos(man.gun.angle) * (man.scale / 100))
-                                + man.last_vel.y,
+                                + man.last.vel.y,
                             )
 
                             man.b.modified.update(1, 1)

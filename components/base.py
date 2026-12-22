@@ -27,6 +27,17 @@ class RenderCache:
         self.prev_color = RGBColor(0, 0, 0)
 
 
+@dataclass
+class PreviousState:
+    vel: Vector2 = field(default_factory=lambda: Vector2(0.0, 0.0))
+    hit_sides: HitSides = field(default_factory=HitSides)
+    scale: float = 0.0
+
+    def capture_post_update(self, obj: Base) -> None:
+        self.vel.update(obj.vc)
+        self.hit_sides.copy_from(obj.hit_sides)
+
+
 class Base(pygame.sprite.Sprite):
     """Base class defining all the objects"""
 
@@ -168,10 +179,7 @@ class Base(pygame.sprite.Sprite):
 
         self.has_hit = True
         self.hit_sides = HitSides()
-        self.last_hit_sides = HitSides()
-
-        self.last_vel = Vector2(0.0, 0.0)
-        self.last_scale: float = 0
+        self.last = PreviousState()
 
         self.name: str | int = 0
         self.color = RGBColor(0, 0, 0)
@@ -180,17 +188,17 @@ class Base(pygame.sprite.Sprite):
     def update(self) -> None:  # man and otherss
         self._pre_physics()
 
-        self.last_scale = self.scale  # fixme, move to end of update?
+        self.last.scale = self.scale  # fixme, move to end of update?
         self.scale = self.scale * (100 + self.scale_increment) / 100
 
-        self.scale_difference = self.scale - self.last_scale
+        self.scale_difference = self.scale - self.last.scale
 
         # add forces together
         # variable forces already added in, so these must be adding not absolute!
         if self in world.home or self in world.clones:
             # friction, based on velocity
             self.force.y += -self.vc.y * self._mu / 5  # /10
-            if self.last_hit_sides.b == 0:
+            if self.last.hit_sides.b == 0:
                 self.force.x += -self.vc.x * self._mu
             else:
                 # more friction if you are running on the bottom#possible
@@ -228,7 +236,7 @@ class Base(pygame.sprite.Sprite):
                 self.hit_sides.is_pinched()
             ):  # not perfect, it should check if expanding is going to make it collide, rather than whether t is colliding already
                 if self.scale_difference > 0:
-                    self.scale = self.last_scale
+                    self.scale = self.last.scale
                     self.scale_difference = 0
 
         if self.scale_difference > 0:  # so when you shrink, just shrinks to the center
@@ -255,9 +263,7 @@ class Base(pygame.sprite.Sprite):
 
         self.updatecolor()
 
-        self.last_hit_sides.copy_from(self.hit_sides)
-
-        self.last_vel.update(self.vc)
+        self.last.capture_post_update(self)
 
         # reset
         self.v.update(0, 0)

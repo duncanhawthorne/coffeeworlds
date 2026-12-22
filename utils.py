@@ -234,16 +234,16 @@ def make_alpha_surface(
 
 
 def collide_point(self: Any) -> Vector2 | None:
-    if self.last_hit_sides.t:
+    if self.last.hit_sides.t:
         self.last_test = "t"
         return Vector2(self.pos.x, self.pos.y - self.scale / 2)
-    if self.last_hit_sides.b:
+    if self.last.hit_sides.b:
         self.last_test = "b"
         return Vector2(self.pos.x, self.pos.y + self.scale / 2)
-    if self.last_hit_sides.l:
+    if self.last.hit_sides.l:
         self.last_test = "l"
         return Vector2(self.pos.x - self.height() / 2, self.pos.y)
-    if self.last_hit_sides.r:
+    if self.last.hit_sides.r:
         self.last_test = "r"
         return Vector2(self.pos.x + self.height() / 2, self.pos.y)
 
@@ -279,41 +279,41 @@ def find_next(self: Any) -> Vector2:
         count += circlefrac / 8
 
     if self.anticlockwise == 1:
-        if self.last_test == "t" and not self.last_hit_sides.r:
+        if self.last_test == "t" and not self.last.hit_sides.r:
             return Vector2(a + 1 * self.scale, b)
-        if self.last_test == "b" and not self.last_hit_sides.l:
+        if self.last_test == "b" and not self.last.hit_sides.l:
             return Vector2(a - 1 * self.scale, b)
-        if self.last_test == "l" and not self.last_hit_sides.t:
+        if self.last_test == "l" and not self.last.hit_sides.t:
             return Vector2(a, b - 1 * self.scale)
-        if self.last_test == "r" and not self.last_hit_sides.b:
+        if self.last_test == "r" and not self.last.hit_sides.b:
             return Vector2(a, b + 1 * self.scale)  # fixme origwidth
     else:
-        if self.last_test == "t" and not self.last_hit_sides.l:
+        if self.last_test == "t" and not self.last.hit_sides.l:
             return Vector2(a - 1 * self.scale, b)
-        if self.last_test == "b" and not self.last_hit_sides.r:
+        if self.last_test == "b" and not self.last.hit_sides.r:
             return Vector2(a + 1 * self.scale, b)
-        if self.last_test == "l" and not self.last_hit_sides.b:
+        if self.last_test == "l" and not self.last.hit_sides.b:
             return Vector2(a, b + 1 * self.scale)
-        if self.last_test == "r" and not self.last_hit_sides.t:
+        if self.last_test == "r" and not self.last.hit_sides.t:
             return Vector2(a, b - 1 * self.scale)  # fixme origwidth
 
     if self.anticlockwise == 1:
-        if self.last_test == "t" and self.last_hit_sides.r:
+        if self.last_test == "t" and self.last.hit_sides.r:
             return Vector2(a, b + 1 * self.scale)
-        if self.last_test == "b" and self.last_hit_sides.l:
+        if self.last_test == "b" and self.last.hit_sides.l:
             return Vector2(a, b - 1 * self.scale)
-        if self.last_test == "l" and self.last_hit_sides.t:
+        if self.last_test == "l" and self.last.hit_sides.t:
             return Vector2(a + 1 * self.scale, b)
-        if self.last_test == "r" and self.last_hit_sides.b:
+        if self.last_test == "r" and self.last.hit_sides.b:
             return Vector2(a - 1 * self.scale, b)
     else:
-        if self.last_test == "t" and self.last_hit_sides.l:
+        if self.last_test == "t" and self.last.hit_sides.l:
             return Vector2(a, b + 1 * self.scale)
-        if self.last_test == "b" and self.last_hit_sides.r:
+        if self.last_test == "b" and self.last.hit_sides.r:
             return Vector2(a, b - 1 * self.scale)
-        if self.last_test == "l" and self.last_hit_sides.b:
+        if self.last_test == "l" and self.last.hit_sides.b:
             return Vector2(a + 1 * self.scale, b)
-        if self.last_test == "r" and self.last_hit_sides.t:
+        if self.last_test == "r" and self.last.hit_sides.t:
             return Vector2(a - 1 * self.scale, b)
 
     return Vector2(a, b)
@@ -321,22 +321,22 @@ def find_next(self: Any) -> Vector2:
 
 def choose_clock(self: Any) -> None:
     plus = getattr(self, "anticlockwise", 0)
-    if self.last_hit_sides.t:
+    if self.last.hit_sides.t:
         if self.v.x >= 0:
             plus = 1
         else:
             plus = 0
-    if self.last_hit_sides.b:
+    if self.last.hit_sides.b:
         if self.v.x >= 0:
             plus = 0
         else:
             plus = 1
-    if self.last_hit_sides.l:
+    if self.last.hit_sides.l:
         if self.v.y >= 0:
             plus = 0
         else:
             plus = 1
-    if self.last_hit_sides.r:
+    if self.last.hit_sides.r:
         if self.v.y >= 0:
             plus = 1
         else:

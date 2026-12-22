@@ -113,7 +113,7 @@ def _sync_hook(hook: Any, active: Any, sound_dist: float) -> None:
 
 def _register_opponent(opponent: Any, player_name: str) -> None:
     opponent.name = player_name
-    opponent.last_scale = opponent.scale
+    opponent.last.scale = opponent.scale
     opponent.time_since_update = 0
     world.grounds.append(
         opponent
@@ -188,8 +188,8 @@ def _build_sync_payload(item: Any) -> dict[str, Any]:
         SCALE: int(item.scale),
         CLONE_SCALE: int(item.clone.scale),
         VELOCITY: {
-            MAN: [int(item.last_vel.x), int(item.last_vel.y)],
-            BULLET: [int(item.b.last_vel.x), int(item.b.last_vel.y)],
+            MAN: [int(item.last.vel.x), int(item.last.vel.y)],
+            BULLET: [int(item.b.last.vel.x), int(item.b.last.vel.y)],
         },
         ANGLE: item.gun.angle,
         EXPLOSIVE: item.b.explosive,
@@ -284,7 +284,7 @@ def _update_opponent(opponent: Any, player_data: dict[str, Any]) -> None:
 
     opponent.scale = player_data[SCALE]
     try:
-        if opponent.scale != opponent.last_scale:
+        if opponent.scale != opponent.last.scale:
             if runtime.while_count % 2 == 0:  # and 1 == 2:
                 # probably should have the sound belonging to the opponent
                 play_size_change_sample(
@@ -294,7 +294,7 @@ def _update_opponent(opponent: Any, player_data: dict[str, Any]) -> None:
                 )
     except Exception:
         pass
-    opponent.last_scale = opponent.scale
+    opponent.last.scale = opponent.scale
 
     opponent.v.update(
         player_data[VELOCITY][MAN][0],
