@@ -21,6 +21,37 @@ class Base(pygame.sprite.Sprite):
     FRICTION = 0.1
     GROUND_FRICTION_MULTIPLIER = 1.0  # more friction if you are running on the bottom
 
+    def __init__(self, image_path: Any = 0, secondary_image_path: Any = None) -> None:
+        self.parent: Any = (
+            self  # by default, so always a parent exists. ultimately means the parent of man is man
+        )
+        super().__init__()  # call Sprite initializer
+        self.original, self.rect = load_image(image_path, None)
+        self.image = self.original.copy()
+
+        if secondary_image_path is not None:
+            self.secondary_original, _ = load_image(secondary_image_path, None)
+            self.secondary_image = self.secondary_original.copy()
+
+        self.orig_size = Vector2(self.rect.width, self.rect.height)
+        self.scale: float = self.rect.width
+
+        self.pos = Vector2(0, 0)
+        self.vel = Vector2(0.0, 0.0)
+        self.vel_override = Vector2(0.0, 0.0)
+        self.force = Vector2(0.0, 0.0)
+
+        self.angle: float = 0
+        self.scale_increment = 0.0
+        self.modified = Vector2(0, 0)
+
+        self.hit_sides = HitSides()
+        self.last = PreviousState()
+
+        self.name: str | int = 0
+        self.color = RGBColor(0, 0, 0)
+        self._render_cache = RenderCache()
+
     def width(self) -> int | float:
         return self.scale
 
@@ -127,37 +158,6 @@ class Base(pygame.sprite.Sprite):
 
     def updatecolor(self) -> None:
         pass
-
-    def __init__(self, image_path: Any = 0, secondary_image_path: Any = None) -> None:
-        self.parent: Any = (
-            self  # by default, so always a parent exists. ultimately means the parent of man is man
-        )
-        super().__init__()  # call Sprite initializer
-        self.original, self.rect = load_image(image_path, None)
-        self.image = self.original.copy()
-
-        if secondary_image_path is not None:
-            self.secondary_original, _ = load_image(secondary_image_path, None)
-            self.secondary_image = self.secondary_original.copy()
-
-        self.orig_size = Vector2(self.rect.width, self.rect.height)
-        self.scale: float = self.rect.width
-
-        self.pos = Vector2(0, 0)
-        self.vel = Vector2(0.0, 0.0)
-        self.vel_override = Vector2(0.0, 0.0)
-        self.force = Vector2(0.0, 0.0)
-
-        self.angle: float = 0
-        self.scale_increment = 0.0
-        self.modified = Vector2(0, 0)
-
-        self.hit_sides = HitSides()
-        self.last = PreviousState()
-
-        self.name: str | int = 0
-        self.color = RGBColor(0, 0, 0)
-        self._render_cache = RenderCache()
 
     def update(self) -> None:  # man and otherss
         self.apply_forces()
