@@ -21,9 +21,9 @@ class Ground(Base):
         if (
             self is world.visual_map and not display.needs_mask
         ):  # more general needed for more fronts#general fixme on thihs point#ie if self in fronts
-            if display.blur == 2 and self.image3 is not None:
+            if display.blur == display.BLUR_ACTIVE and self.image3 is not None:
                 self.image = self.image3
-            elif display.blur == 0:
+            elif display.blur == display.BLUR_OFF:
                 self.image = self.image1
 
         if self is world.collision_map:

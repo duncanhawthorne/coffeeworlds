@@ -97,7 +97,7 @@ def _handle_keydown(event: pygame.event.Event, man: object) -> None:
         man.jump_count = 0
 
         if display.blurring:
-            display.blur = 1
+            display.blur = display.BLUR_REQUESTED
     if event.key == K_w:
         man.scale_increment = +5
         man.modified_scale = 1

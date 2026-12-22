@@ -22,6 +22,10 @@ class World:
 
 
 class Display:
+    BLUR_OFF = 0
+    BLUR_REQUESTED = 1
+    BLUR_ACTIVE = 2
+
     def __init__(self) -> None:
         self.blurring = False
         self.fullscreen = False
@@ -32,7 +36,7 @@ class Display:
         self.scaled_surface = None
         self.viewport_rect = pygame.Rect(0, 0, 1, 1)
         self.clock = None
-        self.blur = 0
+        self.blur = self.BLUR_OFF
         self.needs_mask = False
         self.draw_list = []
         self.update_list = []

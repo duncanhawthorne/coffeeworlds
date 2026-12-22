@@ -42,11 +42,11 @@ def _setup_background() -> None:
     _local_state.background.fill((250, 250, 250))
 
     display.blurring = True
-    display.blur = 0
+    display.blur = display.BLUR_OFF
 
 
 def _setup_map() -> None:
-    """Load and link the visual map (drawn on screen) and collision map (used for hit testing)."""
+    """Load the visual map (drawn on screen) and collision map (used for hit testing)."""
     scene = config.SCENE
     # hack for ease: unless we are doing blurring, may as well leave as True,
     # but really depends on whether front background is transparent, or a pattern. transparent needs mask
@@ -79,6 +79,8 @@ def _setup_players() -> None:
         world.bots = []
     world.man_and_bots = [world.man, *world.bots]
 
+    # Pre-allocate opponent slots on the main thread so their Pygame surfaces are
+    # loaded safely before the background network thread activates them on join.
     world.potential_opponents = [
         OtherPlayer("man.png") for _ in range(config.NUM_OPPONENTS)
     ]
@@ -90,13 +92,9 @@ def _setup_players() -> None:
 
 def _setup_world_objects() -> None:
     """Build collision arrays for solid surfaces and create health pickups and the aiming cursor."""
-    world.solids = [
-        world.collision_map,
-        world.man,
-        *world.bots,
-    ]  # had bot in, but now is on the network so doesn't need to be on grounds
-    for ground in world.solids:
-        ground.array = make_collision_array(ground.image)
+    world.solids = [world.collision_map, world.man, *world.bots]
+    for solid in world.solids:
+        solid.array = make_collision_array(solid.image)
 
     world.hearts = [Heart("heart.png", "heartempty.png") for _ in range(NUM_HEARTS)]
 
@@ -130,6 +128,7 @@ def _warmup_world() -> None:
     input_state.mouse_pos.update(display.window_to_canvas_pos(pygame.mouse.get_pos()))
     update_camera()
 
+    # Temporary position for the warm-up pass (overwritten by _spawn_entities())
     world.man.spawn_pos.update(find_empty_position(world.visual_map))
     world.man.pos.update(world.man.spawn_pos)
     update_camera()
@@ -174,18 +173,20 @@ async def _update_game() -> None:
 
 def _draw_frame() -> None:
     """Update blur state, render all sprites onto the logical canvas, and flip the display."""
-    if display.blur == 1:
-        display.blur = 2
+    if display.blur == display.BLUR_REQUESTED:
+        display.blur = display.BLUR_ACTIVE
         _local_state.blur_start_frame = runtime.while_count
     elif (
-        display.blur == 2
+        display.blur == display.BLUR_ACTIVE
         and runtime.while_count - _local_state.blur_start_frame > BLUR_DURATION_FRAMES
     ):
-        display.blur = 0
+        display.blur = display.BLUR_OFF
 
     if display.needs_mask:
         _local_state.background.set_alpha(
-            BLUR_MASK_ALPHA if display.blur == 2 else DEFAULT_MASK_ALPHA
+            BLUR_MASK_ALPHA
+            if display.blur == display.BLUR_ACTIVE
+            else DEFAULT_MASK_ALPHA
         )
         display.canvas.blit(_local_state.background, (0, 0))
 
@@ -231,7 +232,6 @@ async def _run_game() -> None:
 
 def main() -> None:
     """Initialize Pygame, set up the world, start network sync, and launch the game loop."""
-    runtime.while_count = 0
 
     pygame_setup.initialize()
     _setup_background()

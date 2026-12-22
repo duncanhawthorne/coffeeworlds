@@ -180,7 +180,7 @@ def _update_local_player(item: Any, player_data: dict[str, Any]) -> None:
         injure.play(0)
 
         if display.blurring and item is world.man:
-            display.blur = 1
+            display.blur = display.BLUR_REQUESTED
 
     item.last_health = player_data[HEALTH]
     item.score = player_data[SCORE]
@@ -188,7 +188,7 @@ def _update_local_player(item: Any, player_data: dict[str, Any]) -> None:
 
     if player_data[HEALTH] == 0:  # ie dead
         if item is world.man:
-            display.blur = 0  # hacky
+            display.blur = display.BLUR_OFF  # hacky
         item.target_found = 0
 
         for flag in list(item.flag_bag):

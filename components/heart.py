@@ -32,7 +32,7 @@ class Heart(Ground):
                     if self._catch_count == 0:
                         gotlife.play(0)
                         if item is world.man:
-                            display.blur = 0  # hacky
+                            display.blur = display.BLUR_OFF  # hacky
                         self._catch_count = 1
                     self._swap_images()  # doesnt work with scaling, shoudl replace original#fixme
                     self._time_since_last_health = 0
