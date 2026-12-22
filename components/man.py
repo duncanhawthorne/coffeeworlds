@@ -121,6 +121,14 @@ class Man(Base):
         self.flag = Flag(image, image[:-4] + "variable.png")
         self.flag.parent = self
 
+    def setup_equipment(self) -> None:
+        self.setup_weapons()
+        self.set_hook()  # needed for other thread#for bots to have
+        self.set_flag("flag.png")  # just want the network version of this for the bot
+        self.set_cross()  # for the purposes of hooking, everything needs a cross
+        self.gun = self.gun_list[0].gun
+        self.projectile = self.gun_list[0].projectiles[0]
+
     def select_weapon(self, new_scroll: int) -> None:
         prev_slot = self.gun_list[self.scroll % len(self.gun_list)]
         self.scroll = new_scroll

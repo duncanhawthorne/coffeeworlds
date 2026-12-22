@@ -80,14 +80,7 @@ def _setup_players() -> None:
     world.players = [*world.home, *world.opponents]
 
     for player in world.players:
-        player.setup_weapons()
-
-        player.set_hook()  # needed for other thread#for bots to have
-        player.set_flag("flag.png")  # just want the network version of this for the bot
-        player.set_cross()  # for the purposes of hooking, everything needs a cross
-
-        player.gun = player.gun_list[0].gun
-        player.projectile = player.gun_list[0].projectiles[0]
+        player.setup_equipment()
 
 
 def _setup_world_objects() -> None:
