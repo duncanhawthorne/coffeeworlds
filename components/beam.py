@@ -80,6 +80,7 @@ class Beam(Base):
 
     def _render_hidden(self) -> None:
         self.image = pygame.transform.scale(self.original, (0, 0))  # ie disappear
+        self.invalidate_render_cache()
         self.rect = self.image.get_rect()
         self.rect.center = scr_pos(self.pos)
 

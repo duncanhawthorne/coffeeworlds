@@ -181,7 +181,9 @@ def _handle_mousedown(event: pygame.event.Event, man: object) -> None:
                 input_state.focused = man.clone
     if event.button == 3:
         _local_state.pressing_button3 = True
+        _local_state.tmpcount = 0
         man.hook.pressing_button3 = True
+        man.hook.frame_count = 1
 
 
 def _update_hook(man: object) -> None:
