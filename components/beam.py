@@ -1,0 +1,46 @@
+import math
+
+import pygame
+from pygame import Vector2
+
+from game_state import input_state, world
+from utils import distance, find_angle, is_black, scr_pos
+
+from .base import Base
+
+
+class Beam(Base):
+    def _update_beam_geometry(self, start: Vector2, target: Vector2) -> None:
+        self.firingstate = True
+        self.end = start + (self.framecount / self.maxframe) * (target - start)
+        self.pos.update((self.end + start) / 2)
+        self.scale = distance(self.end, start)
+        self.angle = find_angle(start, self.end)
+
+    def _check_beam_kill(self) -> None:
+        input_state.hitter = self.parent
+        is_black(
+            scr_pos(self.end)
+        )  # should be true#just here to get isblackobject output
+        if (
+            input_state.is_black_object in world.bots
+            or input_state.is_black_object in world.opponents
+        ):
+            if [input_state.is_black_object, self.parent] not in world.list_of_deaths:
+                world.list_of_deaths.append([input_state.is_black_object, self.parent])
+
+    def _render_beam(self, width: int) -> None:
+        self.image = self.original
+        self.image = pygame.transform.scale(
+            self.image, (width, int(math.fabs(self.scale)))
+        )
+        self.image.fill(self.parent.color, None)
+        self.image = pygame.transform.rotate(self.image, math.degrees(self.angle))
+
+    def _reset_beam(self) -> None:
+        self.parent.hookhitcount = 0
+        self.firingstate = False
+        self.pos.update(self.parent.pos)  # ie inside the parent
+        self.image = pygame.transform.scale(self.original, (0, 0))  # ie disappear
+        self.rect = self.image.get_rect()
+        self.rect.center = scr_pos(self.pos)

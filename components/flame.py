@@ -8,10 +8,10 @@ from game_state import input_state, runtime, world
 from sound import saber
 from utils import distance, find_angle, is_black, scr_pos
 
-from .base import Base
+from .beam import Beam
 
 
-class Flame(Base):
+class Flame(Beam):
     def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
         super().__init__(limage, limage2)
         self.pressingbutton1 = False
@@ -50,47 +50,15 @@ class Flame(Base):
 
             self.scale *= world.master_scale
 
-            self.firingstate = True
-            self.end = self.parent.pos + (self.framecount / self.maxframe) * (
-                self.parent.gun3.flamecross - self.parent.pos
-            )
-
-            self.pos.update((self.end + self.parent.pos) / 2)
-            self.scale = distance(self.end, self.parent.pos)
-            self.angle = find_angle(
-                self.parent.pos, self.end
-            )  # same as if used cross coordinates
+            self._update_beam_geometry(self.parent.pos, self.parent.gun3.flamecross)
 
             if self.framecount < self.maxframe:
                 self.framecount += 1
             else:
-                input_state.hitter = self.parent
-                is_black(
-                    scr_pos(self.end)
-                )  # should be true#just here to get isblackobject output
-                if (
-                    input_state.is_black_object in world.bots
-                    or input_state.is_black_object in world.opponents
-                ):
-                    if (
-                        not [input_state.is_black_object, self.parent]
-                        in world.list_of_deaths
-                    ):  # only add new deaths.
-                        world.list_of_deaths.append(
-                            [input_state.is_black_object, self.parent]
-                        )
+                self._check_beam_kill()
 
             if self.redraw():
-                self.image = self.original
-                self.image = pygame.transform.scale(
-                    self.image,
-                    (int(self.parent.scale / 6 * 1.5), int(math.fabs(self.scale))),
-                )
-
-                self.image.fill(self.parent.color, None)
-                self.image = pygame.transform.rotate(
-                    self.image, math.degrees(self.angle)
-                )
+                self._render_beam(int(self.parent.scale / 6 * 1.5))
 
             self.rect = self.image.get_rect()
             self.rect.center = scr_pos(self.pos)
@@ -98,9 +66,4 @@ class Flame(Base):
             self.scale /= world.master_scale
 
         else:
-            self.parent.hookhitcount = 0
-            self.firingstate = False
-            self.pos.update(self.parent.pos)  # ie inside the parent
-            self.image = pygame.transform.scale(self.original, (0, 0))  # ie disappear
-            self.rect = self.image.get_rect()
-            self.rect.center = scr_pos(self.pos)
+            self._reset_beam()

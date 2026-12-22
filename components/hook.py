@@ -8,10 +8,10 @@ from game_state import world
 from sound import hookfire, hookhit
 from utils import distance, find_angle, scr_pos
 
-from .base import Base
+from .beam import Beam
 
 
-class Hook(Base):
+class Hook(Beam):
     def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
         super().__init__(limage, limage2)
         self.end = Vector2(0, 0)
@@ -25,17 +25,7 @@ class Hook(Base):
         ) and self.pressingbutton3:
             self.scale *= world.master_scale
 
-            self.firingstate = True
-            self.end = self.parent.pos + (self.framecount / self.maxframe) * (
-                self.parent.cross.pos - self.parent.pos
-            )
-
-            self.pos.update((self.end + self.parent.pos) / 2)
-            self.scale = distance(self.end, self.parent.pos)
-            # print self.scale
-            self.angle = find_angle(
-                self.parent.pos, self.end
-            )  # same as if used cross coordinates
+            self._update_beam_geometry(self.parent.pos, self.parent.cross.pos)
 
             try:  # crash if too big
                 self.otherscale = 600 / (self.scale - 1) + 1
@@ -91,9 +81,4 @@ class Hook(Base):
             self.scale /= world.master_scale
 
         else:
-            self.parent.hookhitcount = 0
-            self.firingstate = False
-            self.pos.update(self.parent.pos)  # ie inside the parent
-            self.image = pygame.transform.scale(self.original, (0, 0))  # ie disappear
-            self.rect = self.image.get_rect()
-            self.rect.center = scr_pos(self.pos)
+            self._reset_beam()
