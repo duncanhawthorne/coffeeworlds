@@ -393,9 +393,11 @@ def clear_collision_pixel(item: Any, x: int, y: int) -> None:
 
 
 def is_black(pos: Vector2) -> bool:
+    from components.bullet import Bullet
+
     try:
         if (
-            input_state.hitter.title == "bullet"
+            isinstance(input_state.hitter, Bullet)
             and input_state.hitter.parent in world.home
         ):  # local players bullets
             firing = 1

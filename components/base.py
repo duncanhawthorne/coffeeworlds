@@ -237,6 +237,9 @@ class Base(pygame.sprite.Sprite):
         self.onlast = False
 
     def update(self) -> None:  # man and otherss
+        from .bullet import Bullet
+
+        is_bullet = isinstance(self, Bullet)
 
         if self in world.home and not self in world.clones:
             for opponent in world.players:
@@ -264,7 +267,7 @@ class Base(pygame.sprite.Sprite):
                     if not self.flag.flagtaken:
                         self.returned = True
 
-        if self.title == "bullet":
+        if is_bullet:
             self.scale = self.parent.scale / 290 * 75
             self.scaledifference = 0
         self.scale *= world.master_scale
@@ -302,7 +305,7 @@ class Base(pygame.sprite.Sprite):
         input_state.hitter = self
         if (
             self is world.man
-            or (self.title == "bullet" and not self.hashit)
+            or (is_bullet and not self.hashit)
             or self in world.bots
             or self in world.clones
         ):  # correct line
@@ -314,7 +317,7 @@ class Base(pygame.sprite.Sprite):
         else:
             self.pos += self.vc * self.t
 
-        if self.title == "bullet":
+        if is_bullet:
             if (
                 self.hashit
             ):  # ie if it is a bullet, which has hit an object, ie ignore complicated bit above, and override
@@ -332,7 +335,7 @@ class Base(pygame.sprite.Sprite):
                 self.explodecount = 0
 
         # non phyiscal things
-        if self.title == "bullet":  # ie if it is a bullet
+        if is_bullet:  # ie if it is a bullet
             self.angle = math.pi + math.atan2(self.vc.x, self.vc.y)
 
         # this could be the thing blocking shooting when you are stuck between walls
@@ -378,7 +381,7 @@ class Base(pygame.sprite.Sprite):
                     0,
                 )  # could draw this circle onto a blank surface and then render that at subpixel places
 
-            if self.title == "bullet":
+            if is_bullet:
                 self.image = self._make_tinted_surface()
 
             self.image = pygame.transform.scale(
