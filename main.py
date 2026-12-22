@@ -236,12 +236,8 @@ def _draw_frame() -> None:
             display.blur = 0
 
     if display.needs_mask:
-        if display.blur == 2:
-            _local_state.background.set_alpha(100)
-            display.canvas.blit(_local_state.background, (0, 0))
-        else:
-            _local_state.background.set_alpha(250)
-            display.canvas.blit(_local_state.background, (0, 0))
+        _local_state.background.set_alpha(100 if display.blur == 2 else 250)
+        display.canvas.blit(_local_state.background, (0, 0))
 
     for sprite in display.sprite_list:
         sprite.render()
