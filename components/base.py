@@ -72,7 +72,6 @@ class Base(pygame.sprite.Sprite):
                     Vector2(self.pos.x + self.scale / 4.0, edge_y),
                 )
             if any(is_black(scr_pos(p)) for p in points):
-                self.has_hit = True
                 setattr(self.hit_sides, side, True)
                 if side == "b":
                     self.jump_count = 0
@@ -152,7 +151,6 @@ class Base(pygame.sprite.Sprite):
         self.scale_increment = 0.0
         self.modified = Vector2(0, 0)
 
-        self.has_hit = True
         self.hit_sides = HitSides()
         self.last = PreviousState()
 

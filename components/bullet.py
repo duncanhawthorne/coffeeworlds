@@ -16,6 +16,7 @@ class Bullet(Base):
         self.explode: Any = None
         self.explode_count = 1
         self.explosive = False
+        self.has_hit = True
 
     def apply_forces(self) -> None:
         if self is self.parent.projectile and self.parent not in world.bots:
@@ -29,6 +30,8 @@ class Bullet(Base):
         return not self.has_hit
 
     def _post_collision(self) -> None:
+        if self.hit_sides.any():
+            self.has_hit = True
         if self.has_hit:  # ie if it is a bullet, which has hit an object, ie ignore complicated bit above, and override
             if self.explode_count == 0:
                 self.explode.play(distance(self.pos, world.man.pos))
