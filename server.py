@@ -8,6 +8,51 @@ from typing import Any
 
 from game_state import wasm
 from Net import Server
+from protocol import (
+    DAMAGE,
+    FLAG_CAPTURE,
+    FLAG_DROP,
+    FLAG_RETURN,
+    FLAG_SET_START,
+    FLAG_TAKE,
+    HEAL,
+    JOIN,
+    LEAVE,
+    NO_MESSAGE,
+    RESET_HEALTH,
+    SYNC,
+    FLAG_OWNER_NONE,
+    FLAG_OWNER_RETURNABLE,
+    ANGLE,
+    BULLET,
+    BY,
+    CLONE,
+    CLONE_HOOK,
+    CLONE_SCALE,
+    CLONE_STATE,
+    CURRENT,
+    EXPLOSIVE,
+    FLAG,
+    FLAME,
+    GUN,
+    HEALTH,
+    HOOK,
+    INIT,
+    KILLER_NAME,
+    KILLER_SCALE,
+    LASER,
+    MAN,
+    NAME,
+    OWNER,
+    POSITION,
+    SCALE,
+    SCORE,
+    TAKER,
+    VELOCITY,
+    WHERE,
+    SERVER_HOST,
+    SERVER_PORT,
+)
 
 
 class ServerHandler(Server):
@@ -57,8 +102,8 @@ class ServerHandler(Server):
             print(self.warninglightscount)
             self.warninglightscount += 1
             try:  # as on first connect of new guy there is no name sent
-                if data[2]["name"] in self.potentialcrashers:
-                    self.potentialcrashers.remove(data[2]["name"])
+                if data[2][NAME] in self.potentialcrashers:
+                    self.potentialcrashers.remove(data[2][NAME])
             except Exception:
                 pass
 
@@ -67,173 +112,173 @@ class ServerHandler(Server):
                 del self.chat[crasher]
             for crasher in self.potentialcrashers:
                 for item in self.chat:
-                    if self.chat[item]["flag"]["owner"] == crasher:
-                        self.chat[item]["flag"]["owner"] = "-"
-                        self.chat[item]["flag"]["current"][0] = self.chat[item]["flag"][
-                            "init"
-                        ][
+                    if self.chat[item][FLAG][OWNER] == crasher:
+                        self.chat[item][FLAG][OWNER] = FLAG_OWNER_NONE
+                        self.chat[item][FLAG][CURRENT][0] = self.chat[item][
+                            FLAG
+                        ][INIT][
                             0
                         ]  # need to return it as could have dropped to infinity
-                        self.chat[item]["flag"]["current"][1] = self.chat[item]["flag"][
-                            "init"
-                        ][1]
+                        self.chat[item][FLAG][CURRENT][1] = self.chat[item][
+                            FLAG
+                        ][INIT][1]
 
             self.warninglightscount = 0
             print("warning lights going off")
         # crash detection#################
 
         self.wantdataback = 0
-        if data[1] == "=":
+        if data[1] == SYNC:
             self.wantdataback = 1
             print(self.chat)
             # fixme this should all be automatic, based on what data is sent
 
-            self.chat[data[2]["name"]]["position"]["man"][0] = data[2]["position"][
-                "man"
-            ][0]
-            self.chat[data[2]["name"]]["position"]["man"][1] = data[2]["position"][
-                "man"
-            ][
+            self.chat[data[2][NAME]][POSITION][MAN][0] = data[2][
+                POSITION
+            ][MAN][0]
+            self.chat[data[2][NAME]][POSITION][MAN][1] = data[2][
+                POSITION
+            ][MAN][
                 1
             ]  ##these are the position
-            self.chat[data[2]["name"]]["position"]["bullet"][0] = data[2]["position"][
-                "bullet"
-            ][0]
-            self.chat[data[2]["name"]]["position"]["bullet"][1] = data[2]["position"][
-                "bullet"
-            ][1]
-            self.chat[data[2]["name"]]["position"]["hook"][0] = data[2]["position"][
-                "hook"
-            ][0]
-            self.chat[data[2]["name"]]["position"]["hook"][1] = data[2]["position"][
-                "hook"
-            ][1]
-            self.chat[data[2]["name"]]["position"]["clone"][0] = data[2]["position"][
-                "clone"
-            ][0]
-            self.chat[data[2]["name"]]["position"]["clone"][1] = data[2]["position"][
-                "clone"
-            ][1]
-            self.chat[data[2]["name"]]["position"]["clonehook"][0] = data[2][
-                "position"
-            ]["clonehook"][0]
-            self.chat[data[2]["name"]]["position"]["clonehook"][1] = data[2][
-                "position"
-            ]["clonehook"][1]
+            self.chat[data[2][NAME]][POSITION][BULLET][0] = data[2][
+                POSITION
+            ][BULLET][0]
+            self.chat[data[2][NAME]][POSITION][BULLET][1] = data[2][
+                POSITION
+            ][BULLET][1]
+            self.chat[data[2][NAME]][POSITION][HOOK][0] = data[2][
+                POSITION
+            ][HOOK][0]
+            self.chat[data[2][NAME]][POSITION][HOOK][1] = data[2][
+                POSITION
+            ][HOOK][1]
+            self.chat[data[2][NAME]][POSITION][CLONE][0] = data[2][
+                POSITION
+            ][CLONE][0]
+            self.chat[data[2][NAME]][POSITION][CLONE][1] = data[2][
+                POSITION
+            ][CLONE][1]
+            self.chat[data[2][NAME]][POSITION][CLONE_HOOK][0] = data[2][
+                POSITION
+            ][CLONE_HOOK][0]
+            self.chat[data[2][NAME]][POSITION][CLONE_HOOK][1] = data[2][
+                POSITION
+            ][CLONE_HOOK][1]
 
-            self.chat[data[2]["name"]]["scale"] = data[2]["scale"]  # scale, moved
-            self.chat[data[2]["name"]]["clonescale"] = data[2][
-                "clonescale"
+            self.chat[data[2][NAME]][SCALE] = data[2][SCALE]  # scale, moved
+            self.chat[data[2][NAME]][CLONE_SCALE] = data[2][
+                CLONE_SCALE
             ]  # scale, moved
 
-            self.chat[data[2]["name"]]["velocity"]["man"][0] = data[2]["velocity"][
-                "man"
-            ][0]
-            self.chat[data[2]["name"]]["velocity"]["man"][1] = data[2]["velocity"][
-                "man"
-            ][
+            self.chat[data[2][NAME]][VELOCITY][MAN][0] = data[2][
+                VELOCITY
+            ][MAN][0]
+            self.chat[data[2][NAME]][VELOCITY][MAN][1] = data[2][
+                VELOCITY
+            ][MAN][
                 1
             ]  ##these are the velocity
-            self.chat[data[2]["name"]]["velocity"]["bullet"][0] = data[2]["velocity"][
-                "bullet"
-            ][0]
-            self.chat[data[2]["name"]]["velocity"]["bullet"][1] = data[2]["velocity"][
-                "bullet"
-            ][1]
-            self.chat[data[2]["name"]]["angle"] = data[2][
-                "angle"
+            self.chat[data[2][NAME]][VELOCITY][BULLET][0] = data[2][
+                VELOCITY
+            ][BULLET][0]
+            self.chat[data[2][NAME]][VELOCITY][BULLET][1] = data[2][
+                VELOCITY
+            ][BULLET][1]
+            self.chat[data[2][NAME]][ANGLE] = data[2][
+                ANGLE
             ]  # this is the angle, not an integer, unlike the others
-            self.chat[data[2]["name"]]["explosive"] = data[2]["explosive"]
-            self.chat[data[2]["name"]]["clonestate"] = data[2]["clonestate"]
-            self.chat[data[2]["name"]]["gun"] = data[2]["gun"]
-            self.chat[data[2]["name"]]["flame"] = data[2]["flame"]
-            self.chat[data[2]["name"]]["laser"] = data[2]["laser"]
-            self.chat[data[2]["name"]]["hook"] = data[2]["hook"]
-            self.chat[data[2]["name"]]["clonehook"] = data[2]["clonehook"]
-        elif data[1] == "!":
-            self.chat[data[2]["name"]]["health"] -= (
-                0.2 * data[2]["killerscale"] / (self.chat[data[2]["name"]]["scale"])
+            self.chat[data[2][NAME]][EXPLOSIVE] = data[2][EXPLOSIVE]
+            self.chat[data[2][NAME]][CLONE_STATE] = data[2][CLONE_STATE]
+            self.chat[data[2][NAME]][GUN] = data[2][GUN]
+            self.chat[data[2][NAME]][FLAME] = data[2][FLAME]
+            self.chat[data[2][NAME]][LASER] = data[2][LASER]
+            self.chat[data[2][NAME]][HOOK] = data[2][HOOK]
+            self.chat[data[2][NAME]][CLONE_HOOK] = data[2][CLONE_HOOK]
+        elif data[1] == DAMAGE:
+            self.chat[data[2][NAME]][HEALTH] -= (
+                0.2 * data[2][KILLER_SCALE] / (self.chat[data[2][NAME]][SCALE])
             )
-            if self.chat[data[2]["name"]]["health"] <= 0:
-                self.chat[data[2]["name"]]["health"] = 0
-                self.chat[data[2]["killername"]][
-                    "score"
+            if self.chat[data[2][NAME]][HEALTH] <= 0:
+                self.chat[data[2][NAME]][HEALTH] = 0
+                self.chat[data[2][KILLER_NAME]][
+                    SCORE
                 ] += 1  # add 1 to the score of the shooter
-        elif data[1] == "*":
-            self.chat[data[2]["name"]]["health"] = 1
-        elif data[1] == "^":
-            self.chat[data[2]["name"]]["health"] += (
-                0.2 / (self.chat[data[2]["name"]]["scale"]) * 30
+        elif data[1] == RESET_HEALTH:
+            self.chat[data[2][NAME]][HEALTH] = 1
+        elif data[1] == HEAL:
+            self.chat[data[2][NAME]][HEALTH] += (
+                0.2 / (self.chat[data[2][NAME]][SCALE]) * 30
             )
-            self.chat[data[2]["name"]]["health"] = min(
-                self.chat[data[2]["name"]]["health"], 1
+            self.chat[data[2][NAME]][HEALTH] = min(
+                self.chat[data[2][NAME]][HEALTH], 1
             )
-        elif data[1] == "+":
-            self.chat[data[2]["name"]] = {
-                "position": {
-                    "man": [0.0, 0.0],
-                    "bullet": [0.0, 0.0],
-                    "hook": [0.0, 0.0],
-                    "clone": [0.0, 0.0],
-                    "clonehook": [0.0, 0.0],
+        elif data[1] == JOIN:
+            self.chat[data[2][NAME]] = {
+                POSITION: {
+                    MAN: [0.0, 0.0],
+                    BULLET: [0.0, 0.0],
+                    HOOK: [0.0, 0.0],
+                    CLONE: [0.0, 0.0],
+                    CLONE_HOOK: [0.0, 0.0],
                 },
-                "health": 1,
-                "scale": 0.0,
-                "velocity": {"man": [0.0, 0.0], "bullet": [0.0, 0.0]},
-                "angle": 0,
-                "score": 0,
-                "explosive": 0,
-                "flag": {"current": [0, 0], "owner": 0, "init": [0, 0]},
-                "clonestate": 0,
-                "gun": 0,
-                "flame": 0,
-                "laser": 0,
-                "hook": 0,
-                "clonehook": 0,
-                "clonescale": 0,
+                HEALTH: 1,
+                SCALE: 0.0,
+                VELOCITY: {MAN: [0.0, 0.0], BULLET: [0.0, 0.0]},
+                ANGLE: 0,
+                SCORE: 0,
+                EXPLOSIVE: 0,
+                FLAG: {CURRENT: [0, 0], OWNER: 0, INIT: [0, 0]},
+                CLONE_STATE: 0,
+                GUN: 0,
+                FLAME: 0,
+                LASER: 0,
+                HOOK: 0,
+                CLONE_HOOK: 0,
+                CLONE_SCALE: 0,
             }  # name, position, health, scale, velocity, angle, score, explosive, flag
             print(self.chat)
-        elif data[1] == "-":
-            del self.chat[data[2]["name"]]
-        elif data[1] == "FO":
-            self.chat[data[2]["name"]]["flag"]["owner"] = data[2]["taker"]
-            self.chat[data[2]["taker"]][
-                "score"
+        elif data[1] == LEAVE:
+            del self.chat[data[2][NAME]]
+        elif data[1] == FLAG_TAKE:
+            self.chat[data[2][NAME]][FLAG][OWNER] = data[2][TAKER]
+            self.chat[data[2][TAKER]][
+                SCORE
             ] += 3  # 3 points for a flag half capture
-        elif data[1] == "FD":
-            self.chat[data[2]["name"]]["flag"]["owner"] = "returnable"
-            self.chat[data[2]["name"]]["flag"]["current"][0] = data[2]["where"][0]
-            self.chat[data[2]["name"]]["flag"]["current"][1] = data[2]["where"][1]
+        elif data[1] == FLAG_DROP:
+            self.chat[data[2][NAME]][FLAG][OWNER] = FLAG_OWNER_RETURNABLE
+            self.chat[data[2][NAME]][FLAG][CURRENT][0] = data[2][WHERE][0]
+            self.chat[data[2][NAME]][FLAG][CURRENT][1] = data[2][WHERE][1]
 
-        elif data[1] == "FC":
-            self.chat[data[2]["name"]]["flag"]["owner"] = "-"
-            self.chat[data[2]["by"]]["score"] += 7  # 7 points for a flag full capture
-            self.chat[data[2]["name"]]["flag"]["current"][0] = self.chat[
-                data[2]["name"]
-            ]["flag"]["init"][0]
-            self.chat[data[2]["name"]]["flag"]["current"][1] = self.chat[
-                data[2]["name"]
-            ]["flag"]["init"][1]
+        elif data[1] == FLAG_CAPTURE:
+            self.chat[data[2][NAME]][FLAG][OWNER] = FLAG_OWNER_NONE
+            self.chat[data[2][BY]][SCORE] += 7  # 7 points for a flag full capture
+            self.chat[data[2][NAME]][FLAG][CURRENT][0] = self.chat[
+                data[2][NAME]
+            ][FLAG][INIT][0]
+            self.chat[data[2][NAME]][FLAG][CURRENT][1] = self.chat[
+                data[2][NAME]
+            ][FLAG][INIT][1]
 
-        elif data[1] == "Fsetstart":
-            self.chat[data[2]["name"]]["flag"]["init"][0] = data[2]["init"][0]
-            self.chat[data[2]["name"]]["flag"]["init"][1] = data[2]["init"][1]
-            self.chat[data[2]["name"]]["flag"]["current"][0] = self.chat[
-                data[2]["name"]
-            ]["flag"]["init"][0]
-            self.chat[data[2]["name"]]["flag"]["current"][1] = self.chat[
-                data[2]["name"]
-            ]["flag"]["init"][1]
-            self.chat[data[2]["name"]]["flag"]["owner"] = "-"
-        elif data[1] == "FR":
-            self.chat[data[2]["name"]]["flag"]["current"][0] = self.chat[
-                data[2]["name"]
-            ]["flag"]["init"][0]
-            self.chat[data[2]["name"]]["flag"]["current"][1] = self.chat[
-                data[2]["name"]
-            ]["flag"]["init"][1]
-            self.chat[data[2]["name"]]["flag"]["owner"] = "-"
-        elif data[1] == "nomessage":
+        elif data[1] == FLAG_SET_START:
+            self.chat[data[2][NAME]][FLAG][INIT][0] = data[2][INIT][0]
+            self.chat[data[2][NAME]][FLAG][INIT][1] = data[2][INIT][1]
+            self.chat[data[2][NAME]][FLAG][CURRENT][0] = self.chat[
+                data[2][NAME]
+            ][FLAG][INIT][0]
+            self.chat[data[2][NAME]][FLAG][CURRENT][1] = self.chat[
+                data[2][NAME]
+            ][FLAG][INIT][1]
+            self.chat[data[2][NAME]][FLAG][OWNER] = FLAG_OWNER_NONE
+        elif data[1] == FLAG_RETURN:
+            self.chat[data[2][NAME]][FLAG][CURRENT][0] = self.chat[
+                data[2][NAME]
+            ][FLAG][INIT][0]
+            self.chat[data[2][NAME]][FLAG][CURRENT][1] = self.chat[
+                data[2][NAME]
+            ][FLAG][INIT][1]
+            self.chat[data[2][NAME]][FLAG][OWNER] = FLAG_OWNER_NONE
+        elif data[1] == NO_MESSAGE:
             self.wantdataback = 1
 
         self.wantdataback = 1
@@ -247,7 +292,7 @@ def _main() -> None:
         raise RuntimeError("The multiplayer server cannot run in the browser.")
 
     server = ServerHandler()
-    server.connect("localhost", 6317)
+    server.connect(SERVER_HOST, SERVER_PORT)
 
     def stop_server(signum: int, frame: Any) -> None:
         server.looping = False

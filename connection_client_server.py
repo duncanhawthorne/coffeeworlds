@@ -5,6 +5,52 @@ from typing import Any
 
 from components.base import RGBColor
 from game_state import display, input_state, runtime, wasm, world
+from protocol import (
+    ACTION_UPDATE,
+    DAMAGE,
+    FLAG_CAPTURE,
+    FLAG_DROP,
+    FLAG_RETURN,
+    FLAG_SET_START,
+    FLAG_TAKE,
+    HEAL,
+    JOIN,
+    LEAVE,
+    NO_MESSAGE,
+    RESET_HEALTH,
+    SYNC,
+    FLAG_OWNER_NONE,
+    FLAG_OWNER_RETURNABLE,
+    ANGLE,
+    BULLET,
+    BY,
+    CLONE,
+    CLONE_HOOK,
+    CLONE_SCALE,
+    CLONE_STATE,
+    CURRENT,
+    EXPLOSIVE,
+    FLAG,
+    FLAME,
+    GUN,
+    HEALTH,
+    HOOK,
+    INIT,
+    KILLER_NAME,
+    KILLER_SCALE,
+    LASER,
+    MAN,
+    NAME,
+    OWNER,
+    POSITION,
+    SCALE,
+    SCORE,
+    TAKER,
+    VELOCITY,
+    WHERE,
+    SERVER_HOST,
+    SERVER_PORT,
+)
 from sound import fire, gotlife, hookfire, injure, play_size_change_sample
 from utils import distance, make_collision_array, score_rank
 
@@ -27,7 +73,7 @@ _local_state = _LocalState()
 def _connect() -> Any:
     client_server_sock_tmp = socket.socket()
     try:
-        client_server_sock_tmp.connect(("localhost", 6317))
+        client_server_sock_tmp.connect((SERVER_HOST, SERVER_PORT))
     except OSError:
         client_server_sock_tmp.close()
         raise
@@ -40,12 +86,12 @@ def _deal_with_data() -> None:
 
     scoretotal = 0
     for c in _local_state.chat:
-        scoretotal += _local_state.chat[c]["score"]
+        scoretotal += _local_state.chat[c][SCORE]
     _local_state.scoreaverage = scoretotal / runtime.number_of_players
 
     _local_state.scores = []
     for c in _local_state.chat:
-        _local_state.scores.append(_local_state.chat[c]["score"])
+        _local_state.scores.append(_local_state.chat[c][SCORE])
 
     for c in _local_state.chat:
         for item in world.home:  # fixme rename the bot2
@@ -53,24 +99,24 @@ def _deal_with_data() -> None:
                 if c == item.name:  # stuff for me
                     botcontinue = 1
                     # if c[8][1] == "r":
-                    # 	send_data(client_server_sock,["update","FR",(name, "empty"), (man.init.x, man.init.y)])
+                    # 	send_data(client_server_sock,[ACTION_UPDATE,FLAG_RETURN,(name, "empty"), (man.init.x, man.init.y)])
 
                     flagowner = 0
                     for opponent2 in world.opponents + world.bots + [world.man]:
                         if opponent2 is not item:  # not checking itself#unecessary
-                            if opponent2.name == _local_state.chat[c]["flag"]["owner"]:
+                            if opponent2.name == _local_state.chat[c][FLAG][OWNER]:
                                 item.flag.holder = opponent2
                                 flagowner = 1
                                 item.flag.flag_taken = True
                     if flagowner == 0:
                         item.flag.holder = 0
                         item.flag.pos.update(
-                            _local_state.chat[c]["flag"]["current"][0],
-                            _local_state.chat[c]["flag"]["current"][1],
+                            _local_state.chat[c][FLAG][CURRENT][0],
+                            _local_state.chat[c][FLAG][CURRENT][1],
                         )
                         item.flag.flag_taken = False
 
-                    if _local_state.chat[c]["health"] < item.last_health:
+                    if _local_state.chat[c][HEALTH] < item.last_health:
                         item.prev_scale = 0  # little hack to make colors update
                         injure.play(0)
 
@@ -79,12 +125,12 @@ def _deal_with_data() -> None:
                                 # front.blur = 1
                                 display.blur = 1
 
-                    item.last_health = _local_state.chat[c]["health"]
+                    item.last_health = _local_state.chat[c][HEALTH]
 
-                    item.score = _local_state.chat[c]["score"]
+                    item.score = _local_state.chat[c][SCORE]
                     item.position = score_rank(item.score, _local_state.scores)
 
-                    if _local_state.chat[c]["health"] == 0:  # ie dead
+                    if _local_state.chat[c][HEALTH] == 0:  # ie dead
                         if item is world.man:
                             display.blur = 0  # hacky
                         item.target_found = 0
@@ -95,11 +141,11 @@ def _deal_with_data() -> None:
                             send_data(
                                 client_server_sock,
                                 [
-                                    "update",
-                                    "FD",
+                                    ACTION_UPDATE,
+                                    FLAG_DROP,
                                     {
-                                        "name": flag.parent.name,
-                                        "where": [item.pos.x, item.pos.y],
+                                        NAME: flag.parent.name,
+                                        WHERE: [item.pos.x, item.pos.y],
                                     },
                                 ],
                             )
@@ -120,7 +166,7 @@ def _deal_with_data() -> None:
                         )  # little hack to make colors update
 
                         send_data(
-                            client_server_sock, ["update", "*", {"name": item.name}]
+                            client_server_sock, [ACTION_UPDATE, RESET_HEALTH, {NAME: item.name}]
                         )
                         receive_data(client_server_sock)
                         gotlife.play(distance(world.man.pos, item.pos))
@@ -131,7 +177,7 @@ def _deal_with_data() -> None:
 
         for opponent in world.opponents:
             if opponent.name == c:
-                opponent.scroll = _local_state.chat[c]["gun"]
+                opponent.scroll = _local_state.chat[c][GUN]
                 if opponent.scroll != opponent.last_scroll:
                     slot = opponent.gun_list[opponent.scroll % len(opponent.gun_list)]
                     last_slot = opponent.gun_list[
@@ -146,13 +192,13 @@ def _deal_with_data() -> None:
 
                 flagowner = 0
                 for opponent2 in world.opponents:  # and man?
-                    if opponent2.name == _local_state.chat[c]["flag"]["owner"]:
+                    if opponent2.name == _local_state.chat[c][FLAG][OWNER]:
                         opponent.flag.holder = opponent2
                         opponent.flag.flag_taken = True
                         flagowner = 1
 
                 if flagowner == 0:
-                    if world.man.name == _local_state.chat[c]["flag"]["owner"]:
+                    if world.man.name == _local_state.chat[c][FLAG][OWNER]:
                         opponent.flag.holder = world.man
                         opponent.flag.flag_taken = True
                         flagowner = 1
@@ -160,22 +206,22 @@ def _deal_with_data() -> None:
                 if flagowner == 0:
                     opponent.flag.holder = 0
                     opponent.flag.pos.update(
-                        _local_state.chat[c]["flag"]["current"][0],
-                        _local_state.chat[c]["flag"]["current"][1],
+                        _local_state.chat[c][FLAG][CURRENT][0],
+                        _local_state.chat[c][FLAG][CURRENT][1],
                     )
                     opponent.flag.flag_taken = False
 
-                opponent.score = _local_state.chat[c]["score"]
+                opponent.score = _local_state.chat[c][SCORE]
                 opponent.position = score_rank(opponent.score, _local_state.scores)
-                if _local_state.chat[c]["health"] < opponent.last_health:
+                if _local_state.chat[c][HEALTH] < opponent.last_health:
                     injure.play(distance(world.man.pos, opponent.pos))
 
-                if _local_state.chat[c]["health"] > opponent.last_health:
+                if _local_state.chat[c][HEALTH] > opponent.last_health:
                     gotlife.play(distance(world.man.pos, opponent.pos))
 
-                opponent.last_health = _local_state.chat[c]["health"]
+                opponent.last_health = _local_state.chat[c][HEALTH]
 
-                opponent.scale = _local_state.chat[c]["scale"]
+                opponent.scale = _local_state.chat[c][SCALE]
                 try:
                     if opponent.scale != opponent.last_scale:
                         if runtime.while_count % 2 == 0:  # and 1 == 2:
@@ -190,46 +236,46 @@ def _deal_with_data() -> None:
                 opponent.last_scale = opponent.scale
 
                 opponent.v.update(
-                    _local_state.chat[c]["velocity"]["man"][0],
-                    _local_state.chat[c]["velocity"]["man"][1],
+                    _local_state.chat[c][VELOCITY][MAN][0],
+                    _local_state.chat[c][VELOCITY][MAN][1],
                 )
 
                 opponent.pos.update(
-                    _local_state.chat[c]["position"]["man"][0],
-                    _local_state.chat[c]["position"]["man"][1],
+                    _local_state.chat[c][POSITION][MAN][0],
+                    _local_state.chat[c][POSITION][MAN][1],
                 )
 
                 opponent.time_since_update = 0
 
-                if _local_state.chat[c]["clonestate"] == 0:
+                if _local_state.chat[c][CLONE_STATE] == 0:
                     if (
-                        _local_state.chat[c]["velocity"]["bullet"][0] != 0
-                        or _local_state.chat[c]["velocity"]["bullet"][1] != 0
+                        _local_state.chat[c][VELOCITY][BULLET][0] != 0
+                        or _local_state.chat[c][VELOCITY][BULLET][1] != 0
                     ) and opponent.b.has_hit:  # send out bullet
                         fire.play(distance(world.man.pos, opponent.pos))
 
                         if opponent.b.has_hit:
                             opponent.b.has_hit = False
                             opponent.b.pos.update(
-                                _local_state.chat[c]["position"]["bullet"][0],
-                                _local_state.chat[c]["position"]["bullet"][1],
+                                _local_state.chat[c][POSITION][BULLET][0],
+                                _local_state.chat[c][POSITION][BULLET][1],
                             )
                             opponent.b.v.update(
-                                _local_state.chat[c]["velocity"]["bullet"][0],
-                                _local_state.chat[c]["velocity"]["bullet"][1],
+                                _local_state.chat[c][VELOCITY][BULLET][0],
+                                _local_state.chat[c][VELOCITY][BULLET][1],
                             )
                             opponent.b.modified.update(1, 1)
-                            opponent.b.explosive = _local_state.chat[c]["explosive"]
+                            opponent.b.explosive = _local_state.chat[c][EXPLOSIVE]
                 # 			break
 
                 if (
-                    _local_state.chat[c]["velocity"]["bullet"][0] == 0
-                    and _local_state.chat[c]["velocity"]["bullet"][1] == 0
+                    _local_state.chat[c][VELOCITY][BULLET][0] == 0
+                    and _local_state.chat[c][VELOCITY][BULLET][1] == 0
                 ):  # it must be back
                     opponent.b.has_hit = True  # should cause a place reset
 
-                opponent.gun.angle = _local_state.chat[c]["angle"]
-                if _local_state.chat[c]["hook"] == 1:
+                opponent.gun.angle = _local_state.chat[c][ANGLE]
+                if _local_state.chat[c][HOOK] == 1:
                     hookfire.play(distance(world.man.pos, opponent.pos))
                     opponent.hook.were_going = True
                     opponent.hook.pressing_button3 = True
@@ -239,21 +285,21 @@ def _deal_with_data() -> None:
                     opponent.hook.pressing_button3 = False
 
                 opponent.cross.pos.update(
-                    _local_state.chat[c]["position"]["hook"][0],
-                    _local_state.chat[c]["position"]["hook"][1],
+                    _local_state.chat[c][POSITION][HOOK][0],
+                    _local_state.chat[c][POSITION][HOOK][1],
                 )
 
-                if _local_state.chat[c]["clonestate"] == 1:
+                if _local_state.chat[c][CLONE_STATE] == 1:
                     if not opponent.clone in display.d_sprite_list:
                         display.d_sprite_list.append(opponent.clone)
                         display.d_sprite_list.append(opponent.clone.hook)
                     opponent.clone.pos.update(
-                        _local_state.chat[c]["position"]["clone"][0],
-                        _local_state.chat[c]["position"]["clone"][1],
+                        _local_state.chat[c][POSITION][CLONE][0],
+                        _local_state.chat[c][POSITION][CLONE][1],
                     )
-                    opponent.clone.scale = _local_state.chat[c]["clonescale"]
+                    opponent.clone.scale = _local_state.chat[c][CLONE_SCALE]
 
-                    if _local_state.chat[c]["clonehook"] == 1:
+                    if _local_state.chat[c][CLONE_HOOK] == 1:
                         hookfire.play(
                             distance(input_state.focused.pos, opponent.clone.pos)
                         )
@@ -271,13 +317,13 @@ def _deal_with_data() -> None:
                         display.d_sprite_list.remove(opponent.clone.hook)
 
                 opponent.clone.cross.pos.update(
-                    _local_state.chat[c]["position"]["clonehook"][0],
-                    _local_state.chat[c]["position"]["clonehook"][1],
+                    _local_state.chat[c][POSITION][CLONE_HOOK][0],
+                    _local_state.chat[c][POSITION][CLONE_HOOK][1],
                 )
 
-                opponent.gun3.flame.on = _local_state.chat[c]["flame"]
+                opponent.gun3.flame.on = _local_state.chat[c][FLAME]
 
-                opponent.gun2.laser0.on = _local_state.chat[c]["laser"]
+                opponent.gun2.laser0.on = _local_state.chat[c][LASER]
 
                 break  # as we have found one to update
             if opponent.name == 0:  # need to create another opponent
@@ -358,34 +404,34 @@ def _transfer_data() -> None:
         send_data(
             client_server_sock,
             [
-                "update",
-                "=",
+                ACTION_UPDATE,
+                SYNC,
                 {
-                    "name": item.name,
-                    "position": {
-                        "man": [int(item.pos.x), int(item.pos.y)],
-                        "bullet": [int(item.b.pos.x), int(item.b.pos.y)],
-                        "hook": [int(item.cross.pos.x), int(item.cross.pos.y)],
-                        "clone": [int(item.clone.pos.x), int(item.clone.pos.y)],
-                        "clonehook": [
+                    NAME: item.name,
+                    POSITION: {
+                        MAN: [int(item.pos.x), int(item.pos.y)],
+                        BULLET: [int(item.b.pos.x), int(item.b.pos.y)],
+                        HOOK: [int(item.cross.pos.x), int(item.cross.pos.y)],
+                        CLONE: [int(item.clone.pos.x), int(item.clone.pos.y)],
+                        CLONE_HOOK: [
                             int(item.clone.cross.pos.x),
                             int(item.clone.cross.pos.y),
                         ],
                     },
-                    "scale": int(item.scale),
-                    "clonescale": int(item.clone.scale),
-                    "velocity": {
-                        "man": [int(item.last_vel.x), int(item.last_vel.y)],
-                        "bullet": [int(item.b.last_vel.x), int(item.b.last_vel.y)],
+                    SCALE: int(item.scale),
+                    CLONE_SCALE: int(item.clone.scale),
+                    VELOCITY: {
+                        MAN: [int(item.last_vel.x), int(item.last_vel.y)],
+                        BULLET: [int(item.b.last_vel.x), int(item.b.last_vel.y)],
                     },
-                    "angle": item.gun.angle,
-                    "explosive": item.b.explosive,
-                    "clonestate": item.clone.state,
-                    "gun": item.scroll,
-                    "flame": item.gun3.flame.on,
-                    "laser": item.gun2.laser0.on,
-                    "hook": item.hook.firing_state,
-                    "clonehook": item.clone.hook.firing_state,
+                    ANGLE: item.gun.angle,
+                    EXPLOSIVE: item.b.explosive,
+                    CLONE_STATE: item.clone.state,
+                    GUN: item.scroll,
+                    FLAME: item.gun3.flame.on,
+                    LASER: item.gun2.laser0.on,
+                    HOOK: item.hook.firing_state,
+                    CLONE_HOOK: item.clone.hook.firing_state,
                 },
             ],
         )  # send your position
@@ -397,12 +443,12 @@ def _transfer_data() -> None:
         send_data(
             client_server_sock,
             [
-                "update",
-                "!",
+                ACTION_UPDATE,
+                DAMAGE,
                 {
-                    "name": item[0].name,
-                    "killerscale": item[1].scale,
-                    "killername": item[1].name,
+                    NAME: item[0].name,
+                    KILLER_SCALE: item[1].scale,
+                    KILLER_NAME: item[1].name,
                 },
             ],
         )  # "-"#will be ignored by server for addding score
@@ -441,7 +487,7 @@ def _transfer_data() -> None:
                         heartpiece.image2 = heartpiece.image3
                         heartpiece.time_since_last_health = 0
                         send_data(
-                            client_server_sock, ["update", "^", {"name": item.name}]
+                            client_server_sock, [ACTION_UPDATE, HEAL, {NAME: item.name}]
                         )  # should be based on scale fixme
                         receive_data(client_server_sock)
                         heartpiece.full_state = 0
@@ -456,18 +502,18 @@ def _transfer_data() -> None:
                 player.flag_bag.remove(flag)
                 send_data(
                     client_server_sock,
-                    ["update", "FC", {"name": flag.parent.name, "by": player.name}],
+                    [ACTION_UPDATE, FLAG_CAPTURE, {NAME: flag.parent.name, BY: player.name}],
                 )
                 receive_data(client_server_sock)
             player.captured = False
         if player.returned:
-            send_data(client_server_sock, ["update", "FR", {"name": player.name}])
+            send_data(client_server_sock, [ACTION_UPDATE, FLAG_RETURN, {NAME: player.name}])
             receive_data(client_server_sock)
             player.returned = False
         for item in player.captured_list:
             send_data(
                 client_server_sock,
-                ["update", "FO", {"name": item, "taker": player.name}],
+                [ACTION_UPDATE, FLAG_TAKE, {NAME: item, TAKER: player.name}],
             )
             receive_data(client_server_sock)
             player.captured_list.remove(item)
@@ -487,21 +533,23 @@ def _mass_transfer() -> None:
                         send_data(
                             client_server_sock,
                             [
-                                "update",
-                                "FD",
+                                ACTION_UPDATE,
+                                FLAG_DROP,
                                 {
-                                    "name": flag.parent.name,
-                                    "where": [homer.pos.x, homer.pos.y],
+                                    NAME: flag.parent.name,
+                                    WHERE: [homer.pos.x, homer.pos.y],
                                 },
                             ],
                         )  # fixme could go wrong if someone is freefalling when they legitimately quit
                         receive_data(client_server_sock)
 
-                # send_data(client_server_sock,["update","-",(man.name, "empty")]) #why is this necesary!, put it here instead of other thread
+                # send_data(client_server_sock,[ACTION_UPDATE,"-",(man.name, "empty")]) #why is this necesary!, put it here instead of other thread
                 # trash = receive_data(client_server_sock)
 
                 for item in world.home:
-                    send_data(client_server_sock, ["update", "-", {"name": item.name}])
+                    send_data(
+                        client_server_sock, [ACTION_UPDATE, LEAVE, {NAME: item.name}]
+                    )
                     receive_data(client_server_sock)
             except Exception as error:
                 print(f"Could not complete server cleanup: {error}")
@@ -522,13 +570,17 @@ def _set_name() -> None:
     namelist = []
     while (namecount == 0) or (
         namecount == 1
-        and (nametmp in namelist or nametmp == "-" or nametmp == "returnable")
+        and (
+            nametmp in namelist
+            or nametmp == FLAG_OWNER_NONE
+            or nametmp == FLAG_OWNER_RETURNABLE
+        )
     ):
         cont = True
 
         namelist = []
         # for i in range(0, len(_local_state.Chat)):
-        # 	namelist.append(_local_state.Chat[i]["name"])
+        # 	namelist.append(_local_state.Chat[i][NAME])
         for line in _local_state.chat:
             namelist.append(line)
         while cont:
@@ -553,20 +605,20 @@ def initial_and_ongoing_transfer() -> None:
     for player in world.home:
         # join the server
         send_data(
-            client_server_sock, ["update", "+", {"name": player.name}]
+            client_server_sock, [ACTION_UPDATE, JOIN, {NAME: player.name}]
         )  # empty data to turn it into a tuple, should be able to use a *
         receive_data(client_server_sock)
 
-        send_data(client_server_sock, ["update", None])
+        send_data(client_server_sock, [ACTION_UPDATE, None])
         receive_data(client_server_sock)
 
     for player in world.home:
         send_data(
             client_server_sock,
             [
-                "update",
-                "Fsetstart",
-                {"name": player.name, "init": [player.init.x, player.init.y]},
+                ACTION_UPDATE,
+                FLAG_SET_START,
+                {NAME: player.name, INIT: [player.init.x, player.init.y]},
             ],
         )
         receive_data(client_server_sock)
@@ -604,7 +656,7 @@ if not wasm and client_server_sock is None:
     cleanupcomplete = 1
 elif not wasm:
     send_data(
-        client_server_sock, ["update", "nomessage"]
+        client_server_sock, [ACTION_UPDATE, NO_MESSAGE]
     )  # empty unused message just to connect
     _local_state.chat = receive_data(client_server_sock)  # get data from server
     name = _set_name()
