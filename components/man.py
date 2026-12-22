@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import random
 from typing import Any
 
+import pygame
 from pygame import Vector2
 
 from game_state import runtime, world
@@ -32,6 +34,19 @@ class Man(Base):
         self.flag: Flag | None = None
         self.colortmpcalc = 1.0
         self.position = 0
+        self.random = random.random()
+        self.lasthealth: float = 1
+        self.score = 0
+        self.hookhitcount = 0
+        self.flagbag: list[Any] = []
+        self.capturedlist: list[str | int] = []
+        self.captured = False
+        self.returned = False
+        self.scroll = 0
+        self.lastscroll = 0
+        self.state = 0
+        self.gunlist: list[list[Any]] = []
+        self.originallist: list[pygame.Surface] = []
 
     def set_multi_bullet(self, image: str) -> None:
         for i in range(4):

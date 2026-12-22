@@ -16,6 +16,7 @@ class Flag(Base):
         super().__init__(limage, limage2)
         self.holder: Any = None
         self.flipstate = 1
+        self.flagtaken = False
 
     def update(self) -> None:
 

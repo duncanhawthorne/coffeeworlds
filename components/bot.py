@@ -21,6 +21,16 @@ class Bot(Man):
         super().__init__(limage, limage2)
         self.anticlockwise = 0
         self.clonecount = 0
+        self.best = Vector2(0, 0)
+        self.lasttest: str | int = 0
+        self.touching = 0
+        self.touchingcount = 0
+        self.targetfound = 0
+        self.target: Any
+        try:
+            self.target = world.man.init
+        except AttributeError:
+            self.target = Vector2()
 
     def preupdate(self) -> None:
         target_pos = self.target.pos if hasattr(self.target, "pos") else self.target

@@ -189,7 +189,6 @@ class Base(pygame.sprite.Sprite):
         self.name: str | int = 0
         self.framecount = 100
         self.weregoing = False
-        self.pressingbutton3 = False
         self.maxfrac = 10
         self.maxframe = 8
 
@@ -198,29 +197,19 @@ class Base(pygame.sprite.Sprite):
         self.title: str | int = 0
         self.firingstate = False
         self.timesinceupdate = 0
-        self.explodecount = 1
 
         self.hashitlast = HitSides()
         self.catchcount = 0
         self.modifiedscale = 0
-        self.lasthealth: float = 1
         self.lastscale: float = 0
-        self.score = 0
 
         self.init = Vector2(0, 0)
         self.fixed = Vector2(0, 0)
-        self.best = Vector2(0, 0)
-
-        self.random = random.random()
-        self.hookhitcount = 0
 
         self.color = RGBColor(0, 0, 0)
         self.colorl = RGBColor(0, 0, 0)
 
-        self.explosive = False
         self.hasflag = False
-
-        self.flagtaken = False
 
         self.sound = Sound("sample.wav")
         if not wasm:
@@ -232,37 +221,14 @@ class Base(pygame.sprite.Sprite):
                 )
         self.sound.parent = self
 
-        # self.updated = 0
-        self.flagbag: list[Any] = []
-
         self.first = HitSides(-1, -1, -1, -1)
-        self.lasttest: str | int = 0
         self.lasttest2 = 0
         self.listofblocks: list[Any] = []
         self.dealtwith = 0
         self.stopnow = 0
         self.werepoppin = 0
         self.oldlength = 0
-        self.touching = 0
 
-        self.targetfound = 0
-
-        self.capturedlist: list[str | int] = []
-        self.captured = False
-        self.returned = False
-
-        self.target: Any
-        try:
-            self.target = world.man.init
-        except AttributeError:
-            self.target = Vector2()
-        self.touchingcount = 0
-
-        self.scroll = 0
-        self.gunlist: list[list[Any]] = []
-        self.originallist: list[pygame.Surface] = []
-        self.state = 0
-        self.lastscroll = 0
         self.on = False
         self.onlast = False
         self.blur = 0

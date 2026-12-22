@@ -16,6 +16,7 @@ class Hook(Base):
         super().__init__(limage, limage2)
         self.end = Vector2(0, 0)
         self.distance = 0.0
+        self.pressingbutton3 = False
 
     def update(self) -> None:
         if (
