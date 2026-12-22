@@ -9,8 +9,10 @@ from .base import Base
 
 
 class Bullet(Base):
-    def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
-        super().__init__(limage, limage2)
+    def __init__(
+        self, image_path: Any = 0, secondary_image_path: Any = None
+    ) -> None:
+        super().__init__(image_path, secondary_image_path)
         self.explode: Any = None
         self.explode_count = 1
         self.explosive = False

@@ -10,8 +10,10 @@ from .base import Base
 
 
 class Cross(Base):
-    def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
-        super().__init__(limage, limage2)
+    def __init__(
+        self, image_path: Any = 0, secondary_image_path: Any = None
+    ) -> None:
+        super().__init__(image_path, secondary_image_path)
         self.relative = Vector2(0, 0)
         self.hooked_object: Any = None
 

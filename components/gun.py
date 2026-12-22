@@ -17,8 +17,10 @@ from .laser import Laser
 
 
 class Gun(Base):
-    def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
-        super().__init__(limage, limage2)
+    def __init__(
+        self, image_path: Any = 0, secondary_image_path: Any = None
+    ) -> None:
+        super().__init__(image_path, secondary_image_path)
         self.projectile: Any = None
         self.laser0: Laser | None = None
         self.laser1: Laser | None = None
@@ -43,7 +45,7 @@ class Gun(Base):
         self.flame.parent = self.parent
 
     def update(self) -> None:
-        self.original2 = world.man.original_list[
+        self.secondary_original = world.man.original_list[
             self.gun_number % len(world.man.gun_list)
         ]  # hack
 

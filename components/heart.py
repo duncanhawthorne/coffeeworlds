@@ -9,14 +9,16 @@ from .ground import Ground
 
 
 class Heart(Ground):
-    def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
-        super().__init__(limage, limage2)
+    def __init__(
+        self, image_path: Any = 0, secondary_image_path: Any = None
+    ) -> None:
+        super().__init__(image_path, secondary_image_path)
         self.full_state = 1
         self.time_since_last_health = 9000
         self.catch_count = 0
 
     def _swap_images(self) -> None:
-        self.image, self.image2 = self.image2, self.image
+        self.image, self.secondary_image = self.secondary_image, self.image
 
     def tick_pickup(self, on_heal: Callable[[Any], None]) -> None:
         if self.time_since_last_health < 900:

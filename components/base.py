@@ -99,9 +99,9 @@ class Base(pygame.sprite.Sprite):
 
     def _make_tinted_surface(self) -> pygame.Surface:
         tinted = self.original.copy()
-        self.image2 = self.original2.copy()
-        self.image2.fill(self.parent.color.invert(), None, BLEND_RGB_SUB)
-        tinted.blit(self.image2, (0, 0))
+        self.secondary_image = self.secondary_original.copy()
+        self.secondary_image.fill(self.parent.color.invert(), None, BLEND_RGB_SUB)
+        tinted.blit(self.secondary_image, (0, 0))
         return tinted
 
     def _get_tinted_original(self, recolored: bool) -> pygame.Surface:
@@ -130,15 +130,17 @@ class Base(pygame.sprite.Sprite):
     def updatecolor(self) -> None:
         pass
 
-    def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
+    def __init__(
+        self, image_path: Any = 0, secondary_image_path: Any = None
+    ) -> None:
         self.parent: Any = self  # by default, so always a parent exists. ultimately means the parent of man is man
         super().__init__()  # call Sprite initializer
-        self.original, self.rect = load_image(limage, None)
+        self.original, self.rect = load_image(image_path, None)
         self.image = self.original.copy()
 
-        if limage2 is not None:
-            self.original2, _ = load_image(limage2, None)
-            self.image2 = self.original2.copy()
+        if secondary_image_path is not None:
+            self.secondary_original, _ = load_image(secondary_image_path, None)
+            self.secondary_image = self.secondary_original.copy()
 
         self.orig_size = Vector2(self.rect.width, self.rect.height)
         self.scale: float = self.rect.width

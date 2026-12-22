@@ -34,8 +34,10 @@ class WeaponSlot:
 
 
 class Man(Base):
-    def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
-        super().__init__(limage, limage2)
+    def __init__(
+        self, image_path: Any = 0, secondary_image_path: Any = None
+    ) -> None:
+        super().__init__(image_path, secondary_image_path)
         self.gun: Gun | None = None
         self.projectile: Any = None
         self.clone: Any = None
@@ -71,7 +73,7 @@ class Man(Base):
 
     def _create_gun(self, image: str, number: int) -> Gun:
         gun = Gun(image, image[:-4] + "variable.png")
-        self.original_list.append(gun.original2)
+        self.original_list.append(gun.secondary_original)
         gun.parent = self
         gun.gun_number = number
         return gun
