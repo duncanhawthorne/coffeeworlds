@@ -125,19 +125,9 @@ class Bot(Man):
             and runtime.while_count % 10 == 0  # not such rapid firing
             and self.b.has_hit  # make sure in sync
         ):
-            self.b.explode_count = 0
-            self.b.explosive = False
-            pistolfire.play(distance(self.pos, world.man.pos))
-            self.b.has_hit = False
-            self.b.angle = self.gun.angle
-            self.b.pos.update(int(self.pos.x), int(self.pos.y))
-            self.b.v.update(
-                int(500 * -math.sin(self.gun.angle) * (self.scale / 100))
-                + self.last.vel.x,
-                int(500 * -math.cos(self.gun.angle) * (self.scale / 100))
-                + self.last.vel.y,
+            self.fire_bullet(
+                500, False, pistolfire, distance(self.pos, world.man.pos)
             )  # possible fix me, changed from self.b.scale
-            self.b.modified.update(1, 1)
 
     def preupdate(self) -> None:
         target_pos = self.target.pos if hasattr(self.target, "pos") else self.target

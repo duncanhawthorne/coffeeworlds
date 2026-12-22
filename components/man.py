@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 import random
 from dataclasses import dataclass
 from typing import Any
@@ -7,7 +8,7 @@ from typing import Any
 import pygame
 from pygame import Vector2
 
-from game_state import runtime, world
+from game_state import display, runtime, world
 from sound import Sound, hitwall, pistolhit
 from utils import distance
 
@@ -116,6 +117,31 @@ class Man(Base):
     def set_flag(self, image: str) -> None:
         self.flag = Flag(image, image[:-4] + "variable.png")
         self.flag.parent = self
+
+    def select_weapon(self, new_scroll: int) -> None:
+        prev_slot = self.gun_list[self.scroll % len(self.gun_list)]
+        self.scroll = new_scroll
+        slot = self.gun_list[self.scroll % len(self.gun_list)]
+        self.gun = slot.gun
+        self.b = slot.projectiles[0]
+        display.d_sprite_list[display.d_sprite_list.index(prev_slot.gun)] = slot.gun
+
+    def fire_bullet(
+        self, speed: float, explosive: bool, sound: Any, sound_dist: float = 0
+    ) -> None:
+        self.b.explode_count = 0
+        self.b.explosive = explosive
+        sound.play(sound_dist)
+        self.b.has_hit = False
+        self.b.angle = self.gun.angle
+        self.b.pos.update(int(self.pos.x), int(self.pos.y))
+        self.b.v.update(
+            int(speed * -math.sin(self.gun.angle) * (self.scale / 100))
+            + self.last.vel.x,
+            int(speed * -math.cos(self.gun.angle) * (self.scale / 100))
+            + self.last.vel.y,
+        )
+        self.b.modified.update(1, 1)
 
     def updatecolor(self) -> None:
         try:  # otherwise it is a race condition between the two threads

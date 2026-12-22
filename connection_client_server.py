@@ -249,13 +249,10 @@ def _update_local_player(item: Any, player_data: dict[str, Any]) -> None:
 
 
 def _update_opponent(opponent: Any, player_data: dict[str, Any]) -> None:
-    opponent.scroll = player_data[GUN]
-    if opponent.scroll != opponent.last_scroll:
-        slot = opponent.gun_list[opponent.scroll % len(opponent.gun_list)]
-        last_slot = opponent.gun_list[opponent.last_scroll % len(opponent.gun_list)]
-        opponent.gun = slot.gun
-        opponent.b = slot.projectiles[0]
-        display.d_sprite_list[display.d_sprite_list.index(last_slot.gun)] = slot.gun
+    new_scroll = player_data[GUN]
+    if new_scroll != opponent.last_scroll:
+        opponent.scroll = opponent.last_scroll
+        opponent.select_weapon(new_scroll)
     opponent.last_scroll = opponent.scroll
 
     _sync_flag(
