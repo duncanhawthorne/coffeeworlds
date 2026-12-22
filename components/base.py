@@ -145,6 +145,13 @@ class Base(pygame.sprite.Sprite):
         elif axis == "y" and direction * self.vc.y >= 0:
             self.pos.y += self.vc.y * self.t
 
+    def _push_from_wall_on_grow(
+        self, side: str, probe_offset: Vector2, shift: Vector2
+    ) -> None:
+        if getattr(self.hashit_sides, side) == 1:
+            if not is_black(scr_pos(self.pos + probe_offset)):
+                self.pos += shift
+
     def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
         self.parent: Any = self  # by default, so always a parent exists. ultimately means the parent of man is man
         super().__init__()  # call Sprite initializer
@@ -342,64 +349,16 @@ class Base(pygame.sprite.Sprite):
                     self.scaledifference = 0
 
         if self.scaledifference > 0:  # so when you shrink, just shrinks to the center
-            if self.hashit_sides.b == 1:
-                if is_black(
-                    scr_pos(
-                        Vector2(
-                            self.pos.x,
-                            self.pos.y
-                            - (self.scale + self.scaledifference)
-                            * self.height()
-                            / self.width()
-                            / 2,
-                        )
-                    )
-                ):  # odd code#shouldnt this just have self.scale, as difference is already added
-                    pass
-                else:
-                    self.pos.y -= (
-                        self.scaledifference * self.height() / (self.width() * 2)
-                    )
-            if self.hashit_sides.t == 1:
-                if is_black(
-                    scr_pos(
-                        Vector2(
-                            self.pos.x,
-                            self.pos.y
-                            + (self.scale + self.scaledifference)
-                            * self.height()
-                            / self.width()
-                            / 2,
-                        )
-                    )
-                ):
-                    pass
-                else:
-                    self.pos.y += (
-                        self.scaledifference * self.height() / (self.width() * 2)
-                    )
-            if self.hashit_sides.l == 1:
-                if is_black(
-                    scr_pos(
-                        Vector2(
-                            self.pos.x + (self.scale + self.scaledifference), self.pos.y
-                        )
-                    )
-                ):
-                    pass
-                else:
-                    self.pos.x += self.scaledifference / 2
-            if self.hashit_sides.r == 1:
-                if is_black(
-                    scr_pos(
-                        Vector2(
-                            self.pos.x - (self.scale + self.scaledifference), self.pos.y
-                        )
-                    )
-                ):
-                    pass
-                else:
-                    self.pos.x -= self.scaledifference / 2
+            aspect = self.height() / self.width()
+            dy_probe = (self.scale + self.scaledifference) * aspect / 2
+            dy_shift = self.scaledifference * aspect / 2
+            dx_probe = self.scale + self.scaledifference
+            dx_shift = self.scaledifference / 2
+
+            self._push_from_wall_on_grow("b", Vector2(0, -dy_probe), Vector2(0, -dy_shift))
+            self._push_from_wall_on_grow("t", Vector2(0, dy_probe), Vector2(0, dy_shift))
+            self._push_from_wall_on_grow("l", Vector2(dx_probe, 0), Vector2(dx_shift, 0))
+            self._push_from_wall_on_grow("r", Vector2(-dx_probe, 0), Vector2(-dx_shift, 0))
 
         if self is world.man:  # opponents dont use this routine :(
             self.squishsoundcount = int(self.hashit_sides.any_new_hit(self.hashitlast))
