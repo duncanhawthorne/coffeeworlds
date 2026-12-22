@@ -63,19 +63,18 @@ class Bot(Man):
                     self.touching = 0  # to break off objects
 
         if self.targetfound == 0:  # and 1==2:
-            possibles = [[], []]
-            for player in world.players:
-                if player is not self:
-                    possibles[0].append(player)
-                    possibles[0].append(player.flag)
-
-            for item in possibles[0]:
-                possibles[1].append(distance(item.pos, self.pos))
+            candidates = [
+                target
+                for player in world.players
+                if player is not self
+                for target in (player, player.flag)
+            ]
+            distances = [distance(item.pos, self.pos) for item in candidates]
 
             # fixme all nonsense, not even comparing distances#####THIS IS A SERIOUS FIXME
-            for i in range(len(possibles[1])):
-                if score_rank(possibles[1][i], possibles[1]) == 1:
-                    self.target = possibles[0][i]
+            for candidate, dist in zip(candidates, distances):
+                if score_rank(dist, distances) == 1:
+                    self.target = candidate
 
             if self.target == world.man:  # bodge safety
                 self.target = world.man.fixed
@@ -97,22 +96,17 @@ class Bot(Man):
                 self.best.update(self.pos)
                 self.touching = 1
 
-        if self.hashitlast.t == 1:
-            if target_pos.y - self.pos.y > 0:
-                if distance(self.pos, target_pos) < distance(self.best, target_pos):
-                    self.touching = 2
-        if self.hashitlast.b == 1:
-            if target_pos.y - self.pos.y < 0:
-                if distance(self.pos, target_pos) < distance(self.best, target_pos):
-                    self.touching = 2
-        if self.hashitlast.l == 1:
-            if target_pos.x - self.pos.x > 0:
-                if distance(self.pos, target_pos) < distance(self.best, target_pos):
-                    self.touching = 2
-        if self.hashitlast.r == 1:
-            if target_pos.x - self.pos.x < 0:
-                if distance(self.pos, target_pos) < distance(self.best, target_pos):
-                    self.touching = 2
+        delta = target_pos - self.pos
+        moving_away_from_wall = (
+            (self.hashitlast.t == 1 and delta.y > 0)
+            or (self.hashitlast.b == 1 and delta.y < 0)
+            or (self.hashitlast.l == 1 and delta.x > 0)
+            or (self.hashitlast.r == 1 and delta.x < 0)
+        )
+        if moving_away_from_wall and distance(self.pos, target_pos) < distance(
+            self.best, target_pos
+        ):
+            self.touching = 2
 
         if self.touching == 1:
             bob = 0
