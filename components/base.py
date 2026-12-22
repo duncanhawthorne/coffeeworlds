@@ -118,7 +118,7 @@ class Base(pygame.sprite.Sprite):
     def _post_collision(self) -> None:
         pass
 
-    def _post_grow(self) -> None:
+    def _post_grow(self, scale_difference: float) -> None:
         pass
 
     def _prepare_redraw_image(self) -> None:
@@ -165,7 +165,7 @@ class Base(pygame.sprite.Sprite):
         self.last.scale = self.scale  # fixme, move to end of update?
         self.scale = self.scale * (100 + self.scale_increment) / 100
 
-        self.scale_difference = self.scale - self.last.scale
+        scale_difference = self.scale - self.last.scale
 
         # add forces together
         # variable forces already added in, so these must be adding not absolute!
@@ -209,16 +209,16 @@ class Base(pygame.sprite.Sprite):
             if (
                 self.hit_sides.is_pinched()
             ):  # not perfect, it should check if expanding is going to make it collide, rather than whether t is colliding already
-                if self.scale_difference > 0:
+                if scale_difference > 0:
                     self.scale = self.last.scale
-                    self.scale_difference = 0
+                    scale_difference = 0
 
-        if self.scale_difference > 0:  # so when you shrink, just shrinks to the center
+        if scale_difference > 0:  # so when you shrink, just shrinks to the center
             aspect = self.height() / self.width()
-            dy_probe = (self.scale + self.scale_difference) * aspect / 2
-            dy_shift = self.scale_difference * aspect / 2
-            dx_probe = self.scale + self.scale_difference
-            dx_shift = self.scale_difference / 2
+            dy_probe = (self.scale + scale_difference) * aspect / 2
+            dy_shift = scale_difference * aspect / 2
+            dx_probe = self.scale + scale_difference
+            dx_shift = scale_difference / 2
 
             self._push_from_wall_on_grow(
                 "b", Vector2(0, -dy_probe), Vector2(0, -dy_shift)
@@ -233,7 +233,7 @@ class Base(pygame.sprite.Sprite):
                 "r", Vector2(-dx_probe, 0), Vector2(-dx_shift, 0)
             )
 
-        self._post_grow()
+        self._post_grow(scale_difference)
 
         self.updatecolor()
 

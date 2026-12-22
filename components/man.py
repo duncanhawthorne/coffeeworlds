@@ -188,9 +188,9 @@ class Man(Base):
         if self is world.man or self is world.man.clone:
             self.force.y += 22 * self.scale / 100  # gravity
 
-    def _play_size_change_sound(self) -> None:
+    def _play_size_change_sound(self, scale_difference: float) -> None:
         if True:  # wasm branch
-            if self.modified_scale == 1 and self.scale_difference != 0:
+            if self.modified_scale == 1 and scale_difference != 0:
                 play_tone(800 * (config.DEFAULT_PLAYER_SCALE / self.scale) ** 0.5)
             else:
                 stop_tone()
@@ -204,8 +204,6 @@ class Man(Base):
             pass  # if you dont have numeric
 
     def _pre_physics(self) -> None:
-        if self is world.man:
-            self._play_size_change_sound()
         if self not in world.home or self in world.clones:
             return
 
@@ -238,8 +236,9 @@ class Man(Base):
     def _should_collide(self) -> bool:
         return self is world.man or self in world.bots or self in world.clones
 
-    def _post_grow(self) -> None:
+    def _post_grow(self, scale_difference: float) -> None:
         if self is world.man:  # opponents dont use this routine :(
+            self._play_size_change_sound(scale_difference)
             if self.hit_sides.any_new_hit(self.last.hit_sides):
                 hitwall.play(0)
 
