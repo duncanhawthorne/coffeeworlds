@@ -124,8 +124,8 @@ def _register_opponent(opponent: Any, player_name: str) -> None:
     opponent.gun = opponent.gun_list[0].gun  # redundant fixme
     opponent.projectile = opponent.gun_list[0].projectiles[0]
 
-    display.d_sprite_list.extend(opponent.sprites_to_draw())
-    display.sprite_list.extend(opponent.sprites_to_update())
+    display.draw_list.extend(opponent.sprites_to_draw())
+    display.update_list.extend(opponent.sprites_to_update())
 
 
 def _unregister_opponent(ground: Any) -> None:
@@ -133,9 +133,9 @@ def _unregister_opponent(ground: Any) -> None:
     world.grounds.remove(ground)
 
     for sprite in ground.sprites_to_draw():
-        display.d_sprite_list.remove(sprite)
+        display.draw_list.remove(sprite)
     for sprite in ground.sprites_to_update():
-        display.sprite_list.remove(sprite)
+        display.update_list.remove(sprite)
 
 
 def _build_sync_payload(item: Any) -> dict[str, Any]:
@@ -292,9 +292,9 @@ def _update_opponent(opponent: Any, player_data: dict[str, Any]) -> None:
     )
 
     if player_data[CLONE_STATE] == 1:
-        if opponent.clone not in display.d_sprite_list:
-            display.d_sprite_list.append(opponent.clone)
-            display.d_sprite_list.append(opponent.clone.hook)
+        if opponent.clone not in display.draw_list:
+            display.draw_list.append(opponent.clone)
+            display.draw_list.append(opponent.clone.hook)
         opponent.clone.pos.update(
             player_data[POSITION][CLONE][0],
             player_data[POSITION][CLONE][1],
@@ -308,9 +308,9 @@ def _update_opponent(opponent: Any, player_data: dict[str, Any]) -> None:
         )
         opponent.hook.were_going = False
     else:
-        if opponent.clone in display.d_sprite_list:
-            display.d_sprite_list.remove(opponent.clone)
-            display.d_sprite_list.remove(opponent.clone.hook)
+        if opponent.clone in display.draw_list:
+            display.draw_list.remove(opponent.clone)
+            display.draw_list.remove(opponent.clone.hook)
 
     opponent.clone.cross.pos.update(
         player_data[POSITION][CLONE_HOOK][0],

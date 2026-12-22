@@ -145,8 +145,8 @@ def _handle_mousedown(event: pygame.event.Event, man: object) -> None:
                         not [playertmp, world.man] in world.list_of_deaths
                     ):  # only add new deaths.
                         world.list_of_deaths.append([playertmp, world.man])
-            display.d_sprite_list.remove(world.man.clone)
-            display.d_sprite_list.remove(world.man.clone.hook)
+            display.draw_list.remove(world.man.clone)
+            display.draw_list.remove(world.man.clone.hook)
             input_state.focused = world.man
             input_state.gun_for_motion_tracking.parent = input_state.focused
 
@@ -169,8 +169,8 @@ def _handle_mousedown(event: pygame.event.Event, man: object) -> None:
                 clone.play(0)
                 world.cursor.parent = world.man.clone
                 world.cursor.invalidate_render_cache()  # hack to make colors update
-                display.d_sprite_list.append(man.clone)
-                display.d_sprite_list.append(man.clone.hook)
+                display.draw_list.append(man.clone)
+                display.draw_list.append(man.clone.hook)
                 man.clone.pos.update(man.pos)
                 man.clone.scale = man.scale
                 man.clone.v.update(0, 0)

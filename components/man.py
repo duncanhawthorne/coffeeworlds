@@ -122,7 +122,7 @@ class Man(Base):
         slot = self.gun_list[self.scroll % len(self.gun_list)]
         self.gun = slot.gun
         self.projectile = slot.projectiles[0]
-        display.d_sprite_list[display.d_sprite_list.index(prev_slot.gun)] = slot.gun
+        display.draw_list[display.draw_list.index(prev_slot.gun)] = slot.gun
 
     def fire_bullet(
         self, speed: float, explosive: bool, sound: Any, sound_dist: float = 0

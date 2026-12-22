@@ -1,6 +1,5 @@
-import sys
-
 import pygame
+import sys
 from pygame import Vector2
 
 wasm = sys.platform == "emscripten"
@@ -35,8 +34,8 @@ class Display:
         self.clock = None
         self.blur = 0
         self.needs_mask = False
-        self.d_sprite_list = []
-        self.sprite_list = []
+        self.draw_list = []
+        self.update_list = []
 
     def update_viewport(self) -> None:
         if self.screen is None or self.canvas is None:

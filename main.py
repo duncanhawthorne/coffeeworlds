@@ -124,21 +124,21 @@ def _setup_world_objects() -> None:
 
 def _setup_draw_list() -> None:
     ##start
-    display.d_sprite_list = [world.front, *world.hearts]
-    display.d_sprite_list.extend(world.man.sprites_to_draw())
+    display.draw_list = [world.front, *world.hearts]
+    display.draw_list.extend(world.man.sprites_to_draw())
     for bot in world.bots:
-        display.d_sprite_list.extend(bot.sprites_to_draw(include_hook=False))
-    display.d_sprite_list.append(world.cursor)
+        display.draw_list.extend(bot.sprites_to_draw(include_hook=False))
+    display.draw_list.append(world.cursor)
     ###end
 
 
 def _setup_update_list() -> None:
     ####start
-    display.sprite_list = [world.back, input_state.gun_for_motion_tracking]
-    display.sprite_list.extend(world.man.sprites_to_update())
+    display.update_list = [world.back, input_state.gun_for_motion_tracking]
+    display.update_list.extend(world.man.sprites_to_update())
     for bot in world.bots:
-        display.sprite_list.extend(bot.sprites_to_update(include_hook=False))
-    display.sprite_list.extend([world.front, *world.hearts, world.cursor])
+        display.update_list.extend(bot.sprites_to_update(include_hook=False))
+    display.update_list.extend([world.front, *world.hearts, world.cursor])
     ###end
 
 
@@ -159,10 +159,10 @@ def _spawn_entities() -> None:
         input_state.gun_for_motion_tracking.rect.center
     )
 
-    for sprite in display.sprite_list:
+    for sprite in display.update_list:
         sprite.update()
         sprite.render()
-    for sprite in display.sprite_list:
+    for sprite in display.update_list:
         sprite.update()
         sprite.render()
     ########end of hack
@@ -213,7 +213,7 @@ def _save_entity_positions() -> None:
 async def _update_game() -> None:
     _play_size_change_sound()
 
-    for sprite in display.sprite_list:
+    for sprite in display.update_list:
         sprite.apply_forces()
 
     input_handler.handle_input(pygame.event.get())
@@ -223,7 +223,7 @@ async def _update_game() -> None:
 
     for bot in world.bots:
         bot.preupdate()
-    for sprite in display.sprite_list:
+    for sprite in display.update_list:
         sprite.update()
 
 
@@ -239,10 +239,10 @@ def _draw_frame() -> None:
         _local_state.background.set_alpha(100 if display.blur == 2 else 250)
         display.canvas.blit(_local_state.background, (0, 0))
 
-    for sprite in display.sprite_list:
+    for sprite in display.update_list:
         sprite.render()
 
-    for sprite in display.d_sprite_list:
+    for sprite in display.draw_list:
         display.canvas.blit(sprite.image, sprite.rect)
 
     if display.canvas is not display.screen:
