@@ -1,5 +1,4 @@
 import asyncio
-import math
 import pygame
 import sys
 
@@ -16,7 +15,7 @@ from components.man import Man
 from components.other_player import OtherPlayer
 from game_state import display, input_state, runtime, wasm, world
 from sound import play_size_change_sample, play_tone, stop_tone
-from utils import distance, find_empty_position, make_collision_array, scr_pos
+from utils import find_empty_position, make_collision_array
 
 if not pygame.font:
     print("Warning, fonts disabled")
@@ -192,48 +191,6 @@ def _play_size_change_sound() -> None:
         pass  # if you dont have numeric
 
 
-def _apply_gravity_and_hook_forces() -> None:
-    # this should probably be moved inside update
-    for player in world.opponents:
-        player.b.force.y += 22 * player.scale / 100
-
-    world.man.force.y += 22 * world.man.scale / 100  # gravity
-
-    world.man.b.force.y += 22 * world.man.scale / 100
-
-    world.man.clone.force.y += 22 * world.man.clone.scale / 100
-
-    # current state, force exerted on bots, but force overridden as use absolute velocities
-    # used to be opponents, but now want to look out for "man"'s hook hitting bots#it will send a force now to the other opponents, but this will be ignored
-    for player in world.players:
-        if (
-            player in world.grounds
-            and player.hook.were_going
-            and player.hook.pressing_button3
-            and player.hook.frame_count == player.hook.max_frame
-        ):
-            for home_player in world.home:
-                if (
-                    home_player is not player  # so you dont hook yourself
-                    and home_player.rect.collidepoint(*scr_pos(player.cross.pos))
-                ):
-                    player.hook.distance = distance(player.cross.pos, player.pos)
-                    home_player.force.y -= (
-                        0.4
-                        * player.hook.distance
-                        * math.cos(player.hook.angle)
-                        * (player.scale / 100)
-                        / (home_player.scale / 100)
-                    )
-                    home_player.force.x -= (
-                        0.4
-                        * player.hook.distance
-                        * math.sin(player.hook.angle)
-                        * (player.scale / 100)
-                        / (home_player.scale / 100)
-                    )
-
-
 async def _check_and_execute_quit() -> None:
     if wasm or not runtime.going_down_for_quit:
         return
@@ -256,7 +213,8 @@ def _save_entity_positions() -> None:
 async def _update_game() -> None:
     _play_size_change_sound()
 
-    _apply_gravity_and_hook_forces()
+    for sprite in display.sprite_list:
+        sprite.apply_forces()
 
     input_handler.handle_input(pygame.event.get())
     await _check_and_execute_quit()

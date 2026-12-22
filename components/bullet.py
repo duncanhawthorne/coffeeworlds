@@ -15,6 +15,10 @@ class Bullet(Base):
         self.explode_count = 1
         self.explosive = False
 
+    def apply_forces(self) -> None:
+        if self is self.parent.b and self.parent not in world.bots:
+            self.force.y += 22 * self.parent.scale / 100
+
     def _pre_physics(self) -> None:
         self.scale = self.parent.scale / 290 * 75
         self.scale_difference = 0

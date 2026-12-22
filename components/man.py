@@ -177,6 +177,10 @@ class Man(Base):
 
         self.color = RGBColor.from_hsv(self.random, self.last_health, color_tmp_calc)
 
+    def apply_forces(self) -> None:
+        if self is world.man or self is world.man.clone:
+            self.force.y += 22 * self.scale / 100  # gravity
+
     def _pre_physics(self) -> None:
         if self not in world.home or self in world.clones:
             return

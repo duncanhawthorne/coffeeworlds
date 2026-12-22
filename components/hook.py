@@ -3,7 +3,7 @@ from typing import Any
 
 from game_state import world
 from sound import hookfire, hookhit
-from utils import distance
+from utils import distance, scr_pos
 
 from .beam import Beam
 
@@ -13,6 +13,36 @@ class Hook(Beam):
         super().__init__(limage, limage2)
         self.distance = 0.0
         self.pressing_button3 = False
+
+    def apply_forces(self) -> None:
+        player = self.parent
+        if (
+            player in world.players
+            and player in world.grounds
+            and self.were_going
+            and self.pressing_button3
+            and self.frame_count == self.max_frame
+        ):
+            for home_player in world.home:
+                if (
+                    home_player is not player  # so you dont hook yourself
+                    and home_player.rect.collidepoint(*scr_pos(player.cross.pos))
+                ):
+                    self.distance = distance(player.cross.pos, player.pos)
+                    home_player.force.y -= (
+                        0.4
+                        * self.distance
+                        * math.cos(self.angle)
+                        * (player.scale / 100)
+                        / (home_player.scale / 100)
+                    )
+                    home_player.force.x -= (
+                        0.4
+                        * self.distance
+                        * math.sin(self.angle)
+                        * (player.scale / 100)
+                        / (home_player.scale / 100)
+                    )
 
     def update(self) -> None:
         if (

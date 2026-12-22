@@ -106,6 +106,9 @@ class Base(pygame.sprite.Sprite):
             self._render_cache.tinted_original = self._make_tinted_surface()
         return self._render_cache.tinted_original
 
+    def apply_forces(self) -> None:
+        pass
+
     def _pre_physics(self) -> None:
         pass
 
