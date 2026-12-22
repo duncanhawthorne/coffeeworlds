@@ -8,7 +8,7 @@ from pygame import Vector2
 
 from game_state import runtime, world
 from sound import Sound, hitwall, pistolhit
-from utils import distance, load_image
+from utils import distance
 
 from .base import Base, RGBColor
 from .bullet import Bullet
@@ -50,25 +50,18 @@ class Man(Base):
         self.sound = Sound("sample.wav", parent=self, load_array=True)
 
     def set_multi_bullet(self, image: str) -> None:
+        variable_image = image[:-4] + "variable.png"
         for i in range(4):
-            self.gunlist[0][1].append(Bullet(image))
-
-            self.gunlist[0][1][i].image2, self.gunlist[0][1][i].rect2 = load_image(
-                image[0:-4] + "variable.png", None
-            )
-            self.gunlist[0][1][i].original2, self.gunlist[0][1][i].rect2 = load_image(
-                image[0:-4] + "variable.png", None
-            )
-            self.gunlist[0][1][i].parent = self
-            self.gunlist[0][1][i].explode = pistolhit
-            self.gunlist[0][1][i].title = "bullet"
+            bullet = Bullet(image, variable_image)
+            bullet.parent = self
+            bullet.explode = pistolhit
+            bullet.title = "bullet"
+            self.gunlist[0][1].append(bullet)
 
     def _create_gun(
         self, image: str, number: int, title: str | None = "gun"
     ) -> Gun:
-        gun = Gun(image)
-        gun.image2, gun.rect2 = load_image(image[0:-4] + "variable.png", None)
-        gun.original2, gun.rect2 = load_image(image[0:-4] + "variable.png", None)
+        gun = Gun(image, image[:-4] + "variable.png")
         self.originallist.append(gun.original2)
         gun.parent = self
         if title is not None:
@@ -135,13 +128,7 @@ class Man(Base):
         self.cross.title = "cross"
 
     def set_flag(self, image: str) -> None:
-        self.flag = Flag(image)
-        self.flag.image2, self.flag.rect2 = load_image(
-            image[0:-4] + "variable.png", None
-        )
-        self.flag.original2, self.flag.rect2 = load_image(
-            image[0:-4] + "variable.png", None
-        )
+        self.flag = Flag(image, image[:-4] + "variable.png")
         self.flag.parent = self
         self.flag.title = "flag"
 

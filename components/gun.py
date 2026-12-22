@@ -8,7 +8,7 @@ from pygame import Vector2
 
 from game_state import input_state, world
 from sound import explode
-from utils import load_image, scr_pos, scr_pos_2
+from utils import scr_pos, scr_pos_2
 
 from .base import Base
 from .bullet import Bullet
@@ -29,9 +29,7 @@ class Gun(Base):
         self.rectfixed = Vector2(0, 0)
 
     def set_bullet(self, image: str) -> None:
-        self.b = Bullet(image)
-        self.b.image2, self.b.rect2 = load_image(image[0:-4] + "variable.png", None)
-        self.b.original2, self.b.rect2 = load_image(image[0:-4] + "variable.png", None)
+        self.b = Bullet(image, image[:-4] + "variable.png")
         self.b.parent = self.parent
         self.b.title = "bullet"
         self.b.explode = explode
