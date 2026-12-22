@@ -41,12 +41,10 @@ class Flame(Beam):
             _, hit_point, _, _ = self.raycast(
                 self.parent.pos,
                 tmpangle,
-                int(70 * self.parent.scale / 32 * world.master_scale / 2),
+                int(70 * self.parent.scale / 32 / 2),
             )
             if hit_point is not None:
                 flame_gun.flame_cross.update(hit_point)
-
-            self.scale *= world.master_scale
 
             self._update_beam_geometry(self.parent.pos, flame_gun.flame_cross)
 
@@ -56,7 +54,6 @@ class Flame(Beam):
                 self._check_beam_kill()
 
             self.render()
-            self.scale /= world.master_scale
 
         else:
             self._reset_beam()

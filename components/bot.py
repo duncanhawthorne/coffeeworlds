@@ -148,7 +148,7 @@ class Bot(Man):
             self.modified.update(1, 1)
 
         self.gun.angle = math.pi + find_angle(self.pos, target_pos)
-        self.b.force.y += 22 * world.man.scale / 100 * world.master_scale
+        self.b.force.y += 22 * world.man.scale / 100
 
         if self.target in world.players:
             if (
@@ -163,10 +163,8 @@ class Bot(Man):
                     self.b.pos.update(int(self.pos.x), int(self.pos.y))
                     self.b.v.update(
                         int(500 * -math.sin(self.gun.angle) * (self.scale / 100))
-                        * world.master_scale
                         + self.last_vel.x,
                         int(500 * -math.cos(self.gun.angle) * (self.scale / 100))
-                        * world.master_scale
                         + self.last_vel.y,
                     )  # possible fix me, changed from self.b.scale
 

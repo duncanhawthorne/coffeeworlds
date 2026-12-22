@@ -48,7 +48,7 @@ class Laser(Beam):
                     print("this shoudnt have happened")
                     self.tmp_angle = math.pi / 2
 
-            steps = int(70 * self.parent.scale / 32 * world.master_scale * 1.5)
+            steps = int(70 * self.parent.scale / 32 * 1.5)
             if steps > 0:
                 self.were_going = False
                 self.frame_count = 1
@@ -68,8 +68,6 @@ class Laser(Beam):
         if self.were_going or (
             not self.were_going and self.frame_count < self.max_frame + 1
         ):  # and self.pressingbutton1 == 1:
-            self.scale *= world.master_scale
-
             self._update_beam_geometry(self.start, self.laser_cross)
 
             if self.frame_count == self.max_frame:
@@ -84,7 +82,6 @@ class Laser(Beam):
                 self._check_beam_kill()
 
             self.render()
-            self.scale /= world.master_scale
 
         else:
             self._reset_beam()

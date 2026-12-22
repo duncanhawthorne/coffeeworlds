@@ -142,10 +142,10 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                     jump.play(0)
                     man.modified.y = 1
                     if man.vc.y >= 0:  # ie going down#to allow double jumping
-                        man.v.y = -220 * (man.scale / 100) * world.master_scale
+                        man.v.y = -220 * (man.scale / 100)
 
                     else:
-                        man.v.y += -220 * (man.scale / 100) * world.master_scale
+                        man.v.y += -220 * (man.scale / 100)
 
                     man.jump_count += 1
         elif event.type == MOUSEBUTTONDOWN:
@@ -213,14 +213,12 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                                         * -math.sin(man.gun.angle)
                                         * (man.scale / 100)
                                     )
-                                    * world.master_scale
                                     + man.last_vel.x,
                                     int(
                                         500
                                         * -math.cos(man.gun.angle)
                                         * (man.scale / 100)
                                     )
-                                    * world.master_scale
                                     + man.last_vel.y,
                                 )
 
@@ -237,10 +235,8 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                             man.b.pos.update(int(man.pos.x), int(man.pos.y))
                             man.b.v.update(
                                 int(200 * -math.sin(man.gun.angle) * (man.scale / 100))
-                                * world.master_scale
                                 + man.last_vel.x,
                                 int(200 * -math.cos(man.gun.angle) * (man.scale / 100))
-                                * world.master_scale
                                 + man.last_vel.y,
                             )
 
@@ -290,7 +286,7 @@ def handle_input(events: list[pygame.event.Event]) -> None:
     if _local_state.pressing_button3:
         if _local_state.tmpcount == 0:  # set it up, one time only, but on every click
             tmpangle = find_angle(man.pos, real_pos(input_state.mouse_pos))
-            steps = int(70 * man.scale / 32 * world.master_scale)
+            steps = int(70 * man.scale / 32)
             if steps > 0:
                 hookfire.play(0)
             hit, hit_point, _, _ = Beam.raycast(man.pos, tmpangle, steps)
@@ -321,7 +317,6 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                 * man.hook.distance
                 * math.cos(man.hook.angle)
                 * (man.scale / 100)
-                * world.master_scale
             )  # not perfect, should be hookdistance-man.width. ie hook from closest side of man, not from center
 
             man.force.x += (
@@ -329,7 +324,6 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                 * man.hook.distance
                 * math.sin(man.hook.angle)
                 * (man.scale / 100)
-                * world.master_scale
             )
 
     else:  # ie stopped pressing button3
@@ -338,22 +332,22 @@ def handle_input(events: list[pygame.event.Event]) -> None:
         man.hook.frame_count = 1
     if _local_state.pressinga == 1:
         if man.vc.x >= 0:  # moving right
-            man.force.x += -200 * (man.scale / 100) * world.master_scale
+            man.force.x += -200 * (man.scale / 100)
 
         else:  # moving left
-            if man.vc.x >= -10.0 * (man.scale / 100) * world.master_scale:
-                man.force.x += -200 * (man.scale / 100) * world.master_scale
+            if man.vc.x >= -10.0 * (man.scale / 100):
+                man.force.x += -200 * (man.scale / 100)
 
             else:  # maximum speed
-                man.force.x += -20 * (man.scale / 100) * world.master_scale
+                man.force.x += -20 * (man.scale / 100)
 
     if _local_state.pressingd == 1:
         if man.vc.x <= 0:  # moving left
-            man.force.x += 200 * (man.scale / 100) * world.master_scale
+            man.force.x += 200 * (man.scale / 100)
 
         else:  # moving right
-            if man.vc.x <= 10.0 * (man.scale / 100) * world.master_scale:
-                man.force.x += 200 * (man.scale / 100) * world.master_scale
+            if man.vc.x <= 10.0 * (man.scale / 100):
+                man.force.x += 200 * (man.scale / 100)
 
             else:
-                man.force.x += 20 * (man.scale / 100) * world.master_scale
+                man.force.x += 20 * (man.scale / 100)

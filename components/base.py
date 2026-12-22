@@ -173,7 +173,6 @@ class Base(pygame.sprite.Sprite):
 
     def update(self) -> None:  # man and otherss
         self._pre_physics()
-        self.scale *= world.master_scale
 
         self.last_scale = self.scale  # fixme, move to end of update?
         self.scale = self.scale * (100 + self.scale_increment) / 100
@@ -266,7 +265,6 @@ class Base(pygame.sprite.Sprite):
         self.modified.update(0, 0)
 
         self.hit_sides.reset()
-        self.scale /= world.master_scale
 
     def render(self) -> None:
         if self.redraw() or runtime.while_count <= 10:

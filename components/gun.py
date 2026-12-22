@@ -49,7 +49,6 @@ class Gun(Base):
         ]  # hack
 
         self.scale = self.parent.scale * 1.5
-        self.scale *= world.master_scale
 
         self.pos.update(self.parent.pos)
 
@@ -60,7 +59,6 @@ class Gun(Base):
             )
 
         self.render()
-        self.scale /= world.master_scale
 
     def render(self) -> None:
         rescaled = self.rescale()

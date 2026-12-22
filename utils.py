@@ -125,10 +125,7 @@ def scr_pos_2(value: float, coord: str) -> float:
             centerx = (-world.back.rect.width / 2) + area.width / 2
         else:
             centerx = newpos
-        returnvalue = (
-            ((value - centerx) * world.master_scale + centerx) - centerx
-        ) + area.width / 2
-        return returnvalue
+        return value - centerx + area.width / 2
     else:
         tmpdist = (
             input_state.mouse_pos.y - input_state.gun_for_motion_tracking.rect_fixed.y
@@ -141,9 +138,7 @@ def scr_pos_2(value: float, coord: str) -> float:
             centery = (-world.back.rect.height / 2) + area.height / 2
         else:
             centery = newpos
-        return (
-            ((value - centery) * world.master_scale + centery) - centery
-        ) + area.height / 2
+        return value - centery + area.height / 2
 
 
 def _real_pos_2(value: float, coord: str) -> float:
@@ -161,13 +156,7 @@ def _real_pos_2(value: float, coord: str) -> float:
             centerx = (-world.back.rect.width / 2) + area.width / 2
         else:
             centerx = newpos
-        return (
-            (
-                (value - scr_pos_2(centerx, "x")) / world.master_scale
-                + scr_pos_2(centerx, "x")
-            )
-            + centerx
-        ) - area.width / 2
+        return value + centerx - area.width / 2
     else:
         # tmpdist = 0
         tmpdist = (
@@ -181,13 +170,7 @@ def _real_pos_2(value: float, coord: str) -> float:
             centery = (-world.back.rect.height / 2) + area.height / 2
         else:
             centery = newpos
-        return (
-            (
-                (value - scr_pos_2(centery, "y")) / world.master_scale
-                + scr_pos_2(centery, "y")
-            )
-            + centery
-        ) - area.height / 2
+        return value + centery - area.height / 2
 
 
 def scr_pos(pos: Vector2) -> Vector2:

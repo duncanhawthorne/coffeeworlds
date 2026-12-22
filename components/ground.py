@@ -20,9 +20,7 @@ class Ground(Base):
                 if not display.needs_mask:
                     self.image = self.image1
 
-        self.scale *= world.master_scale
         self.render()
-        self.scale /= world.master_scale
 
     def render(self) -> None:
         if (

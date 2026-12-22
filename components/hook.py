@@ -23,8 +23,6 @@ class Hook(Beam):
             self.were_going
             or (not self.were_going and self.frame_count < self.max_frame)
         ) and self.pressing_button3:
-            self.scale *= world.master_scale
-
             self._update_beam_geometry(self.parent.pos, self.parent.cross.pos)
 
             try:  # crash if too big
@@ -43,8 +41,6 @@ class Hook(Beam):
                 if self.parent.hook_hit_count == 0:
                     self.parent.hook_hit_count = 1
 
-            self.scale /= world.master_scale
-
         else:
             self._reset_beam()
 
@@ -62,7 +58,6 @@ class Hook(Beam):
                                     * (
                                         self.parent.scale
                                         * 5
-                                        * world.master_scale
                                         / self.parent.orig_size.y
                                     )
                                 )

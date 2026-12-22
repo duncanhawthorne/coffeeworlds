@@ -8,8 +8,6 @@ from .man import Man
 
 class OtherPlayer(Man):
     def update(self) -> None:
-        self.scale *= world.master_scale  # could cause problems with the two threads, due to setting scale somewhere in the middle....
-
         self.updatecolor()
 
         if self.time_since_update != 0:  # incase the server is slow
@@ -17,7 +15,6 @@ class OtherPlayer(Man):
         self.time_since_update += 1
 
         self.render()
-        self.scale /= world.master_scale
 
     def render(self) -> None:
         if self.redraw():

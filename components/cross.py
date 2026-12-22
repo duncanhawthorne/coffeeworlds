@@ -25,9 +25,7 @@ class Cross(Base):
             self.scale = (
                 input_state.focused.scale / 2
             )  # could cause problems with the two threads, due to setting scale somewhere in the middle....(mastersclae type problem)
-        self.scale *= world.master_scale
         self.render()
-        self.scale /= world.master_scale
 
     def render(self) -> None:
         if self.redraw():

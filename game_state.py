@@ -8,7 +8,6 @@ wasm = sys.platform == "emscripten"
 
 class World:
     def __init__(self) -> None:
-        self.master_scale = 1
         self.clones = []
         self.front = None
         self.back = None
