@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import platform
-
 import pygame
 from pygame.locals import (
     K_ESCAPE,
@@ -28,8 +27,8 @@ from sound import changegun, initialize_audio
 
 class _LocalState:
     def __init__(self) -> None:
-        self.pressinga = 0
-        self.pressingd = 0
+        self.pressing_a = 0
+        self.pressing_d = 0
 
 
 _local_state = _LocalState()
@@ -76,9 +75,9 @@ def _handle_keydown(event: pygame.event.Event, man: object) -> None:
     elif event.key == K_s:
         man.start_scaling(-5)
     elif event.key == K_a:
-        _local_state.pressinga = 1
+        _local_state.pressing_a = 1
     elif event.key == K_d:
-        _local_state.pressingd = 1
+        _local_state.pressing_d = 1
     elif event.key == K_SPACE:
         man.jump()
 
@@ -107,9 +106,9 @@ def _apply_horizontal_force(man: object, direction: int) -> None:
 
 
 def _apply_movement(man: object) -> None:
-    if _local_state.pressinga == 1:
+    if _local_state.pressing_a == 1:
         _apply_horizontal_force(man, -1)
-    if _local_state.pressingd == 1:
+    if _local_state.pressing_d == 1:
         _apply_horizontal_force(man, 1)
 
 
@@ -143,9 +142,9 @@ def handle_input(events: list[pygame.event.Event]) -> None:
             if event.key == K_w or event.key == K_s:
                 man.stop_scaling()
             elif event.key == K_a:
-                _local_state.pressinga = 0
+                _local_state.pressing_a = 0
             elif event.key == K_d:
-                _local_state.pressingd = 0
+                _local_state.pressing_d = 0
         elif event.type == MOUSEBUTTONUP:
             if event.button == 3:
                 man.hook.stop_firing()
