@@ -263,7 +263,6 @@ class Base(pygame.sprite.Sprite):
         self.modified.update(0, 0)
 
         self.hit_sides.reset()
-        self.render()
 
     def render(self) -> None:
         if self.redraw() or runtime.while_count <= 10:

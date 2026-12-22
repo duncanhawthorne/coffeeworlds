@@ -58,8 +58,6 @@ class Gun(Base):
                 input_state.mouse_pos.y - scr_pos_2(self.pos.y, "y"),
             )
 
-        self.render()
-
     def render(self) -> None:
         rescaled = self.rescale()
         recolored = self.recolor()

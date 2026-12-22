@@ -14,8 +14,6 @@ class OtherPlayer(Man):
             self.pos += self.v * self.t
         self.time_since_update += 1
 
-        self.render()
-
     def render(self) -> None:
         if self.redraw():
             self.image = self.original

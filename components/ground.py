@@ -20,8 +20,6 @@ class Ground(Base):
                 if not display.needs_mask:
                     self.image = self.image1
 
-        self.render()
-
     def render(self) -> None:
         if (
             self.redraw()

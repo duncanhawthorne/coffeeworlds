@@ -215,8 +215,10 @@ def _spawn_entities() -> None:
 
     for sprite in display.sprite_list:
         sprite.update()
+        sprite.render()
     for sprite in display.sprite_list:
         sprite.update()
+        sprite.render()
     ########end of hack
 
     for item in world.home:
@@ -349,6 +351,9 @@ def _draw_frame() -> None:
         else:
             _local_state.background.set_alpha(250)
             display.canvas.blit(_local_state.background, (0, 0))
+
+    for sprite in display.sprite_list:
+        sprite.render()
 
     for sprite in display.d_sprite_list:
         display.canvas.blit(sprite.image, sprite.rect)

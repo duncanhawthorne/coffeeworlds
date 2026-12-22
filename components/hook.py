@@ -42,8 +42,6 @@ class Hook(Beam):
         else:
             self._reset_beam()
 
-        self.render()
-
     def render(self) -> None:
         if not self.firing_state:
             self._render_hidden()
