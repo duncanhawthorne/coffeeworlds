@@ -63,7 +63,7 @@ def _handle_mousedown(event: pygame.event.Event, man: object) -> None:
     if event.button in (4, 5) and man is world.man:
         changegun.play(0)
         delta = 1 if event.button == 4 else -1
-        man.select_weapon(man.scroll + delta)
+        man.cycle_weapon(delta)
     if event.button == 1:
         if (
             input_state.focused == world.man.clone
@@ -79,8 +79,7 @@ def handle_input(events: list[pygame.event.Event]) -> None:
     man = input_state.focused
     input_state.hitter = man
     input_state.mouse_pos.update(display.window_to_canvas_pos(pygame.mouse.get_pos()))
-    if man.scale < 5:  # provides minimum scaling
-        man.scale_increment = 0
+    man.clamp_min_scale()
     for event in events:
         if wasm and event.type in (KEYDOWN, MOUSEBUTTONDOWN):
             initialize_audio()
@@ -114,9 +113,9 @@ def handle_input(events: list[pygame.event.Event]) -> None:
 
             if event.button == 1:
                 if input_state.focused is world.man:
-                    input_state.focused.gun_list[3].gun.flame.on = (
-                        False  # cant just check man, but man only gets updated at top of this routine
-                    )
+                    # Check input_state.focused rather than man, since an earlier event
+                    # in this batch may have spawned or detonated the clone and changed focus.
+                    input_state.focused.stop_firing_weapon()
     man.hook.update_input()
     if _local_state.pressing_a == 1:
         man.apply_horizontal_force(-1)

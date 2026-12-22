@@ -145,6 +145,9 @@ class Man(Base):
         self.projectile = slot.projectiles[0]
         display.draw_list[display.draw_list.index(prev_slot.gun)] = slot.gun
 
+    def cycle_weapon(self, delta: int) -> None:
+        self.select_weapon(self.scroll + delta)
+
     def fire_bullet(
         self, speed: float, explosive: bool, sound: Any, sound_dist: float = 0
     ) -> None:
@@ -170,6 +173,10 @@ class Man(Base):
     def stop_scaling(self) -> None:
         self.scale_increment = 0
         self._modified_scale = 0
+
+    def clamp_min_scale(self) -> None:
+        if self.scale < 5:  # provides minimum scaling
+            self.scale_increment = 0
 
     def apply_horizontal_force(self, direction: int) -> None:
         if direction * self.vel.x <= 10.0 * (self.scale / 100):
@@ -265,6 +272,9 @@ class Man(Base):
             self.gun_list[3].gun.flame.on = True
         elif weapon_index == 4:
             self._spawn_clone()
+
+    def stop_firing_weapon(self) -> None:
+        self.gun_list[3].gun.flame.on = False
 
     def sprites_to_draw(self, include_hook: bool = True) -> list[Any]:
         sprites: list[Any] = [self.flag]
