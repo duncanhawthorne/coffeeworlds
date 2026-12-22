@@ -5,7 +5,6 @@ from typing import Any
 
 import pygame
 from pygame import Vector2
-from pygame.locals import BLEND_RGB_SUB
 
 from game_state import input_state, world
 from sound import explode
@@ -71,17 +70,7 @@ class Gun(Base):
         reangled = self.reangle()
 
         if recolored or not hasattr(self, "_tinted_original"):
-            tinted = self.original.copy()
-
-            # remove this to turn off gun coloring
-            self.image2 = self.original2.copy()
-            self.image2.fill(
-                self.parent.color.invert(),
-                None,
-                BLEND_RGB_SUB,
-            )
-            tinted.blit(self.image2, (0, 0))
-            self._tinted_original = tinted
+            self._tinted_original = self._make_tinted_surface()
 
         if rescaled or recolored or reangled:
             if math.pi < self.angle < 2 * math.pi:

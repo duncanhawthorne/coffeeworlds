@@ -3,7 +3,6 @@ import sys
 from typing import Any
 
 import pygame
-from pygame.locals import BLEND_RGB_SUB
 
 from game_state import world
 from utils import scr_pos
@@ -33,21 +32,11 @@ class Flag(Base):
         recolored = self.recolor()
 
         if recolored or not hasattr(self, "_tinted_original"):
-            tinted = self.original.copy()
-            self.image2 = self.original2.copy()
-
             try:
-                self.image2.fill(
-                    self.parent.color.invert(),
-                    None,
-                    BLEND_RGB_SUB,
-                )
+                self._tinted_original = self._make_tinted_surface()
             except pygame.error:
                 print("requires pygame 1.8.1")
                 sys.exit()  # fixme, put this back in
-
-            tinted.blit(self.image2, (0, 0))
-            self._tinted_original = tinted
 
         if rescaled or recolored or not hasattr(self, "imagestraight"):
             self.imagestraight = pygame.transform.scale(

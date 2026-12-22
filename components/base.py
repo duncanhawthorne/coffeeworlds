@@ -152,6 +152,13 @@ class Base(pygame.sprite.Sprite):
             if not is_black(scr_pos(self.pos + probe_offset)):
                 self.pos += shift
 
+    def _make_tinted_surface(self) -> pygame.Surface:
+        tinted = self.original.copy()
+        self.image2 = self.original2.copy()
+        self.image2.fill(self.parent.color.invert(), None, BLEND_RGB_SUB)
+        tinted.blit(self.image2, (0, 0))
+        return tinted
+
     def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
         self.parent: Any = self  # by default, so always a parent exists. ultimately means the parent of man is man
         super().__init__()  # call Sprite initializer
@@ -383,14 +390,7 @@ class Base(pygame.sprite.Sprite):
                 )  # could draw this circle onto a blank surface and then render that at subpixel places
 
             if self.title == "bullet":
-                self.image = self.image.copy()
-                self.image2 = self.original2.copy()
-                self.image2.fill(
-                    self.parent.color.invert(),
-                    None,
-                    BLEND_RGB_SUB,
-                )
-                self.image.blit(self.image2, (0, 0))
+                self.image = self._make_tinted_surface()
 
             self.image = pygame.transform.scale(
                 self.image, (int(self.scale), int(self.height()))
