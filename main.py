@@ -15,9 +15,6 @@ from components.other_player import OtherPlayer
 from game_state import display, input_state, runtime, wasm, world
 from utils import find_empty_position, make_collision_array, update_camera
 
-if not pygame.font:
-    print("Warning, fonts disabled")
-
 NUM_HEARTS = 8
 BLUR_DURATION_FRAMES = 150
 BLUR_MASK_ALPHA = 100
@@ -27,18 +24,16 @@ TARGET_FPS = 60
 
 class _LocalState:
     def __init__(self) -> None:
-        self.blurcount = 0
-        self.background = None
+        self.blur_start_frame = 0
+        self.background: pygame.Surface | None = None
 
 
 _local_state = _LocalState()
 
 
 def _setup_background() -> None:
-    _local_state.background = pygame.Surface(display.canvas.get_size())
-    _local_state.background = (
-        _local_state.background.convert()
-    )  # hack. i use convert instead of convert_alpha to let me later set whole surface alpha. damn you pygame for not letting me do this when surface has per pixel alpha
+    # hack. i use convert instead of convert_alpha to let me later set whole surface alpha. pygame doesn't allow to do this when surface has per pixel alpha
+    _local_state.background = pygame.Surface(display.canvas.get_size()).convert()
     _local_state.background.fill((250, 250, 250))
 
     display.blurring = True
@@ -50,10 +45,10 @@ def _setup_map() -> None:
     # hack for ease: unless we are doing blurring, may as well leave as True,
     # but really depends on whether front background is transparent, or a pattern. transparent needs mask
     display.needs_mask = scene == config.TRANSPARENT_MASK_SCENE
-    world.front = Ground("map" + scene + "front.png")
+    world.front = Ground(f"map{scene}front.png")
     if not display.needs_mask:
         world.front.original1 = world.front.original1.convert()
-    world.back = Ground("map" + scene + "back.png")
+    world.back = Ground(f"map{scene}back.png")
 
     world.front.back = world.back
     world.back.front = world.front
@@ -69,14 +64,16 @@ def _setup_players() -> None:
     world.man.scale = config.DEFAULT_PLAYER_SCALE  # or man.scale/6
     world.man.name = data.name
 
-    all_bots = [Bot("man.png") for _ in range(config.NUM_BOTS)]
-    for bot, suffix in zip(all_bots, ["-", "1", "2", "3"]):
-        bot.scale = config.DEFAULT_BOT_SCALE
-        bot.name = data.name + "bot" + suffix
-
     # bots_enabled = input("Bots on (experimental)? (y/N)  ")
     bots_enabled = "n"
-    world.bots = [all_bots[0]] if bots_enabled == "y" else []  # ie bots turned on
+    if bots_enabled == "y":  # ie bots turned on
+        all_bots = [Bot("man.png") for _ in range(config.NUM_BOTS)]
+        for bot, suffix in zip(all_bots, ["-", "1", "2", "3"]):
+            bot.scale = config.DEFAULT_BOT_SCALE
+            bot.name = f"{data.name}bot{suffix}"
+        world.bots = [all_bots[0]]
+    else:
+        world.bots = []
     world.home = [world.man, *world.bots]
 
     world.opponents = [OtherPlayer("man.png") for _ in range(config.NUM_OPPONENTS)]
@@ -170,10 +167,10 @@ async def _update_game() -> None:
 def _draw_frame() -> None:
     if display.blur == 1:
         display.blur = 2
-        _local_state.blurcount = runtime.while_count
+        _local_state.blur_start_frame = runtime.while_count
     elif (
         display.blur == 2
-        and runtime.while_count - _local_state.blurcount > BLUR_DURATION_FRAMES
+        and runtime.while_count - _local_state.blur_start_frame > BLUR_DURATION_FRAMES
     ):
         display.blur = 0
 
