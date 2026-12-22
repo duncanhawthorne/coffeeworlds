@@ -68,7 +68,7 @@ class Bot(Man):
                     self.target = candidate
 
             if self.target == world.man:  # bodge safety
-                self.target = world.man.fixed
+                self.target = world.man.pos.copy()
 
             self.target_found = 1
             self.touching = 2

@@ -49,7 +49,6 @@ class Man(Base):
         self.jump_count = 0
         self.modified_scale = 0
         self.init = Vector2(0, 0)
-        self.fixed = Vector2(0, 0)
         self.gun_list: list[WeaponSlot] = []
         self.original_list: list[pygame.Surface] = []
         self.sound = Sound("sample.wav", parent=self, load_array=True)
@@ -174,10 +173,6 @@ class Man(Base):
                 color_tmp_calc = 1  # ie full color
 
         self.color = RGBColor.from_hsv(self.random, self.last_health, color_tmp_calc)
-
-    def snapshot_camera_anchor(self) -> None:
-        if self is world.man or self is world.man.clone:
-            self.fixed.update(self.pos)
 
     def apply_forces(self) -> None:
         if self is world.man or self is world.man.clone:

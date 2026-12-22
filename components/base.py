@@ -106,9 +106,6 @@ class Base(pygame.sprite.Sprite):
             self._render_cache.tinted_original = self._make_tinted_surface()
         return self._render_cache.tinted_original
 
-    def snapshot_camera_anchor(self) -> None:
-        pass
-
     def apply_forces(self) -> None:
         pass
 

@@ -9,13 +9,12 @@ import pygame_setup
 from components.bot import Bot
 from components.cross import Cross
 from components.ground import Ground
-from components.gun import Gun
 from components.heart import Heart
 from components.man import Man
 from components.other_player import OtherPlayer
 from game_state import display, input_state, runtime, wasm, world
 from sound import play_size_change_sample, play_tone, stop_tone
-from utils import find_empty_position, make_collision_array
+from utils import find_empty_position, make_collision_array, update_camera
 
 if not pygame.font:
     print("Warning, fonts disabled")
@@ -110,12 +109,6 @@ def _setup_world_objects() -> None:
     for ground in world.grounds:
         ground.array = make_collision_array(ground.image)
 
-    input_state.gun_for_motion_tracking = Gun(
-        "blank.png"
-    )  # hack # there is inherent circularity in the way we choose the screen center, based on the mouse position, which can only be found relative to other objects by knowing the screen center. therefore we make a dummy image (hopefully drawn at the bottom) to resolve this, by being able to reference something else
-    input_state.gun_for_motion_tracking.parent = world.man
-    input_state.gun_for_motion_tracking.gun_number = 0
-
     world.hearts = [Heart("heart.png", "heartempty.png") for _ in range(8)]
 
     world.cursor = Cross("cross.png")
@@ -134,7 +127,7 @@ def _setup_draw_list() -> None:
 
 def _setup_update_list() -> None:
     ####start
-    display.update_list = [world.back, input_state.gun_for_motion_tracking]
+    display.update_list = [world.back]
     display.update_list.extend(world.man.sprites_to_update())
     for bot in world.bots:
         display.update_list.extend(bot.sprites_to_update(include_hook=False))
@@ -145,19 +138,12 @@ def _setup_update_list() -> None:
 def _spawn_entities() -> None:
     # this needs to be done first to allow the find_empty test to come up with REAL empty places
     #########hack
-    world.man.fixed.update(world.man.pos)
-    input_state.gun_for_motion_tracking.rect_fixed = pygame.Vector2(
-        input_state.gun_for_motion_tracking.rect.center
-    )
-
     input_state.mouse_pos.update(display.window_to_canvas_pos(pygame.mouse.get_pos()))
+    update_camera()
+
     world.man.init.update(find_empty_position(world.front))
     world.man.pos.update(world.man.init)
-
-    world.man.fixed.update(world.man.pos)
-    input_state.gun_for_motion_tracking.rect_fixed = pygame.Vector2(
-        input_state.gun_for_motion_tracking.rect.center
-    )
+    update_camera()
 
     for sprite in display.update_list:
         sprite.update()
@@ -207,8 +193,7 @@ async def _update_game() -> None:
 
     _play_size_change_sound()
 
-    for sprite in display.update_list:
-        sprite.snapshot_camera_anchor()
+    update_camera()
     for sprite in display.update_list:
         sprite.update()
 

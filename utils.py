@@ -1,14 +1,13 @@
 from __future__ import annotations
 
 import math
+import pygame
 import random
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any
-
-import pygame
 from pygame import Vector2
 from pygame.locals import BLEND_RGBA_MULT, SRCALPHA
+from typing import Any
 
 from game_state import display, input_state, wasm, world
 
@@ -78,18 +77,15 @@ def load_sound(filename: str) -> pygame.mixer.Sound:
 def _camera_center(coord: str) -> tuple[float, float]:
     area = display.canvas.get_rect()
     if coord == "x":
-        # this causes a problem i havent been able to work through due to circularity of ideas. means you can move the mouse and move the guy#done
         tmpdist = (
-            input_state.mouse_pos.x - input_state.gun_for_motion_tracking.rect_fixed.x
+            input_state.mouse_pos.x - display._focused_screen_pos.x
         ) / 4  # so it moves with the mouse
-        newpos = input_state.focused.fixed.x + tmpdist
+        newpos = input_state.focused.pos.x + tmpdist
         half_world = world.back.rect.width / 2
         half_area = area.width / 2
     else:
-        tmpdist = (
-            input_state.mouse_pos.y - input_state.gun_for_motion_tracking.rect_fixed.y
-        ) / 4
-        newpos = input_state.focused.fixed.y + tmpdist
+        tmpdist = (input_state.mouse_pos.y - display._focused_screen_pos.y) / 4
+        newpos = input_state.focused.pos.y + tmpdist
         half_world = world.back.rect.height / 2
         half_area = area.height / 2
 
@@ -102,14 +98,28 @@ def _camera_center(coord: str) -> tuple[float, float]:
     return center, half_area
 
 
-def scr_pos_2(value: float, coord: str) -> float:
-    center, half_area = _camera_center(coord)
-    return value - center + half_area
+def scr_pos_2(value: float, coord_tmp: str) -> float:
+    area_tmp = display.canvas.get_rect()
+    if coord_tmp == "x":
+        return value - display.camera_center.x + area_tmp.width / 2
+    return value - display.camera_center.y + area_tmp.height / 2
 
 
 def _real_pos_2(value: float, coord: str) -> float:
-    center, half_area = _camera_center(coord)
-    return value + center - half_area
+    area = display.canvas.get_rect()
+    if coord == "x":
+        return value + display.camera_center.x - area.width / 2
+    return value + display.camera_center.y - area.height / 2
+
+
+def update_camera() -> None:
+    cx, half_w = _camera_center("x")
+    cy, half_h = _camera_center("y")
+    display.camera_center.update(cx, cy)
+    display._focused_screen_pos.update(
+        input_state.focused.pos.x - cx + half_w,
+        input_state.focused.pos.y - cy + half_h,
+    )
 
 
 def scr_pos(pos: Vector2) -> Vector2:
@@ -234,9 +244,7 @@ def find_next(self: Any) -> Vector2:
     entry = _FIND_NEXT_OFFSETS.get((self.anticlockwise == 1, self.last_test))
     if entry is not None:
         check_side, clear_dir, blocked_dir = entry
-        dx, dy = (
-            blocked_dir if getattr(self.last.hit_sides, check_side) else clear_dir
-        )
+        dx, dy = blocked_dir if getattr(self.last.hit_sides, check_side) else clear_dir
         return Vector2(a + dx * self.scale, b + dy * self.scale)
 
     return Vector2(a, b)
@@ -368,12 +376,10 @@ def destroy(x: float, y: float, self: Any) -> None:
             continue
 
         imagex = int(
-            (item.orig_size.x / item.width())
-            * (x - _real_pos_2(item.rect.left, "x"))
+            (item.orig_size.x / item.width()) * (x - _real_pos_2(item.rect.left, "x"))
         )
         imagey = int(
-            (item.orig_size.y / item.height())
-            * (y - _real_pos_2(item.rect.top, "y"))
+            (item.orig_size.y / item.height()) * (y - _real_pos_2(item.rect.top, "y"))
         )
         scale_x = item.front.width() / item.orig_size.x
         scale_y = item.front.height() / item.orig_size.y
@@ -383,7 +389,9 @@ def destroy(x: float, y: float, self: Any) -> None:
             img
             for img in (item.front.image1, item.front.image3)
             if img is not None
-            and not (img == item.front.image3 and not display.blurring)  # image3 being the blur layer; little hacky to speed up when not blurring
+            and not (
+                img == item.front.image3 and not display.blurring
+            )  # image3 being the blur layer; little hacky to speed up when not blurring
         ]
 
         # valuesdone = []#this method you stop hashing lines#make it global if you want it to be perfect, but it is slow

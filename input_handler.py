@@ -148,7 +148,6 @@ def _handle_mousedown(event: pygame.event.Event, man: object) -> None:
             display.draw_list.remove(world.man.clone)
             display.draw_list.remove(world.man.clone.hook)
             input_state.focused = world.man
-            input_state.gun_for_motion_tracking.parent = input_state.focused
 
         if man is world.man:
             weapon_index = man.scroll % len(man.gun_list)
@@ -179,7 +178,6 @@ def _handle_mousedown(event: pygame.event.Event, man: object) -> None:
                 man.hook.were_going = False
                 man.hook.pressing_button3 = False
                 man.scale_increment = 0
-                input_state.gun_for_motion_tracking.parent = man.clone
                 input_state.focused = man.clone
     if event.button == 3:
         _local_state.pressing_button3 = True

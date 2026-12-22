@@ -36,6 +36,8 @@ class Display:
         self.needs_mask = False
         self.draw_list = []
         self.update_list = []
+        self.camera_center = Vector2(0.0, 0.0)
+        self._focused_screen_pos = Vector2(0.0, 0.0)
 
     def update_viewport(self) -> None:
         if self.screen is None or self.canvas is None:
@@ -68,7 +70,6 @@ class InputState:
         self.hitter = None
         self.is_black_object = None
         self.focused = None
-        self.gun_for_motion_tracking = None
 
 
 class RuntimeState:
