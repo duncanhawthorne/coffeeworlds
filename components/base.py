@@ -133,15 +133,12 @@ class Base(pygame.sprite.Sprite):
     def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
         self.parent: Any = self  # by default, so always a parent exists. ultimately means the parent of man is man
         super().__init__()  # call Sprite initializer
-        self.original1, rect1 = load_image(limage, None)
-        self.original, self.rect = self.original1, rect1
-        self.image1 = self.original1.copy()
-        self.image = self.image1
-        # self.image_subpixel = SubPixelSurface(self.image)
+        self.original, self.rect = load_image(limage, None)
+        self.image = self.original.copy()
 
         if limage2 is not None:
-            self.original2, _ = load_image(limage2, None)  # for hearts
-            self.image2 = self.original2.copy()  # for hearts
+            self.original2, _ = load_image(limage2, None)
+            self.image2 = self.original2.copy()
 
         self.orig_size = Vector2(self.rect.width, self.rect.height)
         self.scale: float = self.rect.width

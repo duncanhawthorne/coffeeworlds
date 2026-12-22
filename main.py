@@ -47,7 +47,7 @@ def _setup_map() -> None:
     display.needs_mask = scene == config.TRANSPARENT_MASK_SCENE
     world.front = Ground(f"map{scene}front.png")
     if not display.needs_mask:
-        world.front.original1 = world.front.original1.convert()
+        world.front.original = world.front.original.convert()
     world.back = Ground(f"map{scene}back.png")
 
     world.front.back = world.back

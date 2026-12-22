@@ -12,6 +12,7 @@ from .base import Base
 class Ground(Base):
     def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
         super().__init__(limage, limage2)
+        self.image1 = self.image
         self.original3, _ = make_alpha_surface(self.image1, 100)
         self.image3: pygame.Surface | None = self.original3.copy()
 
@@ -39,7 +40,7 @@ class Ground(Base):
             self.redraw()
         ):  # we dont want to have to redo scaling images for these big images everytime
             self.image1 = pygame.transform.scale(
-                self.original1, (int(self.scale), int(self.height()))
+                self.original, (int(self.scale), int(self.height()))
             )
             if display.blurring and (not wasm or config.SHOULD_BLUR_ON_WASM):
                 self.image3 = pygame.transform.scale(
