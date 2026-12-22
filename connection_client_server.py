@@ -321,9 +321,9 @@ def _deal_with_data() -> None:
                     _local_state.chat[c][POSITION][CLONE_HOOK][1],
                 )
 
-                opponent.gun3.flame.on = _local_state.chat[c][FLAME]
+                opponent.gun_list[3].gun.flame.on = _local_state.chat[c][FLAME]
 
-                opponent.gun2.laser0.on = _local_state.chat[c][LASER]
+                opponent.gun_list[2].gun.laser0.on = _local_state.chat[c][LASER]
 
                 break  # as we have found one to update
             if opponent.name == 0:  # need to create another opponent
@@ -428,8 +428,8 @@ def _transfer_data() -> None:
                     EXPLOSIVE: item.b.explosive,
                     CLONE_STATE: item.clone.state,
                     GUN: item.scroll,
-                    FLAME: item.gun3.flame.on,
-                    LASER: item.gun2.laser0.on,
+                    FLAME: item.gun_list[3].gun.flame.on,
+                    LASER: item.gun_list[2].gun.laser0.on,
                     HOOK: item.hook.firing_state,
                     CLONE_HOOK: item.clone.hook.firing_state,
                 },

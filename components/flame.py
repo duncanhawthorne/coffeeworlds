@@ -34,8 +34,9 @@ class Flame(Beam):
             if runtime.while_count % 5 == 0:
                 saber.play(distance(input_state.focused.pos, self.pos))
 
+            flame_gun = self.parent.gun_list[3].gun
             tmpangle = (
-                math.pi + self.parent.gun3.angle
+                math.pi + flame_gun.angle
             )  # find_angle(man.x, man.y, *real_pos(mpx, mpy))#*to turn into tuple
             _, hit_point, _, _ = self.raycast(
                 self.parent.pos,
@@ -43,11 +44,11 @@ class Flame(Beam):
                 int(70 * self.parent.scale / 32 * world.master_scale / 2),
             )
             if hit_point is not None:
-                self.parent.gun3.flame_cross.update(hit_point)
+                flame_gun.flame_cross.update(hit_point)
 
             self.scale *= world.master_scale
 
-            self._update_beam_geometry(self.parent.pos, self.parent.gun3.flame_cross)
+            self._update_beam_geometry(self.parent.pos, flame_gun.flame_cross)
 
             if self.frame_count < self.max_frame:
                 self.frame_count += 1

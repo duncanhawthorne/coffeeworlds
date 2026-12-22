@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import math
-import sys
 from typing import Any
 
 import pygame
@@ -17,16 +16,6 @@ from .rgb_color import RGBColor
 
 class Base(pygame.sprite.Sprite):
     """Base class defining all the objects"""
-
-    def get_global_names(self) -> list[str]:
-        result = []
-        for module_name in ("__main__", "client", __name__):
-            module = sys.modules.get(module_name)
-            if module is not None:
-                for item, value in vars(module).items():
-                    if value is self and item not in result:
-                        result.append(item)
-        return result
 
     def width(self) -> int | float:
         return self.scale
@@ -81,7 +70,7 @@ class Base(pygame.sprite.Sprite):
                 )
             if any(is_black(scr_pos(p)) for p in points):
                 self.has_hit = True
-                setattr(self.hit_sides, side, 1)
+                setattr(self.hit_sides, side, True)
                 if side == "b":
                     self.jump_count = 0
                 if direction * vel >= 0:
@@ -99,7 +88,7 @@ class Base(pygame.sprite.Sprite):
     def _push_from_wall_on_grow(
         self, side: str, probe_offset: Vector2, shift: Vector2
     ) -> None:
-        if getattr(self.hit_sides, side) == 1:
+        if getattr(self.hit_sides, side):
             if not is_black(scr_pos(self.pos + probe_offset)):
                 self.pos += shift
 
@@ -173,13 +162,10 @@ class Base(pygame.sprite.Sprite):
         self.were_going = False
         self.max_frame = 8
 
-        self.full_state = 1
-        self.time_since_last_health = 9000
         self.firing_state = False
         self.time_since_update = 0
 
         self.last_hit_sides = HitSides()
-        self.catch_count = 0
         self.modified_scale = 0
         self.last_scale: float = 0
 

@@ -31,8 +31,9 @@ class Laser(Beam):
                 self.tmp_angle = math.pi + self.parent.gun.angle
                 self._second_fire_count = 0
             if self.laser_count == 1:  # for bounces
-                self.start.update(self.parent.gun2.laser0.remembered)
-                angle = self.parent.gun2.laser0.tmp_angle
+                laser0 = self.parent.gun_list[2].gun.laser0
+                self.start.update(laser0.remembered)
+                angle = laser0.tmp_angle
                 norm = angle % (2 * math.pi)
                 flipped = (math.pi + angle) % (2 * math.pi)
                 if 3 * math.pi / 4 <= norm <= 5 * math.pi / 4:
@@ -75,7 +76,7 @@ class Laser(Beam):
                 if self.laser_count == 0:
                     if self._second_fire_count == 0:
                         if is_black(scr_pos(self.end)):
-                            self.parent.gun2.laser1.on = True
+                            self.parent.gun_list[2].gun.laser1.on = True
                             self._second_fire_count = 1
             if self.frame_count < self.max_frame + 1:
                 self.frame_count += 1

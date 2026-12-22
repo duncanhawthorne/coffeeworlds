@@ -98,10 +98,10 @@ class Bot(Man):
 
         delta = target_pos - self.pos
         moving_away_from_wall = (
-            (self.last_hit_sides.t == 1 and delta.y > 0)
-            or (self.last_hit_sides.b == 1 and delta.y < 0)
-            or (self.last_hit_sides.l == 1 and delta.x > 0)
-            or (self.last_hit_sides.r == 1 and delta.x < 0)
+            (self.last_hit_sides.t and delta.y > 0)
+            or (self.last_hit_sides.b and delta.y < 0)
+            or (self.last_hit_sides.l and delta.x > 0)
+            or (self.last_hit_sides.r and delta.x < 0)
         )
         if moving_away_from_wall and distance(self.pos, target_pos) < distance(
             self.best, target_pos

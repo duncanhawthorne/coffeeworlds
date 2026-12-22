@@ -30,11 +30,6 @@ class Man(Base):
     def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
         super().__init__(limage, limage2)
         self.gun: Gun | None = None
-        self.gun0: Gun | None = None
-        self.gun1: Gun | None = None
-        self.gun2: Gun | None = None
-        self.gun3: Gun | None = None
-        self.gun4: Gun | None = None
         self.b: Any = None
         self.clone: Any = None
         self.hook: Hook | None = None
@@ -71,54 +66,44 @@ class Man(Base):
         gun.gun_number = number
         return gun
 
-    def set_gun_0(self, image: str) -> None:
-        self.gun0 = self._create_gun(image, 0)
-        self.gun_list.append(WeaponSlot(self.gun0, []))
-        self.set_multi_bullet("bullet0.png")
-
-    def set_gun_1(self, image: str) -> None:
-        self.gun1 = self._create_gun(image, 1)
-        self.gun1.set_bullet("bullet1.png")
-        self.gun_list.append(WeaponSlot(self.gun1, [self.gun1.b]))
-
-    def set_gun_2(self, image: str) -> None:
-        self.gun2 = self._create_gun(image, 2)
-        self.gun2.set_laser()
-        self.gun2.laser0.laser_cross = Vector2()
-        self.gun2.laser1.laser_cross = Vector2()
-        self.gun2.laser0.laser_count = 0
-        self.gun2.laser1.laser_count = 1
-        self.gun_list.append(WeaponSlot(self.gun2, [self.gun2.laser0, self.gun2.laser1]))
-
-    def set_gun_3(self, image: str) -> None:
-        self.gun3 = self._create_gun(image, 3)
-        self.gun3.flame_cross = Vector2()
-        self.gun3.set_flame()
-        self.gun3.b = self.gun3.flame
-        self.gun3.flame.were_going = False
-        self.gun_list.append(WeaponSlot(self.gun3, [self.gun3.flame]))
-
-    def set_gun_4(self, image: str) -> None:
+    def setup_weapons(self) -> None:
         from components.bot import Bot
 
-        self.gun4 = self._create_gun(image, 4)
+        gun0 = self._create_gun("gun0.png", 0)
+        self.gun_list.append(WeaponSlot(gun0, []))
+        self.set_multi_bullet("bullet0.png")
 
+        gun1 = self._create_gun("gun1.png", 1)
+        gun1.set_bullet("bullet1.png")
+        self.gun_list.append(WeaponSlot(gun1, [gun1.b]))
+
+        gun2 = self._create_gun("gun2.png", 2)
+        gun2.set_laser()
+        gun2.laser0.laser_cross = Vector2()
+        gun2.laser1.laser_cross = Vector2()
+        gun2.laser0.laser_count = 0
+        gun2.laser1.laser_count = 1
+        self.gun_list.append(WeaponSlot(gun2, [gun2.laser0, gun2.laser1]))
+
+        gun3 = self._create_gun("gun3.png", 3)
+        gun3.flame_cross = Vector2()
+        gun3.set_flame()
+        gun3.b = gun3.flame
+        gun3.flame.were_going = False
+        self.gun_list.append(WeaponSlot(gun3, [gun3.flame]))
+
+        gun4 = self._create_gun("gun4.png", 4)
         self.clone = Bot("mantransparent.png")
         self.clone.scale = 50
         self.clone.name = "clone"
         self.clone.clone_count = 0
         self.clone.parent = self
-
-        self.gun4.clone = self.clone
-        self.gun4.clone.set_hook()
-        self.gun4.clone.set_cross()
-
-        world.clones.append(self.gun4.clone)
-
+        gun4.clone = self.clone
+        gun4.clone.set_hook()
+        gun4.clone.set_cross()
+        world.clones.append(gun4.clone)
         self.gun_list.append(
-            WeaponSlot(
-                self.gun4, [self.gun4.clone, self.gun4.clone.hook, self.gun4.clone.cross]
-            )
+            WeaponSlot(gun4, [gun4.clone, gun4.clone.hook, gun4.clone.cross])
         )
 
     def set_hook(self) -> None:

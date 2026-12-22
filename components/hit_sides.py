@@ -5,16 +5,16 @@ from dataclasses import dataclass
 
 @dataclass
 class HitSides:
-    t: int = 0
-    b: int = 0
-    l: int = 0
-    r: int = 0
+    t: bool = False
+    b: bool = False
+    l: bool = False
+    r: bool = False
 
     def reset(self) -> None:
-        self.t = 0
-        self.b = 0
-        self.l = 0
-        self.r = 0
+        self.t = False
+        self.b = False
+        self.l = False
+        self.r = False
 
     def copy_from(self, other: HitSides) -> None:
         self.t = other.t
@@ -23,15 +23,15 @@ class HitSides:
         self.r = other.r
 
     def any(self) -> bool:
-        return bool(self.t or self.b or self.l or self.r)
+        return self.t or self.b or self.l or self.r
 
     def is_pinched(self) -> bool:
-        return (self.t == 1 and self.b == 1) or (self.l == 1 and self.r == 1)
+        return (self.t and self.b) or (self.l and self.r)
 
     def any_new_hit(self, last: HitSides) -> bool:
         return (
-            (self.t == 1 and last.t == 0)
-            or (self.b == 1 and last.b == 0)
-            or (self.l == 1 and last.l == 0)
-            or (self.r == 1 and last.r == 0)
+            (self.t and not last.t)
+            or (self.b and not last.b)
+            or (self.l and not last.l)
+            or (self.r and not last.r)
         )

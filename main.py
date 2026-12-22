@@ -11,6 +11,7 @@ from components.bot import Bot
 from components.cross import Cross
 from components.ground import Ground
 from components.gun import Gun
+from components.heart import Heart
 from components.man import Man
 from components.other_player import OtherPlayer
 from game_state import display, input_state, runtime, wasm, world
@@ -99,11 +100,7 @@ def _setup_players() -> None:
         world.players.append(opponent)
 
     for player in world.players:
-        player.set_gun_0("gun0.png")
-        player.set_gun_1("gun1.png")
-        player.set_gun_2("gun2.png")
-        player.set_gun_3("gun3.png")
-        player.set_gun_4("gun4.png")
+        player.setup_weapons()
         # player.setBullet()
 
         player.set_hook()  # needed for other thread#for bots to have
@@ -132,7 +129,7 @@ def _setup_world_objects() -> None:
     input_state.gun_for_motion_tracking.gun_number = 0
     # gunformotiontracking.original2, gunformotiontracking.rect2 = load_image("blank.png", None)#dont need this as not rendered
 
-    world.hearts = list(Ground("heart.png", "heartempty.png") for _ in range(8))
+    world.hearts = [Heart("heart.png", "heartempty.png") for _ in range(8)]
 
     world.cursor = Cross("cross.png")
     world.cursor.parent = world.man

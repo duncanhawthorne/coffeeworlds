@@ -116,7 +116,7 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                 for itemtmp in man.gun_list[0].projectiles:
                     itemtmp.has_hit = True
 
-                man.gun1.b.has_hit = True
+                man.gun_list[1].gun.b.has_hit = True
 
                 man.scale = 30
                 man.hit_sides.reset()
