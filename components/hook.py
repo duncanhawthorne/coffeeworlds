@@ -45,6 +45,7 @@ class Hook(Beam):
                     )
 
     def update(self) -> None:
+        self.apply_forces()
         if (
             self.were_going or self.frame_count < self.max_frame
         ) and self.pressing_button3:

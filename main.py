@@ -208,7 +208,6 @@ async def _update_game() -> None:
     _play_size_change_sound()
 
     for sprite in display.update_list:
-        sprite.apply_forces()
         sprite.update()
 
 

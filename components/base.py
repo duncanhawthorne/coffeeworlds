@@ -109,6 +109,9 @@ class Base(pygame.sprite.Sprite):
     def apply_forces(self) -> None:
         pass
 
+    def apply_forces(self) -> None:
+        pass
+
     def _pre_physics(self) -> None:
         pass
 
@@ -165,6 +168,7 @@ class Base(pygame.sprite.Sprite):
         self._render_cache = RenderCache()
 
     def update(self) -> None:  # man and otherss
+        self.apply_forces()
         self._pre_physics()
 
         self.last.scale = self.scale  # fixme, move to end of update?
