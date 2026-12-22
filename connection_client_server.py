@@ -133,19 +133,15 @@ def _deal_with_data() -> None:
             if opponent.name == c:
                 opponent.scroll = _local_state.chat[c]["gun"]
                 if opponent.scroll != opponent.lastscroll:
-                    opponent.gun = opponent.gunlist[
-                        opponent.scroll % len(opponent.gunlist)
-                    ][0]
-                    opponent.b = opponent.gunlist[
-                        opponent.scroll % len(opponent.gunlist)
-                    ][1][0]
+                    slot = opponent.gunlist[opponent.scroll % len(opponent.gunlist)]
+                    last_slot = opponent.gunlist[
+                        opponent.lastscroll % len(opponent.gunlist)
+                    ]
+                    opponent.gun = slot.gun
+                    opponent.b = slot.projectiles[0]
                     display.d_sprite_list[
-                        display.d_sprite_list.index(
-                            opponent.gunlist[
-                                opponent.lastscroll % len(opponent.gunlist)
-                            ][0]
-                        )
-                    ] = opponent.gunlist[opponent.scroll % len(opponent.gunlist)][0]
+                        display.d_sprite_list.index(last_slot.gun)
+                    ] = slot.gun
                 opponent.lastscroll = opponent.scroll
 
                 flagowner = 0
@@ -294,27 +290,25 @@ def _deal_with_data() -> None:
                 opponent.array = make_collision_array(
                     opponent.image
                 )  # could move to where opponent created
-                opponent.gun = opponent.gunlist[0][0]  # redundant fixme
-                opponent.b = opponent.gunlist[0][1][0]
+                opponent.gun = opponent.gunlist[0].gun  # redundant fixme
+                opponent.b = opponent.gunlist[0].projectiles[0]
 
                 display.d_sprite_list += [opponent.flag, opponent.hook]
-                for i in range(len(opponent.gunlist)):
+                for i, slot in enumerate(opponent.gunlist):
                     if i != 4:  # remove the clone
-                        for item in opponent.gunlist[i][1]:
-                            display.d_sprite_list.append(item)  # ie the bullets
-                display.d_sprite_list += [opponent.gunlist[0][0]]
+                        display.d_sprite_list.extend(slot.projectiles)  # ie the bullets
+                display.d_sprite_list += [opponent.gunlist[0].gun]
                 display.d_sprite_list += [opponent]
 
                 #####################
                 display.sprite_list += [opponent, opponent.flag]
                 display.sprite_list += [opponent.hook, opponent.cross]
 
-                for item in opponent.gunlist:
-                    display.sprite_list.append(item[0])  # ie the guns
+                for slot in opponent.gunlist:
+                    display.sprite_list.append(slot.gun)  # ie the guns
 
-                for i in range(len(opponent.gunlist)):
-                    for item in opponent.gunlist[i][1]:
-                        display.sprite_list.append(item)  # ie the bullets
+                for slot in opponent.gunlist:
+                    display.sprite_list.extend(slot.projectiles)  # ie the bullets
 
                 break  # as we have found one to set
 
@@ -335,12 +329,12 @@ def _deal_with_data() -> None:
 
                 display.d_sprite_list.remove(ground.flag)
                 display.d_sprite_list.remove(ground.hook)
-                for i in range(len(ground.gunlist)):
+                for i, slot in enumerate(ground.gunlist):
                     if i != 4:  # remove the clone
-                        for item in ground.gunlist[i][1]:
+                        for item in slot.projectiles:
                             display.d_sprite_list.remove(item)  # ie the bullets
                 display.d_sprite_list.remove(
-                    ground.gunlist[ground.scroll % len(ground.gunlist)][0]
+                    ground.gunlist[ground.scroll % len(ground.gunlist)].gun
                 )
                 display.d_sprite_list.remove(ground)
 
@@ -351,11 +345,11 @@ def _deal_with_data() -> None:
                 display.sprite_list.remove(ground.hook)
                 display.sprite_list.remove(ground.cross)
 
-                for item in ground.gunlist:
-                    display.sprite_list.remove(item[0])  # ie the guns
+                for slot in ground.gunlist:
+                    display.sprite_list.remove(slot.gun)  # ie the guns
 
-                for i in range(len(ground.gunlist)):
-                    for item in ground.gunlist[i][1]:
+                for slot in ground.gunlist:
+                    for item in slot.projectiles:
                         display.sprite_list.remove(item)  # ie the bullets
 
 

@@ -113,8 +113,8 @@ def _setup_players() -> None:
         player.set_flag("flag.png")  # just want the network version of this for the bot
         player.set_cross()  # for the purposes of hooking, everything needs a cross
 
-        player.gun = player.gunlist[0][0]
-        player.b = player.gunlist[0][1][0]
+        player.gun = player.gunlist[0].gun
+        player.b = player.gunlist[0].projectiles[0]
 
 
 def _setup_world_objects() -> None:
@@ -149,20 +149,18 @@ def _setup_draw_list() -> None:
         display.d_sprite_list.append(heart)
 
     display.d_sprite_list += [world.man.flag, world.man.hook]
-    for gun_index in range(len(world.man.gunlist)):
+    for gun_index, slot in enumerate(world.man.gunlist):
         if gun_index != 4:  # remove the clone
-            for item in world.man.gunlist[gun_index][1]:
-                display.d_sprite_list.append(item)  # ie the bullets
-    display.d_sprite_list += [world.man.gunlist[0][0]]
+            display.d_sprite_list.extend(slot.projectiles)  # ie the bullets
+    display.d_sprite_list += [world.man.gunlist[0].gun]
     display.d_sprite_list += [world.man]
 
     for bot in world.bots:
         display.d_sprite_list += [bot.flag]
-        for gun_index in range(len(bot.gunlist)):
+        for gun_index, slot in enumerate(bot.gunlist):
             if gun_index != 4:  # removes the clone#hack
-                for item in bot.gunlist[gun_index][1]:
-                    display.d_sprite_list.append(item)  # ie the bullets
-        display.d_sprite_list += [bot.gunlist[0][0]]
+                display.d_sprite_list.extend(slot.projectiles)  # ie the bullets
+        display.d_sprite_list += [bot.gunlist[0].gun]
         display.d_sprite_list += [bot]
 
     display.d_sprite_list.append(world.cursor)
@@ -179,23 +177,21 @@ def _setup_update_list() -> None:
     display.sprite_list += [world.man, world.man.flag]
     display.sprite_list += [world.man.hook, world.man.cross]
 
-    for item in world.man.gunlist:
-        display.sprite_list.append(item[0])  # ie the guns
+    for slot in world.man.gunlist:
+        display.sprite_list.append(slot.gun)  # ie the guns
 
-    for gun_index in range(len(world.man.gunlist)):
-        for item in world.man.gunlist[gun_index][1]:
-            display.sprite_list.append(item)  # ie the bullets
+    for slot in world.man.gunlist:
+        display.sprite_list.extend(slot.projectiles)  # ie the bullets
 
     for bot in world.bots:
         display.sprite_list += [bot, bot.flag]
 
     for bot in world.bots:
-        for item in bot.gunlist:
-            display.sprite_list.append(item[0])  # ie the guns
+        for slot in bot.gunlist:
+            display.sprite_list.append(slot.gun)  # ie the guns
 
-        for gun_index in range(len(bot.gunlist)):
-            for item in bot.gunlist[gun_index][1]:
-                display.sprite_list.append(item)  # ie the bullets
+        for slot in bot.gunlist:
+            display.sprite_list.extend(slot.projectiles)  # ie the bullets
 
     display.sprite_list.append(world.front)
     for heart in world.hearts:

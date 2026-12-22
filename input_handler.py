@@ -113,7 +113,7 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                 man.modified.update(1, 1)
                 man.b.modified.update(1, 1)
 
-                for itemtmp in man.gunlist[0][1]:
+                for itemtmp in man.gunlist[0].projectiles:
                     itemtmp.hashit = True
 
                 man.gun1.b.hashit = True
@@ -153,24 +153,24 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                 if man is world.man:
                     changegun.play(0)
                     man.scroll += 1
-                    man.gun = man.gunlist[man.scroll % len(man.gunlist)][0]
-                    man.b = man.gunlist[man.scroll % len(man.gunlist)][1][0]
+                    slot = man.gunlist[man.scroll % len(man.gunlist)]
+                    prev_slot = man.gunlist[(man.scroll - 1) % len(man.gunlist)]
+                    man.gun = slot.gun
+                    man.b = slot.projectiles[0]
                     display.d_sprite_list[
-                        display.d_sprite_list.index(
-                            man.gunlist[(man.scroll - 1) % len(man.gunlist)][0]
-                        )
-                    ] = man.gunlist[man.scroll % len(man.gunlist)][0]
+                        display.d_sprite_list.index(prev_slot.gun)
+                    ] = slot.gun
             if event.button == 5:
                 if man is world.man:
                     changegun.play(0)
                     man.scroll -= 1
-                    man.gun = man.gunlist[man.scroll % len(man.gunlist)][0]
-                    man.b = man.gunlist[man.scroll % len(man.gunlist)][1][0]
+                    slot = man.gunlist[man.scroll % len(man.gunlist)]
+                    prev_slot = man.gunlist[(man.scroll + 1) % len(man.gunlist)]
+                    man.gun = slot.gun
+                    man.b = slot.projectiles[0]
                     display.d_sprite_list[
-                        display.d_sprite_list.index(
-                            man.gunlist[(man.scroll + 1) % len(man.gunlist)][0]
-                        )
-                    ] = man.gunlist[man.scroll % len(man.gunlist)][0]
+                        display.d_sprite_list.index(prev_slot.gun)
+                    ] = slot.gun
             if event.button == 1:
                 if (
                     input_state.focused == world.man.clone
@@ -198,7 +198,7 @@ def handle_input(events: list[pygame.event.Event]) -> None:
 
                 if man is world.man:
                     if man.scroll % len(man.gunlist) == 0:
-                        for itemtmp in man.gunlist[0][1]:
+                        for itemtmp in man.gunlist[0].projectiles:
                             man.b = itemtmp
                             if man.b.hashit:  # make sure in sync
                                 man.b.explodecount = 0
@@ -246,9 +246,9 @@ def handle_input(events: list[pygame.event.Event]) -> None:
 
                             man.b.modified.update(1, 1)
                     if man.scroll % len(man.gunlist) == 2:
-                        man.gunlist[2][0].laser0.on = True
+                        man.gunlist[2].gun.laser0.on = True
                     if man.scroll % len(man.gunlist) == 3:
-                        man.gunlist[3][0].flame.on = True
+                        man.gunlist[3].gun.flame.on = True
 
                     if man.scroll % len(man.gunlist) == 4:
                         clone.play(0)
@@ -284,9 +284,9 @@ def handle_input(events: list[pygame.event.Event]) -> None:
 
             if event.button == 1:
                 if input_state.focused is world.man:
-                    input_state.focused.gunlist[3][
-                        0
-                    ].flame.on = False  # cant just check man, but man only gets updated at top of this routine
+                    input_state.focused.gunlist[
+                        3
+                    ].gun.flame.on = False  # cant just check man, but man only gets updated at top of this routine
     if _local_state.pressingbutton3:
         if _local_state.tmpcount == 0:  # set it up, one time only, but on every click
             tmpangle = find_angle(man.pos, real_pos(input_state.mouse_pos))

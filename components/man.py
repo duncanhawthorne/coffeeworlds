@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import random
+from dataclasses import dataclass
 from typing import Any
 
 import pygame
@@ -16,6 +17,12 @@ from .cross import Cross
 from .flag import Flag
 from .gun import Gun
 from .hook import Hook
+
+
+@dataclass
+class WeaponSlot:
+    gun: Gun
+    projectiles: list[Any]
 
 
 class Man(Base):
@@ -45,7 +52,7 @@ class Man(Base):
         self.scroll = 0
         self.lastscroll = 0
         self.state = 0
-        self.gunlist: list[list[Any]] = []
+        self.gunlist: list[WeaponSlot] = []
         self.originallist: list[pygame.Surface] = []
         self.sound = Sound("sample.wav", parent=self, load_array=True)
 
@@ -56,7 +63,7 @@ class Man(Base):
             bullet.parent = self
             bullet.explode = pistolhit
             bullet.title = "bullet"
-            self.gunlist[0][1].append(bullet)
+            self.gunlist[0].projectiles.append(bullet)
 
     def _create_gun(
         self, image: str, number: int, title: str | None = "gun"
@@ -71,13 +78,13 @@ class Man(Base):
 
     def set_gun_0(self, image: str) -> None:
         self.gun0 = self._create_gun(image, 0)
-        self.gunlist.append([self.gun0, []])
+        self.gunlist.append(WeaponSlot(self.gun0, []))
         self.set_multi_bullet("bullet0.png")
 
     def set_gun_1(self, image: str) -> None:
         self.gun1 = self._create_gun(image, 1)
         self.gun1.set_bullet("bullet1.png")
-        self.gunlist.append([self.gun1, [self.gun1.b]])
+        self.gunlist.append(WeaponSlot(self.gun1, [self.gun1.b]))
 
     def set_gun_2(self, image: str) -> None:
         self.gun2 = self._create_gun(image, 2, title=None)
@@ -86,7 +93,7 @@ class Man(Base):
         self.gun2.laser1.lasercross = Vector2()
         self.gun2.laser0.lasercount = 0
         self.gun2.laser1.lasercount = 1
-        self.gunlist.append([self.gun2, [self.gun2.laser0, self.gun2.laser1]])
+        self.gunlist.append(WeaponSlot(self.gun2, [self.gun2.laser0, self.gun2.laser1]))
 
     def set_gun_3(self, image: str) -> None:
         self.gun3 = self._create_gun(image, 3, title=None)
@@ -94,7 +101,7 @@ class Man(Base):
         self.gun3.set_flame()
         self.gun3.b = self.gun3.flame
         self.gun3.flame.weregoing = False
-        self.gunlist.append([self.gun3, [self.gun3.flame]])
+        self.gunlist.append(WeaponSlot(self.gun3, [self.gun3.flame]))
 
     def set_gun_4(self, image: str) -> None:
         from components.bot import Bot
@@ -114,7 +121,9 @@ class Man(Base):
         world.clones.append(self.gun4.clone)
 
         self.gunlist.append(
-            [self.gun4, [self.gun4.clone, self.gun4.clone.hook, self.gun4.clone.cross]]
+            WeaponSlot(
+                self.gun4, [self.gun4.clone, self.gun4.clone.hook, self.gun4.clone.cross]
+            )
         )
 
     def set_hook(self) -> None:
