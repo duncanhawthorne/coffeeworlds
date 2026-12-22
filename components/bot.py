@@ -127,6 +127,11 @@ class Bot(Man):
                 500, False, pistolfire, distance(self.pos, world.man.pos)
             )  # possible fix me, changed from self.projectile.scale
 
+    def update(self) -> None:
+        if self in world.bots:
+            self.preupdate()
+        super().update()
+
     def preupdate(self) -> None:
         target_pos = self.target.pos if hasattr(self.target, "pos") else self.target
         self._update_target(target_pos)

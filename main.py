@@ -221,8 +221,6 @@ async def _update_game() -> None:
 
     _save_entity_positions()
 
-    for bot in world.bots:
-        bot.preupdate()
     for sprite in display.update_list:
         sprite.update()
 
