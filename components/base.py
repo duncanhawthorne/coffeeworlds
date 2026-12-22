@@ -24,11 +24,7 @@ class Base(pygame.sprite.Sprite):
         return self.scale / self.orig_size.x * self.orig_size.y
 
     def redraw(self) -> bool:
-        if self.rescale() or self.recolor() or self.reangle():
-            result = True
-        else:
-            result = False
-        return result
+        return self.rescale() or self.recolor() or self.reangle()
 
     def reangle(self) -> bool:
         result = self.angle != self._angle_last
@@ -119,23 +115,26 @@ class Base(pygame.sprite.Sprite):
     def _prepare_redraw_image(self) -> None:
         pass
 
+    def updatecolor(self) -> None:
+        pass
+
     def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
         self.parent: Any = (
             self  # by default, so always a parent exists. ultimately means the parent of man is man
         )
         super().__init__()  # call Sprite initializer
-        self.image1, rect1 = load_image(limage, None)
-        self.image, self.rect = self.image1, rect1
-        # self.image_subpixel = SubPixelSurface(self.image)
-
         self.original1, rect1 = load_image(limage, None)
         self.original, self.rect = self.original1, rect1
-        if limage2 is not None:
-            self.image2, _ = load_image(limage2, None)  # for hearts
-            self.original2, _ = load_image(limage2, None)  # for hearts
+        self.image1 = self.original1.copy()
+        self.image = self.image1
+        # self.image_subpixel = SubPixelSurface(self.image)
 
-        self.image3, _ = make_alpha_surface(self.image1, 100)
+        if limage2 is not None:
+            self.original2, _ = load_image(limage2, None)  # for hearts
+            self.image2 = self.original2.copy()  # for hearts
+
         self.original3, _ = make_alpha_surface(self.image1, 100)
+        self.image3 = self.original3.copy()
 
         self.orig_size = Vector2(self.rect.width, self.rect.height)
         self.scale: float = self.rect.width
@@ -252,10 +251,7 @@ class Base(pygame.sprite.Sprite):
 
         self._post_grow()
 
-        try:
-            self.updatecolor()
-        except AttributeError:
-            pass
+        self.updatecolor()
 
         self.last_hit_sides.copy_from(self.hit_sides)
 
