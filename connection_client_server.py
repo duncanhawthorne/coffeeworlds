@@ -3,7 +3,7 @@ from __future__ import annotations
 import random
 from typing import Any
 
-from components.base import RGBColor
+from components.rgb_color import RGBColor
 from game_state import display, input_state, runtime, wasm, world
 from protocol import (
     ACTION_UPDATE,

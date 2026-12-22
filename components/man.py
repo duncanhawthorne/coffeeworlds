@@ -11,7 +11,8 @@ from game_state import runtime, world
 from sound import Sound, hitwall, pistolhit
 from utils import distance
 
-from .base import Base, RGBColor
+from .base import Base
+from .rgb_color import RGBColor
 from .bullet import Bullet
 from .cross import Cross
 from .flag import Flag
