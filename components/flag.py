@@ -30,8 +30,8 @@ class Flag(Base):
             self.scale = 30
 
     def render(self) -> None:
-        rescaled = self.rescale()
-        recolored = self.recolor()
+        rescaled = self._rescale()
+        recolored = self._recolor()
 
         tinted = self._get_tinted_original(recolored)
 

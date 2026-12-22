@@ -90,7 +90,7 @@ class Beam(Base):
         if not self.firing_state:
             self._render_hidden()
             return
-        if self.redraw():
+        if self._redraw():
             self._render_beam(self._beam_width())
 
         self.rect = self.image.get_rect()

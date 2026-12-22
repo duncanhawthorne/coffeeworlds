@@ -31,7 +31,7 @@ class Ground(Base):
         if self is world.back:
             # Keep world.back.rect synced during update() because is_black()
             # tests screen-space collisions against world.back.rect during physics.
-            if self.redraw():
+            if self._redraw():
                 self.rect = pygame.Rect(0, 0, int(self.scale), int(self.height()))
             self.rect.center = scr_pos(self.pos)
 
@@ -39,7 +39,7 @@ class Ground(Base):
         if self is world.back:
             return
         if (
-            self.redraw()
+            self._redraw()
         ):  # we dont want to have to redo scaling images for these big images everytime
             self.image1 = pygame.transform.scale(
                 self.original, (int(self.scale), int(self.height()))

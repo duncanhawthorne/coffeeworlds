@@ -13,6 +13,7 @@ class Heart(Ground):
         self, image_path: Any = 0, secondary_image_path: Any = None
     ) -> None:
         super().__init__(image_path, secondary_image_path)
+        self.secondary_image = self.secondary_original.copy()
         self.full_state = 1
         self.time_since_last_health = 9000
         self.catch_count = 0

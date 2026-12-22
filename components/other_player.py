@@ -11,7 +11,7 @@ class OtherPlayer(Man):
 
     def update(self) -> None:
         """Overrides Base.update(): skips local physics/collision and extrapolates from network velocity."""
-        self.updatecolor()
+        self._update_color()
 
         if self.time_since_update != 0:  # in case the server is slow
             self.pos += self.vel * self.TIME_STEP

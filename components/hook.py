@@ -16,7 +16,7 @@ class Hook(Beam):
         self.distance = 0.0
         self.pressing_button3 = False
 
-    def apply_forces(self) -> None:
+    def _apply_forces(self) -> None:
         player = self.parent
         if (
             player in world.players
@@ -47,7 +47,7 @@ class Hook(Beam):
                     )
 
     def update(self) -> None:
-        self.apply_forces()
+        self._apply_forces()
         if (
             self.were_going or self.frame_count < self.max_frame
         ) and self.pressing_button3:

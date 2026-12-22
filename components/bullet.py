@@ -18,7 +18,7 @@ class Bullet(Base):
         self.explosive = False
         self.has_hit = True
 
-    def apply_forces(self) -> None:
+    def _apply_forces(self) -> None:
         if self is self.parent.projectile and self.parent not in world.bots:
             self.force.y += 22 * self.parent.scale / 100
 

@@ -171,7 +171,7 @@ class Man(Base):
             sprites.extend(slot.projectiles)  # ie the bullets
         return sprites
 
-    def updatecolor(self) -> None:
+    def _update_color(self) -> None:
         try:  # otherwise it is a race condition between the two threads
             color_tmp_calc = (
                 self.position / runtime.number_of_players * 0.8 + 0.2
@@ -184,7 +184,7 @@ class Man(Base):
 
         self.color = RGBColor.from_hsv(self.random, self.last_health, color_tmp_calc)
 
-    def apply_forces(self) -> None:
+    def _apply_forces(self) -> None:
         if self is world.man or self is world.man.clone:
             self.force.y += 22 * self.scale / 100  # gravity
 

@@ -60,9 +60,9 @@ class Gun(Base):
             )
 
     def render(self) -> None:
-        rescaled = self.rescale()
-        recolored = self.recolor()
-        reangled = self.reangle()
+        rescaled = self._rescale()
+        recolored = self._recolor()
+        reangled = self._reangle()
 
         tinted = self._get_tinted_original(recolored)
 

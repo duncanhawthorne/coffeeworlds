@@ -31,7 +31,6 @@ class Base(pygame.sprite.Sprite):
 
         if secondary_image_path is not None:
             self.secondary_original, _ = load_image(secondary_image_path, None)
-            self.secondary_image = self.secondary_original.copy()
 
         self.orig_size = Vector2(self.rect.width, self.rect.height)
         self.scale: float = self.rect.width
@@ -58,15 +57,15 @@ class Base(pygame.sprite.Sprite):
     def height(self) -> float:
         return self.scale / self.orig_size.x * self.orig_size.y
 
-    def redraw(self) -> bool:
-        return self.rescale() | self.recolor() | self.reangle()
+    def _redraw(self) -> bool:
+        return self._rescale() | self._recolor() | self._reangle()
 
-    def reangle(self) -> bool:
+    def _reangle(self) -> bool:
         result = self.angle != self._render_cache.angle_last
         self._render_cache.angle_last = self.angle
         return result
 
-    def recolor(self) -> bool:
+    def _recolor(self) -> bool:
         result = (
             self.parent.color != self._render_cache.prev_color
             or self.parent.color != self.parent._render_cache.prev_color
@@ -74,7 +73,7 @@ class Base(pygame.sprite.Sprite):
         self._render_cache.prev_color = self.parent.color
         return result
 
-    def rescale(self) -> bool:
+    def _rescale(self) -> bool:
         result = self.scale != self._render_cache.prev_scale
         self._render_cache.prev_scale = self.scale
         return result
@@ -138,7 +137,7 @@ class Base(pygame.sprite.Sprite):
             self._render_cache.tinted_original = self._make_tinted_surface()
         return self._render_cache.tinted_original
 
-    def apply_forces(self) -> None:
+    def _apply_forces(self) -> None:
         pass
 
     def _pre_physics(self) -> None:
@@ -156,11 +155,11 @@ class Base(pygame.sprite.Sprite):
     def _prepare_redraw_image(self) -> None:
         pass
 
-    def updatecolor(self) -> None:
+    def _update_color(self) -> None:
         pass
 
     def update(self) -> None:  # man and otherss
-        self.apply_forces()
+        self._apply_forces()
         self._pre_physics()
 
         self.last.scale = self.scale  # fixme, move to end of update?
@@ -237,7 +236,7 @@ class Base(pygame.sprite.Sprite):
 
         self._post_grow(scale_difference)
 
-        self.updatecolor()
+        self._update_color()
 
         self.last.capture_post_update(self)
 
@@ -249,7 +248,7 @@ class Base(pygame.sprite.Sprite):
         self.hit_sides.reset()
 
     def render(self) -> None:
-        if self.redraw() or runtime.while_count <= 10:
+        if self._redraw() or runtime.while_count <= 10:
             self.image = self.original
             self._prepare_redraw_image()
 
