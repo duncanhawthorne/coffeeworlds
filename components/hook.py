@@ -39,12 +39,15 @@ class Hook(Beam):
                     self.parent.hook_hit_count = 2
                 if self.parent.hook_hit_count == 0:
                     self.parent.hook_hit_count = 1
-            self.render()
-
         else:
             self._reset_beam()
 
+        self.render()
+
     def render(self) -> None:
+        if not self.firing_state:
+            self._render_hidden()
+            return
         if self.redraw():
             self.image = self.original
             try:

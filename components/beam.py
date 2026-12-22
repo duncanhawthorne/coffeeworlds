@@ -68,6 +68,8 @@ class Beam(Base):
         self.parent.hook_hit_count = 0
         self.firing_state = False
         self.pos.update(self.parent.pos)  # ie inside the parent
+
+    def _render_hidden(self) -> None:
         self.image = pygame.transform.scale(self.original, (0, 0))  # ie disappear
         self.rect = self.image.get_rect()
         self.rect.center = scr_pos(self.pos)

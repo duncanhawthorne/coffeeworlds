@@ -80,13 +80,15 @@ class Laser(Beam):
                 self.frame_count += 1
             else:  # can never get here? fixme#we must be able to, as it runs this bit, but how?
                 self._check_beam_kill()
-
-            self.render()
-
         else:
             self._reset_beam()
 
+        self.render()
+
     def render(self) -> None:
+        if not self.firing_state:
+            self._render_hidden()
+            return
         if self.redraw():
             self._render_beam(int(self.parent.scale / 6))
 
