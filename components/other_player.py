@@ -14,7 +14,7 @@ class OtherPlayer(Man):
         self.updatecolor()
 
         if self.time_since_update != 0:  # incase the server is slow
-            self.pos += self.v * self.t
+            self.pos += self.v * self.TIME_STEP
         self.time_since_update += 1
 
     def _prepare_redraw_image(self) -> None:

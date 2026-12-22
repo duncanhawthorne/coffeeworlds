@@ -19,6 +19,9 @@ from .rgb_color import RGBColor
 class Base(pygame.sprite.Sprite):
     """Base class defining all the objects"""
 
+    TIME_STEP = 0.2  # time step
+    FRICTION = 0.1
+
     def width(self) -> int | float:
         return self.scale
 
@@ -55,7 +58,7 @@ class Base(pygame.sprite.Sprite):
         h = self.height()
         vel = self.vc.x if axis == "x" else self.vc.y
         for frac in range(max_frac + 1):
-            step = vel * self.t * (frac / max_frac)
+            step = vel * self.TIME_STEP * (frac / max_frac)
             if axis == "x":
                 edge_x = self.pos.x + direction * (self.scale / 2) + step
                 points = (
@@ -83,9 +86,9 @@ class Base(pygame.sprite.Sprite):
                 break
 
         if axis == "x" and direction * self.vc.x >= 0:
-            self.pos.x += self.vc.x * self.t
+            self.pos.x += self.vc.x * self.TIME_STEP
         elif axis == "y" and direction * self.vc.y >= 0:
-            self.pos.y += self.vc.y * self.t
+            self.pos.y += self.vc.y * self.TIME_STEP
 
     def _push_from_wall_on_grow(
         self, side: str, probe_offset: Vector2, shift: Vector2
@@ -142,7 +145,6 @@ class Base(pygame.sprite.Sprite):
 
         self.orig_size = Vector2(self.rect.width, self.rect.height)
         self.scale: float = self.rect.width
-        self.scale_last: float = 0  # so that it will do the first scale
 
         self.pos = Vector2(0, 0)
         self.vc = Vector2(0.0, 0.0)
@@ -151,9 +153,6 @@ class Base(pygame.sprite.Sprite):
 
         self.angle: float = 0
         self.scale_increment = 0.0
-
-        self.t = 0.2  # time step
-        self._mu = 0.1
         self.modified = Vector2(0, 0)
 
         self.has_hit = True
@@ -177,15 +176,15 @@ class Base(pygame.sprite.Sprite):
         # variable forces already added in, so these must be adding not absolute!
         if self in world.home or self in world.clones:
             # friction, based on velocity
-            self.force.y += -self.vc.y * self._mu / 5  # /10
+            self.force.y += -self.vc.y * self.FRICTION / 5  # /10
             if self.last.hit_sides.b == 0:
-                self.force.x += -self.vc.x * self._mu
+                self.force.x += -self.vc.x * self.FRICTION
             else:
                 # more friction if you are running on the bottom#possible
-                self.force.x += -self.vc.x * self._mu
+                self.force.x += -self.vc.x * self.FRICTION
 
         # calculate new velocity based on acceleration
-        self.vc += 2 * self.force * self.t
+        self.vc += 2 * self.force * self.TIME_STEP
 
         # apply non physical absolute velocties
         if self.modified.x == 1:
@@ -206,7 +205,7 @@ class Base(pygame.sprite.Sprite):
             self._check_side_collision("y", -1, "t", max_frac)
 
         else:
-            self.pos += self.vc * self.t
+            self.pos += self.vc * self.TIME_STEP
 
         self._post_collision()
 

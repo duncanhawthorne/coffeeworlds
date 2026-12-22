@@ -166,7 +166,7 @@ def make_alpha_surface(
 ) -> tuple[pygame.Surface, pygame.Rect]:  # thanks claudio canepa
     global tmpsurf
     try:
-        if world.front.scale != world.front.scale_last or 1 == 1:
+        if world.front.scale != world.front.last.scale or 1 == 1:
             tmpsurf = pygame.transform.scale(
                 tmpsurf, (int(surf.scale), int(surf.height()))
             )
