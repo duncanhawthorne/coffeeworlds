@@ -38,15 +38,8 @@ def _setup_background() -> None:
     )  # hack. i use convert instead of convert_alpha to let me later set whole surface alpha. damn you pygame for not letting me do this when surface has per pixel alpha
     _local_state.background.fill((250, 250, 250))
 
-    # x=0
-    # y=0
-
     display.blurring = True
     display.blur = 0
-    # if blurring:
-    # 	display.blur = 1
-    # else:
-    # 	display.blur = 0
 
 
 def _setup_map() -> None:
@@ -59,8 +52,6 @@ def _setup_map() -> None:
     if not display.needs_mask:
         world.front.original1 = world.front.original1.convert()
     world.back = Ground("map" + scene + "back.png")
-
-    # front.blur = 1
 
     world.front.back = world.back
     world.back.front = world.front
@@ -101,10 +92,8 @@ def _setup_players() -> None:
 
     for player in world.players:
         player.setup_weapons()
-        # player.setBullet()
 
         player.set_hook()  # needed for other thread#for bots to have
-        # if not player is clone:
         player.set_flag("flag.png")  # just want the network version of this for the bot
         player.set_cross()  # for the purposes of hooking, everything needs a cross
 
@@ -127,7 +116,6 @@ def _setup_world_objects() -> None:
     )  # hack # there is inherent circularity in the way we choose the screen center, based on the mouse position, which can only be found relative to other objects by knowing the screen center. therefore we make a dummy image (hopefully drawn at the bottom) to resolve this, by being able to reference something else
     input_state.gun_for_motion_tracking.parent = world.man
     input_state.gun_for_motion_tracking.gun_number = 0
-    # gunformotiontracking.original2, gunformotiontracking.rect2 = load_image("blank.png", None)#dont need this as not rendered
 
     world.hearts = [Heart("heart.png", "heartempty.png") for _ in range(8)]
 
@@ -270,7 +258,6 @@ def _apply_gravity_and_hook_forces() -> None:
                     home_player is not player  # so you dont hook yourself
                     and home_player.rect.collidepoint(*scr_pos(player.cross.pos))
                 ):
-                    # print "initiate force"
                     player.hook.distance = distance(player.cross.pos, player.pos)
                     home_player.force.y -= (
                         0.4
@@ -310,8 +297,6 @@ def _save_entity_positions() -> None:
 async def _update_game() -> None:
     _play_size_change_sound()
 
-    # time.sleep(0.016)
-
     _apply_gravity_and_hook_forces()
 
     input_handler.handle_input(pygame.event.get())
@@ -319,21 +304,10 @@ async def _update_game() -> None:
 
     _save_entity_positions()
 
-    # lasttime = time.time()##########################################################
-
     for bot in world.bots:
         bot.preupdate()
     for sprite in display.sprite_list:
-        # lasttime = time.time()
-        # print sprite.pyname()
         sprite.update()
-        # frame_lag = (time.time() - lasttime)*60
-        # print frame_lag
-
-    # frame_lag += (time.time() - lasttime)*60###############################################
-    # if runtime.while_count % 20 == 0:
-    # 	print frame_lag /20
-    # 	frame_lag = 0
 
 
 def _draw_frame() -> None:
@@ -375,37 +349,15 @@ def _draw_frame() -> None:
 
     pygame.display.flip()
 
-    # pygame.display.set_caption(str(int(display.clock.get_fps())))
-    # print (time.time() - lasttime)*60
-
-    # print display.clock.get_fps()
-
 
 async def _run_game() -> None:
     game_clock = pygame.time.Clock()
     runtime.while_count = 0
 
-    # speed checks:
-    # input: 0
-    # updating : 0.8
-    # blitting: 0.1
-    # flipping: 0.1
-
     while True:  # THIS RUNS EVERY FRAME, and includes all of the game logic
         await asyncio.sleep(0)
 
-        # print input_state.mpx
-        # print area.width
-        # print pygame.display.Info().current_w
-        # print pygame.display.Info().current_h
-        # area = display.screen.get_rect()
         runtime.while_count += 1
-        # masterscale controls the map zooming in and out.#turned off when commented out, ie leave the masterscale at 1, revert to specific case
-        # masterscale = 6/(man.scale/30 + 5)#this gives a combination of map changing size and player changing size
-        # masterscale = 1/(man.scale/30)#this makes the man always stay the same size, and jsut hte map scales
-        # print masterscale
-
-        # data._transfer_data()
         await _update_game()
         _draw_frame()
         game_clock.tick(60)
@@ -431,9 +383,5 @@ if __name__ == "__main__":
     _spawn_entities()
 
     data.initial_and_ongoing_transfer()  # get initial data from server, including other players
-
-    # focused = clone
-
-    # print man.rect
 
     asyncio.run(_run_game())
