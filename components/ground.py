@@ -20,25 +20,31 @@ class Ground(Base):
                 if not display.needs_mask:
                     self.image = self.image1
 
+        if self is world.back:
+            # Keep world.back.rect synced during update() because is_black()
+            # tests screen-space collisions against world.back.rect during physics.
+            if self.redraw():
+                self.rect = pygame.Rect(0, 0, int(self.scale), int(self.height()))
+            self.rect.center = scr_pos(self.pos)
+
     def render(self) -> None:
+        if self is world.back:
+            return
         if (
             self.redraw()
         ):  # we dont want to have to redo scaling images for these big images everytime
-            if self is world.back:
-                self.rect = pygame.Rect(0, 0, int(self.scale), int(self.height()))
-            else:
-                self.image1 = pygame.transform.scale(
-                    self.original1, (int(self.scale), int(self.height()))
+            self.image1 = pygame.transform.scale(
+                self.original1, (int(self.scale), int(self.height()))
+            )
+            if display.blurring and (not wasm or config.SHOULD_BLUR_ON_WASM):
+                self.image3 = pygame.transform.scale(
+                    self.original3, (int(self.scale), int(self.height()))
                 )
-                if display.blurring and (not wasm or config.SHOULD_BLUR_ON_WASM):
-                    self.image3 = pygame.transform.scale(
-                        self.original3, (int(self.scale), int(self.height()))
-                    )
-                else:
-                    self.image3 = None
-                self.image = (
-                    self.image1
-                )  # just the first time setup#should be done elsewhere fixme
+            else:
+                self.image3 = None
+            self.image = (
+                self.image1
+            )  # just the first time setup#should be done elsewhere fixme
 
-                self.rect = self.image.get_rect()  # can be tabbed, as this only changes if the image changes, ie needs a redraw (FIXME, ie put me everywhere)
+            self.rect = self.image.get_rect()  # can be tabbed, as this only changes if the image changes, ie needs a redraw (FIXME, ie put me everywhere)
         self.rect.center = scr_pos(self.pos)
