@@ -280,9 +280,9 @@ def handle_input(events: list[pygame.event.Event]) -> None:
 
             if event.button == 1:
                 if input_state.focused is world.man:
-                    input_state.focused.gun_list[
-                        3
-                    ].gun.flame.on = False  # cant just check man, but man only gets updated at top of this routine
+                    input_state.focused.gun_list[3].gun.flame.on = (
+                        False  # cant just check man, but man only gets updated at top of this routine
+                    )
     if _local_state.pressing_button3:
         if _local_state.tmpcount == 0:  # set it up, one time only, but on every click
             tmpangle = find_angle(man.pos, real_pos(input_state.mouse_pos))
@@ -298,9 +298,7 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                     input_state.is_black_object
                 )  # this is useful is the object moves, so the hook can stay stuck to the relative part
                 man.cross.relative = man.cross.pos - input_state.is_black_object.pos
-                man.cross.pos.update(
-                    man.cross.relative + man.cross.hooked_object.pos
-                )
+                man.cross.pos.update(man.cross.relative + man.cross.hooked_object.pos)
             elif steps > 0:
                 man.hook.were_going = False
 
@@ -313,17 +311,11 @@ def handle_input(events: list[pygame.event.Event]) -> None:
             )  # in case hookedobject has moved
             man.hook.distance = distance(man.pos, man.cross.pos)
             man.force.y += (
-                0.4
-                * man.hook.distance
-                * math.cos(man.hook.angle)
-                * (man.scale / 100)
+                0.4 * man.hook.distance * math.cos(man.hook.angle) * (man.scale / 100)
             )  # not perfect, should be hookdistance-man.width. ie hook from closest side of man, not from center
 
             man.force.x += (
-                0.4
-                * man.hook.distance
-                * math.sin(man.hook.angle)
-                * (man.scale / 100)
+                0.4 * man.hook.distance * math.sin(man.hook.angle) * (man.scale / 100)
             )
 
     else:  # ie stopped pressing button3

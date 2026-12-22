@@ -23,9 +23,7 @@ class Bullet(Base):
         return not self.has_hit
 
     def _post_collision(self) -> None:
-        if (
-            self.has_hit
-        ):  # ie if it is a bullet, which has hit an object, ie ignore complicated bit above, and override
+        if self.has_hit:  # ie if it is a bullet, which has hit an object, ie ignore complicated bit above, and override
             if self.explode_count == 0:
                 self.explode.play(distance(self.pos, world.man.pos))
                 self.explode_count = 1

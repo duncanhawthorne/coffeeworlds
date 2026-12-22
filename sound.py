@@ -168,9 +168,7 @@ def play_size_change_sample(sound: Sound, scale: float, distance: float = 0) -> 
 
 
 class Sound:
-    def __init__(
-        self, name: str, parent: Any = None, load_array: bool = False
-    ) -> None:
+    def __init__(self, name: str, parent: Any = None, load_array: bool = False) -> None:
         self.name = name
         self.sound = None if wasm else load_sound(name)
         self.array = None

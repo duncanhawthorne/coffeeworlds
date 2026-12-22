@@ -125,9 +125,7 @@ class Base(pygame.sprite.Sprite):
         pass
 
     def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
-        self.parent: Any = (
-            self  # by default, so always a parent exists. ultimately means the parent of man is man
-        )
+        self.parent: Any = self  # by default, so always a parent exists. ultimately means the parent of man is man
         super().__init__()  # call Sprite initializer
         self.original1, rect1 = load_image(limage, None)
         self.original, self.rect = self.original1, rect1
@@ -210,9 +208,7 @@ class Base(pygame.sprite.Sprite):
 
         # this could be the thing blocking shooting when you are stuck between walls
         if self in world.home or self in world.clones:
-            if (
-                self.hit_sides.is_pinched()
-            ):  # not perfect, it should check if expanding is going to make it collide, rather than whether t is colliding already
+            if self.hit_sides.is_pinched():  # not perfect, it should check if expanding is going to make it collide, rather than whether t is colliding already
                 if self.scale_difference > 0:
                     self.scale = self.last.scale
                     self.scale_difference = 0

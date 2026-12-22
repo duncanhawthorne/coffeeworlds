@@ -206,11 +206,7 @@ def _update_local_player(item: Any, player_data: dict[str, Any]) -> None:
     _sync_flag(
         item.flag,
         player_data[FLAG],
-        [
-            p
-            for p in world.opponents + world.bots + [world.man]
-            if p is not item
-        ],
+        [p for p in world.opponents + world.bots + [world.man] if p is not item],
     )
 
     if player_data[HEALTH] < item.last_health:
@@ -256,14 +252,10 @@ def _update_opponent(opponent: Any, player_data: dict[str, Any]) -> None:
     opponent.scroll = player_data[GUN]
     if opponent.scroll != opponent.last_scroll:
         slot = opponent.gun_list[opponent.scroll % len(opponent.gun_list)]
-        last_slot = opponent.gun_list[
-            opponent.last_scroll % len(opponent.gun_list)
-        ]
+        last_slot = opponent.gun_list[opponent.last_scroll % len(opponent.gun_list)]
         opponent.gun = slot.gun
         opponent.b = slot.projectiles[0]
-        display.d_sprite_list[
-            display.d_sprite_list.index(last_slot.gun)
-        ] = slot.gun
+        display.d_sprite_list[display.d_sprite_list.index(last_slot.gun)] = slot.gun
     opponent.last_scroll = opponent.scroll
 
     _sync_flag(
@@ -308,7 +300,9 @@ def _update_opponent(opponent: Any, player_data: dict[str, Any]) -> None:
 
     bullet_vel = player_data[VELOCITY][BULLET]
     if player_data[CLONE_STATE] == 0:
-        if (bullet_vel[0] != 0 or bullet_vel[1] != 0) and opponent.b.has_hit:  # send out bullet
+        if (
+            bullet_vel[0] != 0 or bullet_vel[1] != 0
+        ) and opponent.b.has_hit:  # send out bullet
             fire.play(distance(world.man.pos, opponent.pos))
             opponent.b.has_hit = False
             opponent.b.pos.update(
@@ -398,7 +392,9 @@ def _transfer_data() -> None:
 
     _deal_with_data()  # create a new ground setup basically
 
-    for item in list(world.list_of_deaths):  # process the deaths from the is_black function
+    for item in list(
+        world.list_of_deaths
+    ):  # process the deaths from the is_black function
         _send_update(
             DAMAGE,
             {

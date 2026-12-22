@@ -200,9 +200,7 @@ class ServerHandler(Server):
             del self.chat[payload[NAME]]
         elif cmd == FLAG_TAKE:
             self.chat[payload[NAME]][FLAG][OWNER] = payload[TAKER]
-            self.chat[payload[TAKER]][
-                SCORE
-            ] += 3  # 3 points for a flag half capture
+            self.chat[payload[TAKER]][SCORE] += 3  # 3 points for a flag half capture
         elif cmd == FLAG_DROP:
             flag = self.chat[payload[NAME]][FLAG]
             flag[OWNER] = FLAG_OWNER_RETURNABLE

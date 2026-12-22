@@ -33,7 +33,9 @@ class Bot(Man):
             self.target = Vector2()
 
     def _update_target(self, target_pos: Vector2) -> None:
-        if self.touching == 0 and self.target_found == 1:  # youve only got there once youve left a wall
+        if (
+            self.touching == 0 and self.target_found == 1
+        ):  # youve only got there once youve left a wall
             if distance(self.pos, target_pos) <= 30:
                 self.target_found = 0
 
@@ -44,12 +46,12 @@ class Bot(Man):
                 self.target = self.init
                 self.target_found = 1
                 self.touching = 0
-            if runtime.while_count >= 10 and self.flag.pos != self.init:  # littel start up hack
+            if (
+                runtime.while_count >= 10 and self.flag.pos != self.init
+            ):  # littel start up hack
                 # go and rescue your flag, higher priority (ie later) than capturing enemy's flag
                 # should be your flag but rather the network image of your flag?
-                self.target = (
-                    self.flag.holder if self.flag.flag_taken else self.flag
-                )
+                self.target = self.flag.holder if self.flag.flag_taken else self.flag
                 self.target_found = 1
                 self.touching = 0  # to break off objects
 

@@ -128,9 +128,7 @@ class Man(Base):
             else:
                 color_tmp_calc = 1  # ie full color
 
-        self.color = RGBColor.from_hsv(
-            self.random, self.last_health, color_tmp_calc
-        )
+        self.color = RGBColor.from_hsv(self.random, self.last_health, color_tmp_calc)
 
     def _pre_physics(self) -> None:
         if self not in world.home or self in world.clones:
