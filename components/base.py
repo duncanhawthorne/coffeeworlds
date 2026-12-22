@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
 from typing import Any
 
 import pygame
@@ -12,30 +11,9 @@ from game_state import input_state, runtime, world
 from utils import is_black, load_image, scr_pos
 
 from .hit_sides import HitSides
+from .previous_state import PreviousState
+from .render_cache import RenderCache
 from .rgb_color import RGBColor
-
-
-@dataclass
-class RenderCache:
-    prev_scale: float | None = None
-    angle_last: float | None = None
-    prev_color: RGBColor = field(default_factory=lambda: RGBColor(0, 0, 0))
-    tinted_original: pygame.Surface | None = None
-
-    def invalidate(self) -> None:
-        self.prev_scale = 0
-        self.prev_color = RGBColor(0, 0, 0)
-
-
-@dataclass
-class PreviousState:
-    vel: Vector2 = field(default_factory=lambda: Vector2(0.0, 0.0))
-    hit_sides: HitSides = field(default_factory=HitSides)
-    scale: float = 0.0
-
-    def capture_post_update(self, obj: Base) -> None:
-        self.vel.update(obj.vc)
-        self.hit_sides.copy_from(obj.hit_sides)
 
 
 class Base(pygame.sprite.Sprite):
