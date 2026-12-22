@@ -34,9 +34,7 @@ class WeaponSlot:
 
 
 class Man(Base):
-    def __init__(
-        self, image_path: Any = 0, secondary_image_path: Any = None
-    ) -> None:
+    def __init__(self, image_path: Any = 0, secondary_image_path: Any = None) -> None:
         super().__init__(image_path, secondary_image_path)
         self.gun: Gun | None = None
         self.projectile: Any = None

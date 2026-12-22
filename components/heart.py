@@ -9,9 +9,7 @@ from .ground import Ground
 
 
 class Heart(Ground):
-    def __init__(
-        self, image_path: Any = 0, secondary_image_path: Any = None
-    ) -> None:
+    def __init__(self, image_path: Any = 0, secondary_image_path: Any = None) -> None:
         super().__init__(image_path, secondary_image_path)
         self.secondary_image = self.secondary_original.copy()
         self._full_state = 1
@@ -30,10 +28,7 @@ class Heart(Ground):
                 self._swap_images()
                 self._full_state = 1
             for item in world.home:
-                if (
-                    distance(item.pos, self.pos)
-                    <= self.width() / 2 + item.scale / 2
-                ):
+                if distance(item.pos, self.pos) <= self.width() / 2 + item.scale / 2:
                     if self._catch_count == 0:
                         gotlife.play(0)
                         if item is world.man:

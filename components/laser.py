@@ -11,9 +11,7 @@ from .beam import Beam
 
 
 class Laser(Beam):
-    def __init__(
-        self, image_path: Any = 0, secondary_image_path: Any = None
-    ) -> None:
+    def __init__(self, image_path: Any = 0, secondary_image_path: Any = None) -> None:
         super().__init__(image_path, secondary_image_path)
         self.max_frame = 3
         self.on_last = False

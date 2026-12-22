@@ -22,9 +22,7 @@ class Base(pygame.sprite.Sprite):
     GROUND_FRICTION_MULTIPLIER = 1.0  # more friction if you are running on the bottom
 
     def __init__(self, image_path: Any = 0, secondary_image_path: Any = None) -> None:
-        self.parent: Any = (
-            self  # by default, so always a parent exists. ultimately means the parent of man is man
-        )
+        self.parent: Any = self  # by default, so always a parent exists. ultimately means the parent of man is man
         super().__init__()  # call Sprite initializer
         self.original, self.rect = load_image(image_path, None)
         self.image = self.original.copy()
