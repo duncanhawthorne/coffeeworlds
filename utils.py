@@ -14,39 +14,6 @@ from game_state import display, input_state, wasm, world
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 
-_memory = {}
-
-
-def last(
-    arg: Any,
-) -> (
-    Any
-):  # not used currently#my idea to replace test comparing current value of a variable to its value the last time it was checked
-    # result = []
-    found = 0
-    for item in globals():
-        if (
-            globals()[item] is arg
-        ):  # thank you python, for being awesome. now vaiables know their own names
-            # print item
-            if item in _memory:
-                bob = _memory[item]
-                _memory[item] = globals()[item]
-                return bob  # ie return old value
-            else:
-                _memory[item] = globals()[item]
-    if found == 0:
-        return "wasnt in list"
-
-    # if globals()[item] == memory[item]
-    #    return True
-    # else:
-    #    return False
-    # result.append(item)
-
-
-# None
-
 
 def _objects_are_related(first: Any, second: Any) -> bool:
     try:
@@ -108,69 +75,41 @@ def load_sound(filename: str) -> pygame.mixer.Sound:
     return sound
 
 
-def scr_pos_2(value: float, coord: str) -> float:
+def _camera_center(coord: str) -> tuple[float, float]:
     area = display.canvas.get_rect()
     if coord == "x":
         # this causes a problem i havent been able to work through due to circularity of ideas. means you can move the mouse and move the guy#done
         tmpdist = (
             input_state.mouse_pos.x - input_state.gun_for_motion_tracking.rect_fixed.x
         ) / 4  # so it moves with the mouse
-        # tmpdist = (mpx - man.x)/4
         newpos = input_state.focused.fixed.x + tmpdist
-        if (
-            -(newpos - world.back.rect.width / 2) <= area.width / 2
-        ):  # so it is block from going off the map
-            centerx = world.back.rect.width / 2 - area.width / 2
-        elif newpos - (-world.back.rect.width / 2) <= area.width / 2:
-            centerx = (-world.back.rect.width / 2) + area.width / 2
-        else:
-            centerx = newpos
-        return value - centerx + area.width / 2
+        half_world = world.back.rect.width / 2
+        half_area = area.width / 2
     else:
         tmpdist = (
             input_state.mouse_pos.y - input_state.gun_for_motion_tracking.rect_fixed.y
         ) / 4
-        # tmpdist = (mpy - man.y)/4
         newpos = input_state.focused.fixed.y + tmpdist
-        if -(newpos - world.back.rect.height / 2) <= area.height / 2:
-            centery = world.back.rect.height / 2 - area.height / 2
-        elif newpos - (-world.back.rect.height / 2) <= area.height / 2:
-            centery = (-world.back.rect.height / 2) + area.height / 2
-        else:
-            centery = newpos
-        return value - centery + area.height / 2
+        half_world = world.back.rect.height / 2
+        half_area = area.height / 2
+
+    if -(newpos - half_world) <= half_area:  # so it is block from going off the map
+        center = half_world - half_area
+    elif newpos - (-half_world) <= half_area:
+        center = -half_world + half_area
+    else:
+        center = newpos
+    return center, half_area
+
+
+def scr_pos_2(value: float, coord: str) -> float:
+    center, half_area = _camera_center(coord)
+    return value - center + half_area
 
 
 def _real_pos_2(value: float, coord: str) -> float:
-    area = display.canvas.get_rect()
-    if coord == "x":
-        # tmpdist = 0
-        tmpdist = (
-            input_state.mouse_pos.x - input_state.gun_for_motion_tracking.rect_fixed.x
-        ) / 4
-        # tmpdist = (mpx - man.x)/4
-        newpos = input_state.focused.fixed.x + tmpdist
-        if -(newpos - world.back.rect.width / 2) <= area.width / 2:
-            centerx = world.back.rect.width / 2 - area.width / 2
-        elif newpos - (-world.back.rect.width / 2) <= area.width / 2:
-            centerx = (-world.back.rect.width / 2) + area.width / 2
-        else:
-            centerx = newpos
-        return value + centerx - area.width / 2
-    else:
-        # tmpdist = 0
-        tmpdist = (
-            input_state.mouse_pos.y - input_state.gun_for_motion_tracking.rect_fixed.y
-        ) / 4
-        # tmpdist = (mpy - man.y)/4
-        newpos = input_state.focused.fixed.y + tmpdist
-        if -(newpos - world.back.rect.height / 2) <= area.height / 2:
-            centery = world.back.rect.height / 2 - area.height / 2
-        elif newpos - (-world.back.rect.height / 2) <= area.height / 2:
-            centery = (-world.back.rect.height / 2) + area.height / 2
-        else:
-            centery = newpos
-        return value + centery - area.height / 2
+    center, half_area = _camera_center(coord)
+    return value + center - half_area
 
 
 def scr_pos(pos: Vector2) -> Vector2:
@@ -257,6 +196,20 @@ def collide_point(self: Any) -> Vector2 | None:
         return Vector2(self.pos.x + self.height() / 2, self.pos.y)
 
 
+_FIND_NEXT_OFFSETS: dict[
+    tuple[bool, str], tuple[str, tuple[int, int], tuple[int, int]]
+] = {
+    (True, "t"): ("r", (1, 0), (0, 1)),
+    (True, "b"): ("l", (-1, 0), (0, -1)),
+    (True, "l"): ("t", (0, -1), (1, 0)),
+    (True, "r"): ("b", (0, 1), (-1, 0)),  # fixme origwidth
+    (False, "t"): ("l", (-1, 0), (0, 1)),
+    (False, "b"): ("r", (1, 0), (0, -1)),
+    (False, "l"): ("b", (0, 1), (1, 0)),
+    (False, "r"): ("t", (0, -1), (-1, 0)),  # fixme origwidth
+}
+
+
 # anticlockwise = 1
 def find_next(self: Any) -> Vector2:
     found = False
@@ -278,43 +231,13 @@ def find_next(self: Any) -> Vector2:
             found = True
         count += circlefrac / 8
 
-    if self.anticlockwise == 1:
-        if self.last_test == "t" and not self.last.hit_sides.r:
-            return Vector2(a + 1 * self.scale, b)
-        if self.last_test == "b" and not self.last.hit_sides.l:
-            return Vector2(a - 1 * self.scale, b)
-        if self.last_test == "l" and not self.last.hit_sides.t:
-            return Vector2(a, b - 1 * self.scale)
-        if self.last_test == "r" and not self.last.hit_sides.b:
-            return Vector2(a, b + 1 * self.scale)  # fixme origwidth
-    else:
-        if self.last_test == "t" and not self.last.hit_sides.l:
-            return Vector2(a - 1 * self.scale, b)
-        if self.last_test == "b" and not self.last.hit_sides.r:
-            return Vector2(a + 1 * self.scale, b)
-        if self.last_test == "l" and not self.last.hit_sides.b:
-            return Vector2(a, b + 1 * self.scale)
-        if self.last_test == "r" and not self.last.hit_sides.t:
-            return Vector2(a, b - 1 * self.scale)  # fixme origwidth
-
-    if self.anticlockwise == 1:
-        if self.last_test == "t" and self.last.hit_sides.r:
-            return Vector2(a, b + 1 * self.scale)
-        if self.last_test == "b" and self.last.hit_sides.l:
-            return Vector2(a, b - 1 * self.scale)
-        if self.last_test == "l" and self.last.hit_sides.t:
-            return Vector2(a + 1 * self.scale, b)
-        if self.last_test == "r" and self.last.hit_sides.b:
-            return Vector2(a - 1 * self.scale, b)
-    else:
-        if self.last_test == "t" and self.last.hit_sides.l:
-            return Vector2(a, b + 1 * self.scale)
-        if self.last_test == "b" and self.last.hit_sides.r:
-            return Vector2(a, b - 1 * self.scale)
-        if self.last_test == "l" and self.last.hit_sides.b:
-            return Vector2(a + 1 * self.scale, b)
-        if self.last_test == "r" and self.last.hit_sides.t:
-            return Vector2(a - 1 * self.scale, b)
+    entry = _FIND_NEXT_OFFSETS.get((self.anticlockwise == 1, self.last_test))
+    if entry is not None:
+        check_side, clear_dir, blocked_dir = entry
+        dx, dy = (
+            blocked_dir if getattr(self.last.hit_sides, check_side) else clear_dir
+        )
+        return Vector2(a + dx * self.scale, b + dy * self.scale)
 
     return Vector2(a, b)
 
@@ -439,86 +362,52 @@ def is_black(pos: Vector2) -> bool:
 
 
 def destroy(x: float, y: float, self: Any) -> None:
+    radius = 7 * self.parent.scale / 30
     for item in world.grounds:
-        if (
-            item not in world.opponents
-            and item is not world.man
-            and item not in world.bots
-        ):
-            imagex, imagey = (
-                int(
-                    (item.orig_size.x / item.width())
-                    * (x - _real_pos_2(item.rect.left, "x"))
-                ),
-                int(
-                    (item.orig_size.y / item.height())
-                    * (y - _real_pos_2(item.rect.top, "y"))
-                ),
-            )
+        if item in world.opponents or item is world.man or item in world.bots:
+            continue
 
-            # valuesdone = []#this method you stop hashing lines#make it global if you want it to be perfect, but it is slow
-            for i in range(
-                int(imagex - 7 * self.parent.scale / 30),
-                int(imagex + 7 * self.parent.scale / 30),
-            ):
-                for j in range(
-                    int(imagey - 7 * self.parent.scale / 30),
-                    int(imagey + 7 * self.parent.scale / 30),
-                ):
-                    try:
-                        if (
-                            distance(Vector2(imagex, imagey), Vector2(i, j))
-                            <= 7 * self.parent.scale / 30
-                        ):
-                            if collision_pixel_is_solid(item, i, j):
-                                clear_collision_pixel(item, i, j)
-                                for k in range(
-                                    int(-(item.front.width() / item.orig_size.x) / 2),
-                                    int((item.front.width() / item.orig_size.x) / 2),
-                                ):
-                                    for l in range(
-                                        int(
-                                            -(
-                                                item.front.height()
-                                                / item.orig_size.y
-                                                / 2
-                                            )
-                                        ),
-                                        int(item.front.height() / item.orig_size.y / 2),
-                                    ):
-                                        for imageq in [
-                                            item.front.image1,
-                                            item.front.image3,
-                                        ]:
-                                            if imageq is None or (
-                                                imageq == item.front.image3
-                                                and not display.blurring
-                                            ):  # image3 being the blur layer
-                                                pass  # little hacky to speed up when not blurring
-                                            else:
-                                                imageq.lock()
-                                                try:
-                                                    y = (
-                                                        i
-                                                        * item.front.width()
-                                                        / item.orig_size.x
-                                                        + k
-                                                    )
-                                                    z = (
-                                                        j
-                                                        * item.front.height()
-                                                        / item.orig_size.y
-                                                        + l
-                                                    )
-                                                    r, g, b, a = imageq.get_at(
-                                                        (int(y), int(z))
-                                                    )
-                                                    imageq.set_at(
-                                                        (int(y), int(z)),
-                                                        (r / 1.5, g / 1.5, b / 1.5),
-                                                    )  # make darker is
-                                                except IndexError:
-                                                    pass
-                                                imageq.unlock()
-                    except (IndexError, AttributeError):
-                        pass
+        imagex = int(
+            (item.orig_size.x / item.width())
+            * (x - _real_pos_2(item.rect.left, "x"))
+        )
+        imagey = int(
+            (item.orig_size.y / item.height())
+            * (y - _real_pos_2(item.rect.top, "y"))
+        )
+        scale_x = item.front.width() / item.orig_size.x
+        scale_y = item.front.height() / item.orig_size.y
+        k_range = range(int(-scale_x / 2), int(scale_x / 2))
+        l_range = range(int(-scale_y / 2), int(scale_y / 2))
+        images = [
+            img
+            for img in (item.front.image1, item.front.image3)
+            if img is not None
+            and not (img == item.front.image3 and not display.blurring)  # image3 being the blur layer; little hacky to speed up when not blurring
+        ]
+
+        # valuesdone = []#this method you stop hashing lines#make it global if you want it to be perfect, but it is slow
+        for i in range(int(imagex - radius), int(imagex + radius)):
+            for j in range(int(imagey - radius), int(imagey + radius)):
+                try:
+                    if distance(Vector2(imagex, imagey), Vector2(i, j)) > radius:
+                        continue
+                    if not collision_pixel_is_solid(item, i, j):
+                        continue
+                    clear_collision_pixel(item, i, j)
+                    for k in k_range:
+                        for l in l_range:
+                            px = int(i * scale_x + k)
+                            py = int(j * scale_y + l)
+                            for imageq in images:
+                                imageq.lock()
+                                try:
+                                    r, g, b, _a = imageq.get_at((px, py))
+                                    imageq.set_at(
+                                        (px, py), (r / 1.5, g / 1.5, b / 1.5)
+                                    )  # make darker is
+                                except IndexError:
+                                    pass
+                                imageq.unlock()
+                except (IndexError, AttributeError):
+                    pass
