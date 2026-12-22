@@ -118,7 +118,7 @@ class ServerHandler(Server):
     def __init__(self) -> None:
         Server.__init__(self)
         self.chat = {}
-        self.warninglightscount = 0
+        self.warning_lights_count = 0
 
     def connect_func(self, sock: Any, host: str, port: int) -> None:
         print(f"Server successfully connected to {host} on port {port}!")
@@ -139,34 +139,34 @@ class ServerHandler(Server):
             f"disconnected from port {port}!"
         )
         print("warning lights going on")
-        self.warninglightscount = 1
+        self.warning_lights_count = 1
         # if len(self.chat) == 1 or len(self.chat)==0:#the zero case is a legitimate last person leaving
         #    self.chat=[]#blank it because it wont update by itself
-        #    self.warninglightscount = 0
+        #    self.warning_lights_count = 0
         #    print "warning lights going off"
-        self.potentialcrashers = list(self.chat)
+        self.potential_crashers = list(self.chat)
 
     def _check_crashers(self, data: Any) -> None:
         # crash detection##still sucks if sveral disconnect at once
-        if self.warninglightscount != 0:
-            print(self.warninglightscount)
-            self.warninglightscount += 1
+        if self.warning_lights_count != 0:
+            print(self.warning_lights_count)
+            self.warning_lights_count += 1
             try:  # as on first connect of new guy there is no name sent
-                if data[2][NAME] in self.potentialcrashers:
-                    self.potentialcrashers.remove(data[2][NAME])
+                if data[2][NAME] in self.potential_crashers:
+                    self.potential_crashers.remove(data[2][NAME])
             except Exception:
                 pass
 
-        if self.warninglightscount > 30:
-            for crasher in self.potentialcrashers:
+        if self.warning_lights_count > 30:
+            for crasher in self.potential_crashers:
                 del self.chat[crasher]
-            for crasher in self.potentialcrashers:
+            for crasher in self.potential_crashers:
                 for item in self.chat:
                     if self.chat[item][FLAG][OWNER] == crasher:
                         # need to return it as could have dropped to infinity
                         _reset_flag(self.chat[item])
 
-            self.warninglightscount = 0
+            self.warning_lights_count = 0
             print("warning lights going off")
         # crash detection#################
 
