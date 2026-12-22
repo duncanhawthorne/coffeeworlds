@@ -180,6 +180,8 @@ class Man(Base):
             self.force.y += 22 * self.scale / 100  # gravity
 
     def _pre_physics(self) -> None:
+        if self is world.man or self is world.man.clone:
+            self.fixed.update(self.pos)
         if self not in world.home or self in world.clones:
             return
 

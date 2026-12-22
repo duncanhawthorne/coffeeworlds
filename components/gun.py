@@ -59,6 +59,7 @@ class Gun(Base):
             )
 
         if self is input_state.gun_for_motion_tracking:
+            self.rect_fixed = Vector2(self.rect.center)
             self.rect.center = scr_pos(self.pos)
 
     def render(self) -> None:

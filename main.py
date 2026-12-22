@@ -201,15 +201,6 @@ async def _check_and_execute_quit() -> None:
     sys.exit()
 
 
-def _save_entity_positions() -> None:
-    world.man.fixed.update(world.man.pos)
-    world.man.clone.fixed.update(world.man.clone.pos)
-
-    input_state.gun_for_motion_tracking.rect_fixed = pygame.Vector2(
-        input_state.gun_for_motion_tracking.rect.center
-    )
-
-
 async def _update_game() -> None:
     _play_size_change_sound()
 
@@ -218,8 +209,6 @@ async def _update_game() -> None:
 
     input_handler.handle_input(pygame.event.get())
     await _check_and_execute_quit()
-
-    _save_entity_positions()
 
     for sprite in display.update_list:
         sprite.update()
