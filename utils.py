@@ -381,16 +381,16 @@ def destroy(x: float, y: float, self: Any) -> None:
         imagey = int(
             (item.orig_size.y / item.height()) * (y - _real_pos_2(item.rect.top, "y"))
         )
-        scale_x = item.visual_map.width() / item.orig_size.x
-        scale_y = item.visual_map.height() / item.orig_size.y
+        scale_x = world.visual_map.width() / item.orig_size.x
+        scale_y = world.visual_map.height() / item.orig_size.y
         k_range = range(int(-scale_x / 2), int(scale_x / 2))
         l_range = range(int(-scale_y / 2), int(scale_y / 2))
         images = [
             img
-            for img in (item.visual_map.image1, item.visual_map.image3)
+            for img in (world.visual_map.image1, world.visual_map.image3)
             if img is not None
             and not (
-                img == item.visual_map.image3 and not display.blurring
+                img == world.visual_map.image3 and not display.blurring
             )  # image3 being the blur layer; little hacky to speed up when not blurring
         ]
 

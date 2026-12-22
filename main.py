@@ -56,9 +56,6 @@ def _setup_map() -> None:
         world.visual_map.original = world.visual_map.original.convert()
     world.collision_map = Ground(f"map{scene}back.png")
 
-    # Link collision map to visual map so destroy() can darken craters on the visual layer
-    world.collision_map.visual_map = world.visual_map
-
     # Both maps share the same world-space width (4800px; 6400px for map2) so collision and visuals align 1:1
     world.collision_map.scale = config.MAP_SCALE
     world.visual_map.scale = config.MAP_SCALE
