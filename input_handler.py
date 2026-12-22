@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import math
 import platform
 
 import pygame
@@ -22,19 +21,15 @@ from pygame.locals import (
 )
 
 import connection_client_server as data
-from components.beam import Beam
 from game_state import display, input_state, runtime, wasm, world
 from protocol import FLAG_RETURN, NAME
-from sound import changegun, hookfire, initialize_audio
-from utils import distance, find_angle, real_pos
+from sound import changegun, initialize_audio
 
 
 class _LocalState:
     def __init__(self) -> None:
         self.pressinga = 0
         self.pressingd = 0
-        self.pressing_button3 = False
-        self.tmpcount = 0
 
 
 _local_state = _LocalState()
@@ -69,7 +64,6 @@ def _reset_player(man: object) -> None:
             data._send_update(FLAG_RETURN, {NAME: flag.parent.name})
 
     man.reset(on_flag_dropped=_return_flag)
-    _local_state.pressing_button3 = False
 
 
 def _handle_keydown(event: pygame.event.Event, man: object) -> None:
@@ -102,51 +96,7 @@ def _handle_mousedown(event: pygame.event.Event, man: object) -> None:
         if man is world.man:
             man.fire_weapon()
     if event.button == 3:
-        _local_state.pressing_button3 = True
-        _local_state.tmpcount = 0
-        man.hook.pressing_button3 = True
-        man.hook.frame_count = 1
-
-
-def _update_hook(man: object) -> None:
-    if _local_state.pressing_button3:
-        if _local_state.tmpcount == 0:  # set it up, one time only, but on every click
-            tmpangle = find_angle(man.pos, real_pos(input_state.mouse_pos))
-            steps = int(70 * man.scale / 32)
-            if steps > 0:
-                hookfire.play(0)
-            hit, hit_point, _, _ = Beam.raycast(man.pos, tmpangle, steps)
-            if hit_point is not None:
-                man.cross.pos.update(hit_point)
-            if hit:
-                man.hook.were_going = True
-                man.cross.hooked_object = (
-                    input_state.is_black_object
-                )  # this is useful is the object moves, so the hook can stay stuck to the relative part
-                man.cross.relative = man.cross.pos - input_state.is_black_object.pos
-                man.cross.pos.update(man.cross.relative + man.cross.hooked_object.pos)
-            elif steps > 0:
-                man.hook.were_going = False
-
-            _local_state.tmpcount = 1  # so we dont redo the setup
-        if (
-            man.hook.were_going and man.hook.frame_count == man.hook.max_frame
-        ):  # check this every click, every fraction of hold, but only act on good clikcs
-            man.cross.pos.update(
-                man.cross.relative + man.cross.hooked_object.pos
-            )  # in case hookedobject has moved
-            man.hook.distance = distance(man.pos, man.cross.pos)
-            man.force.y += (
-                0.4 * man.hook.distance * math.cos(man.hook.angle) * (man.scale / 100)
-            )  # not perfect, should be hookdistance-man.width. ie hook from closest side of man, not from center
-
-            man.force.x += (
-                0.4 * man.hook.distance * math.sin(man.hook.angle) * (man.scale / 100)
-            )
-    else:  # ie stopped pressing button3
-        hookfire.stop()
-        _local_state.tmpcount = 0  # so allow to go back into the setup
-        man.hook.frame_count = 1
+        man.hook.start_firing()
 
 
 def _apply_horizontal_force(man: object, direction: int) -> None:
@@ -198,13 +148,12 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                 _local_state.pressingd = 0
         elif event.type == MOUSEBUTTONUP:
             if event.button == 3:
-                _local_state.pressing_button3 = False
-                man.hook.pressing_button3 = False
+                man.hook.stop_firing()
 
             if event.button == 1:
                 if input_state.focused is world.man:
                     input_state.focused.gun_list[3].gun.flame.on = (
                         False  # cant just check man, but man only gets updated at top of this routine
                     )
-    _update_hook(man)
+    man.hook.update_input()
     _apply_movement(man)

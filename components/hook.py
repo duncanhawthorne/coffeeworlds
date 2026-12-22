@@ -1,9 +1,9 @@
 import math
 from typing import Any
 
-from game_state import world
+from game_state import input_state, world
 from sound import hookfire, hookhit
-from utils import distance, scr_pos
+from utils import distance, find_angle, real_pos, scr_pos
 
 from .beam import Beam
 
@@ -14,6 +14,58 @@ class Hook(Beam):
         self.distance = 0.0
         self.pressing_button3 = False
         self._otherscale = 0.0
+        self._setup_done = False
+
+    def start_firing(self) -> None:
+        self.pressing_button3 = True
+        self._setup_done = False
+        self.frame_count = 1
+
+    def stop_firing(self) -> None:
+        self.pressing_button3 = False
+
+    def update_input(self) -> None:
+        man = self.parent
+        if self.pressing_button3:
+            if not self._setup_done:  # set it up, one time only, but on every click
+                tmpangle = find_angle(man.pos, real_pos(input_state.mouse_pos))
+                steps = int(70 * man.scale / 32)
+                if steps > 0:
+                    hookfire.play(0)
+                hit, hit_point, _, _ = Beam.raycast(man.pos, tmpangle, steps)
+                if hit_point is not None:
+                    man.cross.pos.update(hit_point)
+                if hit:
+                    self.were_going = True
+                    man.cross.hooked_object = (
+                        input_state.is_black_object
+                    )  # this is useful is the object moves, so the hook can stay stuck to the relative part
+                    man.cross.relative = man.cross.pos - input_state.is_black_object.pos
+                    man.cross.pos.update(
+                        man.cross.relative + man.cross.hooked_object.pos
+                    )
+                elif steps > 0:
+                    self.were_going = False
+
+                self._setup_done = True  # so we dont redo the setup
+            if (
+                self.were_going and self.frame_count == self.max_frame
+            ):  # check this every click, every fraction of hold, but only act on good clikcs
+                man.cross.pos.update(
+                    man.cross.relative + man.cross.hooked_object.pos
+                )  # in case hookedobject has moved
+                self.distance = distance(man.pos, man.cross.pos)
+                man.force.y += (
+                    0.4 * self.distance * math.cos(self.angle) * (man.scale / 100)
+                )  # not perfect, should be hookdistance-man.width. ie hook from closest side of man, not from center
+
+                man.force.x += (
+                    0.4 * self.distance * math.sin(self.angle) * (man.scale / 100)
+                )
+        else:  # ie stopped pressing button3
+            hookfire.stop()
+            self._setup_done = False  # so allow to go back into the setup
+            self.frame_count = 1
 
     def _apply_forces(self) -> None:
         player = self.parent
