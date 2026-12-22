@@ -19,18 +19,18 @@ class Flame(Beam):
 
     def update(self) -> None:
         if self.on:
-            self.weregoing = True
+            self.were_going = True
 
             self.pressingbutton1 = True
         else:
             self.pressingbutton1 = False
-            self.weregoing = False
-            self.framecount = 1
+            self.were_going = False
+            self.frame_count = 1
         # saber.stop()
 
         if (
-            self.weregoing
-            or (not self.weregoing and self.framecount < self.maxframe)
+            self.were_going
+            or (not self.were_going and self.frame_count < self.max_frame)
         ) and self.pressingbutton1:
             if runtime.while_count % 5 == 0:
                 saber.play(distance(input_state.focused.pos, self.pos))
@@ -50,8 +50,8 @@ class Flame(Beam):
 
             self._update_beam_geometry(self.parent.pos, self.parent.gun3.flamecross)
 
-            if self.framecount < self.maxframe:
-                self.framecount += 1
+            if self.frame_count < self.max_frame:
+                self.frame_count += 1
             else:
                 self._check_beam_kill()
 

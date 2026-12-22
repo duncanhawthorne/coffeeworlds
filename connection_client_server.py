@@ -71,7 +71,7 @@ def _deal_with_data() -> None:
                         item.flag.flagtaken = False
 
                     if _local_state.chat[c]["health"] < item.lasthealth:
-                        item.scalel = 0  # little hack to make colors update
+                        item.prev_scale = 0  # little hack to make colors update
                         injure.play(0)
 
                         if display.blurring:
@@ -110,12 +110,12 @@ def _deal_with_data() -> None:
                         item.v.update(0, 0)
                         item.modified.update(1, 1)
                         item.force.update(0, 0)
-                        item.hook.weregoing = False
+                        item.hook.were_going = False
                         item.scale = 30
-                        item.b.hashit = True
+                        item.b.has_hit = True
 
-                        item.scalel = 0
-                        item.colorl = RGBColor(
+                        item.prev_scale = 0
+                        item.prev_color = RGBColor(
                             0, 0, 0
                         )  # little hack to make colors update
 
@@ -177,7 +177,7 @@ def _deal_with_data() -> None:
 
                 opponent.scale = _local_state.chat[c]["scale"]
                 try:
-                    if opponent.scale != opponent.lastscale:
+                    if opponent.scale != opponent.last_scale:
                         if runtime.while_count % 2 == 0:  # and 1 == 2:
                             # probably should have the sound belonging to the opponent
                             play_size_change_sample(
@@ -187,7 +187,7 @@ def _deal_with_data() -> None:
                             )
                 except Exception:
                     pass
-                opponent.lastscale = opponent.scale
+                opponent.last_scale = opponent.scale
 
                 opponent.v.update(
                     _local_state.chat[c]["velocity"]["man"][0],
@@ -199,17 +199,17 @@ def _deal_with_data() -> None:
                     _local_state.chat[c]["position"]["man"][1],
                 )
 
-                opponent.timesinceupdate = 0
+                opponent.time_since_update = 0
 
                 if _local_state.chat[c]["clonestate"] == 0:
                     if (
                         _local_state.chat[c]["velocity"]["bullet"][0] != 0
                         or _local_state.chat[c]["velocity"]["bullet"][1] != 0
-                    ) and opponent.b.hashit:  # send out bullet
+                    ) and opponent.b.has_hit:  # send out bullet
                         fire.play(distance(world.man.pos, opponent.pos))
 
-                        if opponent.b.hashit:
-                            opponent.b.hashit = False
+                        if opponent.b.has_hit:
+                            opponent.b.has_hit = False
                             opponent.b.pos.update(
                                 _local_state.chat[c]["position"]["bullet"][0],
                                 _local_state.chat[c]["position"]["bullet"][1],
@@ -226,16 +226,16 @@ def _deal_with_data() -> None:
                     _local_state.chat[c]["velocity"]["bullet"][0] == 0
                     and _local_state.chat[c]["velocity"]["bullet"][1] == 0
                 ):  # it must be back
-                    opponent.b.hashit = True  # should cause a place reset
+                    opponent.b.has_hit = True  # should cause a place reset
 
                 opponent.gun.angle = _local_state.chat[c]["angle"]
                 if _local_state.chat[c]["hook"] == 1:
                     hookfire.play(distance(world.man.pos, opponent.pos))
-                    opponent.hook.weregoing = True
+                    opponent.hook.were_going = True
                     opponent.hook.pressingbutton3 = True
                 else:  # ieit is a "-"
-                    opponent.hook.weregoing = False
-                    opponent.hook.framecount = 1
+                    opponent.hook.were_going = False
+                    opponent.hook.frame_count = 1
                     opponent.hook.pressingbutton3 = False
 
                 opponent.cross.pos.update(
@@ -257,14 +257,14 @@ def _deal_with_data() -> None:
                         hookfire.play(
                             distance(input_state.focused.pos, opponent.clone.pos)
                         )
-                        opponent.clone.hook.weregoing = True
+                        opponent.clone.hook.were_going = True
                         opponent.clone.hook.pressingbutton3 = True
                     else:  # ieit is a "-"
-                        opponent.clone.hook.weregoing = False
-                        opponent.clone.hook.framecount = 1
+                        opponent.clone.hook.were_going = False
+                        opponent.clone.hook.frame_count = 1
                         opponent.clone.hook.pressingbutton3 = False
 
-                    opponent.hook.weregoing = False
+                    opponent.hook.were_going = False
                 else:
                     if opponent.clone in display.d_sprite_list:
                         display.d_sprite_list.remove(opponent.clone)
@@ -282,8 +282,8 @@ def _deal_with_data() -> None:
                 break  # as we have found one to update
             if opponent.name == 0:  # need to create another opponent
                 opponent.name = c
-                opponent.lastscale = opponent.scale
-                opponent.timesinceupdate = 0
+                opponent.last_scale = opponent.scale
+                opponent.time_since_update = 0
                 world.grounds.append(
                     opponent
                 )  # want this first;want test for movable object to hook onto to hook the person before the gun and bullet if possible
@@ -384,8 +384,8 @@ def _transfer_data() -> None:
                     "gun": item.scroll,
                     "flame": item.gun3.flame.on,
                     "laser": item.gun2.laser0.on,
-                    "hook": item.hook.firingstate,
-                    "clonehook": item.clone.hook.firingstate,
+                    "hook": item.hook.firing_state,
+                    "clonehook": item.clone.hook.firing_state,
                 },
             ],
         )  # send your position
@@ -414,38 +414,38 @@ def _transfer_data() -> None:
     ) in (
         world.hearts
     ):  # not really the right place for this to go in the data transfer thread, but it has the nice use of telling me when this thread has died, as the hearts dont change state
-        if heartpiece.timesincelasthealth < 900:
-            heartpiece.timesincelasthealth += 1
-            heartpiece.catchcount = 0
+        if heartpiece.time_since_last_health < 900:
+            heartpiece.time_since_last_health += 1
+            heartpiece.catch_count = 0
         else:
-            if heartpiece.fullstate == 0:
+            if heartpiece.full_state == 0:
                 heartpiece.image3 = heartpiece.image
                 heartpiece.image = heartpiece.image2
                 heartpiece.image2 = heartpiece.image3
-                heartpiece.fullstate = 1
-            if heartpiece.fullstate == 1:
+                heartpiece.full_state = 1
+            if heartpiece.full_state == 1:
                 for item in world.home:
                     if (
                         distance(item.pos, heartpiece.pos)
                         <= heartpiece.width() / 2 + item.scale / 2
                     ):
-                        if heartpiece.catchcount == 0:
+                        if heartpiece.catch_count == 0:
                             gotlife.play(0)
                             if item is world.man:
                                 display.blur = 0  # hacky
-                            heartpiece.catchcount = 1
+                            heartpiece.catch_count = 1
                         heartpiece.image3 = (
                             heartpiece.image
                         )  # doesnt work with scaling, shoudl replace original#fixme
                         heartpiece.image = heartpiece.image2
                         heartpiece.image2 = heartpiece.image3
-                        heartpiece.timesincelasthealth = 0
+                        heartpiece.time_since_last_health = 0
                         send_data(
                             client_server_sock, ["update", "^", {"name": item.name}]
                         )  # should be based on scale fixme
                         receive_data(client_server_sock)
-                        heartpiece.fullstate = 0
-                        heartpiece.timesincelasthealth = 0
+                        heartpiece.full_state = 0
+                        heartpiece.time_since_last_health = 0
     for player in world.home:  # ie man and all bots
         if player.captured:
             amountcaptured = 0

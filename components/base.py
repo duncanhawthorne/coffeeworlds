@@ -89,27 +89,27 @@ class Base(pygame.sprite.Sprite):
         return result
 
     def reangle(self) -> bool:
-        result = self.angle != self.anglel
-        self.anglel = self.angle
+        result = self.angle != self._angle_last
+        self._angle_last = self.angle
         return result
 
     def recolor(self) -> bool:
         result = (
-            self.parent.color != self.colorl or self.parent.color != self.parent.colorl
+            self.parent.color != self.prev_color or self.parent.color != self.parent.prev_color
         )
-        self.colorl = self.parent.color
+        self.prev_color = self.parent.color
         return result
 
     def rescale(self) -> bool:
-        result = self.scale != self.scalel
-        self.scalel = self.scale
+        result = self.scale != self.prev_scale
+        self.prev_scale = self.scale
         return result
 
     def _check_side_collision(self, axis: str, direction: int, side: str) -> None:
         h = self.height()
         vel = self.vc.x if axis == "x" else self.vc.y
-        for frac in range(self.maxfrac + 1):
-            step = vel * self.t * (frac / self.maxfrac)
+        for frac in range(self._max_frac + 1):
+            step = vel * self.t * (frac / self._max_frac)
             if axis == "x":
                 edge_x = self.pos.x + direction * (self.scale / 2) + step
                 points = (
@@ -125,15 +125,15 @@ class Base(pygame.sprite.Sprite):
                     Vector2(self.pos.x + self.scale / 4.0, edge_y),
                 )
             if any(is_black(scr_pos(p)) for p in points):
-                self.hashit = True
-                setattr(self.hashit_sides, side, 1)
+                self.has_hit = True
+                setattr(self.hit_sides, side, 1)
                 if side == "b":
-                    self.jumpcount = 0
+                    self.jump_count = 0
                 if direction * vel >= 0:
                     if axis == "x":
-                        self.vc.x *= frac / self.maxfrac
+                        self.vc.x *= frac / self._max_frac
                     else:
-                        self.vc.y *= frac / self.maxfrac
+                        self.vc.y *= frac / self._max_frac
                 break
 
         if axis == "x" and direction * self.vc.x >= 0:
@@ -144,7 +144,7 @@ class Base(pygame.sprite.Sprite):
     def _push_from_wall_on_grow(
         self, side: str, probe_offset: Vector2, shift: Vector2
     ) -> None:
-        if getattr(self.hashit_sides, side) == 1:
+        if getattr(self.hit_sides, side) == 1:
             if not is_black(scr_pos(self.pos + probe_offset)):
                 self.pos += shift
 
@@ -175,23 +175,23 @@ class Base(pygame.sprite.Sprite):
             self  # by default, so always a parent exists. ultimately means the parent of man is man
         )
         super().__init__()  # call Sprite initializer
-        self.image1, self.rect1 = load_image(limage, None)
-        self.image, self.rect = self.image1, self.rect1
+        self.image1, self._rect1 = load_image(limage, None)
+        self.image, self.rect = self.image1, self._rect1
         # self.image_subpixel = SubPixelSurface(self.image)
 
-        self.original1, self.rect1 = load_image(limage, None)
-        self.original, self.rect = self.original1, self.rect1
+        self.original1, self._rect1 = load_image(limage, None)
+        self.original, self.rect = self.original1, self._rect1
         if limage2 is not None:
-            self.image2, self.rect2 = load_image(limage2, None)  # for hearts
-            self.original2, self.rect2 = load_image(limage2, None)  # for hearts
+            self.image2, self._rect2 = load_image(limage2, None)  # for hearts
+            self.original2, self._rect2 = load_image(limage2, None)  # for hearts
 
-        self.image3, self.rect3 = make_alpha_surface(self.image1, 100)
-        self.original3, self.rect3 = make_alpha_surface(self.image1, 100)
+        self.image3, self._rect3 = make_alpha_surface(self.image1, 100)
+        self.original3, self._rect3 = make_alpha_surface(self.image1, 100)
 
         self.orig_size = Vector2(self.rect.width, self.rect.height)
         self.scale: float = self.rect.width
-        self.scalel: float | None = None
-        self.scalelast: float = 0  # so that it will do the first scale
+        self.prev_scale: float | None = None
+        self.scale_last: float = 0  # so that it will do the first scale
 
         self.pos = Vector2(0, 0)
         self.vc = Vector2(0.0, 0.0)
@@ -199,65 +199,65 @@ class Base(pygame.sprite.Sprite):
         self.force = Vector2(0.0, 0.0)
 
         self.angle: float = 0
-        self.anglel: float | None = None
-        self.scaleincrement = 0.0
+        self._angle_last: float | None = None
+        self.scale_increment = 0.0
 
         self.t = 0.2  # time step
-        self.mu = 0.1
+        self._mu = 0.1
         self.modified = Vector2(0, 0)
-        self.jumpcount = 0
+        self.jump_count = 0
 
-        self.hashit = True
-        self.hashit_sides = HitSides()
+        self.has_hit = True
+        self.hit_sides = HitSides()
 
         self.last_vel = Vector2(0.0, 0.0)
         self.last_force = Vector2(0.0, 0.0)
 
         self.name: str | int = 0
-        self.framecount = 100
-        self.weregoing = False
-        self.maxfrac = 10
-        self.maxframe = 8
+        self.frame_count = 100
+        self.were_going = False
+        self._max_frac = 10
+        self.max_frame = 8
 
-        self.fullstate = 1
-        self.timesincelasthealth = 9000
+        self.full_state = 1
+        self.time_since_last_health = 9000
         self.title: str | int = 0
-        self.firingstate = False
-        self.timesinceupdate = 0
+        self.firing_state = False
+        self.time_since_update = 0
 
-        self.hashitlast = HitSides()
-        self.catchcount = 0
-        self.modifiedscale = 0
-        self.lastscale: float = 0
+        self.last_hit_sides = HitSides()
+        self.catch_count = 0
+        self.modified_scale = 0
+        self.last_scale: float = 0
 
         self.init = Vector2(0, 0)
         self.fixed = Vector2(0, 0)
 
         self.color = RGBColor(0, 0, 0)
-        self.colorl = RGBColor(0, 0, 0)
+        self.prev_color = RGBColor(0, 0, 0)
 
         self.on = False
-        self.onlast = False
+        self.on_last = False
 
     def update(self) -> None:  # man and otherss
         self._pre_physics()
         self.scale *= world.master_scale
 
-        self.lastscale = self.scale  # fixme, move to end of update?
-        self.scale = self.scale * (100 + self.scaleincrement) / 100
+        self.last_scale = self.scale  # fixme, move to end of update?
+        self.scale = self.scale * (100 + self.scale_increment) / 100
 
-        self.scaledifference = self.scale - self.lastscale
+        self.scale_difference = self.scale - self.last_scale
 
         # add forces together
         # variable forces already added in, so these must be adding not absolute!
         if self in world.home or self in world.clones:
             # friction, based on velocity
-            self.force.y += -self.vc.y * self.mu / 5  # /10
-            if self.hashitlast.b == 0:
-                self.force.x += -self.vc.x * self.mu
+            self.force.y += -self.vc.y * self._mu / 5  # /10
+            if self.last_hit_sides.b == 0:
+                self.force.x += -self.vc.x * self._mu
             else:
                 # more friction if you are running on the bottom#possible
-                self.force.x += -self.vc.x * self.mu
+                self.force.x += -self.vc.x * self._mu
 
         # calculate new velocity based on acceleration
         self.vc += 2 * self.force * self.t
@@ -268,10 +268,10 @@ class Base(pygame.sprite.Sprite):
         if self.modified.y == 1:
             self.vc.y = self.v.y
 
-        self.maxfrac = (
+        self._max_frac = (
             int(max(math.fabs(self.vc.x), math.fabs(self.vc.y)) / 20) + 1
         )  # plus 1 to stop zero division#the faster you go, the more it will stop you going through walls. (can still go through really thin walls though)
-        # print self.maxfrac
+        # print self._max_frac
 
         input_state.hitter = self
         if self._should_collide():
@@ -288,18 +288,18 @@ class Base(pygame.sprite.Sprite):
         # this could be the thing blocking shooting when you are stuck between walls
         if self in world.home or self in world.clones:
             if (
-                self.hashit_sides.is_pinched()
+                self.hit_sides.is_pinched()
             ):  # not perfect, it should check if expanding is going to make it collide, rather than whether t is colliding already
-                if self.scaledifference > 0:
-                    self.scale = self.lastscale
-                    self.scaledifference = 0
+                if self.scale_difference > 0:
+                    self.scale = self.last_scale
+                    self.scale_difference = 0
 
-        if self.scaledifference > 0:  # so when you shrink, just shrinks to the center
+        if self.scale_difference > 0:  # so when you shrink, just shrinks to the center
             aspect = self.height() / self.width()
-            dy_probe = (self.scale + self.scaledifference) * aspect / 2
-            dy_shift = self.scaledifference * aspect / 2
-            dx_probe = self.scale + self.scaledifference
-            dx_shift = self.scaledifference / 2
+            dy_probe = (self.scale + self.scale_difference) * aspect / 2
+            dy_shift = self.scale_difference * aspect / 2
+            dx_probe = self.scale + self.scale_difference
+            dx_shift = self.scale_difference / 2
 
             self._push_from_wall_on_grow(
                 "b", Vector2(0, -dy_probe), Vector2(0, -dy_shift)
@@ -336,7 +336,7 @@ class Base(pygame.sprite.Sprite):
         self.rect = self.image.get_rect()
         self.rect.center = scr_pos(self.pos)
 
-        self.hashitlast.copy_from(self.hashit_sides)
+        self.last_hit_sides.copy_from(self.hit_sides)
 
         self.last_vel.update(self.vc)
         self.last_force.update(self.force)
@@ -346,5 +346,5 @@ class Base(pygame.sprite.Sprite):
         self.force.update(0, 0)
         self.modified.update(0, 0)
 
-        self.hashit_sides.reset()
+        self.hit_sides.reset()
         self.scale /= world.master_scale

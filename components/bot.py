@@ -91,17 +91,17 @@ class Bot(Man):
             self.touchingcount = 0
 
         if self.touching == 0:
-            if self.hashitlast.any():
+            if self.last_hit_sides.any():
                 choose_clock(self)
                 self.best.update(self.pos)
                 self.touching = 1
 
         delta = target_pos - self.pos
         moving_away_from_wall = (
-            (self.hashitlast.t == 1 and delta.y > 0)
-            or (self.hashitlast.b == 1 and delta.y < 0)
-            or (self.hashitlast.l == 1 and delta.x > 0)
-            or (self.hashitlast.r == 1 and delta.x < 0)
+            (self.last_hit_sides.t == 1 and delta.y > 0)
+            or (self.last_hit_sides.b == 1 and delta.y < 0)
+            or (self.last_hit_sides.l == 1 and delta.x > 0)
+            or (self.last_hit_sides.r == 1 and delta.x < 0)
         )
         if moving_away_from_wall and distance(self.pos, target_pos) < distance(
             self.best, target_pos
@@ -154,11 +154,11 @@ class Bot(Man):
             if (
                 runtime.while_count // 10 - runtime.while_count / 10 == 0
             ):  # not such rapid firing
-                if self.b.hashit:  # make sure in sync
+                if self.b.has_hit:  # make sure in sync
                     self.b.explodecount = 0
                     self.b.explosive = False
                     pistolfire.play(distance(self.pos, world.man.pos))
-                    self.b.hashit = False
+                    self.b.has_hit = False
                     self.b.angle = self.gun.angle
                     self.b.pos.update(int(self.pos.x), int(self.pos.y))
                     self.b.v.update(

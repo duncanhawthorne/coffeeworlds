@@ -18,7 +18,7 @@ class Cross(Base):
 
     def update(self) -> None:
         if self is world.man.cross:  # fixme, cross should stop being a sprite soon
-            if not self.parent.hook.firingstate:
+            if not self.parent.hook.firing_state:
                 self.pos.update(world.man.pos)
         if self is world.cursor:
             self.pos.update(real_pos(input_state.mouse_pos))

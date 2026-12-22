@@ -234,7 +234,7 @@ def make_alpha_surface(
 ) -> tuple[pygame.Surface, pygame.Rect]:  # thanks claudio canepa
     global tmpsurf
     try:
-        if world.front.scale != world.front.scalelast or 1 == 1:
+        if world.front.scale != world.front.scale_last or 1 == 1:
             tmpsurf = pygame.transform.scale(
                 tmpsurf, (int(surf.scale), int(surf.height()))
             )
@@ -251,16 +251,16 @@ def make_alpha_surface(
 
 
 def collide_point(self: Any) -> Vector2 | None:
-    if self.hashitlast.t == 1:
+    if self.last_hit_sides.t == 1:
         self.lasttest = "t"
         return Vector2(self.pos.x, self.pos.y - self.scale / 2)
-    if self.hashitlast.b == 1:
+    if self.last_hit_sides.b == 1:
         self.lasttest = "b"
         return Vector2(self.pos.x, self.pos.y + self.scale / 2)
-    if self.hashitlast.l == 1:
+    if self.last_hit_sides.l == 1:
         self.lasttest = "l"
         return Vector2(self.pos.x - self.height() / 2, self.pos.y)
-    if self.hashitlast.r == 1:
+    if self.last_hit_sides.r == 1:
         self.lasttest = "r"
         return Vector2(self.pos.x + self.height() / 2, self.pos.y)
 
@@ -296,41 +296,41 @@ def find_next(self: Any) -> Vector2:
         count += circlefrac / 8
 
     if self.anticlockwise == 1:
-        if self.lasttest == "t" and self.hashitlast.r == 0:
+        if self.lasttest == "t" and self.last_hit_sides.r == 0:
             return Vector2(a + 1 * self.scale, b)
-        if self.lasttest == "b" and self.hashitlast.l == 0:
+        if self.lasttest == "b" and self.last_hit_sides.l == 0:
             return Vector2(a - 1 * self.scale, b)
-        if self.lasttest == "l" and self.hashitlast.t == 0:
+        if self.lasttest == "l" and self.last_hit_sides.t == 0:
             return Vector2(a, b - 1 * self.scale)
-        if self.lasttest == "r" and self.hashitlast.b == 0:
+        if self.lasttest == "r" and self.last_hit_sides.b == 0:
             return Vector2(a, b + 1 * self.scale)  # fixme origwidth
     else:
-        if self.lasttest == "t" and self.hashitlast.l == 0:
+        if self.lasttest == "t" and self.last_hit_sides.l == 0:
             return Vector2(a - 1 * self.scale, b)
-        if self.lasttest == "b" and self.hashitlast.r == 0:
+        if self.lasttest == "b" and self.last_hit_sides.r == 0:
             return Vector2(a + 1 * self.scale, b)
-        if self.lasttest == "l" and self.hashitlast.b == 0:
+        if self.lasttest == "l" and self.last_hit_sides.b == 0:
             return Vector2(a, b + 1 * self.scale)
-        if self.lasttest == "r" and self.hashitlast.t == 0:
+        if self.lasttest == "r" and self.last_hit_sides.t == 0:
             return Vector2(a, b - 1 * self.scale)  # fixme origwidth
 
     if self.anticlockwise == 1:
-        if self.lasttest == "t" and self.hashitlast.r == 1:
+        if self.lasttest == "t" and self.last_hit_sides.r == 1:
             return Vector2(a, b + 1 * self.scale)
-        if self.lasttest == "b" and self.hashitlast.l == 1:
+        if self.lasttest == "b" and self.last_hit_sides.l == 1:
             return Vector2(a, b - 1 * self.scale)
-        if self.lasttest == "l" and self.hashitlast.t == 1:
+        if self.lasttest == "l" and self.last_hit_sides.t == 1:
             return Vector2(a + 1 * self.scale, b)
-        if self.lasttest == "r" and self.hashitlast.b == 1:
+        if self.lasttest == "r" and self.last_hit_sides.b == 1:
             return Vector2(a - 1 * self.scale, b)
     else:
-        if self.lasttest == "t" and self.hashitlast.l == 1:
+        if self.lasttest == "t" and self.last_hit_sides.l == 1:
             return Vector2(a, b + 1 * self.scale)
-        if self.lasttest == "b" and self.hashitlast.r == 1:
+        if self.lasttest == "b" and self.last_hit_sides.r == 1:
             return Vector2(a, b - 1 * self.scale)
-        if self.lasttest == "l" and self.hashitlast.b == 1:
+        if self.lasttest == "l" and self.last_hit_sides.b == 1:
             return Vector2(a + 1 * self.scale, b)
-        if self.lasttest == "r" and self.hashitlast.t == 1:
+        if self.lasttest == "r" and self.last_hit_sides.t == 1:
             return Vector2(a - 1 * self.scale, b)
 
     return Vector2(a, b)
@@ -338,22 +338,22 @@ def find_next(self: Any) -> Vector2:
 
 def choose_clock(self: Any) -> None:
     plus = getattr(self, "anticlockwise", 0)
-    if self.hashitlast.t == 1:
+    if self.last_hit_sides.t == 1:
         if self.v.x >= 0:
             plus = 1
         else:
             plus = 0
-    if self.hashitlast.b == 1:
+    if self.last_hit_sides.b == 1:
         if self.v.x >= 0:
             plus = 0
         else:
             plus = 1
-    if self.hashitlast.l == 1:
+    if self.last_hit_sides.l == 1:
         if self.v.y >= 0:
             plus = 0
         else:
             plus = 1
-    if self.hashitlast.r == 1:
+    if self.last_hit_sides.r == 1:
         if self.v.y >= 0:
             plus = 1
         else:

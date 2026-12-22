@@ -17,14 +17,14 @@ class Bullet(Base):
 
     def _pre_physics(self) -> None:
         self.scale = self.parent.scale / 290 * 75
-        self.scaledifference = 0
+        self.scale_difference = 0
 
     def _should_collide(self) -> bool:
-        return not self.hashit
+        return not self.has_hit
 
     def _post_collision(self) -> None:
         if (
-            self.hashit
+            self.has_hit
         ):  # ie if it is a bullet, which has hit an object, ie ignore complicated bit above, and override
             if self.explodecount == 0:
                 self.explode.play(distance(self.pos, world.man.pos))

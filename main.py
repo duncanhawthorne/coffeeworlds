@@ -235,7 +235,7 @@ def _spawn_entities() -> None:
 
 def _play_size_change_sound() -> None:
     if True:  # wasm branch
-        if world.man.modifiedscale == 1 and world.man.scaledifference != 0:
+        if world.man.modified_scale == 1 and world.man.scale_difference != 0:
             play_tone(800 * (config.DEFAULT_PLAYER_SCALE / world.man.scale) ** 0.5)
         else:
             stop_tone()
@@ -243,7 +243,7 @@ def _play_size_change_sound() -> None:
 
     try:
         if runtime.while_count % 2 == 0:  # and 1 == 2:
-            if world.man.modifiedscale == 1:
+            if world.man.modified_scale == 1:
                 play_size_change_sample(world.man.sound, world.man.scale)
     except Exception:
         pass  # if you dont have numeric
@@ -265,9 +265,9 @@ def _apply_gravity_and_hook_forces() -> None:
     for player in world.players:
         if (
             player in world.grounds
-            and player.hook.weregoing
+            and player.hook.were_going
             and player.hook.pressingbutton3
-            and player.hook.framecount == player.maxframe
+            and player.hook.frame_count == player.max_frame
         ):
             for home_player in world.home:
                 if (

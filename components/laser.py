@@ -24,7 +24,7 @@ class Laser(Beam):
         self.reachedi = 0
 
     def update(self) -> None:
-        if self.on and not self.onlast:
+        if self.on and not self.on_last:
             self.start = Vector2()
             if self.lasercount == 0:
                 laserfire.play(distance(self.pos, input_state.focused.pos))
@@ -51,8 +51,8 @@ class Laser(Beam):
 
             steps = int(70 * self.parent.scale / 32 * world.master_scale * 1.5)
             if steps > 0:
-                self.weregoing = False
-                self.framecount = 1
+                self.were_going = False
+                self.frame_count = 1
             _, hit_point, last_clear, reached_i = self.raycast(
                 self.start, self.tmpangle, steps
             )
@@ -64,25 +64,25 @@ class Laser(Beam):
                 self.reachedi = reached_i
 
             self.on = False
-        self.onlast = self.on
+        self.on_last = self.on
 
-        self.maxframe = 3
+        self.max_frame = 3
 
-        if self.weregoing or (
-            not self.weregoing and self.framecount < self.maxframe + 1
+        if self.were_going or (
+            not self.were_going and self.frame_count < self.max_frame + 1
         ):  # and self.pressingbutton1 == 1:
             self.scale *= world.master_scale
 
             self._update_beam_geometry(self.start, self.lasercross)
 
-            if self.framecount == self.maxframe:
+            if self.frame_count == self.max_frame:
                 if self.lasercount == 0:
                     if self.secondfirecount == 0:
                         if is_black(scr_pos(self.end)):
                             self.parent.gun2.laser1.on = True
                             self.secondfirecount = 1
-            if self.framecount < self.maxframe + 1:
-                self.framecount += 1
+            if self.frame_count < self.max_frame + 1:
+                self.frame_count += 1
             else:  # can never get here? fixme#we must be able to, as it runs this bit, but how?
                 self._check_beam_kill()
 

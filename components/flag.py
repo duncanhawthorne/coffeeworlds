@@ -61,7 +61,7 @@ class Flag(Base):
 
         self.scale *= world.master_scale
 
-        self.scalelast = self.scale
+        self.scale_last = self.scale
 
         self.rect = self.image.get_rect()
         self.rect.center = scr_pos(self.pos)

@@ -20,8 +20,8 @@ class Hook(Beam):
 
     def update(self) -> None:
         if (
-            self.weregoing
-            or (not self.weregoing and self.framecount < self.maxframe)
+            self.were_going
+            or (not self.were_going and self.frame_count < self.max_frame)
         ) and self.pressingbutton3:
             self.scale *= world.master_scale
 
@@ -68,9 +68,9 @@ class Hook(Beam):
 
             self.rect = self.image.get_rect()
             self.rect.center = scr_pos(self.pos)
-            if self.framecount < self.maxframe:
-                self.framecount += 1
-            if self.framecount == self.maxframe:
+            if self.frame_count < self.max_frame:
+                self.frame_count += 1
+            if self.frame_count == self.max_frame:
                 if self.parent.hookhitcount == 1:
                     hookfire.stop()
                     hookhit.play(distance(self.pos, world.man.pos))

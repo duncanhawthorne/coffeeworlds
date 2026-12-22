@@ -28,8 +28,8 @@ class Beam(Base):
         return False, point, last_clear, reached_i
 
     def _update_beam_geometry(self, start: Vector2, target: Vector2) -> None:
-        self.firingstate = True
-        self.end = start + (self.framecount / self.maxframe) * (target - start)
+        self.firing_state = True
+        self.end = start + (self.frame_count / self.max_frame) * (target - start)
         self.pos.update((self.end + start) / 2)
         self.scale = distance(self.end, start)
         self.angle = find_angle(start, self.end)
@@ -56,7 +56,7 @@ class Beam(Base):
 
     def _reset_beam(self) -> None:
         self.parent.hookhitcount = 0
-        self.firingstate = False
+        self.firing_state = False
         self.pos.update(self.parent.pos)  # ie inside the parent
         self.image = pygame.transform.scale(self.original, (0, 0))  # ie disappear
         self.rect = self.image.get_rect()

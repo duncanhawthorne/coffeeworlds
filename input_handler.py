@@ -58,7 +58,7 @@ def handle_input(events: list[pygame.event.Event]) -> None:
     input_state.hitter = man
     input_state.mouse_pos.update(display.window_to_canvas_pos(pygame.mouse.get_pos()))
     if man.scale < 5:  # provides minimum scaling
-        man.scaleincrement = 0
+        man.scale_increment = 0
     for event in events:
         if wasm and event.type in (KEYDOWN, MOUSEBUTTONDOWN):
             initialize_audio()
@@ -114,31 +114,31 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                 man.b.modified.update(1, 1)
 
                 for itemtmp in man.gunlist[0].projectiles:
-                    itemtmp.hashit = True
+                    itemtmp.has_hit = True
 
-                man.gun1.b.hashit = True
+                man.gun1.b.has_hit = True
 
                 man.scale = 30
-                man.hashit_sides.reset()
+                man.hit_sides.reset()
                 _local_state.pressingbutton3 = False
                 man.hook.pressingbutton3 = False
-                man.jumpcount = 0
+                man.jump_count = 0
 
                 if display.blurring:
                     display.blur = 1
             if event.key == K_w:
-                man.scaleincrement = +5
-                man.modifiedscale = 1
+                man.scale_increment = +5
+                man.modified_scale = 1
             elif event.key == K_s:
                 if man.scale > 5:
-                    man.scaleincrement = -5
-                man.modifiedscale = 1
+                    man.scale_increment = -5
+                man.modified_scale = 1
             elif event.key == K_a:
                 _local_state.pressinga = 1
             elif event.key == K_d:
                 _local_state.pressingd = 1
             elif event.key == K_SPACE:
-                if man.jumpcount == 0 or man.jumpcount == 1:
+                if man.jump_count == 0 or man.jump_count == 1:
                     jump.play(0)
                     man.modified.y = 1
                     if man.vc.y >= 0:  # ie going down#to allow double jumping
@@ -147,7 +147,7 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                     else:
                         man.v.y += -220 * (man.scale / 100) * world.master_scale
 
-                    man.jumpcount += 1
+                    man.jump_count += 1
         elif event.type == MOUSEBUTTONDOWN:
             if event.button == 4:
                 if man is world.man:
@@ -176,12 +176,12 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                     input_state.focused == world.man.clone
                 ):  # needs to above where it is set to be man.clone
                     world.cursor.parent = world.man
-                    world.cursor.scalel = 0  # hack to make colors update
+                    world.cursor.prev_scale = 0  # hack to make colors update
                     explode.play(0)
-                    world.man.clone.scaleincrement = 0
+                    world.man.clone.scale_increment = 0
                     world.man.clone.state = 0
 
-                    world.man.clone.hook.weregoing = False
+                    world.man.clone.hook.were_going = False
                     world.man.clone.hook.pressingbutton3 = False
                     for playertmp in world.opponents + world.home:
                         if (
@@ -200,11 +200,11 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                     if man.scroll % len(man.gunlist) == 0:
                         for itemtmp in man.gunlist[0].projectiles:
                             man.b = itemtmp
-                            if man.b.hashit:  # make sure in sync
+                            if man.b.has_hit:  # make sure in sync
                                 man.b.explodecount = 0
                                 man.b.explosive = False
                                 pistolfire.play(0)
-                                man.b.hashit = False
+                                man.b.has_hit = False
                                 man.b.angle = man.gun.angle
                                 man.b.pos.update(int(man.pos.x), int(man.pos.y))
                                 man.b.v.update(
@@ -228,11 +228,11 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                                 break
 
                     if man.scroll % len(man.gunlist) == 1:
-                        if man.b.hashit:  # make sure in sync
+                        if man.b.has_hit:  # make sure in sync
                             man.b.explodecount = 0
                             man.b.explosive = True
                             fire.play(0)
-                            man.b.hashit = False
+                            man.b.has_hit = False
                             man.b.angle = man.gun.angle
                             man.b.pos.update(int(man.pos.x), int(man.pos.y))
                             man.b.v.update(
@@ -253,7 +253,7 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                     if man.scroll % len(man.gunlist) == 4:
                         clone.play(0)
                         world.cursor.parent = world.man.clone
-                        world.cursor.scalel = 0  # hack to make colors update
+                        world.cursor.prev_scale = 0  # hack to make colors update
                         display.d_sprite_list.append(man.clone)
                         display.d_sprite_list.append(man.clone.hook)
                         man.clone.pos.update(man.pos)
@@ -261,9 +261,9 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                         man.clone.v.update(0, 0)
                         man.clone.modified.update(1, 1)
                         man.clone.state = 1
-                        man.hook.weregoing = False
+                        man.hook.were_going = False
                         man.hook.pressingbutton3 = False
-                        man.scaleincrement = 0
+                        man.scale_increment = 0
                         input_state.gun_for_motion_tracking.parent = man.clone
                         input_state.focused = man.clone
             if event.button == 3:
@@ -271,8 +271,8 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                 man.hook.pressingbutton3 = True
         elif event.type == KEYUP:
             if event.key == K_w or event.key == K_s:
-                man.scaleincrement = 0
-                man.modifiedscale = 0
+                man.scale_increment = 0
+                man.modified_scale = 0
             elif event.key == K_a:
                 _local_state.pressinga = 0
             elif event.key == K_d:
@@ -297,7 +297,7 @@ def handle_input(events: list[pygame.event.Event]) -> None:
             if hit_point is not None:
                 man.cross.pos.update(hit_point)
             if hit:
-                man.hook.weregoing = True
+                man.hook.were_going = True
                 man.cross.hookedobject = (
                     input_state.is_black_object
                 )  # this is useful is the object moves, so the hook can stay stuck to the relative part
@@ -306,11 +306,11 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                     man.cross.relative + man.cross.hookedobject.pos
                 )
             elif steps > 0:
-                man.hook.weregoing = False
+                man.hook.were_going = False
 
             _local_state.tmpcount = 1  # so we dont redo the setup
         if (
-            man.hook.weregoing and man.hook.framecount == man.maxframe
+            man.hook.were_going and man.hook.frame_count == man.max_frame
         ):  # check this every click, every fraction of hold, but only act on good clikcs
             man.cross.pos.update(
                 man.cross.relative + man.cross.hookedobject.pos
@@ -335,7 +335,7 @@ def handle_input(events: list[pygame.event.Event]) -> None:
     else:  # ie stopped pressing button3
         hookfire.stop()
         _local_state.tmpcount = 0  # so allow to go back into the setup
-        man.hook.framecount = 1
+        man.hook.frame_count = 1
     if _local_state.pressinga == 1:
         if man.vc.x >= 0:  # moving right
             man.force.x += -200 * (man.scale / 100) * world.master_scale

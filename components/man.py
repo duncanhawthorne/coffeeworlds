@@ -100,7 +100,7 @@ class Man(Base):
         self.gun3.flamecross = Vector2()
         self.gun3.set_flame()
         self.gun3.b = self.gun3.flame
-        self.gun3.flame.weregoing = False
+        self.gun3.flame.were_going = False
         self.gunlist.append(WeaponSlot(self.gun3, [self.gun3.flame]))
 
     def set_gun_4(self, image: str) -> None:
@@ -188,7 +188,7 @@ class Man(Base):
 
     def _post_grow(self) -> None:
         if self is world.man:  # opponents dont use this routine :(
-            self.squishsoundcount = int(self.hashit_sides.any_new_hit(self.hashitlast))
+            self.squishsoundcount = int(self.hit_sides.any_new_hit(self.last_hit_sides))
             if self.squishsoundcount == 1:
                 hitwall.play(0)
 
