@@ -143,6 +143,27 @@ class Man(Base):
         )
         self.b.modified.update(1, 1)
 
+    def sprites_to_draw(self, include_hook: bool = True) -> list[Any]:
+        sprites: list[Any] = [self.flag]
+        if include_hook:
+            sprites.append(self.hook)
+        for gun_index, slot in enumerate(self.gun_list):
+            if gun_index != 4:  # remove the clone
+                sprites.extend(slot.projectiles)  # ie the bullets
+        sprites.append(self.gun_list[self.scroll % len(self.gun_list)].gun)
+        sprites.append(self)
+        return sprites
+
+    def sprites_to_update(self, include_hook: bool = True) -> list[Any]:
+        sprites: list[Any] = [self, self.flag]
+        if include_hook:
+            sprites.extend([self.hook, self.cross])
+        for slot in self.gun_list:
+            sprites.append(slot.gun)  # ie the guns
+        for slot in self.gun_list:
+            sprites.extend(slot.projectiles)  # ie the bullets
+        return sprites
+
     def updatecolor(self) -> None:
         try:  # otherwise it is a race condition between the two threads
             color_tmp_calc = (

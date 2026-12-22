@@ -124,52 +124,18 @@ def _register_opponent(opponent: Any, player_name: str) -> None:
     opponent.gun = opponent.gun_list[0].gun  # redundant fixme
     opponent.b = opponent.gun_list[0].projectiles[0]
 
-    display.d_sprite_list += [opponent.flag, opponent.hook]
-    for i, slot in enumerate(opponent.gun_list):
-        if i != 4:  # remove the clone
-            display.d_sprite_list.extend(slot.projectiles)  # ie the bullets
-    display.d_sprite_list += [opponent.gun_list[0].gun]
-    display.d_sprite_list += [opponent]
-
-    #####################
-    display.sprite_list += [opponent, opponent.flag]
-    display.sprite_list += [opponent.hook, opponent.cross]
-
-    for slot in opponent.gun_list:
-        display.sprite_list.append(slot.gun)  # ie the guns
-
-    for slot in opponent.gun_list:
-        display.sprite_list.extend(slot.projectiles)  # ie the bullets
+    display.d_sprite_list.extend(opponent.sprites_to_draw())
+    display.sprite_list.extend(opponent.sprites_to_update())
 
 
 def _unregister_opponent(ground: Any) -> None:
     ground.name = 0
     world.grounds.remove(ground)
 
-    display.d_sprite_list.remove(ground.flag)
-    display.d_sprite_list.remove(ground.hook)
-    for i, slot in enumerate(ground.gun_list):
-        if i != 4:  # remove the clone
-            for item in slot.projectiles:
-                display.d_sprite_list.remove(item)  # ie the bullets
-    display.d_sprite_list.remove(
-        ground.gun_list[ground.scroll % len(ground.gun_list)].gun
-    )
-    display.d_sprite_list.remove(ground)
-
-    #####################
-
-    display.sprite_list.remove(ground)
-    display.sprite_list.remove(ground.flag)
-    display.sprite_list.remove(ground.hook)
-    display.sprite_list.remove(ground.cross)
-
-    for slot in ground.gun_list:
-        display.sprite_list.remove(slot.gun)  # ie the guns
-
-    for slot in ground.gun_list:
-        for item in slot.projectiles:
-            display.sprite_list.remove(item)  # ie the bullets
+    for sprite in ground.sprites_to_draw():
+        display.d_sprite_list.remove(sprite)
+    for sprite in ground.sprites_to_update():
+        display.sprite_list.remove(sprite)
 
 
 def _build_sync_payload(item: Any) -> dict[str, Any]:
