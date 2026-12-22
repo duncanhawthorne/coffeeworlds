@@ -84,7 +84,7 @@ class Man(Base):
         gun.gun_number = number
         return gun
 
-    def setup_weapons(self) -> None:
+    def _setup_weapons(self) -> None:
         from components.bot import Bot
 
         gun0 = self._create_gun("gun0.png", 0)
@@ -110,30 +110,30 @@ class Man(Base):
         self.clone.scale = 50
         self.clone.name = "clone"
         self.clone.parent = self
-        self.clone.set_hook()
-        self.clone.set_cross()
+        self.clone._set_hook()
+        self.clone._set_cross()
         world.clones.append(self.clone)
         self.gun_list.append(
             WeaponSlot(gun4, [self.clone, self.clone.hook, self.clone.cross])
         )
 
-    def set_hook(self) -> None:
+    def _set_hook(self) -> None:
         self.hook = Hook("hook.png")
         self.hook.parent = self
 
-    def set_cross(self) -> None:
+    def _set_cross(self) -> None:
         self.cross = Cross("cross.png")
         self.cross.parent = self
 
-    def set_flag(self, image: str) -> None:
+    def _set_flag(self, image: str) -> None:
         self.flag = Flag(image, image[:-4] + "variable.png")
         self.flag.parent = self
 
     def setup_equipment(self) -> None:
-        self.setup_weapons()
-        self.set_hook()  # needed for other thread#for bots to have
-        self.set_flag("flag.png")  # just want the network version of this for the bot
-        self.set_cross()  # for the purposes of hooking, everything needs a cross
+        self._setup_weapons()
+        self._set_hook()  # needed for other thread#for bots to have
+        self._set_flag("flag.png")  # just want the network version of this for the bot
+        self._set_cross()  # for the purposes of hooking, everything needs a cross
         self.gun = self.gun_list[0].gun
         self.projectile = self.gun_list[0].projectiles[0]
 
@@ -211,7 +211,7 @@ class Man(Base):
         if display.blurring:
             display.blur = display.BLUR_REQUESTED
 
-    def spawn_clone(self) -> None:
+    def _spawn_clone(self) -> None:
         clone.play(0)
         world.cursor.parent = self.clone
         world.cursor.invalidate_render_cache()  # hack to make colors update
@@ -264,7 +264,7 @@ class Man(Base):
         elif weapon_index == 3:
             self.gun_list[3].gun.flame.on = True
         elif weapon_index == 4:
-            self.spawn_clone()
+            self._spawn_clone()
 
     def sprites_to_draw(self, include_hook: bool = True) -> list[Any]:
         sprites: list[Any] = [self.flag]
