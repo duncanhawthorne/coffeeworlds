@@ -14,16 +14,15 @@ from .beam import Beam
 class Flame(Beam):
     def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
         super().__init__(limage, limage2)
-        self._pressing_button1 = False
         self.end = Vector2(0, 0)
 
     def update(self) -> None:
         if self.on:
             self.were_going = True
 
-            self._pressing_button1 = True
+            pressing_button1 = True
         else:
-            self._pressing_button1 = False
+            pressing_button1 = False
             self.were_going = False
             self.frame_count = 1
         # saber.stop()
@@ -31,7 +30,7 @@ class Flame(Beam):
         if (
             self.were_going
             or (not self.were_going and self.frame_count < self.max_frame)
-        ) and self._pressing_button1:
+        ) and pressing_button1:
             if runtime.while_count % 5 == 0:
                 saber.play(distance(input_state.focused.pos, self.pos))
 

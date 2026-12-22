@@ -21,7 +21,6 @@ class Laser(Beam):
         self.laser_count = 0
         self.tmp_angle = 0.0
         self._second_fire_count = 0
-        self._reached_i = 0
 
     def update(self) -> None:
         if self.on and not self.on_last:
@@ -31,7 +30,6 @@ class Laser(Beam):
                 self.start.update(self.parent.pos)
                 self.tmp_angle = math.pi + self.parent.gun.angle
                 self._second_fire_count = 0
-                self._reached_i = 0
             if self.laser_count == 1:  # for bounces
                 self.start.update(self.parent.gun2.laser0.remembered)
                 angle = self.parent.gun2.laser0.tmp_angle
@@ -53,15 +51,13 @@ class Laser(Beam):
             if steps > 0:
                 self.were_going = False
                 self.frame_count = 1
-            _, hit_point, last_clear, reached_i = self.raycast(
+            _, hit_point, last_clear, _ = self.raycast(
                 self.start, self.tmp_angle, steps
             )
             if hit_point is not None:
                 self.laser_cross.update(hit_point)
             if last_clear is not None:
                 self.remembered = Vector2(last_clear)
-            if reached_i is not None:
-                self._reached_i = reached_i
 
             self.on = False
         self.on_last = self.on

@@ -105,11 +105,13 @@ class Base(pygame.sprite.Sprite):
         self.prev_scale = self.scale
         return result
 
-    def _check_side_collision(self, axis: str, direction: int, side: str) -> None:
+    def _check_side_collision(
+        self, axis: str, direction: int, side: str, max_frac: int
+    ) -> None:
         h = self.height()
         vel = self.vc.x if axis == "x" else self.vc.y
-        for frac in range(self._max_frac + 1):
-            step = vel * self.t * (frac / self._max_frac)
+        for frac in range(max_frac + 1):
+            step = vel * self.t * (frac / max_frac)
             if axis == "x":
                 edge_x = self.pos.x + direction * (self.scale / 2) + step
                 points = (
@@ -131,9 +133,9 @@ class Base(pygame.sprite.Sprite):
                     self.jump_count = 0
                 if direction * vel >= 0:
                     if axis == "x":
-                        self.vc.x *= frac / self._max_frac
+                        self.vc.x *= frac / max_frac
                     else:
-                        self.vc.y *= frac / self._max_frac
+                        self.vc.y *= frac / max_frac
                 break
 
         if axis == "x" and direction * self.vc.x >= 0:
@@ -175,18 +177,18 @@ class Base(pygame.sprite.Sprite):
             self  # by default, so always a parent exists. ultimately means the parent of man is man
         )
         super().__init__()  # call Sprite initializer
-        self.image1, self._rect1 = load_image(limage, None)
-        self.image, self.rect = self.image1, self._rect1
+        self.image1, rect1 = load_image(limage, None)
+        self.image, self.rect = self.image1, rect1
         # self.image_subpixel = SubPixelSurface(self.image)
 
-        self.original1, self._rect1 = load_image(limage, None)
-        self.original, self.rect = self.original1, self._rect1
+        self.original1, rect1 = load_image(limage, None)
+        self.original, self.rect = self.original1, rect1
         if limage2 is not None:
-            self.image2, self._rect2 = load_image(limage2, None)  # for hearts
-            self.original2, self._rect2 = load_image(limage2, None)  # for hearts
+            self.image2, _ = load_image(limage2, None)  # for hearts
+            self.original2, _ = load_image(limage2, None)  # for hearts
 
-        self.image3, self._rect3 = make_alpha_surface(self.image1, 100)
-        self.original3, self._rect3 = make_alpha_surface(self.image1, 100)
+        self.image3, _ = make_alpha_surface(self.image1, 100)
+        self.original3, _ = make_alpha_surface(self.image1, 100)
 
         self.orig_size = Vector2(self.rect.width, self.rect.height)
         self.scale: float = self.rect.width
@@ -216,7 +218,6 @@ class Base(pygame.sprite.Sprite):
         self.name: str | int = 0
         self.frame_count = 100
         self.were_going = False
-        self._max_frac = 10
         self.max_frame = 8
 
         self.full_state = 1
@@ -268,17 +269,17 @@ class Base(pygame.sprite.Sprite):
         if self.modified.y == 1:
             self.vc.y = self.v.y
 
-        self._max_frac = (
+        max_frac = (
             int(max(math.fabs(self.vc.x), math.fabs(self.vc.y)) / 20) + 1
         )  # plus 1 to stop zero division#the faster you go, the more it will stop you going through walls. (can still go through really thin walls though)
-        # print self._max_frac
+        # print max_frac
 
         input_state.hitter = self
         if self._should_collide():
-            self._check_side_collision("x", 1, "r")
-            self._check_side_collision("x", -1, "l")
-            self._check_side_collision("y", 1, "b")
-            self._check_side_collision("y", -1, "t")
+            self._check_side_collision("x", 1, "r", max_frac)
+            self._check_side_collision("x", -1, "l", max_frac)
+            self._check_side_collision("y", 1, "b", max_frac)
+            self._check_side_collision("y", -1, "t", max_frac)
 
         else:
             self.pos += self.vc * self.t

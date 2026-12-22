@@ -39,7 +39,6 @@ class Man(Base):
         self.hook: Hook | None = None
         self.cross: Cross | None = None
         self.flag: Flag | None = None
-        self._color_tmp_calc = 1.0
         self.position = 0
         self.random = random.random()
         self.last_health: float = 1
@@ -143,17 +142,17 @@ class Man(Base):
 
     def updatecolor(self) -> None:
         try:  # otherwise it is a race condition between the two threads
-            self._color_tmp_calc = (
+            color_tmp_calc = (
                 self.position / runtime.number_of_players * 0.8 + 0.2
             )  ##scale 0.2 to 1
         except (AttributeError, ZeroDivisionError):
             if self in world.clones:
-                self._color_tmp_calc = 0  # black
+                color_tmp_calc = 0  # black
             else:
-                self._color_tmp_calc = 1  # ie full color
+                color_tmp_calc = 1  # ie full color
 
         self.color = RGBColor.from_hsv(
-            self.random, self.last_health, self._color_tmp_calc
+            self.random, self.last_health, color_tmp_calc
         )
 
     def _pre_physics(self) -> None:
@@ -188,8 +187,7 @@ class Man(Base):
 
     def _post_grow(self) -> None:
         if self is world.man:  # opponents dont use this routine :(
-            self._squish_sound_count = int(self.hit_sides.any_new_hit(self.last_hit_sides))
-            if self._squish_sound_count == 1:
+            if self.hit_sides.any_new_hit(self.last_hit_sides):
                 hitwall.play(0)
 
     def _prepare_redraw_image(self) -> None:
