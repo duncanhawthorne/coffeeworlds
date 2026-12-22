@@ -1,4 +1,9 @@
+import math
 from typing import Any
+
+import utils
+from game_state import world
+from utils import distance
 
 from .base import Base
 
@@ -9,3 +14,32 @@ class Bullet(Base):
         self.explode: Any = None
         self.explodecount = 1
         self.explosive = False
+
+    def _pre_physics(self) -> None:
+        self.scale = self.parent.scale / 290 * 75
+        self.scaledifference = 0
+
+    def _should_collide(self) -> bool:
+        return not self.hashit
+
+    def _post_collision(self) -> None:
+        if (
+            self.hashit
+        ):  # ie if it is a bullet, which has hit an object, ie ignore complicated bit above, and override
+            if self.explodecount == 0:
+                self.explode.play(distance(self.pos, world.man.pos))
+                self.explodecount = 1
+
+                if self.explosive:
+                    # need to abstract into setblack, for many backgrounds
+                    utils.destroy(self.pos.x, self.pos.y, self)
+
+            self.pos.update(self.parent.pos)
+            self.vc.update(0, 0)
+        else:
+            self.explodecount = 0
+
+        self.angle = math.pi + math.atan2(self.vc.x, self.vc.y)
+
+    def _prepare_redraw_image(self) -> None:
+        self.image = self._make_tinted_surface()

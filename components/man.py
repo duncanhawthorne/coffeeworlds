@@ -7,8 +7,8 @@ import pygame
 from pygame import Vector2
 
 from game_state import runtime, world
-from sound import pistolhit
-from utils import load_image
+from sound import hitwall, pistolhit
+from utils import distance, load_image
 
 from .base import Base, RGBColor
 from .bullet import Bullet
@@ -158,3 +158,49 @@ class Man(Base):
         self.color = RGBColor.from_hsv(
             self.random, self.lasthealth, self.colortmpcalc
         )
+
+    def _pre_physics(self) -> None:
+        if self in world.home and not self in world.clones:
+            for opponent in world.players:
+                if opponent in world.grounds or opponent in world.bots:
+                    if (
+                        (opponent is not self) and opponent.name != self.name
+                    ):  # so bot  cant pick up network image of self
+                        if not opponent.flag.flagtaken:  # grab a flag
+                            if (
+                                distance(opponent.flag.pos, self.pos)
+                                < self.scale / 1 + opponent.flag.height() / 2
+                            ):
+                                self.flagbag.append(opponent.flag)
+                                self.capturedlist.append(opponent.name)
+
+            if (
+                distance(self.init, self.pos) < self.scale / 1 + self.flag.height() / 2
+            ):  # bring it home
+                if self.flag.pos == self.init:
+                    self.captured = True
+                # if len(self.flagbag) != 0:
+                # 	returnedflag.play(distance(self, focused))
+            if distance(self.pos, self.flag.pos) < self.scale / 2:  # return your own flag
+                if self.flag.pos != self.init:
+                    if not self.flag.flagtaken:
+                        self.returned = True
+
+    def _should_collide(self) -> bool:
+        return self is world.man or self in world.bots or self in world.clones
+
+    def _post_grow(self) -> None:
+        if self is world.man:  # opponents dont use this routine :(
+            self.squishsoundcount = int(self.hashit_sides.any_new_hit(self.hashitlast))
+            if self.squishsoundcount == 1:
+                hitwall.play(0)
+
+    def _prepare_redraw_image(self) -> None:
+        if self in world.home and not self in world.clones:
+            pygame.draw.circle(
+                self.image,
+                self.color,
+                (int(self.orig_size.x / 2), int(self.orig_size.y / 2)),
+                int(self.orig_size.x * 0.4 + 1),
+                0,
+            )  # could draw this circle onto a blank surface and then render that at subpixel places

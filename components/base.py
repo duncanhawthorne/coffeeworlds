@@ -159,6 +159,21 @@ class Base(pygame.sprite.Sprite):
         tinted.blit(self.image2, (0, 0))
         return tinted
 
+    def _pre_physics(self) -> None:
+        pass
+
+    def _should_collide(self) -> bool:
+        return False
+
+    def _post_collision(self) -> None:
+        pass
+
+    def _post_grow(self) -> None:
+        pass
+
+    def _prepare_redraw_image(self) -> None:
+        pass
+
     def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
         self.parent: Any = self  # by default, so always a parent exists. ultimately means the parent of man is man
         super().__init__()  # call Sprite initializer
@@ -237,39 +252,7 @@ class Base(pygame.sprite.Sprite):
         self.onlast = False
 
     def update(self) -> None:  # man and otherss
-        from .bullet import Bullet
-
-        is_bullet = isinstance(self, Bullet)
-
-        if self in world.home and not self in world.clones:
-            for opponent in world.players:
-                if opponent in world.grounds or opponent in world.bots:
-                    if (
-                        (opponent is not self) and opponent.name != self.name
-                    ):  # so bot  cant pick up network image of self
-                        if not opponent.flag.flagtaken:  # grab a flag
-                            if (
-                                distance(opponent.flag.pos, self.pos)
-                                < self.scale / 1 + opponent.flag.height() / 2
-                            ):
-                                self.flagbag.append(opponent.flag)
-                                self.capturedlist.append(opponent.name)
-
-            if (
-                distance(self.init, self.pos) < self.scale / 1 + self.flag.height() / 2
-            ):  # bring it home
-                if self.flag.pos == self.init:
-                    self.captured = True
-                # if len(self.flagbag) != 0:
-                # 	returnedflag.play(distance(self, focused))
-            if distance(self.pos, self.flag.pos) < self.scale / 2:  # return your own flag
-                if self.flag.pos != self.init:
-                    if not self.flag.flagtaken:
-                        self.returned = True
-
-        if is_bullet:
-            self.scale = self.parent.scale / 290 * 75
-            self.scaledifference = 0
+        self._pre_physics()
         self.scale *= world.master_scale
 
         self.lastscale = self.scale  # fixme, move to end of update?
@@ -303,12 +286,7 @@ class Base(pygame.sprite.Sprite):
         # print self.maxfrac
 
         input_state.hitter = self
-        if (
-            self is world.man
-            or (is_bullet and not self.hashit)
-            or self in world.bots
-            or self in world.clones
-        ):  # correct line
+        if self._should_collide():
             self._check_side_collision("x", 1, "r")
             self._check_side_collision("x", -1, "l")
             self._check_side_collision("y", 1, "b")
@@ -317,26 +295,7 @@ class Base(pygame.sprite.Sprite):
         else:
             self.pos += self.vc * self.t
 
-        if is_bullet:
-            if (
-                self.hashit
-            ):  # ie if it is a bullet, which has hit an object, ie ignore complicated bit above, and override
-                if self.explodecount == 0:
-                    self.explode.play(distance(self.pos, world.man.pos))
-                    self.explodecount = 1
-
-                    if self.explosive:
-                        # need to abstract into setblack, for many backgrounds
-                        utils.destroy(self.pos.x, self.pos.y, self)
-
-                self.pos.update(self.parent.pos)
-                self.vc.update(0, 0)
-            else:
-                self.explodecount = 0
-
-        # non phyiscal things
-        if is_bullet:  # ie if it is a bullet
-            self.angle = math.pi + math.atan2(self.vc.x, self.vc.y)
+        self._post_collision()
 
         # this could be the thing blocking shooting when you are stuck between walls
         if self in world.home or self in world.clones:
@@ -359,10 +318,7 @@ class Base(pygame.sprite.Sprite):
             self._push_from_wall_on_grow("l", Vector2(dx_probe, 0), Vector2(dx_shift, 0))
             self._push_from_wall_on_grow("r", Vector2(-dx_probe, 0), Vector2(-dx_shift, 0))
 
-        if self is world.man:  # opponents dont use this routine :(
-            self.squishsoundcount = int(self.hashit_sides.any_new_hit(self.hashitlast))
-            if self.squishsoundcount == 1:
-                hitwall.play(0)
+        self._post_grow()
 
         try:
             self.updatecolor()
@@ -371,18 +327,7 @@ class Base(pygame.sprite.Sprite):
 
         if self.redraw() or runtime.while_count <= 10:
             self.image = self.original
-
-            if self in world.home and not self in world.clones:
-                pygame.draw.circle(
-                    self.image,
-                    self.color,
-                    (int(self.orig_size.x / 2), int(self.orig_size.y / 2)),
-                    int(self.orig_size.x * 0.4 + 1),
-                    0,
-                )  # could draw this circle onto a blank surface and then render that at subpixel places
-
-            if is_bullet:
-                self.image = self._make_tinted_surface()
+            self._prepare_redraw_image()
 
             self.image = pygame.transform.scale(
                 self.image, (int(self.scale), int(self.height()))
