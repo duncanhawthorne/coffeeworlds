@@ -19,6 +19,7 @@ class Base(pygame.sprite.Sprite):
 
     TIME_STEP = 0.2  # time step
     FRICTION = 0.1
+    GROUND_FRICTION_MULTIPLIER = 1.0  # more friction if you are running on the bottom
 
     def width(self) -> int | float:
         return self.scale
@@ -27,7 +28,7 @@ class Base(pygame.sprite.Sprite):
         return self.scale / self.orig_size.x * self.orig_size.y
 
     def redraw(self) -> bool:
-        return self.rescale() or self.recolor() or self.reangle()
+        return self.rescale() | self.recolor() | self.reangle()
 
     def reangle(self) -> bool:
         result = self.angle != self._render_cache.angle_last
@@ -96,9 +97,9 @@ class Base(pygame.sprite.Sprite):
 
     def _make_tinted_surface(self) -> pygame.Surface:
         tinted = self.original.copy()
-        self.secondary_image = self.secondary_original.copy()
-        self.secondary_image.fill(self.parent.color.invert(), None, BLEND_RGB_SUB)
-        tinted.blit(self.secondary_image, (0, 0))
+        overlay = self.secondary_original.copy()
+        overlay.fill(self.parent.color.invert(), None, BLEND_RGB_SUB)
+        tinted.blit(overlay, (0, 0))
         return tinted
 
     def _get_tinted_original(self, recolored: bool) -> pygame.Surface:
@@ -172,23 +173,24 @@ class Base(pygame.sprite.Sprite):
         if self in world.home or self in world.clones:
             # friction, based on velocity
             self.force.y += -self.vel.y * self.FRICTION / 5  # /10
-            if self.last.hit_sides.b == 0:
-                self.force.x += -self.vel.x * self.FRICTION
-            else:
-                # more friction if you are running on the bottom#possible
-                self.force.x += -self.vel.x * self.FRICTION
+            x_friction = (
+                self.FRICTION * self.GROUND_FRICTION_MULTIPLIER
+                if self.last.hit_sides.b
+                else self.FRICTION
+            )
+            self.force.x += -self.vel.x * x_friction
 
         # calculate new velocity based on acceleration
         self.vel += 2 * self.force * self.TIME_STEP
 
-        # apply non physical absolute velocties
+        # apply non-physical absolute velocities
         if self.modified.x == 1:
             self.vel.x = self.vel_override.x
         if self.modified.y == 1:
             self.vel.y = self.vel_override.y
 
         max_frac = (
-            int(max(math.fabs(self.vel.x), math.fabs(self.vel.y)) / 20) + 1
+            int(max(abs(self.vel.x), abs(self.vel.y)) / 20) + 1
         )  # plus 1 to stop zero division#the faster you go, the more it will stop you going through walls. (can still go through really thin walls though)
         # print max_frac
 
@@ -205,13 +207,13 @@ class Base(pygame.sprite.Sprite):
         self._post_collision()
 
         # this could be the thing blocking shooting when you are stuck between walls
-        if self in world.home or self in world.clones:
-            if (
-                self.hit_sides.is_pinched()
-            ):  # not perfect, it should check if expanding is going to make it collide, rather than whether t is colliding already
-                if scale_difference > 0:
-                    self.scale = self.last.scale
-                    scale_difference = 0
+        if (
+            (self in world.home or self in world.clones)
+            and self.hit_sides.is_pinched()
+            and scale_difference > 0
+        ):  # not perfect, it should check if expanding is going to make it collide, rather than whether t is colliding already
+            self.scale = self.last.scale
+            scale_difference = 0
 
         if scale_difference > 0:  # so when you shrink, just shrinks to the center
             aspect = self.height() / self.width()
