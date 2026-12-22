@@ -310,7 +310,7 @@ def handle_input(events: list[pygame.event.Event]) -> None:
 
             _local_state.tmpcount = 1  # so we dont redo the setup
         if (
-            man.hook.were_going and man.hook.frame_count == man.max_frame
+            man.hook.were_going and man.hook.frame_count == man.hook.max_frame
         ):  # check this every click, every fraction of hold, but only act on good clikcs
             man.cross.pos.update(
                 man.cross.relative + man.cross.hooked_object.pos

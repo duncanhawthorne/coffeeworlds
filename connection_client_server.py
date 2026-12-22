@@ -460,38 +460,14 @@ def _transfer_data() -> None:
     ) in (
         world.hearts
     ):  # not really the right place for this to go in the data transfer thread, but it has the nice use of telling me when this thread has died, as the hearts dont change state
-        if heartpiece.time_since_last_health < 900:
-            heartpiece.time_since_last_health += 1
-            heartpiece.catch_count = 0
-        else:
-            if heartpiece.full_state == 0:
-                heartpiece.image3 = heartpiece.image
-                heartpiece.image = heartpiece.image2
-                heartpiece.image2 = heartpiece.image3
-                heartpiece.full_state = 1
-            if heartpiece.full_state == 1:
-                for item in world.home:
-                    if (
-                        distance(item.pos, heartpiece.pos)
-                        <= heartpiece.width() / 2 + item.scale / 2
-                    ):
-                        if heartpiece.catch_count == 0:
-                            gotlife.play(0)
-                            if item is world.man:
-                                display.blur = 0  # hacky
-                            heartpiece.catch_count = 1
-                        heartpiece.image3 = (
-                            heartpiece.image
-                        )  # doesnt work with scaling, shoudl replace original#fixme
-                        heartpiece.image = heartpiece.image2
-                        heartpiece.image2 = heartpiece.image3
-                        heartpiece.time_since_last_health = 0
-                        send_data(
-                            client_server_sock, [ACTION_UPDATE, HEAL, {NAME: item.name}]
-                        )  # should be based on scale fixme
-                        receive_data(client_server_sock)
-                        heartpiece.full_state = 0
-                        heartpiece.time_since_last_health = 0
+        heartpiece.tick_pickup(
+            lambda item: (
+                send_data(
+                    client_server_sock, [ACTION_UPDATE, HEAL, {NAME: item.name}]
+                ),
+                receive_data(client_server_sock),
+            )
+        )
     for player in world.home:  # ie man and all bots
         if player.captured:
             amountcaptured = 0

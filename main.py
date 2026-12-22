@@ -261,7 +261,7 @@ def _apply_gravity_and_hook_forces() -> None:
             player in world.grounds
             and player.hook.were_going
             and player.hook.pressing_button3
-            and player.hook.frame_count == player.max_frame
+            and player.hook.frame_count == player.hook.max_frame
         ):
             for home_player in world.home:
                 if (

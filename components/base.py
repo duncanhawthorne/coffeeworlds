@@ -158,11 +158,7 @@ class Base(pygame.sprite.Sprite):
         self._last_force = Vector2(0.0, 0.0)
 
         self.name: str | int = 0
-        self.frame_count = 100
-        self.were_going = False
-        self.max_frame = 8
 
-        self.firing_state = False
         self.time_since_update = 0
 
         self.last_hit_sides = HitSides()
@@ -174,9 +170,6 @@ class Base(pygame.sprite.Sprite):
 
         self.color = RGBColor(0, 0, 0)
         self.prev_color = RGBColor(0, 0, 0)
-
-        self.on = False
-        self.on_last = False
 
     def update(self) -> None:  # man and otherss
         self._pre_physics()

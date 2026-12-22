@@ -1,4 +1,5 @@
 import math
+from typing import Any
 
 import pygame
 from pygame import Vector2
@@ -10,6 +11,15 @@ from .base import Base
 
 
 class Beam(Base):
+    def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
+        super().__init__(limage, limage2)
+        self.frame_count = 100
+        self.max_frame = 8
+        self.were_going = False
+        self.firing_state = False
+        self.on = False
+        self.on_last = False
+
     @staticmethod
     def raycast(
         start: Vector2, angle: float, steps: int, step_size: float = 5
