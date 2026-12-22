@@ -1,7 +1,4 @@
 import math
-from typing import Any
-
-from pygame import Vector2
 
 from game_state import input_state, runtime
 from sound import saber
@@ -11,25 +8,9 @@ from .beam import Beam
 
 
 class Flame(Beam):
-    def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
-        super().__init__(limage, limage2)
-        self.end = Vector2(0, 0)
-
     def update(self) -> None:
+        self.were_going = self.on
         if self.on:
-            self.were_going = True
-
-            pressing_button1 = True
-        else:
-            pressing_button1 = False
-            self.were_going = False
-            self.frame_count = 1
-        # saber.stop()
-
-        if (
-            self.were_going
-            or (not self.were_going and self.frame_count < self.max_frame)
-        ) and pressing_button1:
             if runtime.while_count % 5 == 0:
                 saber.play(distance(input_state.focused.pos, self.pos))
 
@@ -52,6 +33,7 @@ class Flame(Beam):
             else:
                 self._check_beam_kill()
         else:
+            self.frame_count = 1
             self._reset_beam()
 
     def _beam_width(self) -> int:

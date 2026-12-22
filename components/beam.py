@@ -19,6 +19,7 @@ class Beam(Base):
         self.firing_state = False
         self.on = False
         self.on_last = False
+        self.end = Vector2(0, 0)
 
     @staticmethod
     def raycast(

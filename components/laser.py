@@ -13,8 +13,8 @@ from .beam import Beam
 class Laser(Beam):
     def __init__(self, limage: Any = 0, limage2: Any = None) -> None:
         super().__init__(limage, limage2)
+        self.max_frame = 3
         self.start = Vector2(0, 0)
-        self.end = Vector2(0, 0)
         self.laser_cross = Vector2(0, 0)
         self.remembered = Vector2(0, 0)
         self.laser_count = 0
@@ -62,11 +62,7 @@ class Laser(Beam):
             self.on = False
         self.on_last = self.on
 
-        self.max_frame = 3
-
-        if self.were_going or (
-            not self.were_going and self.frame_count < self.max_frame + 1
-        ):  # and self.pressingbutton1 == 1:
+        if self.were_going or self.frame_count < self.max_frame + 1:
             self._update_beam_geometry(self.start, self.laser_cross)
 
             if self.frame_count == self.max_frame:
