@@ -74,22 +74,24 @@ def _setup_players() -> None:
         world.bots = [all_bots[0]]
     else:
         world.bots = []
-    world.home = [world.man, *world.bots]
+    world.man_and_bots = [world.man, *world.bots]
 
-    world.opponents = [OtherPlayer("man.png") for _ in range(config.NUM_OPPONENTS)]
-    world.players = [*world.home, *world.opponents]
+    world.potential_opponents = [
+        OtherPlayer("man.png") for _ in range(config.NUM_OPPONENTS)
+    ]
+    world.players = [*world.man_and_bots, *world.potential_opponents]
 
     for player in world.players:
         player.setup_equipment()
 
 
 def _setup_world_objects() -> None:
-    world.grounds = [
+    world.solids = [
         world.back,
         world.man,
         *world.bots,
     ]  # had bot in, but now he is on the network so doesnt need to be on grounds
-    for ground in world.grounds:
+    for ground in world.solids:
         ground.array = make_collision_array(ground.image)
 
     world.hearts = [Heart("heart.png", "heartempty.png") for _ in range(NUM_HEARTS)]
@@ -115,24 +117,25 @@ def _setup_update_list() -> None:
 
 
 def _spawn_entities() -> None:
-    # this needs to be done first to allow the find_empty test to come up with REAL empty places
-    #########hack
+    # Warm-up pass: world.back.rect starts unscaled from load_image(), so we must
+    # initialize camera_center and run update_list (which scales and centers
+    # world.back.rect) before find_empty_position() can test against the real map.
     input_state.mouse_pos.update(display.window_to_canvas_pos(pygame.mouse.get_pos()))
     update_camera()
 
-    world.man.init.update(find_empty_position(world.front))
-    world.man.pos.update(world.man.init)
+    world.man.spawn_pos.update(find_empty_position(world.front))
+    world.man.pos.update(world.man.spawn_pos)
     update_camera()
 
     for _ in range(2):
         for sprite in display.update_list:
             sprite.update()
             sprite.render()
-    ########end of hack
 
-    for item in world.home:
-        item.init.update(find_empty_position(world.front))
-        item.pos.update(item.init)
+    # Now that world.back.rect is scaled and positioned, place entities in real empty spots
+    for item in world.man_and_bots:
+        item.spawn_pos.update(find_empty_position(world.front))
+        item.pos.update(item.spawn_pos)
 
     for heart_piece in world.hearts:
         heart_piece.pos.update(find_empty_position(world.front))

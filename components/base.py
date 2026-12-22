@@ -167,7 +167,7 @@ class Base(pygame.sprite.Sprite):
 
         # add forces together
         # variable forces already added in, so these must be adding not absolute!
-        if self in world.home or self in world.clones:
+        if self in world.man_and_bots or self in world.clones:
             # friction, based on velocity
             self.force.y += -self.vel.y * self.FRICTION / 5  # /10
             x_friction = (
@@ -205,7 +205,7 @@ class Base(pygame.sprite.Sprite):
 
         # this could be the thing blocking shooting when you are stuck between walls
         if (
-            (self in world.home or self in world.clones)
+            (self in world.man_and_bots or self in world.clones)
             and self.hit_sides.is_pinched()
             and scale_difference > 0
         ):  # not perfect, it should check if expanding is going to make it collide, rather than whether t is colliding already

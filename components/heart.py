@@ -27,7 +27,7 @@ class Heart(Ground):
             if self._full_state == 0:
                 self._swap_images()
                 self._full_state = 1
-            for item in world.home:
+            for item in world.man_and_bots:
                 if distance(item.pos, self.pos) <= self.width() / 2 + item.scale / 2:
                     if self._catch_count == 0:
                         gotlife.play(0)

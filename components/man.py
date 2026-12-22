@@ -56,7 +56,7 @@ class Man(Base):
         self.state = 0
         self.jump_count = 0
         self.modified_scale = 0
-        self.init = Vector2(0, 0)
+        self.spawn_pos = Vector2(0, 0)
         self.gun_list: list[WeaponSlot] = []
         self.original_list: list[pygame.Surface] = []
         self.sound = Sound("sample.wav", parent=self, load_array=True)
@@ -208,11 +208,11 @@ class Man(Base):
             pass  # if you dont have numeric
 
     def _pre_physics(self) -> None:
-        if self not in world.home or self in world.clones:
+        if self not in world.man_and_bots or self in world.clones:
             return
 
         for opponent in world.players:
-            if opponent not in world.grounds and opponent not in world.bots:
+            if opponent not in world.solids and opponent not in world.bots:
                 continue
             if opponent is self or opponent.name == self.name:
                 continue  # so bot cant pick up network image of self
@@ -226,13 +226,13 @@ class Man(Base):
                 self.captured_list.append(opponent.name)
 
         if (
-            distance(self.init, self.pos) < self.scale + self.flag.height() / 2
-            and self.flag.pos == self.init
+            distance(self.spawn_pos, self.pos) < self.scale + self.flag.height() / 2
+            and self.flag.pos == self.spawn_pos
         ):  # bring it home
             self.captured = True
         if (
             distance(self.pos, self.flag.pos) < self.scale / 2
-            and self.flag.pos != self.init
+            and self.flag.pos != self.spawn_pos
             and not self.flag.flag_taken
         ):  # return your own flag
             self.returned = True
@@ -247,7 +247,7 @@ class Man(Base):
                 hitwall.play(0)
 
     def _prepare_redraw_image(self) -> None:
-        if self in world.home and not self in world.clones:
+        if self in world.man_and_bots and not self in world.clones:
             pygame.draw.circle(
                 self.image,
                 self.color,

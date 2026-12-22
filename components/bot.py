@@ -25,7 +25,7 @@ class Bot(Man):
         self._target_found = 0
         self._target: Any
         try:
-            self._target = world.man.init
+            self._target = world.man.spawn_pos
         except AttributeError:
             self._target = Vector2()
 
@@ -40,11 +40,11 @@ class Bot(Man):
             if (
                 len(self.flag_bag) != 0
             ):  # so updates if get new flag#should only do this once, as soon as disconnects from wall
-                self._target = self.init
+                self._target = self.spawn_pos
                 self._target_found = 1
                 self._touching = 0
             if (
-                runtime.while_count >= 10 and self.flag.pos != self.init
+                runtime.while_count >= 10 and self.flag.pos != self.spawn_pos
             ):  # littel start up hack
                 # go and rescue your flag, higher priority (ie later) than capturing enemy's flag
                 # should be your flag but rather the network image of your flag?

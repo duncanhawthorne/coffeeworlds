@@ -51,7 +51,7 @@ class Beam(Base):
         )  # should be true#just here to get isblackobject output
         if (
             input_state.is_black_object in world.bots
-            or input_state.is_black_object in world.opponents
+            or input_state.is_black_object in world.potential_opponents
         ):
             if [input_state.is_black_object, self.parent] not in world.list_of_deaths:
                 world.list_of_deaths.append([input_state.is_black_object, self.parent])

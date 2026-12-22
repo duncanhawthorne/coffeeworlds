@@ -312,7 +312,7 @@ def is_black(pos: Vector2) -> bool:
     try:
         if (
             isinstance(input_state.hitter, Bullet)
-            and input_state.hitter.parent in world.home
+            and input_state.hitter.parent in world.man_and_bots
         ):  # local players bullets
             firing = 1
         else:
@@ -325,7 +325,7 @@ def is_black(pos: Vector2) -> bool:
     x = int(pos.x)
     y = int(pos.y)
     rx, ry = real_pos(Vector2(x, y))  # needs top left to be at 0,0 to work
-    for item in world.grounds:
+    for item in world.solids:
         if not _objects_are_related(item, by):
             # fixme, for speed, should only do perpixel test on back in grounds, for everything else, just do rectcollide test
             if item.rect.collidepoint(
@@ -351,7 +351,7 @@ def is_black(pos: Vector2) -> bool:
                         # if not item.array[int(imagex)][int(imagey)] == [255, 255, 255]:
                         if firing == 1:
                             if (
-                                item in world.opponents
+                                item in world.potential_opponents
                                 or item is world.man
                                 or item in world.bots
                             ):  # stuff abut the shooting switch
@@ -371,8 +371,8 @@ def is_black(pos: Vector2) -> bool:
 
 def destroy(x: float, y: float, self: Any) -> None:
     radius = 7 * self.parent.scale / 30
-    for item in world.grounds:
-        if item in world.opponents or item is world.man or item in world.bots:
+    for item in world.solids:
+        if item in world.potential_opponents or item is world.man or item in world.bots:
             continue
 
         imagex = int(

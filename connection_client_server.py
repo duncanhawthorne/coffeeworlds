@@ -115,7 +115,7 @@ def _register_opponent(opponent: Any, player_name: str) -> None:
     opponent.name = player_name
     opponent.last.scale = opponent.scale
     opponent.time_since_update = 0
-    world.grounds.append(
+    world.solids.append(
         opponent
     )  # want this first;want test for movable object to hook onto to hook the person before the gun and bullet if possible
     opponent.array = make_collision_array(
@@ -130,7 +130,7 @@ def _register_opponent(opponent: Any, player_name: str) -> None:
 
 def _unregister_opponent(ground: Any) -> None:
     ground.name = 0
-    world.grounds.remove(ground)
+    world.solids.remove(ground)
 
     for sprite in ground.sprites_to_draw():
         display.draw_list.remove(sprite)
@@ -172,7 +172,7 @@ def _update_local_player(item: Any, player_data: dict[str, Any]) -> None:
     _sync_flag(
         item.flag,
         player_data[FLAG],
-        [p for p in world.opponents + world.bots + [world.man] if p is not item],
+        [p for p in world.potential_opponents + world.bots + [world.man] if p is not item],
     )
 
     if player_data[HEALTH] < item.last_health:
@@ -200,7 +200,7 @@ def _update_local_player(item: Any, player_data: dict[str, Any]) -> None:
                     WHERE: [item.pos.x, item.pos.y],
                 },
             )
-        item.pos.update(item.init)
+        item.pos.update(item.spawn_pos)
         item.vel_override.update(0, 0)
         item.modified.update(1, 1)
         item.force.update(0, 0)
@@ -224,7 +224,7 @@ def _update_opponent(opponent: Any, player_data: dict[str, Any]) -> None:
     _sync_flag(
         opponent.flag,
         player_data[FLAG],
-        world.opponents + [world.man],
+        world.potential_opponents + [world.man],
     )
 
     opponent.score = player_data[SCORE]
@@ -326,12 +326,12 @@ def _deal_with_data() -> None:
     _local_state.scoreaverage = sum(_local_state.scores) / runtime.number_of_players
 
     for c, player_data in _local_state.chat.items():
-        local_match = next((item for item in world.home if item.name == c), None)
+        local_match = next((item for item in world.man_and_bots if item.name == c), None)
         if local_match is not None:
             _update_local_player(local_match, player_data)
             continue  # uncomment this will turn off seeing network image of bots#not redundant
 
-        for opponent in world.opponents:
+        for opponent in world.potential_opponents:
             if opponent.name == c:
                 _update_opponent(opponent, player_data)
                 break  # as we have found one to update
@@ -339,9 +339,9 @@ def _deal_with_data() -> None:
                 _register_opponent(opponent, c)
                 break  # as we have found one to set
 
-    for ground in world.grounds:  # to need to remove an opponent
+    for ground in world.solids:  # to need to remove an opponent
         if (
-            ground in world.opponents
+            ground in world.potential_opponents
         ):  # this comes up with supposedly alive opponents (ie drawn opponents)
             if ground.name not in _local_state.chat:
                 _unregister_opponent(ground)
@@ -374,7 +374,7 @@ def _transfer_data() -> None:
         world.hearts
     ):  # not really the right place for this to go in the data transfer thread, but it has the nice use of telling me when this thread has died, as the hearts dont change state
         heartpiece.tick_pickup(lambda item: _send_update(HEAL, {NAME: item.name}))
-    for player in world.home:  # ie man and all bots
+    for player in world.man_and_bots:  # ie man and all bots
         if player.captured:
             amountcaptured = 0
             for flag in list(player.flag_bag):
@@ -401,7 +401,7 @@ def _mass_transfer() -> None:
         if runtime.going_down_for_quit:
             try:
                 client_server_sock.settimeout(5)
-                for homer in world.home:
+                for homer in world.man_and_bots:
                     for flag in homer.flag_bag:
                         _send_update(
                             FLAG_DROP,
@@ -414,7 +414,7 @@ def _mass_transfer() -> None:
                 # send_data(client_server_sock,[ACTION_UPDATE,"-",(man.name, "empty")]) #why is this necesary!, put it here instead of other thread
                 # trash = receive_data(client_server_sock)
 
-                for item in world.home:
+                for item in world.man_and_bots:
                     _send_update(LEAVE, {NAME: item.name})
             except Exception as error:
                 print(f"Could not complete server cleanup: {error}")
@@ -451,17 +451,17 @@ def initial_and_ongoing_transfer() -> None:
     if client_server_sock is None:
         return
 
-    for player in world.home:
+    for player in world.man_and_bots:
         # join the server
         _send_update(
             JOIN, {NAME: player.name}
         )  # empty data to turn it into a tuple, should be able to use a *
         _send_update(None)
 
-    for player in world.home:
+    for player in world.man_and_bots:
         _send_update(
             FLAG_SET_START,
-            {NAME: player.name, INIT: [player.init.x, player.init.y]},
+            {NAME: player.name, INIT: [player.spawn_pos.x, player.spawn_pos.y]},
         )
 
     runtime.while_count = 0  # need this!

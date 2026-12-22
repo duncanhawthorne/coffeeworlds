@@ -12,10 +12,10 @@ class World:
         self.back = None
         self.man = None
         self.cursor = None
-        self.grounds = []
-        self.home = []
+        self.solids = []
+        self.man_and_bots = []
         self.bots = []
-        self.opponents = []
+        self.potential_opponents = []
         self.players = []
         self.list_of_deaths = []
         self.hearts = []

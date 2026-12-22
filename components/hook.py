@@ -19,12 +19,12 @@ class Hook(Beam):
         player = self.parent
         if (
             player in world.players
-            and player in world.grounds
+            and player in world.solids
             and self.were_going
             and self.pressing_button3
             and self.frame_count == self.max_frame
         ):
-            for home_player in world.home:
+            for home_player in world.man_and_bots:
                 if (
                     home_player is not player  # so you dont hook yourself
                     and home_player.rect.collidepoint(*scr_pos(player.cross.pos))

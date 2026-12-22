@@ -80,7 +80,7 @@ def _handle_keydown(event: pygame.event.Event, man: object) -> None:
             if data.client_server_sock is not None:
                 data._send_update(FLAG_RETURN, {NAME: flag.parent.name})
         gotlife.play(0)
-        man.pos.update(man.init)
+        man.pos.update(man.spawn_pos)
         man.vel_override.update(0, 0)
         man.modified.update(1, 1)
         man.projectile.modified.update(1, 1)
@@ -137,7 +137,7 @@ def _handle_mousedown(event: pygame.event.Event, man: object) -> None:
 
             world.man.clone.hook.were_going = False
             world.man.clone.hook.pressing_button3 = False
-            for playertmp in world.opponents + world.home:
+            for playertmp in world.potential_opponents + world.man_and_bots:
                 if (
                     distance(playertmp.pos, world.man.clone.pos) <= 80
                 ):  # so no advantage to scaling
