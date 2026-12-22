@@ -223,8 +223,6 @@ class Base(pygame.sprite.Sprite):
         self.color = RGBColor(0, 0, 0)
         self.colorl = RGBColor(0, 0, 0)
 
-        self.hasflag = False
-
         self.sound = Sound("sample.wav")
         if not wasm:
             try:
@@ -235,17 +233,8 @@ class Base(pygame.sprite.Sprite):
                 )
         self.sound.parent = self
 
-        self.first = HitSides(-1, -1, -1, -1)
-        self.lasttest2 = 0
-        self.listofblocks: list[Any] = []
-        self.dealtwith = 0
-        self.stopnow = 0
-        self.werepoppin = 0
-        self.oldlength = 0
-
         self.on = False
         self.onlast = False
-        self.blur = 0
 
     def update(self) -> None:  # man and otherss
 
