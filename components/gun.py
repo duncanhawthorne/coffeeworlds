@@ -43,6 +43,10 @@ class Gun(Base):
         self.flame = Flame("hook.png")
         self.flame.parent = self.parent
 
+    def snapshot_camera_anchor(self) -> None:
+        if self is input_state.gun_for_motion_tracking:
+            self.rect_fixed = Vector2(self.rect.center)
+
     def update(self) -> None:
         self.original2 = world.man.original_list[
             self.gun_number % len(world.man.gun_list)
@@ -59,7 +63,6 @@ class Gun(Base):
             )
 
         if self is input_state.gun_for_motion_tracking:
-            self.rect_fixed = Vector2(self.rect.center)
             self.rect.center = scr_pos(self.pos)
 
     def render(self) -> None:

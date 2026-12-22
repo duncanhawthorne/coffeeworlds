@@ -208,6 +208,8 @@ async def _update_game() -> None:
     _play_size_change_sound()
 
     for sprite in display.update_list:
+        sprite.snapshot_camera_anchor()
+    for sprite in display.update_list:
         sprite.update()
 
 
