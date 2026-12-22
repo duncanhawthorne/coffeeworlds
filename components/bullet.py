@@ -39,11 +39,11 @@ class Bullet(Base):
                     utils.destroy(self.pos.x, self.pos.y, self)
 
             self.pos.update(self.parent.pos)
-            self.vc.update(0, 0)
+            self.vel.update(0, 0)
         else:
             self.explode_count = 0
 
-        self.angle = math.pi + math.atan2(self.vc.x, self.vc.y)
+        self.angle = math.pi + math.atan2(self.vel.x, self.vel.y)
 
     def _prepare_redraw_image(self) -> None:
         self.image = self._make_tinted_surface()

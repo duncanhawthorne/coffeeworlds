@@ -1,22 +1,20 @@
-from typing import Any
-
 import pygame
+from typing import Any
 
 from .man import Man
 
 
 class OtherPlayer(Man):
-    def __init__(
-        self, image_path: Any = 0, secondary_image_path: Any = None
-    ) -> None:
+    def __init__(self, image_path: Any = 0, secondary_image_path: Any = None) -> None:
         super().__init__(image_path, secondary_image_path)
         self.time_since_update = 0
 
     def update(self) -> None:
+        """Overrides Base.update(): skips local physics/collision and extrapolates from network velocity."""
         self.updatecolor()
 
-        if self.time_since_update != 0:  # incase the server is slow
-            self.pos += self.v * self.TIME_STEP
+        if self.time_since_update != 0:  # in case the server is slow
+            self.pos += self.vel * self.TIME_STEP
         self.time_since_update += 1
 
     def _prepare_redraw_image(self) -> None:

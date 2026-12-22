@@ -113,7 +113,7 @@ class Bot(Man):
             # only slows down when gets close
             speed = 70 * dist / 400 if dist <= 100 else 70.0
 
-        self.v.update(
+        self.vel_override.update(
             speed * math.sin(self.angle),
             speed * math.cos(self.angle),
         )

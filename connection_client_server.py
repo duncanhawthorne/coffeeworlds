@@ -201,7 +201,7 @@ def _update_local_player(item: Any, player_data: dict[str, Any]) -> None:
                 },
             )
         item.pos.update(item.init)
-        item.v.update(0, 0)
+        item.vel_override.update(0, 0)
         item.modified.update(1, 1)
         item.force.update(0, 0)
         item.hook.were_going = False
@@ -251,7 +251,7 @@ def _update_opponent(opponent: Any, player_data: dict[str, Any]) -> None:
         pass
     opponent.last.scale = opponent.scale
 
-    opponent.v.update(
+    opponent.vel.update(
         player_data[VELOCITY][MAN][0],
         player_data[VELOCITY][MAN][1],
     )
@@ -272,7 +272,7 @@ def _update_opponent(opponent: Any, player_data: dict[str, Any]) -> None:
                 player_data[POSITION][BULLET][0],
                 player_data[POSITION][BULLET][1],
             )
-            opponent.projectile.v.update(bullet_vel[0], bullet_vel[1])
+            opponent.projectile.vel_override.update(bullet_vel[0], bullet_vel[1])
             opponent.projectile.modified.update(1, 1)
             opponent.projectile.explosive = player_data[EXPLOSIVE]
 

@@ -253,22 +253,22 @@ def find_next(self: Any) -> Vector2:
 def choose_clock(self: Any) -> None:
     plus = getattr(self, "anticlockwise", 0)
     if self.last.hit_sides.t:
-        if self.v.x >= 0:
+        if self.vel_override.x >= 0:
             plus = 1
         else:
             plus = 0
     if self.last.hit_sides.b:
-        if self.v.x >= 0:
+        if self.vel_override.x >= 0:
             plus = 0
         else:
             plus = 1
     if self.last.hit_sides.l:
-        if self.v.y >= 0:
+        if self.vel_override.y >= 0:
             plus = 0
         else:
             plus = 1
     if self.last.hit_sides.r:
-        if self.v.y >= 0:
+        if self.vel_override.y >= 0:
             plus = 1
         else:
             plus = 0

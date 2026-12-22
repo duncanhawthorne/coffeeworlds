@@ -18,5 +18,5 @@ class PreviousState:
     scale: float = 0.0
 
     def capture_post_update(self, obj: Base) -> None:
-        self.vel.update(obj.vc)
+        self.vel.update(obj.vel)
         self.hit_sides.copy_from(obj.hit_sides)

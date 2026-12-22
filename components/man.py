@@ -142,7 +142,7 @@ class Man(Base):
         self.projectile.has_hit = False
         self.projectile.angle = self.gun.angle
         self.projectile.pos.update(int(self.pos.x), int(self.pos.y))
-        self.projectile.v.update(
+        self.projectile.vel_override.update(
             int(speed * -math.sin(self.gun.angle) * (self.scale / 100))
             + self.last.vel.x,
             int(speed * -math.cos(self.gun.angle) * (self.scale / 100))

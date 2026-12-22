@@ -1,15 +1,13 @@
 from __future__ import annotations
 
 import math
-from typing import Any
-
 import pygame
 from pygame import Vector2
 from pygame.locals import BLEND_RGB_SUB
+from typing import Any
 
 from game_state import input_state, runtime, world
 from utils import is_black, load_image, scr_pos
-
 from .hit_sides import HitSides
 from .previous_state import PreviousState
 from .render_cache import RenderCache
@@ -56,7 +54,7 @@ class Base(pygame.sprite.Sprite):
         self, axis: str, direction: int, side: str, max_frac: int
     ) -> None:
         h = self.height()
-        vel = self.vc.x if axis == "x" else self.vc.y
+        vel = self.vel.x if axis == "x" else self.vel.y
         for frac in range(max_frac + 1):
             step = vel * self.TIME_STEP * (frac / max_frac)
             if axis == "x":
@@ -80,15 +78,15 @@ class Base(pygame.sprite.Sprite):
                     self.jump_count = 0
                 if direction * vel >= 0:
                     if axis == "x":
-                        self.vc.x *= frac / max_frac
+                        self.vel.x *= frac / max_frac
                     else:
-                        self.vc.y *= frac / max_frac
+                        self.vel.y *= frac / max_frac
                 break
 
-        if axis == "x" and direction * self.vc.x >= 0:
-            self.pos.x += self.vc.x * self.TIME_STEP
-        elif axis == "y" and direction * self.vc.y >= 0:
-            self.pos.y += self.vc.y * self.TIME_STEP
+        if axis == "x" and direction * self.vel.x >= 0:
+            self.pos.x += self.vel.x * self.TIME_STEP
+        elif axis == "y" and direction * self.vel.y >= 0:
+            self.pos.y += self.vel.y * self.TIME_STEP
 
     def _push_from_wall_on_grow(
         self, side: str, probe_offset: Vector2, shift: Vector2
@@ -130,10 +128,10 @@ class Base(pygame.sprite.Sprite):
     def updatecolor(self) -> None:
         pass
 
-    def __init__(
-        self, image_path: Any = 0, secondary_image_path: Any = None
-    ) -> None:
-        self.parent: Any = self  # by default, so always a parent exists. ultimately means the parent of man is man
+    def __init__(self, image_path: Any = 0, secondary_image_path: Any = None) -> None:
+        self.parent: Any = (
+            self  # by default, so always a parent exists. ultimately means the parent of man is man
+        )
         super().__init__()  # call Sprite initializer
         self.original, self.rect = load_image(image_path, None)
         self.image = self.original.copy()
@@ -146,8 +144,8 @@ class Base(pygame.sprite.Sprite):
         self.scale: float = self.rect.width
 
         self.pos = Vector2(0, 0)
-        self.vc = Vector2(0.0, 0.0)
-        self.v = Vector2(0.0, 0.0)  # velocity supplied
+        self.vel = Vector2(0.0, 0.0)
+        self.vel_override = Vector2(0.0, 0.0)
         self.force = Vector2(0.0, 0.0)
 
         self.angle: float = 0
@@ -175,24 +173,24 @@ class Base(pygame.sprite.Sprite):
         # variable forces already added in, so these must be adding not absolute!
         if self in world.home or self in world.clones:
             # friction, based on velocity
-            self.force.y += -self.vc.y * self.FRICTION / 5  # /10
+            self.force.y += -self.vel.y * self.FRICTION / 5  # /10
             if self.last.hit_sides.b == 0:
-                self.force.x += -self.vc.x * self.FRICTION
+                self.force.x += -self.vel.x * self.FRICTION
             else:
                 # more friction if you are running on the bottom#possible
-                self.force.x += -self.vc.x * self.FRICTION
+                self.force.x += -self.vel.x * self.FRICTION
 
         # calculate new velocity based on acceleration
-        self.vc += 2 * self.force * self.TIME_STEP
+        self.vel += 2 * self.force * self.TIME_STEP
 
         # apply non physical absolute velocties
         if self.modified.x == 1:
-            self.vc.x = self.v.x
+            self.vel.x = self.vel_override.x
         if self.modified.y == 1:
-            self.vc.y = self.v.y
+            self.vel.y = self.vel_override.y
 
         max_frac = (
-            int(max(math.fabs(self.vc.x), math.fabs(self.vc.y)) / 20) + 1
+            int(max(math.fabs(self.vel.x), math.fabs(self.vel.y)) / 20) + 1
         )  # plus 1 to stop zero division#the faster you go, the more it will stop you going through walls. (can still go through really thin walls though)
         # print max_frac
 
@@ -204,13 +202,15 @@ class Base(pygame.sprite.Sprite):
             self._check_side_collision("y", -1, "t", max_frac)
 
         else:
-            self.pos += self.vc * self.TIME_STEP
+            self.pos += self.vel * self.TIME_STEP
 
         self._post_collision()
 
         # this could be the thing blocking shooting when you are stuck between walls
         if self in world.home or self in world.clones:
-            if self.hit_sides.is_pinched():  # not perfect, it should check if expanding is going to make it collide, rather than whether t is colliding already
+            if (
+                self.hit_sides.is_pinched()
+            ):  # not perfect, it should check if expanding is going to make it collide, rather than whether t is colliding already
                 if self.scale_difference > 0:
                     self.scale = self.last.scale
                     self.scale_difference = 0
@@ -242,7 +242,7 @@ class Base(pygame.sprite.Sprite):
         self.last.capture_post_update(self)
 
         # reset
-        self.v.update(0, 0)
+        self.vel_override.update(0, 0)
         self.force.update(0, 0)
         self.modified.update(0, 0)
 

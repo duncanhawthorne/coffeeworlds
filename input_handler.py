@@ -81,7 +81,7 @@ def _handle_keydown(event: pygame.event.Event, man: object) -> None:
                 data._send_update(FLAG_RETURN, {NAME: flag.parent.name})
         gotlife.play(0)
         man.pos.update(man.init)
-        man.v.update(0, 0)
+        man.vel_override.update(0, 0)
         man.modified.update(1, 1)
         man.projectile.modified.update(1, 1)
 
@@ -113,10 +113,10 @@ def _handle_keydown(event: pygame.event.Event, man: object) -> None:
         if man.jump_count == 0 or man.jump_count == 1:
             jump.play(0)
             man.modified.y = 1
-            if man.vc.y >= 0:  # ie going down#to allow double jumping
-                man.v.y = -220 * (man.scale / 100)
+            if man.vel.y >= 0:  # ie going down#to allow double jumping
+                man.vel_override.y = -220 * (man.scale / 100)
             else:
-                man.v.y += -220 * (man.scale / 100)
+                man.vel_override.y += -220 * (man.scale / 100)
             man.jump_count += 1
 
 
@@ -172,7 +172,7 @@ def _handle_mousedown(event: pygame.event.Event, man: object) -> None:
                 display.draw_list.append(man.clone.hook)
                 man.clone.pos.update(man.pos)
                 man.clone.scale = man.scale
-                man.clone.v.update(0, 0)
+                man.clone.vel_override.update(0, 0)
                 man.clone.modified.update(1, 1)
                 man.clone.state = 1
                 man.hook.were_going = False
@@ -228,7 +228,7 @@ def _update_hook(man: object) -> None:
 
 
 def _apply_horizontal_force(man: object, direction: int) -> None:
-    if direction * man.vc.x <= 10.0 * (man.scale / 100):
+    if direction * man.vel.x <= 10.0 * (man.scale / 100):
         man.force.x += direction * 200 * (man.scale / 100)
     else:  # maximum speed
         man.force.x += direction * 20 * (man.scale / 100)
