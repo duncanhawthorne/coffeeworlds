@@ -7,8 +7,16 @@ from dataclasses import dataclass
 from pygame import Vector2
 from typing import Any
 
+import config
 from game_state import display, runtime, world
-from sound import Sound, hitwall, pistolhit
+from sound import (
+    Sound,
+    hitwall,
+    pistolhit,
+    play_size_change_sample,
+    play_tone,
+    stop_tone,
+)
 from utils import distance
 from .base import Base
 from .bullet import Bullet
@@ -178,7 +186,24 @@ class Man(Base):
         if self is world.man or self is world.man.clone:
             self.force.y += 22 * self.scale / 100  # gravity
 
+    def _play_size_change_sound(self) -> None:
+        if True:  # wasm branch
+            if self.modified_scale == 1 and self.scale_difference != 0:
+                play_tone(800 * (config.DEFAULT_PLAYER_SCALE / self.scale) ** 0.5)
+            else:
+                stop_tone()
+            return
+
+        try:
+            if runtime.while_count % 2 == 0:  # and 1 == 2:
+                if self.modified_scale == 1:
+                    play_size_change_sample(self.sound, self.scale)
+        except Exception:
+            pass  # if you dont have numeric
+
     def _pre_physics(self) -> None:
+        if self is world.man:
+            self._play_size_change_sound()
         if self not in world.home or self in world.clones:
             return
 

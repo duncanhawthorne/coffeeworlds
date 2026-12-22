@@ -13,7 +13,6 @@ from components.heart import Heart
 from components.man import Man
 from components.other_player import OtherPlayer
 from game_state import display, input_state, runtime, wasm, world
-from sound import play_size_change_sample, play_tone, stop_tone
 from utils import find_empty_position, make_collision_array, update_camera
 
 if not pygame.font:
@@ -116,23 +115,19 @@ def _setup_world_objects() -> None:
 
 
 def _setup_draw_list() -> None:
-    ##start
     display.draw_list = [world.front, *world.hearts]
     display.draw_list.extend(world.man.sprites_to_draw())
     for bot in world.bots:
         display.draw_list.extend(bot.sprites_to_draw(include_hook=False))
     display.draw_list.append(world.cursor)
-    ###end
 
 
 def _setup_update_list() -> None:
-    ####start
     display.update_list = [world.back]
     display.update_list.extend(world.man.sprites_to_update())
     for bot in world.bots:
         display.update_list.extend(bot.sprites_to_update(include_hook=False))
     display.update_list.extend([world.front, *world.hearts, world.cursor])
-    ###end
 
 
 def _spawn_entities() -> None:
@@ -161,22 +156,6 @@ def _spawn_entities() -> None:
         heart_piece.pos.update(find_empty_position(world.front))
 
 
-def _play_size_change_sound() -> None:
-    if True:  # wasm branch
-        if world.man.modified_scale == 1 and world.man.scale_difference != 0:
-            play_tone(800 * (config.DEFAULT_PLAYER_SCALE / world.man.scale) ** 0.5)
-        else:
-            stop_tone()
-        return
-
-    try:
-        if runtime.while_count % 2 == 0:  # and 1 == 2:
-            if world.man.modified_scale == 1:
-                play_size_change_sample(world.man.sound, world.man.scale)
-    except Exception:
-        pass  # if you dont have numeric
-
-
 async def _check_and_execute_quit() -> None:
     if wasm or not runtime.going_down_for_quit:
         return
@@ -190,8 +169,6 @@ async def _check_and_execute_quit() -> None:
 async def _update_game() -> None:
     input_handler.handle_input(pygame.event.get())
     await _check_and_execute_quit()
-
-    _play_size_change_sound()
 
     update_camera()
     for sprite in display.update_list:
