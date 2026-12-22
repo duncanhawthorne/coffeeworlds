@@ -34,44 +34,18 @@ class Laser(Beam):
                 self.reachedi = 0
             if self.lasercount == 1:  # for bounces
                 self.start.update(self.parent.gun2.laser0.remembered)
-                if (
-                    math.pi + math.pi / 4
-                    >= self.parent.gun2.laser0.tmpangle % (2 * math.pi)
-                    >= math.pi - math.pi / 4
-                ):
-                    self.tmpangle = math.pi - (self.parent.gun2.laser0.tmpangle - 0)
-                # print "top"
-                elif (math.pi + self.parent.gun2.laser0.tmpangle) % (
-                    2 * math.pi
-                ) <= math.pi / 2 + math.pi / 4 and (
-                    math.pi + self.parent.gun2.laser0.tmpangle
-                ) % (2 * math.pi) >= math.pi / 2 - math.pi / 4:
-                    self.tmpangle = (
-                        math.pi
-                        + 3 / 2 * math.pi
-                        + (3 * math.pi / 2 - self.parent.gun2.laser0.tmpangle)
-                    )
-                # print "left"
-                elif (math.pi + self.parent.gun2.laser0.tmpangle) % (
-                    2 * math.pi
-                ) <= math.pi + math.pi / 4 and (
-                    math.pi + self.parent.gun2.laser0.tmpangle
-                ) % (2 * math.pi) >= math.pi - math.pi / 4:
-                    self.tmpangle = (
-                        math.pi + math.pi + (math.pi - self.parent.gun2.laser0.tmpangle)
-                    )
-                # print "bottom"
-                elif (math.pi + self.parent.gun2.laser0.tmpangle) % (
-                    2 * math.pi
-                ) <= 3 / 2 * math.pi + math.pi / 4 and (
-                    math.pi + self.parent.gun2.laser0.tmpangle
-                ) % (2 * math.pi) >= 3 / 2 * math.pi - math.pi / 4:
-                    # print "right"
-                    self.tmpangle = (
-                        3 / 2 * math.pi - self.parent.gun2.laser0.tmpangle + math.pi / 2
-                    )
+                angle = self.parent.gun2.laser0.tmpangle
+                norm = angle % (2 * math.pi)
+                flipped = (math.pi + angle) % (2 * math.pi)
+                if 3 * math.pi / 4 <= norm <= 5 * math.pi / 4:
+                    self.tmpangle = math.pi - angle  # top
+                elif math.pi / 4 <= flipped <= 3 * math.pi / 4:
+                    self.tmpangle = 4 * math.pi - angle  # left
+                elif 3 * math.pi / 4 <= flipped <= 5 * math.pi / 4:
+                    self.tmpangle = 3 * math.pi - angle  # bottom
+                elif 5 * math.pi / 4 <= flipped <= 7 * math.pi / 4:
+                    self.tmpangle = 2 * math.pi - angle  # right
                 else:
-                    # print (self.parent.gun2.laser0.tmpangle) % (2*math.pi)
                     print("this shoudnt have happened")
                     self.tmpangle = math.pi / 2
 
