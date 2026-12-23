@@ -14,7 +14,6 @@ from utils import (
     clear_collision_pixel,
     collision_pixel_is_solid,
     distance,
-    make_alpha_surface,
 )
 from world import world
 
@@ -30,8 +29,7 @@ class Ground(Base):
     ) -> None:
         super().__init__(image_path, secondary_image_path)
         self._image1 = self.image
-        self._original3, _ = make_alpha_surface(self._image1, 100)
-        self._image3: pygame.Surface | None = self._original3.copy()
+        self._image3: pygame.Surface | None = None
 
     def find_empty_position(self) -> Vector2:
         random.seed()
@@ -137,9 +135,8 @@ class Ground(Base):
                 self.original, (int(self.scale), int(self.height()))
             )
             if display.blurring and (not wasm or config.SHOULD_BLUR_ON_WASM):
-                self._image3 = pygame.transform.scale(
-                    self._original3, (int(self.scale), int(self.height()))
-                )
+                self._image3 = self._image1.convert()
+                self._image3.set_alpha(100)
             else:
                 self._image3 = None
             self.image = (

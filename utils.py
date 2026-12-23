@@ -5,7 +5,6 @@ import pygame
 from collections.abc import Sequence
 from pathlib import Path
 from pygame import Vector2
-from pygame.locals import BLEND_RGBA_MULT, SRCALPHA
 from typing import TYPE_CHECKING, Any
 
 from runtime import wasm
@@ -75,29 +74,6 @@ def load_sound(filename: str) -> pygame.mixer.Sound:
     fullname = DATA_DIR / filename
     sound = pygame.mixer.Sound(fullname)
     return sound
-
-
-def make_alpha_surface(
-    surf: pygame.Surface, alpha: int
-) -> tuple[pygame.Surface, pygame.Rect]:  # thanks claudio canepa
-    from world import world
-
-    global tmpsurf
-    try:
-        if world.visual_map.scale != world.visual_map.last.scale or 1 == 1:
-            tmpsurf = pygame.transform.scale(
-                tmpsurf, (int(surf.scale), int(surf.height()))
-            )
-        print("sucessful try")
-    # if tmpsurf.hopingforacrash == 1:
-    #    None
-    except (AttributeError, NameError):
-        tmpsurf = pygame.Surface(surf.get_size(), SRCALPHA, 32)
-    tmpsurf.fill((255, 255, 255, alpha))
-    # tmpsurf.blit( surf, (0,0), None, BLEND_RGB_SUB)
-    # BLEND_RGB_SUB
-    tmpsurf.blit(surf, (0, 0), None, BLEND_RGBA_MULT)
-    return tmpsurf, tmpsurf.get_rect()
 
 
 def make_collision_array(surface: pygame.Surface) -> Any:
