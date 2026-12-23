@@ -117,7 +117,7 @@ class Man(Base):
 
         gun2 = self._create_gun("gun2.png", 2)
         gun2.set_laser()
-        gun2.laser1.laser_count = 1
+        gun2.laser1._laser_count = 1
         self._gun_list.append(WeaponSlot(gun2, [gun2.laser0, gun2.laser1]))
 
         gun3 = self._create_gun("gun3.png", 3)
