@@ -247,7 +247,7 @@ class Man(Base):
                 ],
             },
             ANGLE: self._gun._angle,
-            EXPLOSIVE: self._projectile._explosive,
+            EXPLOSIVE: getattr(self._projectile, "_explosive", False),
             CLONE_STATE: self.clone._state,
             GUN: self._scroll,
             FLAME: self._loadout.flame._on,
