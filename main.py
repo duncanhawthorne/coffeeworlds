@@ -3,6 +3,7 @@
 import asyncio
 import pygame
 import sys
+import time
 
 import network
 import input_handler
@@ -34,17 +35,23 @@ async def _update_game() -> None:
 
 
 async def _run_game() -> None:
-    """Run the async 60 FPS main loop (yielding each frame for pygbag/WASM compatibility)."""
-    game_clock = pygame.time.Clock()
+    """Run the async 60 FPS main loop with unified async frame pacing across desktop and WASM."""
+    frame_duration = 1 / TARGET_FPS
+    next_frame = time.perf_counter()
     runtime.while_count = 0
 
     while True:  # THIS RUNS EVERY FRAME, and includes all of the game logic
-        await asyncio.sleep(0)
-
         runtime.while_count += 1
         await _update_game()
         display.draw_frame(world.draw_list)
-        game_clock.tick(TARGET_FPS)
+
+        next_frame += frame_duration
+        sleep_time = next_frame - time.perf_counter()
+        if sleep_time > 0:
+            await asyncio.sleep(sleep_time)
+        else:
+            next_frame = time.perf_counter()
+            await asyncio.sleep(0)
 
 
 def main() -> None:
