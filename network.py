@@ -72,7 +72,7 @@ def _send_update(command: int | None, payload: dict[str, Any] | None = None) -> 
         return receive_data(client_server_sock)
 
 
-def send_flag_return(owner_name: str | int) -> None:
+def send_flag_return(owner_name: str | None) -> None:
     if client_server_sock is not None:
         try:
             _send_update(FLAG_RETURN, {NAME: owner_name})
@@ -110,7 +110,7 @@ def _deal_with_data() -> None:
             if opponent.name == c:
                 opponent.apply_server_state(player_data, _local_state.scores)
                 break  # as we have found one to update
-            if opponent.name == 0:  # need to create another opponent
+            if opponent.name is None:  # need to create another opponent
                 world.register_opponent(opponent, c)
                 break  # as we have found one to set
 
@@ -133,7 +133,7 @@ def _transfer_data() -> None:
     for item in list(
         world.list_of_deaths
     ):  # process the deaths recorded by bullet/beam hits
-        if item[0].name != 0:
+        if item[0].name is not None:
             _send_update(
                 DAMAGE,
                 {

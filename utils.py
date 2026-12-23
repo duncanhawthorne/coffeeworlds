@@ -24,13 +24,13 @@ def objects_are_related(first: Base, second: Base | None, world: World) -> bool:
         pass
 
     try:
-        if first.name == second.name and first.name != 0:
+        if first.name == second.name and first.name is not None:
             return True
     except AttributeError:
         pass
 
     try:
-        if second.parent.name == first.name:
+        if first.name is not None and second.parent.name == first.name:
             return True
     except AttributeError:
         pass

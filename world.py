@@ -155,7 +155,7 @@ class World:
 
     def unregister_opponent(self, opponent: OtherPlayer) -> None:
         """Deactivate a disconnected opponent and remove its sprites from solids, draw, and update lists."""
-        opponent.name = 0
+        opponent.name = None
         self.solids.remove(opponent)
 
         for sprite in opponent.sprites_to_draw():

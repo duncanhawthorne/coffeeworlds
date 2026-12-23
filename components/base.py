@@ -25,7 +25,7 @@ class Base(pygame.sprite.Sprite):
     GROUND_FRICTION_MULTIPLIER = 1.0  # more friction if you are running on the bottom
 
     def __init__(
-        self, image_path: str | int = 0, secondary_image_path: str | None = None
+        self, image_path: str | None = None, secondary_image_path: str | None = None
     ) -> None:
         self.parent: Any = self  # by default, so always a parent exists. ultimately means the parent of man is man
         super().__init__()  # call Sprite initializer
@@ -51,7 +51,7 @@ class Base(pygame.sprite.Sprite):
         self._last_hit_object: Any = None
         self.last = PreviousState()
 
-        self.name: str | int = 0
+        self.name: str | None = None
         self._color = RGBColor(0, 0, 0)
         self._render_cache = RenderCache()
 

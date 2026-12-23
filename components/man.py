@@ -58,7 +58,7 @@ from .weapon_loadout import WeaponLoadout
 
 class Man(Base):
     def __init__(
-        self, image_path: str | int = 0, secondary_image_path: str | None = None
+        self, image_path: str | None = None, secondary_image_path: str | None = None
     ) -> None:
         super().__init__(image_path, secondary_image_path)
         self.scale = config.DEFAULT_PLAYER_SCALE
@@ -73,7 +73,7 @@ class Man(Base):
         self._last_health: float = 1
         self._score = 0
         self._flag_bag: list[Any] = []
-        self._captured_list: list[str | int] = []
+        self._captured_list: list[str] = []
         self._captured = False
         self._returned = False
         self._scroll = 0
