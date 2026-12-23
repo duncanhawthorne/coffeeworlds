@@ -1,10 +1,7 @@
 from __future__ import annotations
 
 import random
-from typing import TYPE_CHECKING, Any
-
-if TYPE_CHECKING:
-    from components.other_player import OtherPlayer
+from typing import Any
 
 from display import display
 from runtime import runtime, wasm
@@ -36,7 +33,6 @@ from protocol import (
     SERVER_HOST,
     SERVER_PORT,
 )
-from utils import make_collision_array
 
 if not wasm:
     import _thread
@@ -72,30 +68,9 @@ def _send_update(command: int, payload: dict[str, Any] | None = None) -> Any:
     return receive_data(client_server_sock)
 
 
-def _register_opponent(opponent: OtherPlayer, player_name: str) -> None:
-    opponent.name = player_name
-    opponent.last.scale = opponent.scale
-    opponent.reset_update_timer()
-    world.solids.append(
-        opponent
-    )  # want this first;want test for movable object to hook onto to hook the person before the gun and bullet if possible
-    opponent.array = make_collision_array(
-        opponent.image
-    )  # could move to where opponent created
-    opponent.reset_default_weapon()  # redundant fixme
-
-    world.draw_list.extend(opponent.sprites_to_draw())
-    world.update_list.extend(opponent.sprites_to_update())
-
-
-def _unregister_opponent(ground: OtherPlayer) -> None:
-    ground.name = 0
-    world.solids.remove(ground)
-
-    for sprite in ground.sprites_to_draw():
-        world.draw_list.remove(sprite)
-    for sprite in ground.sprites_to_update():
-        world.update_list.remove(sprite)
+def send_flag_return(owner_name: str | int) -> None:
+    if client_server_sock is not None:
+        _send_update(FLAG_RETURN, {NAME: owner_name})
 
 
 def _deal_with_data() -> None:
@@ -129,7 +104,7 @@ def _deal_with_data() -> None:
                 opponent.apply_server_state(player_data, _local_state.scores)
                 break  # as we have found one to update
             if opponent.name == 0:  # need to create another opponent
-                _register_opponent(opponent, c)
+                world.register_opponent(opponent, c)
                 break  # as we have found one to set
 
     for ground in world.solids:  # to need to remove an opponent
@@ -137,7 +112,7 @@ def _deal_with_data() -> None:
             ground in world.potential_opponents
         ):  # this comes up with supposedly alive opponents (ie drawn opponents)
             if ground.name not in _local_state.chat:
-                _unregister_opponent(ground)
+                world.unregister_opponent(ground)
 
 
 def _transfer_data() -> None:

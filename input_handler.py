@@ -23,7 +23,6 @@ import network
 from display import display
 from runtime import runtime, wasm
 from world import world
-from protocol import FLAG_RETURN, NAME
 from sound import changegun, initialize_audio
 
 
@@ -48,8 +47,7 @@ _local_state = _LocalState()
 
 def _reset_player(man: object) -> None:
     def _return_flag(flag: object) -> None:
-        if network.client_server_sock is not None:
-            network._send_update(FLAG_RETURN, {NAME: flag.parent.name})
+        network.send_flag_return(flag.parent.name)
 
     man.reset(on_flag_dropped=_return_flag)
 

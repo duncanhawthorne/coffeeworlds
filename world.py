@@ -10,6 +10,7 @@ from utils import collision_pixel_is_solid, make_collision_array, objects_are_re
 
 if TYPE_CHECKING:
     from components.base import Base
+    from components.other_player import OtherPlayer
 
 NUM_HEARTS = 8
 
@@ -160,6 +161,32 @@ class World:
         """Advance all sprites in physics update order by one tick."""
         for sprite in self.update_list:
             sprite.update()
+
+    def register_opponent(self, opponent: OtherPlayer, player_name: str) -> None:
+        """Activate a pre-allocated opponent and add its sprites to solids, draw, and update lists."""
+        opponent.name = player_name
+        opponent.last.scale = opponent.scale
+        opponent.reset_update_timer()
+        self.solids.append(
+            opponent
+        )  # want this first;want test for movable object to hook onto to hook the person before the gun and bullet if possible
+        opponent.array = make_collision_array(
+            opponent.image
+        )  # could move to where opponent created
+        opponent.reset_default_weapon()  # redundant fixme
+
+        self.draw_list.extend(opponent.sprites_to_draw())
+        self.update_list.extend(opponent.sprites_to_update())
+
+    def unregister_opponent(self, opponent: OtherPlayer) -> None:
+        """Deactivate a disconnected opponent and remove its sprites from solids, draw, and update lists."""
+        opponent.name = 0
+        self.solids.remove(opponent)
+
+        for sprite in opponent.sprites_to_draw():
+            self.draw_list.remove(sprite)
+        for sprite in opponent.sprites_to_update():
+            self.update_list.remove(sprite)
 
     def solid_at(self, real_pos: Vector2) -> Base | None:
         """Return the hit solid if the world position hits a solid pixel on any unrelated solid, else None."""
