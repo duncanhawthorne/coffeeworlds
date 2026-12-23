@@ -6,7 +6,6 @@ import sys
 
 import connection_client_server as data
 import input_handler
-import pygame_setup
 from display import display
 from game_state import runtime, wasm
 from world import world
@@ -121,7 +120,7 @@ async def _run_game() -> None:
 def main() -> None:
     """Initialize Pygame, set up the world, start network sync, and launch the game loop."""
 
-    pygame_setup.initialize()
+    display.initialize()
     _setup_background()
     world.initialize()
 
