@@ -6,11 +6,11 @@ from typing import Any
 from world import world
 from .hit_sides import HitSides
 from .previous_state import PreviousState
-from .renderable import Renderable
+from .transformable import Transformable
 
 
-class PhysicsBody(Renderable):
-    """Renderable sprite with velocity, forces, friction, and solid wall collision."""
+class PhysicsBody(Transformable):
+    """Transformable sprite with velocity, forces, friction, and solid wall collision."""
 
     TIME_STEP = 0.2  # time step
     FRICTION = 0.1

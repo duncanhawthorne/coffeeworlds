@@ -17,13 +17,13 @@ from utils import (
 )
 from world import world
 
-from .renderable import Renderable
+from .transformable import Transformable
 
 if TYPE_CHECKING:
     from .bullet import Bullet
 
 
-class Ground(Renderable):
+class Ground(Transformable):
     def __init__(
         self, image_path: str | None = None, secondary_image_path: str | None = None
     ) -> None:

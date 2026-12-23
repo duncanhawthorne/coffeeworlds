@@ -11,7 +11,7 @@ from .render_cache import RenderCache
 from .rgb_color import RGBColor
 
 
-class Renderable(Base):
+class Transformable(Base):
     """Base sprite with rotation, color-tinting, and cached scale/angle/color redraws."""
 
     def __init__(

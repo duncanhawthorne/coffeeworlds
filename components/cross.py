@@ -7,10 +7,10 @@ from display import display
 from input_handler import input_state
 from world import world
 
-from .renderable import Renderable
+from .transformable import Transformable
 
 
-class Cross(Renderable):
+class Cross(Transformable):
     def __init__(
         self, image_path: str | None = None, secondary_image_path: str | None = None
     ) -> None:
