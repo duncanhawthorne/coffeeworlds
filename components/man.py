@@ -51,18 +51,12 @@ from sound import (
 )
 from utils import distance, score_rank
 from .base import Base
-from .bullet import Bullet
 from .cross import Cross
 from .flag import Flag
 from .gun import Gun
 from .hook import Hook
 from .rgb_color import RGBColor
-
-
-@dataclass
-class WeaponSlot:
-    gun: Gun
-    projectiles: list[Any]
+from .weapon_loadout import WeaponLoadout
 
 
 class Man(Base):
@@ -90,57 +84,8 @@ class Man(Base):
         self._jump_count = 0
         self._modified_scale = 0
         self.spawn_pos = Vector2(0, 0)
-        self._gun_list: list[WeaponSlot] = []
-        self._original_list: list[pygame.Surface] = []
+        self._loadout = WeaponLoadout()
         self._sound = Sound("sample.wav", parent=self, load_array=True)
-
-    def _set_multi_bullet(self, image: str) -> None:
-        variable_image = image[:-4] + "variable.png"
-        for i in range(4):
-            bullet = Bullet(image, variable_image)
-            bullet.parent = self
-            bullet._explode = pistolhit
-            self._gun_list[0].projectiles.append(bullet)
-
-    def _create_gun(self, image: str, number: int) -> Gun:
-        gun = Gun(image, image[:-4] + "variable.png")
-        self._original_list.append(gun._secondary_original)
-        gun.parent = self
-        gun._gun_number = number
-        return gun
-
-    def _setup_weapons(self) -> None:
-        from components.bot import Bot
-
-        gun0 = self._create_gun("gun0.png", 0)
-        self._gun_list.append(WeaponSlot(gun0, []))
-        self._set_multi_bullet("bullet0.png")
-
-        gun1 = self._create_gun("gun1.png", 1)
-        gun1.set_bullet("bullet1.png")
-        self._gun_list.append(WeaponSlot(gun1, [gun1._projectile]))
-
-        gun2 = self._create_gun("gun2.png", 2)
-        gun2.set_laser()
-        gun2._laser1._laser_count = 1
-        self._gun_list.append(WeaponSlot(gun2, [gun2._laser0, gun2._laser1]))
-
-        gun3 = self._create_gun("gun3.png", 3)
-        gun3.set_flame()
-        gun3._projectile = gun3._flame
-        self._gun_list.append(WeaponSlot(gun3, [gun3._flame]))
-
-        gun4 = self._create_gun("gun4.png", 4)
-        self.clone = Bot("mantransparent.png")
-        self.clone.scale = 50
-        self.clone.name = "clone"
-        self.clone.parent = self
-        self.clone._set_hook()
-        self.clone._set_cross()
-        world.clones.append(self.clone)
-        self._gun_list.append(
-            WeaponSlot(gun4, [self.clone, self.clone.hook, self.clone._cross])
-        )
 
     def _set_hook(self) -> None:
         self.hook = Hook("hook.png")
@@ -155,23 +100,17 @@ class Man(Base):
         self._flag.parent = self
 
     def reset_default_weapon(self) -> None:
-        self._gun = self._gun_list[0].gun
-        self._projectile = self._gun_list[0].projectiles[0]
+        self._loadout.reset_default(self)
 
     def setup_equipment(self) -> None:
-        self._setup_weapons()
+        self.clone = self._loadout.setup(self)
         self._set_hook()  # needed for other thread#for bots to have
         self._set_flag("flag.png")  # just want the network version of this for the bot
         self._set_cross()  # for the purposes of hooking, everything needs a cross
         self.reset_default_weapon()
 
     def select_weapon(self, new_scroll: int) -> None:
-        prev_slot = self._gun_list[self._scroll % len(self._gun_list)]
-        self._scroll = new_scroll
-        slot = self._gun_list[self._scroll % len(self._gun_list)]
-        self._gun = slot.gun
-        self._projectile = slot.projectiles[0]
-        world.draw_list[world.draw_list.index(prev_slot.gun)] = slot.gun
+        self._loadout.select(self, new_scroll)
 
     def cycle_weapon(self, delta: int) -> None:
         self.select_weapon(self._scroll + delta)
@@ -234,9 +173,7 @@ class Man(Base):
         self._modified.update(1, 1)
         self._projectile._modified.update(1, 1)
 
-        for itemtmp in self._gun_list[0].projectiles:
-            itemtmp._has_hit = True
-        self._gun_list[1].gun._projectile._has_hit = True
+        self._loadout.reset_projectiles()
 
         self.scale = 30
         self._hit_sides.reset()
@@ -282,25 +219,10 @@ class Man(Base):
         input_state.focused = self
 
     def fire_weapon(self) -> None:
-        weapon_index = self._scroll % len(self._gun_list)
-        if weapon_index == 0:
-            for itemtmp in self._gun_list[0].projectiles:
-                self._projectile = itemtmp
-                if self._projectile._has_hit:  # make sure in sync
-                    self.fire_bullet(500, False, pistolfire)
-                    break
-        elif weapon_index == 1:
-            if self._projectile._has_hit:  # make sure in sync
-                self.fire_bullet(200, True, fire)
-        elif weapon_index == 2:
-            self._gun_list[2].gun._laser0._on = True
-        elif weapon_index == 3:
-            self._gun_list[3].gun._flame._on = True
-        elif weapon_index == 4:
-            self._spawn_clone()
+        self._loadout.fire(self)
 
     def stop_firing_weapon(self) -> None:
-        self._gun_list[3].gun._flame._on = False
+        self._loadout.stop_firing()
 
     def to_sync_payload(self) -> dict[str, Any]:
         return {
@@ -328,8 +250,8 @@ class Man(Base):
             EXPLOSIVE: self._projectile._explosive,
             CLONE_STATE: self.clone._state,
             GUN: self._scroll,
-            FLAME: self._gun_list[3].gun._flame._on,
-            LASER: self._gun_list[2].gun._laser0._on,
+            FLAME: self._loadout.flame._on,
+            LASER: self._loadout.laser0._on,
             HOOK: self.hook._firing_state,
             CLONE_HOOK: self.clone.hook._firing_state,
         }
@@ -410,10 +332,10 @@ class Man(Base):
         sprites: list[Any] = [self._flag]
         if include_hook:
             sprites.append(self.hook)
-        for gun_index, slot in enumerate(self._gun_list):
+        for gun_index, slot in enumerate(self._loadout.slots):
             if gun_index != 4:  # remove the clone
                 sprites.extend(slot.projectiles)  # ie the bullets
-        sprites.append(self._gun_list[self._scroll % len(self._gun_list)].gun)
+        sprites.append(self._loadout.slot_for(self._scroll).gun)
         sprites.append(self)
         return sprites
 
@@ -421,9 +343,9 @@ class Man(Base):
         sprites: list[Any] = [self, self._flag]
         if include_hook:
             sprites.extend([self.hook, self._cross])
-        for slot in self._gun_list:
+        for slot in self._loadout.slots:
             sprites.append(slot.gun)  # ie the guns
-        for slot in self._gun_list:
+        for slot in self._loadout.slots:
             sprites.extend(slot.projectiles)  # ie the bullets
         return sprites
 

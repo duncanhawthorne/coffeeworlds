@@ -157,8 +157,8 @@ class OtherPlayer(Man):
             player_data[POSITION][CLONE_HOOK][0],
             player_data[POSITION][CLONE_HOOK][1],
         )
-        self._gun_list[3].gun._flame._on = player_data[FLAME]
-        self._gun_list[2].gun._laser0._on = player_data[LASER]
+        self._loadout.flame._on = player_data[FLAME]
+        self._loadout.laser0._on = player_data[LASER]
 
     def _prepare_redraw_image(self) -> None:
         try:

@@ -44,8 +44,8 @@ class Gun(Base):
         self._flame.parent = self.parent
 
     def update(self) -> None:
-        self._secondary_original = world.man._original_list[
-            self._gun_number % len(world.man._gun_list)
+        self._secondary_original = world.man._loadout.originals[
+            self._gun_number % len(world.man._loadout.slots)
         ]  # hack
 
         self.scale = self.parent.scale * 1.5

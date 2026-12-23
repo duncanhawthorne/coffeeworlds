@@ -23,7 +23,7 @@ class Flame(Beam):
             if runtime.while_count % 5 == 0:
                 saber.play(distance(input_state.focused.pos, self.pos))
 
-            flame_gun = self.parent._gun_list[3].gun
+            flame_gun = self.parent._loadout.flame_gun
             tmpangle = (
                 math.pi + flame_gun._angle
             )  # find_angle(man.x, man.y, *real_pos(mpx, mpy))#*to turn into tuple

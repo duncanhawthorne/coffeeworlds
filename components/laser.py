@@ -33,7 +33,7 @@ class Laser(Beam):
                 self._tmp_angle = math.pi + self.parent._gun._angle
                 self._second_fire_count = 0
             if self._laser_count == 1:  # for bounces
-                laser0 = self.parent._gun_list[2].gun._laser0
+                laser0 = self.parent._loadout.laser0
                 self._start.update(laser0._remembered)
                 angle = laser0._tmp_angle
                 norm = angle % (2 * math.pi)
@@ -73,7 +73,7 @@ class Laser(Beam):
                 and self._second_fire_count == 0
                 and world.solid_at(self._end)
             ):
-                self.parent._gun_list[2].gun._laser1._on = True
+                self.parent._loadout.laser1._on = True
                 self._second_fire_count = 1
             self._frame_count += 1
         else:
