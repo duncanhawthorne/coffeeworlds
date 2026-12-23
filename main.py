@@ -30,8 +30,7 @@ async def _update_game() -> None:
     await _check_and_execute_quit()
 
     display.update_camera()
-    for sprite in world.update_list:
-        sprite.update()
+    world.update()
 
 
 async def _run_game() -> None:

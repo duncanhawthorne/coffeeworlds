@@ -153,6 +153,11 @@ class World:
         for heart_piece in self.hearts:
             heart_piece.pos.update(self.visual_map.find_empty_position())
 
+    def update(self) -> None:
+        """Advance all sprites in physics update order by one tick."""
+        for sprite in self.update_list:
+            sprite.update()
+
     def solid_at(self, real_pos: Vector2) -> Any | None:
         """Return the hit solid if the world position hits a solid pixel on any unrelated solid, else None."""
         from input_handler import input_state
