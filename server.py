@@ -4,6 +4,8 @@ from __future__ import annotations
 print("---MASTERMIND SERVER---")
 # before dictionary switch 151
 import signal
+import socket
+from types import FrameType
 from typing import Any
 
 from runtime import wasm
@@ -120,11 +122,11 @@ class ServerHandler(Server):
         self.chat = {}
         self.warning_lights_count = 0
 
-    def connect_func(self, sock: Any, host: str, port: int) -> None:
+    def connect_func(self, sock: socket.socket, host: str, port: int) -> None:
         print(f"Server successfully connected to {host} on port {port}!")
 
     def client_connect_func(
-        self, sock: Any, host: str, port: int, address: tuple[str, int]
+        self, sock: socket.socket, host: str, port: int, address: tuple[str, int]
     ) -> None:
         print(
             f"A client, (ip: {address[0]}, code: {address[1]}) "
@@ -132,7 +134,7 @@ class ServerHandler(Server):
         )
 
     def client_disconnect_func(
-        self, sock: Any, host: str, port: int, address: tuple[str, int]
+        self, sock: socket.socket, host: str, port: int, address: tuple[str, int]
     ) -> None:
         print(
             f"A client, (ip: {address[0]}, code: {address[1]}) "
@@ -146,7 +148,7 @@ class ServerHandler(Server):
         #    print "warning lights going off"
         self.potential_crashers = list(self.chat)
 
-    def _check_crashers(self, data: Any) -> None:
+    def _check_crashers(self, data: list[Any]) -> None:
         # crash detection##still sucks if sveral disconnect at once
         if self.warning_lights_count != 0:
             print(self.warning_lights_count)
@@ -170,7 +172,7 @@ class ServerHandler(Server):
             print("warning lights going off")
         # crash detection#################
 
-    def handle_data(self, data: Any) -> None:
+    def handle_data(self, data: list[Any]) -> None:
         self._check_crashers(data)
 
         cmd = data[1]
@@ -227,7 +229,7 @@ def _main() -> None:
     server = ServerHandler()
     server.connect(SERVER_HOST, SERVER_PORT)
 
-    def stop_server(signum: int, frame: Any) -> None:
+    def stop_server(signum: int, frame: FrameType | None) -> None:
         server.looping = False
         print("\nShutting down server...")
 

@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from typing import Any
 
 import pygame
@@ -33,7 +34,9 @@ from .man import Man
 
 
 class OtherPlayer(Man):
-    def __init__(self, image_path: Any = 0, secondary_image_path: Any = None) -> None:
+    def __init__(
+        self, image_path: str | int = 0, secondary_image_path: str | None = None
+    ) -> None:
         super().__init__(image_path, secondary_image_path)
         self._time_since_update = 0
         self._last_scroll = 0
@@ -53,8 +56,8 @@ class OtherPlayer(Man):
         self,
         player_data: dict[str, Any],
         scores: list[Any],
-        on_flag_drop: Any = None,
-        on_reset_health: Any = None,
+        on_flag_drop: Callable[[str | int], None] | None = None,
+        on_reset_health: Callable[[str | int], None] | None = None,
     ) -> None:
         new_scroll = player_data[GUN]
         if new_scroll != self._last_scroll:

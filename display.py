@@ -1,11 +1,17 @@
+from __future__ import annotations
+
 import os
 import platform
 import random
 import pygame
 from pygame import Vector2
+from typing import TYPE_CHECKING
 
 import config
 from runtime import runtime, wasm
+
+if TYPE_CHECKING:
+    from components.base import Base
 
 
 class Display:
@@ -104,7 +110,7 @@ class Display:
         self.blurring = True
         self.blur = self.BLUR_OFF
 
-    def draw_frame(self, draw_list: list) -> None:
+    def draw_frame(self, draw_list: list[Base]) -> None:
         """Update blur state, render all sprites onto the logical canvas, and flip the display."""
         if self.blur == self.BLUR_REQUESTED:
             self.blur = self.BLUR_ACTIVE

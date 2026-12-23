@@ -24,7 +24,9 @@ _FIND_NEXT_OFFSETS: dict[
 
 
 class Bot(Man):
-    def __init__(self, image_path: Any = 0, secondary_image_path: Any = None) -> None:
+    def __init__(
+        self, image_path: str | int = 0, secondary_image_path: str | None = None
+    ) -> None:
         super().__init__(image_path, secondary_image_path)
         self._anticlockwise = 0
         self._best = Vector2(0, 0)

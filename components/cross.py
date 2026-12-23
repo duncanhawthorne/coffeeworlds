@@ -11,7 +11,9 @@ from .base import Base
 
 
 class Cross(Base):
-    def __init__(self, image_path: Any = 0, secondary_image_path: Any = None) -> None:
+    def __init__(
+        self, image_path: str | int = 0, secondary_image_path: str | None = None
+    ) -> None:
         super().__init__(image_path, secondary_image_path)
         self._relative = Vector2(0, 0)
         self._hooked_object: Any = None

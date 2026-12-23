@@ -1,5 +1,7 @@
+from __future__ import annotations
+
 import random
-from typing import Any
+from typing import TYPE_CHECKING
 
 import pygame
 from pygame import Vector2
@@ -18,9 +20,14 @@ from world import world
 
 from .base import Base
 
+if TYPE_CHECKING:
+    from .bullet import Bullet
+
 
 class Ground(Base):
-    def __init__(self, image_path: Any = 0, secondary_image_path: Any = None) -> None:
+    def __init__(
+        self, image_path: str | int = 0, secondary_image_path: str | None = None
+    ) -> None:
         super().__init__(image_path, secondary_image_path)
         self._image1 = self.image
         self._original3, _ = make_alpha_surface(self._image1, 100)
@@ -46,7 +53,7 @@ class Ground(Base):
                         break
         return Vector2(x, y)
 
-    def destroy(self, x: float, y: float, bullet: Any) -> None:
+    def destroy(self, x: float, y: float, bullet: Bullet) -> None:
         radius = 7 * bullet.parent.scale / 30
         for item in world.solids:
             if (

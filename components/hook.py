@@ -10,7 +10,9 @@ from .beam import Beam
 
 
 class Hook(Beam):
-    def __init__(self, image_path: Any = 0, secondary_image_path: Any = None) -> None:
+    def __init__(
+        self, image_path: str | int = 0, secondary_image_path: str | None = None
+    ) -> None:
         super().__init__(image_path, secondary_image_path)
         self._distance = 0.0
         self._is_hooked = False
@@ -34,7 +36,7 @@ class Hook(Beam):
     def unlatch(self) -> None:
         self._is_hooked = False
 
-    def sync_from_server(self, active: Any, sound_dist: float) -> None:
+    def sync_from_server(self, active: bool | int, sound_dist: float) -> None:
         if active == 1:
             hookfire.play(sound_dist)
             self._is_hooked = True

@@ -2,18 +2,21 @@ from __future__ import annotations
 
 import array
 import math
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import pygame
 
 from runtime import wasm
 from utils import load_sound
 
+if TYPE_CHECKING:
+    from components.base import Base
+
 
 class _TonePlayer:
     def __init__(self) -> None:
         self.audio_initialized = not wasm
-        self.channel: Any = None
+        self.channel: pygame.mixer.Channel | None = None
         self.frequency: float | None = None
         self.playing_end_phase = 0.0
         self.queued_end_phase = 0.0
@@ -167,7 +170,9 @@ def play_size_change_sample(sound: Sound, scale: float, distance: float = 0) -> 
 
 
 class Sound:
-    def __init__(self, name: str, parent: Any = None, load_array: bool = False) -> None:
+    def __init__(
+        self, name: str, parent: Base | None = None, load_array: bool = False
+    ) -> None:
         self.name = name
         self.sound = None if wasm else load_sound(name)
         self.array = None

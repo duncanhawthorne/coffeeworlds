@@ -66,7 +66,9 @@ class WeaponSlot:
 
 
 class Man(Base):
-    def __init__(self, image_path: Any = 0, secondary_image_path: Any = None) -> None:
+    def __init__(
+        self, image_path: str | int = 0, secondary_image_path: str | None = None
+    ) -> None:
         super().__init__(image_path, secondary_image_path)
         self.scale = config.DEFAULT_PLAYER_SCALE
         self._gun: Gun | None = None
@@ -175,7 +177,7 @@ class Man(Base):
         self.select_weapon(self._scroll + delta)
 
     def fire_bullet(
-        self, speed: float, explosive: bool, sound: Any, sound_dist: float = 0
+        self, speed: float, explosive: bool, sound: Sound, sound_dist: float = 0
     ) -> None:
         self._projectile._explode_count = 0
         self._projectile._explosive = explosive
@@ -220,7 +222,7 @@ class Man(Base):
                 self._vel_override.y += -220 * (self.scale / 100)
             self._jump_count += 1
 
-    def reset(self, on_flag_dropped: Callable[[Any], None] | None = None) -> None:
+    def reset(self, on_flag_dropped: Callable[[Flag], None] | None = None) -> None:
         for flag in list(self._flag_bag):
             # print "flag dropped"
             self._flag_bag.remove(flag)
@@ -382,7 +384,7 @@ class Man(Base):
                 on_reset_health()
             gotlife.play(distance(world.man.pos, self.pos))
 
-    def drain_flag_events(self) -> tuple[list[Any], bool, list[str | int]]:
+    def drain_flag_events(self) -> tuple[list[Flag], bool, list[str | int]]:
         captured_flags: list[Any] = []
         if self._captured:
             amountcaptured = 0
@@ -401,10 +403,10 @@ class Man(Base):
             self._captured_list.remove(item)
         return captured_flags, returned, taken_names
 
-    def iter_held_flags(self) -> list[Any]:
+    def iter_held_flags(self) -> list[Flag]:
         return list(self._flag_bag)
 
-    def sprites_to_draw(self, include_hook: bool = True) -> list[Any]:
+    def sprites_to_draw(self, include_hook: bool = True) -> list[Base]:
         sprites: list[Any] = [self._flag]
         if include_hook:
             sprites.append(self.hook)
@@ -415,7 +417,7 @@ class Man(Base):
         sprites.append(self)
         return sprites
 
-    def sprites_to_update(self, include_hook: bool = True) -> list[Any]:
+    def sprites_to_update(self, include_hook: bool = True) -> list[Base]:
         sprites: list[Any] = [self, self._flag]
         if include_hook:
             sprites.extend([self.hook, self._cross])

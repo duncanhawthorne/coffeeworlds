@@ -5,15 +5,18 @@ import pygame
 from collections.abc import Sequence
 from pathlib import Path
 from pygame import Vector2
-from pygame.locals import BLEND_RGBA_MULT, SRCALPHA
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from runtime import wasm
+
+if TYPE_CHECKING:
+    from components.base import Base
+    from world import World
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 
 
-def objects_are_related(first: Any, second: Any, world: Any) -> bool:
+def objects_are_related(first: Base, second: Base | None, world: World) -> bool:
     try:
         if first is second or first is second.parent or second is first.parent:
             return True
@@ -59,7 +62,7 @@ def score_rank(score: float, scores: Sequence[float]) -> int:
 
 
 def load_image(
-    filename: str, colorkey: Any = None
+    filename: str, colorkey: int | tuple[int, int, int] | None = None
 ) -> tuple[pygame.Surface, pygame.Rect]:
     fullname = DATA_DIR / filename
     image = pygame.image.load(fullname)
@@ -108,7 +111,7 @@ def make_collision_array(surface: pygame.Surface) -> Any:
     return (w, h, solid)
 
 
-def collision_pixel_is_solid(item: Any, x: int, y: int) -> bool:
+def collision_pixel_is_solid(item: Base, x: int, y: int) -> bool:
     if not wasm:
         w, h = item.array.shape
         if x < 0 or y < 0 or x >= w or y >= h:
@@ -121,7 +124,7 @@ def collision_pixel_is_solid(item: Any, x: int, y: int) -> bool:
     return solid[y * w + x] != 0
 
 
-def clear_collision_pixel(item: Any, x: int, y: int) -> None:
+def clear_collision_pixel(item: Base, x: int, y: int) -> None:
     if wasm:
         w, h, solid = item.array
         if 0 <= x < w and 0 <= y < h:

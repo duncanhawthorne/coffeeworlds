@@ -2,11 +2,14 @@ from __future__ import annotations
 
 import pygame
 from pygame import Vector2
-from typing import Any
+from typing import TYPE_CHECKING
 
 import config
 from display import display
 from utils import collision_pixel_is_solid, make_collision_array, objects_are_related
+
+if TYPE_CHECKING:
+    from components.base import Base
 
 NUM_HEARTS = 8
 
@@ -158,7 +161,7 @@ class World:
         for sprite in self.update_list:
             sprite.update()
 
-    def solid_at(self, real_pos: Vector2) -> Any | None:
+    def solid_at(self, real_pos: Vector2) -> Base | None:
         """Return the hit solid if the world position hits a solid pixel on any unrelated solid, else None."""
         from input_handler import input_state
 

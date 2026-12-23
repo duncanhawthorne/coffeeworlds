@@ -1,7 +1,10 @@
 from __future__ import annotations
 
 import random
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from components.other_player import OtherPlayer
 
 from display import display
 from runtime import runtime, wasm
@@ -51,7 +54,7 @@ class _LocalState:
 _local_state = _LocalState()
 
 
-def _connect() -> Any:
+def _connect() -> socket.socket:
     client_server_sock_tmp = socket.socket()
     try:
         client_server_sock_tmp.connect((SERVER_HOST, SERVER_PORT))
@@ -61,7 +64,7 @@ def _connect() -> Any:
     return client_server_sock_tmp
 
 
-def _send_update(command: Any, payload: dict[str, Any] | None = None) -> Any:
+def _send_update(command: int, payload: dict[str, Any] | None = None) -> Any:
     message: list[Any] = [ACTION_UPDATE, command]
     if payload is not None:
         message.append(payload)
@@ -69,7 +72,7 @@ def _send_update(command: Any, payload: dict[str, Any] | None = None) -> Any:
     return receive_data(client_server_sock)
 
 
-def _register_opponent(opponent: Any, player_name: str) -> None:
+def _register_opponent(opponent: OtherPlayer, player_name: str) -> None:
     opponent.name = player_name
     opponent.last.scale = opponent.scale
     opponent.reset_update_timer()
@@ -85,7 +88,7 @@ def _register_opponent(opponent: Any, player_name: str) -> None:
     world.update_list.extend(opponent.sprites_to_update())
 
 
-def _unregister_opponent(ground: Any) -> None:
+def _unregister_opponent(ground: OtherPlayer) -> None:
     ground.name = 0
     world.solids.remove(ground)
 

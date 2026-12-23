@@ -1,5 +1,7 @@
+from __future__ import annotations
+
 from collections.abc import Callable
-from typing import Any
+from typing import TYPE_CHECKING
 
 from display import display
 from world import world
@@ -8,9 +10,14 @@ from utils import distance
 
 from .ground import Ground
 
+if TYPE_CHECKING:
+    from .man import Man
+
 
 class Heart(Ground):
-    def __init__(self, image_path: Any = 0, secondary_image_path: Any = None) -> None:
+    def __init__(
+        self, image_path: str | int = 0, secondary_image_path: str | None = None
+    ) -> None:
         super().__init__(image_path, secondary_image_path)
         self._secondary_image = self._secondary_original.copy()
         self._full_state = 1
@@ -20,7 +27,7 @@ class Heart(Ground):
     def _swap_images(self) -> None:
         self.image, self._secondary_image = self._secondary_image, self.image
 
-    def tick_pickup(self, on_heal: Callable[[Any], None]) -> None:
+    def tick_pickup(self, on_heal: Callable[[Man], None]) -> None:
         if self._time_since_last_health < 900:
             self._time_since_last_health += 1
             self._catch_count = 0

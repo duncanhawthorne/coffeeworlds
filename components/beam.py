@@ -11,7 +11,9 @@ from .base import Base
 
 
 class Beam(Base):
-    def __init__(self, image_path: Any = 0, secondary_image_path: Any = None) -> None:
+    def __init__(
+        self, image_path: str | int = 0, secondary_image_path: str | None = None
+    ) -> None:
         super().__init__(image_path, secondary_image_path)
         self._frame_count = 100
         self._max_frame = 8
@@ -22,7 +24,7 @@ class Beam(Base):
     @staticmethod
     def raycast(
         start: Vector2, angle: float, steps: int, step_size: float = 5
-    ) -> tuple[Any | None, Vector2 | None, Vector2 | None, int | None]:
+    ) -> tuple[Base | None, Vector2 | None, Vector2 | None, int | None]:
         dx = math.sin(angle) * step_size
         dy = math.cos(angle) * step_size
         point: Vector2 | None = None
