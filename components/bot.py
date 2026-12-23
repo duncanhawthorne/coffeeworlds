@@ -2,24 +2,31 @@ import math
 from pygame import Vector2
 from typing import Any
 
-from game_state import runtime, world
+from game_state import input_state, runtime, world
 from sound import pistolfire
-from utils import (
-    choose_clock,
-    distance,
-    find_angle,
-    find_next,
-    score_rank,
-)
+from utils import distance, find_angle, is_black, score_rank, scr_pos
 from .man import Man
+
+_FIND_NEXT_OFFSETS: dict[
+    tuple[bool, str], tuple[str, tuple[int, int], tuple[int, int]]
+] = {
+    (True, "t"): ("r", (1, 0), (0, 1)),
+    (True, "b"): ("l", (-1, 0), (0, -1)),
+    (True, "l"): ("t", (0, -1), (1, 0)),
+    (True, "r"): ("b", (0, 1), (-1, 0)),  # fixme origwidth
+    (False, "t"): ("l", (-1, 0), (0, 1)),
+    (False, "b"): ("r", (1, 0), (0, -1)),
+    (False, "l"): ("b", (0, 1), (1, 0)),
+    (False, "r"): ("t", (0, -1), (-1, 0)),  # fixme origwidth
+}
 
 
 class Bot(Man):
     def __init__(self, image_path: Any = 0, secondary_image_path: Any = None) -> None:
         super().__init__(image_path, secondary_image_path)
-        self.anticlockwise = 0
+        self._anticlockwise = 0
         self._best = Vector2(0, 0)
-        self.last_test: str | int = 0
+        self._last_test: str | int = 0
         self._touching = 0
         self._touching_count = 0
         self._target_found = 0
@@ -32,20 +39,20 @@ class Bot(Man):
     def _update_target(self, target_pos: Vector2) -> None:
         if (
             self._touching == 0 and self._target_found == 1
-        ):  # youve only got there once youve left a wall
+        ):  # you've only got there once you've left a wall
             if distance(self.pos, target_pos) <= 30:
                 self._target_found = 0
 
         if self._touching == 0 or self._target_found == 0:
             if (
-                len(self.flag_bag) != 0
+                len(self._flag_bag) != 0
             ):  # so updates if get new flag#should only do this once, as soon as disconnects from wall
                 self._target = self.spawn_pos
                 self._target_found = 1
                 self._touching = 0
             if (
                 runtime.while_count >= 10 and self.flag.pos != self.spawn_pos
-            ):  # littel start up hack
+            ):  # little start up hack
                 # go and rescue your flag, higher priority (ie later) than capturing enemy's flag
                 # should be your flag but rather the network image of your flag?
                 self._target = self.flag.holder if self.flag.flag_taken else self.flag
@@ -81,7 +88,7 @@ class Bot(Man):
             self._touching_count = 0
 
         if self._touching == 0 and self.last.hit_sides.any():
-            choose_clock(self)
+            self._choose_clock()
             self._best.update(self.pos)
             self._touching = 1
 
@@ -100,7 +107,7 @@ class Bot(Man):
         if self._touching == 1:
             if distance(self.pos, target_pos) < distance(self._best, target_pos):
                 self._best.update(self.pos)
-            next_pos = find_next(self)
+            next_pos = self._find_next()
             self.angle = find_angle(self.pos, next_pos)
             speed = 42.0
         # role around
@@ -138,3 +145,81 @@ class Bot(Man):
         self.gun.angle = math.pi + find_angle(self.pos, target_pos)
         self.projectile.force.y += 22 * world.man.scale / 100
         self._try_fire()
+
+    def _collide_point(self) -> Vector2 | None:
+        if self.last.hit_sides.t:
+            self._last_test = "t"
+            return Vector2(self.pos.x, self.pos.y - self.scale / 2)
+        if self.last.hit_sides.b:
+            self._last_test = "b"
+            return Vector2(self.pos.x, self.pos.y + self.scale / 2)
+        if self.last.hit_sides.l:
+            self._last_test = "l"
+            return Vector2(self.pos.x - self.height() / 2, self.pos.y)
+        if self.last.hit_sides.r:
+            self._last_test = "r"
+            return Vector2(self.pos.x + self.height() / 2, self.pos.y)
+
+        if self._last_test == "t":
+            return Vector2(self.pos.x, self.pos.y - self.scale / 2)
+        if self._last_test == "b":
+            return Vector2(self.pos.x, self.pos.y + self.scale / 2)
+        if self._last_test == "l":
+            return Vector2(self.pos.x - self.height() / 2, self.pos.y)
+        if self._last_test == "r":
+            return Vector2(self.pos.x + self.height() / 2, self.pos.y)
+
+    # anticlockwise = 1
+    def _find_next(self) -> Vector2:
+        found = False
+        tmpangle = math.pi + find_angle(self.pos, self._collide_point())
+        count = 1
+        circlefrac = 1 / 32
+        a, b = self.pos.x, self.pos.y
+        while not found:
+            if self._anticlockwise == 1:
+                tmpangle += 2 * math.pi * circlefrac
+            else:
+                tmpangle -= 2 * math.pi * circlefrac
+            a, b = (
+                self._collide_point()[0] + count * self.scale * math.sin(tmpangle),
+                self._collide_point()[1] + count * self.scale * math.cos(tmpangle),
+            )  # fixme, needs origwidth trciks
+            input_state.hitter = self
+            if is_black(scr_pos(Vector2(a, b))):
+                found = True
+            count += circlefrac / 8
+
+        entry = _FIND_NEXT_OFFSETS.get((self._anticlockwise == 1, self._last_test))
+        if entry is not None:
+            check_side, clear_dir, blocked_dir = entry
+            dx, dy = (
+                blocked_dir if getattr(self.last.hit_sides, check_side) else clear_dir
+            )
+            return Vector2(a + dx * self.scale, b + dy * self.scale)
+
+        return Vector2(a, b)
+
+    def _choose_clock(self) -> None:
+        plus = self._anticlockwise
+        if self.last.hit_sides.t:
+            if self.vel_override.x >= 0:
+                plus = 1
+            else:
+                plus = 0
+        if self.last.hit_sides.b:
+            if self.vel_override.x >= 0:
+                plus = 0
+            else:
+                plus = 1
+        if self.last.hit_sides.l:
+            if self.vel_override.y >= 0:
+                plus = 0
+            else:
+                plus = 1
+        if self.last.hit_sides.r:
+            if self.vel_override.y >= 0:
+                plus = 1
+            else:
+                plus = 0
+        self._anticlockwise = plus
