@@ -3,7 +3,8 @@ import pygame
 from pygame import Vector2
 from typing import Any
 
-from game_state import display, input_state
+from display import display
+from game_state import input_state
 from utils import distance, find_angle
 from world import world
 from .base import Base

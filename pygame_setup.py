@@ -4,7 +4,8 @@ import random
 import pygame
 
 import config
-from game_state import display, runtime, wasm
+from display import display
+from game_state import runtime, wasm
 
 
 def initialize() -> None:

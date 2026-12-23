@@ -6,7 +6,8 @@ from pygame import Vector2
 from pygame.locals import BLEND_RGB_SUB
 from typing import Any
 
-from game_state import display, input_state, runtime
+from display import display
+from game_state import input_state, runtime
 from utils import load_image
 from world import world
 from .hit_sides import HitSides

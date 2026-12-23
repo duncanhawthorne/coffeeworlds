@@ -9,7 +9,8 @@ from pygame import Vector2
 from typing import Any
 
 import config
-from game_state import display, input_state, runtime
+from display import display
+from game_state import input_state, runtime
 from world import world
 from protocol import (
     ANGLE,

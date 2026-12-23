@@ -5,7 +5,8 @@ import pygame
 from pygame import Vector2
 
 import config
-from game_state import display, input_state, wasm
+from display import display
+from game_state import input_state, wasm
 from utils import (
     clear_collision_pixel,
     collision_pixel_is_solid,

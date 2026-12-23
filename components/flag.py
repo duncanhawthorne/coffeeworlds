@@ -3,7 +3,7 @@ from typing import Any
 
 import pygame
 
-from game_state import display
+from display import display
 from protocol import CURRENT, OWNER
 
 from .base import Base

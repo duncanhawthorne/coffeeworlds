@@ -7,7 +7,8 @@ import sys
 import connection_client_server as data
 import input_handler
 import pygame_setup
-from game_state import display, runtime, wasm
+from display import display
+from game_state import runtime, wasm
 from world import world
 
 BLUR_DURATION_FRAMES = 150
