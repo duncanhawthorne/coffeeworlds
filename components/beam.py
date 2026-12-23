@@ -1,12 +1,10 @@
 import math
-from typing import Any
-
 import pygame
 from pygame import Vector2
+from typing import Any
 
 from game_state import display, input_state, world
 from utils import distance, find_angle, is_black
-
 from .base import Base
 
 
@@ -31,7 +29,7 @@ class Beam(Base):
         for i in range(steps):
             point = Vector2(start.x + dx * i, start.y + dy * i)
             reached_i = i
-            if is_black(display.scr_pos(point)):
+            if is_black(point):
                 return True, point, last_clear, reached_i
             last_clear = point
         return False, point, last_clear, reached_i
@@ -45,9 +43,7 @@ class Beam(Base):
 
     def _check_beam_kill(self) -> None:
         input_state.hitter = self.parent
-        is_black(
-            display.scr_pos(self._end)
-        )  # should be true#just here to get isblackobject output
+        is_black(self._end)  # should be true#just here to get isblackobject output
         if (
             input_state.is_black_object in world.bots
             or input_state.is_black_object in world.potential_opponents

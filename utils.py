@@ -125,7 +125,7 @@ def clear_collision_pixel(item: Any, x: int, y: int) -> None:
         item.array[x][y] = 16777215
 
 
-def is_black(pos: Vector2) -> bool:
+def is_black(real_pos: Vector2) -> bool:
     from components.bullet import Bullet
 
     try:
@@ -141,8 +141,9 @@ def is_black(pos: Vector2) -> bool:
 
     by = input_state.hitter
 
-    x = int(pos.x)
-    y = int(pos.y)
+    screen_pos = display.scr_pos(real_pos)
+    x = int(screen_pos.x)
+    y = int(screen_pos.y)
     rx, ry = display.real_pos(Vector2(x, y))  # needs top left to be at 0,0 to work
     for item in world.solids:
         if not _objects_are_related(item, by):

@@ -39,7 +39,7 @@ class Ground(Base):
             foundstart = True
             for i in range(-18, 18):
                 for j in range(-18, 18):
-                    if is_black(display.scr_pos(Vector2(x + i, y + j))):
+                    if is_black(Vector2(x + i, y + j)):
                         foundstart = False
                         break
         return Vector2(x, y)

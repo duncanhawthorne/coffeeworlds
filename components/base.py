@@ -100,7 +100,7 @@ class Base(pygame.sprite.Sprite):
                     Vector2(self.pos.x - self.scale / 4.0, edge_y),
                     Vector2(self.pos.x + self.scale / 4.0, edge_y),
                 )
-            if any(is_black(display.scr_pos(p)) for p in points):
+            if any(is_black(p) for p in points):
                 setattr(self._hit_sides, side, True)
                 if side == "b":
                     self._jump_count = 0
@@ -120,7 +120,7 @@ class Base(pygame.sprite.Sprite):
         self, side: str, probe_offset: Vector2, shift: Vector2
     ) -> None:
         if getattr(self._hit_sides, side):
-            if not is_black(display.scr_pos(self.pos + probe_offset)):
+            if not is_black(self.pos + probe_offset):
                 self.pos += shift
 
     def _make_tinted_surface(self) -> pygame.Surface:

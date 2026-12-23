@@ -2,7 +2,7 @@ import math
 from pygame import Vector2
 from typing import Any
 
-from game_state import display, input_state, runtime, world
+from game_state import input_state, runtime, world
 from sound import pistolfire
 from utils import distance, find_angle, is_black, score_rank
 from .man import Man
@@ -186,7 +186,7 @@ class Bot(Man):
                 self._collide_point()[1] + count * self.scale * math.cos(tmpangle),
             )  # fixme, needs origwidth trciks
             input_state.hitter = self
-            if is_black(display.scr_pos(Vector2(a, b))):
+            if is_black(Vector2(a, b)):
                 found = True
             count += circlefrac / 8
 
