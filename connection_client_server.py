@@ -3,8 +3,7 @@ from __future__ import annotations
 import random
 from typing import Any
 
-from components.rgb_color import RGBColor
-from game_state import display, input_state, runtime, wasm, world
+from game_state import display, runtime, wasm, world
 from protocol import (
     ACTION_UPDATE,
     DAMAGE,
@@ -21,38 +20,18 @@ from protocol import (
     SYNC,
     FLAG_OWNER_NONE,
     FLAG_OWNER_RETURNABLE,
-    ANGLE,
-    BULLET,
     BY,
-    CLONE,
-    CLONE_HOOK,
-    CLONE_SCALE,
-    CLONE_STATE,
-    CURRENT,
-    EXPLOSIVE,
-    FLAG,
-    FLAME,
-    GUN,
-    HEALTH,
-    HOOK,
     INIT,
     KILLER_NAME,
     KILLER_SCALE,
-    LASER,
-    MAN,
     NAME,
-    OWNER,
-    POSITION,
-    SCALE,
     SCORE,
     TAKER,
-    VELOCITY,
     WHERE,
     SERVER_HOST,
     SERVER_PORT,
 )
-from sound import fire, gotlife, hookfire, injure, play_size_change_sample
-from utils import distance, make_collision_array, score_rank
+from utils import make_collision_array
 
 if not wasm:
     import _thread
@@ -62,7 +41,7 @@ if not wasm:
 
 class _LocalState:
     def __init__(self) -> None:
-        self.scoreaverage = 0
+        self.score_average = 0
         self.scores = [0]
         self.chat = []
 
@@ -117,7 +96,7 @@ def _unregister_opponent(ground: Any) -> None:
 def _deal_with_data() -> None:
     runtime.number_of_players = len(_local_state.chat)
     _local_state.scores = [p[SCORE] for p in _local_state.chat.values()]
-    _local_state.scoreaverage = sum(_local_state.scores) / runtime.number_of_players
+    _local_state.score_average = sum(_local_state.scores) / runtime.number_of_players
 
     for c, player_data in _local_state.chat.items():
         local_match = next(
@@ -223,8 +202,8 @@ def _mass_transfer() -> None:
                 try:
                     client_server_sock.close()
                 finally:
-                    global cleanupcomplete
-                    cleanupcomplete = 1
+                    global clean_up_complete
+                    clean_up_complete = 1
             return
         else:
             _transfer_data()
@@ -277,14 +256,14 @@ def is_server_connected() -> bool:
 def cleanup_still_in_progress() -> bool:
     if wasm:
         return False
-    return cleanupcomplete == 0
+    return clean_up_complete == 0
 
 
-cleanupcomplete = 0
+clean_up_complete = 0
 
 if wasm:
     client_server_sock = None
-    cleanupcomplete = 1
+    clean_up_complete = 1
     name = "offline-wasm"
 else:
     try:
@@ -299,7 +278,7 @@ if not wasm and client_server_sock is None:
     name = "offline-" + "".join(
         random.choice("abcdefghijklmnopqrstuvwxyz0123456789") for _ in range(12)
     )
-    cleanupcomplete = 1
+    clean_up_complete = 1
 elif not wasm:
     _local_state.chat = _send_update(
         NO_MESSAGE
