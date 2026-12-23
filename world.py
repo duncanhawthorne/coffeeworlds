@@ -57,7 +57,7 @@ class World:
 
     def _setup_players(self) -> None:
         """Create the local player, optional bots, and pre-allocated opponent pool with equipment."""
-        import connection_client_server as data
+        import network
         from components.bot import Bot
         from components.man import Man
         from components.other_player import OtherPlayer
@@ -65,7 +65,7 @@ class World:
 
         self.man = Man("man.png")
         input_state.focused = self.man
-        self.man.name = data.name
+        self.man.name = network.name
 
         # bots_enabled = input("Bots on (experimental)? (y/N)  ")
         bots_enabled = "n"
@@ -73,7 +73,7 @@ class World:
             all_bots = [Bot("man.png") for _ in range(config.NUM_BOTS)]
             for bot, suffix in zip(all_bots, ["-", "1", "2", "3"]):
                 bot.scale = config.DEFAULT_BOT_SCALE
-                bot.name = f"{data.name}bot{suffix}"
+                bot.name = f"{network.name}bot{suffix}"
             self.bots = [all_bots[0]]
         else:
             self.bots = []
@@ -81,7 +81,7 @@ class World:
 
         # Pre-allocate opponent slots on the main thread so their Pygame surfaces are
         # loaded safely before the background network thread activates them on join.
-        if data.is_server_connected():
+        if network.is_server_connected():
             self.potential_opponents = [
                 OtherPlayer("man.png") for _ in range(config.NUM_OPPONENTS)
             ]

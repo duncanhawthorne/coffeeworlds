@@ -19,7 +19,7 @@ from pygame.locals import (
     K_w,
 )
 
-import connection_client_server as data
+import network
 from display import display
 from runtime import runtime, wasm
 from world import world
@@ -48,8 +48,8 @@ _local_state = _LocalState()
 
 def _reset_player(man: object) -> None:
     def _return_flag(flag: object) -> None:
-        if data.client_server_sock is not None:
-            data._send_update(FLAG_RETURN, {NAME: flag.parent.name})
+        if network.client_server_sock is not None:
+            network._send_update(FLAG_RETURN, {NAME: flag.parent.name})
 
     man.reset(on_flag_dropped=_return_flag)
 

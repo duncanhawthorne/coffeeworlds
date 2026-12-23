@@ -4,7 +4,7 @@ import asyncio
 import pygame
 import sys
 
-import connection_client_server as data
+import network
 import input_handler
 from display import display
 from runtime import runtime, wasm
@@ -17,7 +17,7 @@ async def _check_and_execute_quit() -> None:
     """On desktop, wait for network cleanup and exit cleanly when a quit has been requested."""
     if wasm or not runtime.going_down_for_quit:
         return
-    while data.cleanup_still_in_progress():
+    while network.cleanup_still_in_progress():
         pygame.event.pump()
         await asyncio.sleep(0.05)
     pygame.quit()
@@ -54,7 +54,7 @@ def main() -> None:
     display.initialize()
     world.initialize()
 
-    data.initial_and_ongoing_transfer()  # get initial data from server, including other players
+    network.initial_and_ongoing_transfer()  # get initial data from server, including other players
     asyncio.run(_run_game())
 
 
