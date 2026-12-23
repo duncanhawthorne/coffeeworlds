@@ -2,6 +2,7 @@ from collections.abc import Callable
 from typing import Any
 
 import pygame
+from pygame import Vector2
 
 from display import display
 from runtime import runtime
@@ -30,14 +31,18 @@ from protocol import (
 from sound import fire, gotlife, injure, play_size_change_sample
 from utils import distance, score_rank
 
-from .man import Man
+from .physics_body import PhysicsBody
+from .player import Player
+from .previous_state import PreviousState
 
 
-class OtherPlayer(Man):
+class OtherPlayer(Player):
     def __init__(
         self, image_path: str | None = None, secondary_image_path: str | None = None
     ) -> None:
         super().__init__(image_path, secondary_image_path)
+        self._vel = Vector2(0.0, 0.0)
+        self.last = PreviousState()
         self._time_since_update = 0
         self._last_scroll = 0
 
@@ -45,11 +50,11 @@ class OtherPlayer(Man):
         self._time_since_update = 0
 
     def update(self) -> None:
-        """Overrides Base.update(): skips local physics/collision and extrapolates from network velocity."""
+        """Skips local physics/collision and extrapolates from network velocity."""
         self._update_color()
 
         if self._time_since_update != 0:  # in case the server is slow
-            self.pos += self._vel * self.TIME_STEP
+            self.pos += self._vel * PhysicsBody.TIME_STEP
         self._time_since_update += 1
 
     def apply_server_state(
