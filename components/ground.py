@@ -10,7 +10,7 @@ from utils import (
     clear_collision_pixel,
     collision_pixel_is_solid,
     distance,
-    is_black,
+    solid_at,
     make_alpha_surface,
 )
 
@@ -39,7 +39,7 @@ class Ground(Base):
             foundstart = True
             for i in range(-18, 18):
                 for j in range(-18, 18):
-                    if is_black(Vector2(x + i, y + j)):
+                    if solid_at(Vector2(x + i, y + j)):
                         foundstart = False
                         break
         return Vector2(x, y)
@@ -112,7 +112,7 @@ class Ground(Base):
                 self.image = self._image1
 
         if self is world.collision_map:
-            # Keep world.collision_map.rect synced during update() because is_black()
+            # Keep world.collision_map.rect synced during update() because solid_at()
             # tests screen-space collisions against world.collision_map.rect during physics.
             if self._redraw():
                 self.rect = pygame.Rect(0, 0, int(self.scale), int(self.height()))

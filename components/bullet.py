@@ -28,6 +28,13 @@ class Bullet(Base):
     def _post_collision(self) -> None:
         if self._hit_sides.any():
             self._has_hit = True
+            hit_target = self._last_hit_object
+            if (
+                self.parent in world.man_and_bots
+                and hit_target in world.players
+                and [hit_target, self.parent] not in world.list_of_deaths
+            ):
+                world.list_of_deaths.append([hit_target, self.parent])
         if self._has_hit:  # ie if it is a bullet, which has hit an object, ie ignore complicated bit above, and override
             if self._explode_count == 0:
                 self._explode.play(distance(self.pos, world.man.pos))

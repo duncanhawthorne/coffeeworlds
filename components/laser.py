@@ -5,7 +5,7 @@ from pygame import Vector2
 
 from game_state import input_state
 from sound import laserfire
-from utils import distance, is_black
+from utils import distance, solid_at
 
 from .beam import Beam
 
@@ -68,7 +68,7 @@ class Laser(Beam):
                 self._frame_count == self._max_frame
                 and self._laser_count == 0
                 and self._second_fire_count == 0
-                and is_black(self._end)
+                and solid_at(self._end)
             ):
                 self.parent._gun_list[2].gun._laser1._on = True
                 self._second_fire_count = 1

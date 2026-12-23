@@ -145,7 +145,7 @@ def _transfer_data() -> None:
 
     for item in list(
         world.list_of_deaths
-    ):  # process the deaths from the is_black function
+    ):  # process the deaths recorded by bullet/beam hits
         _send_update(
             DAMAGE,
             {

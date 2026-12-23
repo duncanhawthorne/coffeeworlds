@@ -145,7 +145,6 @@ class InputState:
     def __init__(self) -> None:
         self.mouse_pos = Vector2(0, 0)
         self.hitter = None
-        self.is_black_object = None
         self.focused = None
 
 

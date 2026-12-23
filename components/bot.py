@@ -4,7 +4,7 @@ from typing import Any
 
 from game_state import input_state, runtime, world
 from sound import pistolfire
-from utils import distance, find_angle, is_black, score_rank
+from utils import distance, find_angle, solid_at, score_rank
 from .man import Man
 
 _FIND_NEXT_OFFSETS: dict[
@@ -186,7 +186,7 @@ class Bot(Man):
                 self._collide_point()[1] + count * self.scale * math.cos(tmpangle),
             )  # fixme, needs origwidth trciks
             input_state.hitter = self
-            if is_black(Vector2(a, b)):
+            if solid_at(Vector2(a, b)):
                 found = True
             count += circlefrac / 8
 

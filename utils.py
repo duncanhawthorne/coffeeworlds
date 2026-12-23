@@ -108,11 +108,14 @@ def make_collision_array(surface: pygame.Surface) -> Any:
 
 def collision_pixel_is_solid(item: Any, x: int, y: int) -> bool:
     if not wasm:
+        w, h = item.array.shape
+        if x < 0 or y < 0 or x >= w or y >= h:
+            return False
         return item.array[x][y] != 16777215
 
     w, h, solid = item.array
     if x < 0 or y < 0 or x >= w or y >= h:
-        raise IndexError
+        return False
     return solid[y * w + x] != 0
 
 
@@ -125,65 +128,21 @@ def clear_collision_pixel(item: Any, x: int, y: int) -> None:
         item.array[x][y] = 16777215
 
 
-def is_black(real_pos: Vector2) -> bool:
-    from components.bullet import Bullet
-
-    try:
-        if (
-            isinstance(input_state.hitter, Bullet)
-            and input_state.hitter.parent in world.man_and_bots
-        ):  # local players bullets
-            firing = 1
-        else:
-            firing = 0
-    except AttributeError:
-        firing = 0
-
+def solid_at(real_pos: Vector2) -> Any | None:
+    """Return the hit solid if the world position hits a solid pixel on any unrelated solid, else None."""
     by = input_state.hitter
-
     screen_pos = display.scr_pos(real_pos)
     x = int(screen_pos.x)
     y = int(screen_pos.y)
-    rx, ry = display.real_pos(Vector2(x, y))  # needs top left to be at 0,0 to work
     for item in world.solids:
-        if not _objects_are_related(item, by):
-            # fixme, for speed, should only do perpixel test on back in grounds, for everything else, just do rectcollide test
-            if item.rect.collidepoint(
-                x, y
-            ):  # makes sure that the later pixel test is really on the image
-                imagex, imagey = (
-                    int(
-                        (item.orig_size.x / item.width())
-                        * (rx - display.real_pos_2(item.rect.left, "x"))
-                    ),
-                    int(
-                        (item.orig_size.y / item.height())
-                        * (ry - display.real_pos_2(item.rect.top, "y"))
-                    ),
-                )  # gets coords on image, relative to image
+        # TODO: for speed, only run per-pixel checks on world.collision_map and use rect collision for players
+        if _objects_are_related(item, by) or not item.rect.collidepoint(x, y):
+            continue
 
-                try:  # i cant work out why, but sometimes the rect.collide_point test doesnt give me what i expect so i still put this inside a try test
-                    # if not item.image.get_at((imagex , imagey)) == (255, 255, 255, 255): #the test to use if no array but just want to test image
-                    # if item.array[int(imagex)][int(imagey)] != 0:
-                    if collision_pixel_is_solid(
-                        item, int(imagex), int(imagey)
-                    ):  # isnt white
-                        # if not item.array[int(imagex)][int(imagey)] == [255, 255, 255]:
-                        if firing == 1:
-                            if (
-                                item in world.potential_opponents
-                                or item is world.man
-                                or item in world.bots
-                            ):  # stuff abut the shooting switch
-                                if (
-                                    not [item, input_state.hitter.parent]
-                                    in world.list_of_deaths
-                                ):  # only add new deaths.
-                                    world.list_of_deaths.append(
-                                        [item, input_state.hitter.parent]
-                                    )  # not really appropriate place in a test for an action to take place#needs parent as it is a bullet
-                        input_state.is_black_object = item
-                        return True  # first true deserves a return
-                except (IndexError, AttributeError, TypeError):
-                    return False
-    return False  # if youve got through it all without a return
+        # Convert screen offset within item.rect into source image pixel coordinates
+        imagex = int((item.orig_size.x / item.width()) * (x - item.rect.left))
+        imagey = int((item.orig_size.y / item.height()) * (y - item.rect.top))
+
+        if collision_pixel_is_solid(item, imagex, imagey):
+            return item
+    return None

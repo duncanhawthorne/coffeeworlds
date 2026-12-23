@@ -7,7 +7,7 @@ from pygame.locals import BLEND_RGB_SUB
 from typing import Any
 
 from game_state import display, input_state, runtime, world
-from utils import is_black, load_image
+from utils import solid_at, load_image
 from .hit_sides import HitSides
 from .previous_state import PreviousState
 from .render_cache import RenderCache
@@ -43,6 +43,7 @@ class Base(pygame.sprite.Sprite):
         self._modified = Vector2(0, 0)
 
         self._hit_sides = HitSides()
+        self._last_hit_object: Any = None
         self.last = PreviousState()
 
         self.name: str | int = 0
@@ -100,7 +101,9 @@ class Base(pygame.sprite.Sprite):
                     Vector2(self.pos.x - self.scale / 4.0, edge_y),
                     Vector2(self.pos.x + self.scale / 4.0, edge_y),
                 )
-            if any(is_black(p) for p in points):
+            hit = next((obj for p in points if (obj := solid_at(p)) is not None), None)
+            if hit is not None:
+                self._last_hit_object = hit
                 setattr(self._hit_sides, side, True)
                 if side == "b":
                     self._jump_count = 0
@@ -120,7 +123,7 @@ class Base(pygame.sprite.Sprite):
         self, side: str, probe_offset: Vector2, shift: Vector2
     ) -> None:
         if getattr(self._hit_sides, side):
-            if not is_black(self.pos + probe_offset):
+            if not solid_at(self.pos + probe_offset):
                 self.pos += shift
 
     def _make_tinted_surface(self) -> pygame.Surface:

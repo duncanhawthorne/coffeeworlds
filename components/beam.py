@@ -4,7 +4,7 @@ from pygame import Vector2
 from typing import Any
 
 from game_state import display, input_state, world
-from utils import distance, find_angle, is_black
+from utils import distance, find_angle, solid_at
 from .base import Base
 
 
@@ -20,7 +20,7 @@ class Beam(Base):
     @staticmethod
     def raycast(
         start: Vector2, angle: float, steps: int, step_size: float = 5
-    ) -> tuple[bool, Vector2 | None, Vector2 | None, int | None]:
+    ) -> tuple[Any | None, Vector2 | None, Vector2 | None, int | None]:
         dx = math.sin(angle) * step_size
         dy = math.cos(angle) * step_size
         point: Vector2 | None = None
@@ -29,10 +29,11 @@ class Beam(Base):
         for i in range(steps):
             point = Vector2(start.x + dx * i, start.y + dy * i)
             reached_i = i
-            if is_black(point):
-                return True, point, last_clear, reached_i
+            hit_object = solid_at(point)
+            if hit_object is not None:
+                return hit_object, point, last_clear, reached_i
             last_clear = point
-        return False, point, last_clear, reached_i
+        return None, point, last_clear, reached_i
 
     def _update_beam_geometry(self, start: Vector2, target: Vector2) -> None:
         self._firing_state = True
@@ -43,13 +44,10 @@ class Beam(Base):
 
     def _check_beam_kill(self) -> None:
         input_state.hitter = self.parent
-        is_black(self._end)  # should be true#just here to get isblackobject output
-        if (
-            input_state.is_black_object in world.bots
-            or input_state.is_black_object in world.potential_opponents
-        ):
-            if [input_state.is_black_object, self.parent] not in world.list_of_deaths:
-                world.list_of_deaths.append([input_state.is_black_object, self.parent])
+        hit_target = solid_at(self._end)
+        if hit_target in world.bots or hit_target in world.potential_opponents:
+            if [hit_target, self.parent] not in world.list_of_deaths:
+                world.list_of_deaths.append([hit_target, self.parent])
 
     def _beam_width(self) -> int:
         return int(self.parent.scale / 6)
