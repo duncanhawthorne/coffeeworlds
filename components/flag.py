@@ -6,10 +6,10 @@ import pygame
 from display import display
 from protocol import CURRENT, OWNER
 
-from .base import Base
+from .renderable import Renderable
 
 
-class Flag(Base):
+class Flag(Renderable):
     def __init__(
         self, image_path: str | None = None, secondary_image_path: str | None = None
     ) -> None:

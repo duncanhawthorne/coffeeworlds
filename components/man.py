@@ -47,7 +47,7 @@ from sound import (
 )
 from utils import distance, score_rank
 from world import world
-from .base import Base
+from .physics_body import PhysicsBody
 from .cross import Cross
 from .flag import Flag
 from .gun import Gun
@@ -56,7 +56,7 @@ from .rgb_color import RGBColor
 from .weapon_loadout import WeaponLoadout
 
 
-class Man(Base):
+class Man(PhysicsBody):
     def __init__(
         self, image_path: str | None = None, secondary_image_path: str | None = None
     ) -> None:

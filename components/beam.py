@@ -8,9 +8,10 @@ from input_handler import input_state
 from utils import distance, find_angle
 from world import world
 from .base import Base
+from .renderable import Renderable
 
 
-class Beam(Base):
+class Beam(Renderable):
     def __init__(
         self, image_path: str | None = None, secondary_image_path: str | None = None
     ) -> None:

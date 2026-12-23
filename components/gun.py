@@ -11,13 +11,13 @@ from input_handler import input_state
 from world import world
 from sound import explode
 
-from .base import Base
+from .renderable import Renderable
 from .bullet import Bullet
 from .flame import Flame
 from .laser import Laser
 
 
-class Gun(Base):
+class Gun(Renderable):
     def __init__(
         self, image_path: str | None = None, secondary_image_path: str | None = None
     ) -> None:

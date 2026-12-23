@@ -4,10 +4,10 @@ from typing import Any
 from world import world
 from utils import distance
 
-from .base import Base
+from .physics_body import PhysicsBody
 
 
-class Bullet(Base):
+class Bullet(PhysicsBody):
     def __init__(
         self, image_path: str | None = None, secondary_image_path: str | None = None
     ) -> None:
