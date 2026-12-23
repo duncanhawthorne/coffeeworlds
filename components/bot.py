@@ -59,7 +59,9 @@ class Bot(Man):
             ):  # little start up hack
                 # go and rescue your flag, higher priority (ie later) than capturing enemy's flag
                 # should be your flag but rather the network image of your flag?
-                self._target = self._flag._holder if self._flag._flag_taken else self._flag
+                self._target = (
+                    self._flag._holder if self._flag._flag_taken else self._flag
+                )
                 self._target_found = 1
                 self._touching = 0  # to break off objects
 

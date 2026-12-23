@@ -106,9 +106,9 @@ class OtherPlayer(Man):
 
         bullet_vel = player_data[VELOCITY][BULLET]
         if player_data[CLONE_STATE] == 0:
-            if (
-                bullet_vel[0] != 0 or bullet_vel[1] != 0
-            ) and getattr(self._projectile, "_has_hit", True):  # send out bullet
+            if (bullet_vel[0] != 0 or bullet_vel[1] != 0) and getattr(
+                self._projectile, "_has_hit", True
+            ):  # send out bullet
                 fire.play(distance(world.man.pos, self.pos))
                 self._projectile._has_hit = False
                 self._projectile.pos.update(

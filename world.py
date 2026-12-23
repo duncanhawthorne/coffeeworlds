@@ -129,6 +129,7 @@ class World:
     def _warmup(self) -> None:
         """Run an initial camera/update/render pass so world.collision_map.rect is scaled and centered."""
         from input_handler import input_state
+
         # world.collision_map.rect starts unscaled from load_image(), so initialize
         # camera_center and run update_list (which scales and centers
         # world.collision_map.rect) before find_empty_position() tests against the real map.

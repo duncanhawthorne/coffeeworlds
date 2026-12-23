@@ -106,7 +106,9 @@ class Base(pygame.sprite.Sprite):
                     Vector2(self.pos.x - self.scale / 4.0, edge_y),
                     Vector2(self.pos.x + self.scale / 4.0, edge_y),
                 )
-            hit = next((obj for p in points if (obj := world.solid_at(p)) is not None), None)
+            hit = next(
+                (obj for p in points if (obj := world.solid_at(p)) is not None), None
+            )
             if hit is not None:
                 self._last_hit_object = hit
                 setattr(self._hit_sides, side, True)

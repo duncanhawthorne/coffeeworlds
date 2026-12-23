@@ -59,9 +59,7 @@ class Hook(Beam):
                     man._cross.pos.update(hit_point)
                 if hit is not None:
                     self._is_hooked = True
-                    man._cross._hooked_object = (
-                        hit
-                    )  # this is useful is the object moves, so the hook can stay stuck to the relative part
+                    man._cross._hooked_object = hit  # this is useful is the object moves, so the hook can stay stuck to the relative part
                     man._cross._relative = man._cross.pos - hit.pos
                     man._cross.pos.update(
                         man._cross._relative + man._cross._hooked_object.pos

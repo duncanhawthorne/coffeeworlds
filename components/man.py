@@ -10,9 +10,7 @@ from typing import Any
 
 import config
 from display import display
-from runtime import runtime
 from input_handler import input_state
-from world import world
 from protocol import (
     ANGLE,
     BULLET,
@@ -34,22 +32,21 @@ from protocol import (
     SCORE,
     VELOCITY,
 )
+from runtime import runtime
 from sound import (
     Sound,
     clone,
     explode,
-    fire,
     gotlife,
     hitwall,
     injure,
     jump,
-    pistolfire,
-    pistolhit,
     play_size_change_sample,
     play_tone,
     stop_tone,
 )
 from utils import distance, score_rank
+from world import world
 from .base import Base
 from .cross import Cross
 from .flag import Flag
