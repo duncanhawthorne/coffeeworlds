@@ -8,13 +8,13 @@ from world import world
 from sound import gotlife
 from utils import distance
 
-from .ground import Ground
+from .base import Base
 
 if TYPE_CHECKING:
     from .man import Man
 
 
-class Heart(Ground):
+class Heart(Base):
     def __init__(
         self, image_path: str | None = None, secondary_image_path: str | None = None
     ) -> None:
@@ -46,3 +46,10 @@ class Heart(Ground):
                     self._time_since_last_health = 0
                     on_heal(item)  # should be based on scale fixme
                     self._full_state = 0
+
+    def update(self) -> None:
+        pass
+
+    def render(self) -> None:
+        self.rect = self.image.get_rect()
+        self.rect.center = display.scr_pos(self.pos)
