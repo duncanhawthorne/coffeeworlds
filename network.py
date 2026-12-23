@@ -36,8 +36,6 @@ from protocol import (
 )
 
 if not wasm:
-    import _thread
-
     from Net import receive_data, send_data, socket
 
 
@@ -250,7 +248,7 @@ def initial_and_ongoing_transfer() -> None:
 
     runtime.while_count = 0  # need this!
     _transfer_data()  # one head start of data transfer, probably not necessary
-    _thread.start_new_thread(_mass_transfer, ())
+    threading.Thread(target=_mass_transfer, daemon=True).start()
 
 
 def is_server_connected() -> bool:
