@@ -88,41 +88,17 @@ def _send_update(command: Any, payload: dict[str, Any] | None = None) -> Any:
     return receive_data(client_server_sock)
 
 
-def _sync_flag(flag: Any, flag_data: dict[str, Any], candidates: list[Any]) -> None:
-    owner = flag_data[OWNER]
-    for candidate in candidates:
-        if candidate.name == owner:
-            flag.holder = candidate
-            flag.flag_taken = True
-            return
-    flag.holder = 0
-    flag.pos.update(flag_data[CURRENT][0], flag_data[CURRENT][1])
-    flag.flag_taken = False
-
-
-def _sync_hook(hook: Any, active: Any, sound_dist: float) -> None:
-    if active == 1:
-        hookfire.play(sound_dist)
-        hook.were_going = True
-        hook.pressing_button3 = True
-    else:  # ieit is a "-"
-        hook.were_going = False
-        hook.frame_count = 1
-        hook.pressing_button3 = False
-
-
 def _register_opponent(opponent: Any, player_name: str) -> None:
     opponent.name = player_name
     opponent.last.scale = opponent.scale
-    opponent.time_since_update = 0
+    opponent.reset_update_timer()
     world.solids.append(
         opponent
     )  # want this first;want test for movable object to hook onto to hook the person before the gun and bullet if possible
     opponent.array = make_collision_array(
         opponent.image
     )  # could move to where opponent created
-    opponent.gun = opponent.gun_list[0].gun  # redundant fixme
-    opponent.projectile = opponent.gun_list[0].projectiles[0]
+    opponent.reset_default_weapon()  # redundant fixme
 
     display.draw_list.extend(opponent.sprites_to_draw())
     display.update_list.extend(opponent.sprites_to_update())
@@ -138,202 +114,35 @@ def _unregister_opponent(ground: Any) -> None:
         display.update_list.remove(sprite)
 
 
-def _build_sync_payload(item: Any) -> dict[str, Any]:
-    return {
-        NAME: item.name,
-        POSITION: {
-            MAN: [int(item.pos.x), int(item.pos.y)],
-            BULLET: [int(item.projectile.pos.x), int(item.projectile.pos.y)],
-            HOOK: [int(item.cross.pos.x), int(item.cross.pos.y)],
-            CLONE: [int(item.clone.pos.x), int(item.clone.pos.y)],
-            CLONE_HOOK: [
-                int(item.clone.cross.pos.x),
-                int(item.clone.cross.pos.y),
-            ],
-        },
-        SCALE: int(item.scale),
-        CLONE_SCALE: int(item.clone.scale),
-        VELOCITY: {
-            MAN: [int(item.last.vel.x), int(item.last.vel.y)],
-            BULLET: [int(item.projectile.last.vel.x), int(item.projectile.last.vel.y)],
-        },
-        ANGLE: item.gun.angle,
-        EXPLOSIVE: item.projectile.explosive,
-        CLONE_STATE: item.clone.state,
-        GUN: item.scroll,
-        FLAME: item.gun_list[3].gun.flame.on,
-        LASER: item.gun_list[2].gun.laser0.on,
-        HOOK: item.hook.firing_state,
-        CLONE_HOOK: item.clone.hook.firing_state,
-    }
-
-
-def _update_local_player(item: Any, player_data: dict[str, Any]) -> None:
-    _sync_flag(
-        item.flag,
-        player_data[FLAG],
-        [p for p in world.potential_opponents + world.bots + [world.man] if p is not item],
-    )
-
-    if player_data[HEALTH] < item.last_health:
-        item.invalidate_render_cache()  # little hack to make colors update
-        injure.play(0)
-
-        if display.blurring and item is world.man:
-            display.blur = display.BLUR_REQUESTED
-
-    item.last_health = player_data[HEALTH]
-    item.score = player_data[SCORE]
-    item.position = score_rank(item.score, _local_state.scores)
-
-    if player_data[HEALTH] == 0:  # ie dead
-        if item is world.man:
-            display.blur = display.BLUR_OFF  # hacky
-        item.target_found = 0
-
-        for flag in list(item.flag_bag):
-            item.flag_bag.remove(flag)
-            _send_update(
-                FLAG_DROP,
-                {
-                    NAME: flag.parent.name,
-                    WHERE: [item.pos.x, item.pos.y],
-                },
-            )
-        item.pos.update(item.spawn_pos)
-        item.vel_override.update(0, 0)
-        item.modified.update(1, 1)
-        item.force.update(0, 0)
-        item.hook.were_going = False
-        item.scale = 30
-        item.projectile.has_hit = True
-
-        item.invalidate_render_cache()  # little hack to make colors update
-
-        _send_update(RESET_HEALTH, {NAME: item.name})
-        gotlife.play(distance(world.man.pos, item.pos))
-
-
-def _update_opponent(opponent: Any, player_data: dict[str, Any]) -> None:
-    new_scroll = player_data[GUN]
-    if new_scroll != opponent.last_scroll:
-        opponent.scroll = opponent.last_scroll
-        opponent.select_weapon(new_scroll)
-    opponent.last_scroll = opponent.scroll
-
-    _sync_flag(
-        opponent.flag,
-        player_data[FLAG],
-        world.potential_opponents + [world.man],
-    )
-
-    opponent.score = player_data[SCORE]
-    opponent.position = score_rank(opponent.score, _local_state.scores)
-    if player_data[HEALTH] < opponent.last_health:
-        injure.play(distance(world.man.pos, opponent.pos))
-
-    if player_data[HEALTH] > opponent.last_health:
-        gotlife.play(distance(world.man.pos, opponent.pos))
-
-    opponent.last_health = player_data[HEALTH]
-
-    opponent.scale = player_data[SCALE]
-    try:
-        if opponent.scale != opponent.last.scale:
-            if runtime.while_count % 2 == 0:  # and 1 == 2:
-                # probably should have the sound belonging to the opponent
-                play_size_change_sample(
-                    opponent.sound,
-                    opponent.scale,
-                    distance(opponent.pos, world.man.pos),
-                )
-    except Exception:
-        pass
-    opponent.last.scale = opponent.scale
-
-    opponent.vel.update(
-        player_data[VELOCITY][MAN][0],
-        player_data[VELOCITY][MAN][1],
-    )
-    opponent.pos.update(
-        player_data[POSITION][MAN][0],
-        player_data[POSITION][MAN][1],
-    )
-    opponent.time_since_update = 0
-
-    bullet_vel = player_data[VELOCITY][BULLET]
-    if player_data[CLONE_STATE] == 0:
-        if (
-            bullet_vel[0] != 0 or bullet_vel[1] != 0
-        ) and opponent.projectile.has_hit:  # send out bullet
-            fire.play(distance(world.man.pos, opponent.pos))
-            opponent.projectile.has_hit = False
-            opponent.projectile.pos.update(
-                player_data[POSITION][BULLET][0],
-                player_data[POSITION][BULLET][1],
-            )
-            opponent.projectile.vel_override.update(bullet_vel[0], bullet_vel[1])
-            opponent.projectile.modified.update(1, 1)
-            opponent.projectile.explosive = player_data[EXPLOSIVE]
-
-    if bullet_vel[0] == 0 and bullet_vel[1] == 0:  # it must be back
-        opponent.projectile.has_hit = True  # should cause a place reset
-
-    opponent.gun.angle = player_data[ANGLE]
-    _sync_hook(
-        opponent.hook,
-        player_data[HOOK],
-        distance(world.man.pos, opponent.pos),
-    )
-
-    opponent.cross.pos.update(
-        player_data[POSITION][HOOK][0],
-        player_data[POSITION][HOOK][1],
-    )
-
-    if player_data[CLONE_STATE] == 1:
-        if opponent.clone not in display.draw_list:
-            display.draw_list.append(opponent.clone)
-            display.draw_list.append(opponent.clone.hook)
-        opponent.clone.pos.update(
-            player_data[POSITION][CLONE][0],
-            player_data[POSITION][CLONE][1],
-        )
-        opponent.clone.scale = player_data[CLONE_SCALE]
-
-        _sync_hook(
-            opponent.clone.hook,
-            player_data[CLONE_HOOK],
-            distance(input_state.focused.pos, opponent.clone.pos),
-        )
-        opponent.hook.were_going = False
-    else:
-        if opponent.clone in display.draw_list:
-            display.draw_list.remove(opponent.clone)
-            display.draw_list.remove(opponent.clone.hook)
-
-    opponent.clone.cross.pos.update(
-        player_data[POSITION][CLONE_HOOK][0],
-        player_data[POSITION][CLONE_HOOK][1],
-    )
-    opponent.gun_list[3].gun.flame.on = player_data[FLAME]
-    opponent.gun_list[2].gun.laser0.on = player_data[LASER]
-
-
 def _deal_with_data() -> None:
     runtime.number_of_players = len(_local_state.chat)
     _local_state.scores = [p[SCORE] for p in _local_state.chat.values()]
     _local_state.scoreaverage = sum(_local_state.scores) / runtime.number_of_players
 
     for c, player_data in _local_state.chat.items():
-        local_match = next((item for item in world.man_and_bots if item.name == c), None)
+        local_match = next(
+            (item for item in world.man_and_bots if item.name == c), None
+        )
         if local_match is not None:
-            _update_local_player(local_match, player_data)
+            local_match.apply_server_state(
+                player_data,
+                _local_state.scores,
+                on_flag_drop=lambda flag, m=local_match: _send_update(
+                    FLAG_DROP,
+                    {
+                        NAME: flag.parent.name,
+                        WHERE: [m.pos.x, m.pos.y],
+                    },
+                ),
+                on_reset_health=lambda m=local_match: _send_update(
+                    RESET_HEALTH, {NAME: m.name}
+                ),
+            )
             continue  # uncomment this will turn off seeing network image of bots#not redundant
 
         for opponent in world.potential_opponents:
             if opponent.name == c:
-                _update_opponent(opponent, player_data)
+                opponent.apply_server_state(player_data, _local_state.scores)
                 break  # as we have found one to update
             if opponent.name == 0:  # need to create another opponent
                 _register_opponent(opponent, c)
@@ -350,7 +159,7 @@ def _deal_with_data() -> None:
 def _transfer_data() -> None:
     for item in world.bots + [world.man]:  # sends all the data to the server
         _local_state.chat = _send_update(
-            SYNC, _build_sync_payload(item)
+            SYNC, item.to_sync_payload()
         )  # send your position / get data from server
 
     _deal_with_data()  # create a new ground setup basically
@@ -375,21 +184,13 @@ def _transfer_data() -> None:
     ):  # not really the right place for this to go in the data transfer thread, but it has the nice use of telling me when this thread has died, as the hearts dont change state
         heartpiece.tick_pickup(lambda item: _send_update(HEAL, {NAME: item.name}))
     for player in world.man_and_bots:  # ie man and all bots
-        if player.captured:
-            amountcaptured = 0
-            for flag in list(player.flag_bag):
-                if amountcaptured == 0:
-                    # returnedflag.play(distance(player, focused))#soudns awful
-                    amountcaptured = 1
-                player.flag_bag.remove(flag)
-                _send_update(FLAG_CAPTURE, {NAME: flag.parent.name, BY: player.name})
-            player.captured = False
-        if player.returned:
+        captured_flags, returned, taken_names = player.drain_flag_events()
+        for flag in captured_flags:
+            _send_update(FLAG_CAPTURE, {NAME: flag.parent.name, BY: player.name})
+        if returned:
             _send_update(FLAG_RETURN, {NAME: player.name})
-            player.returned = False
-        for item in list(player.captured_list):
+        for item in taken_names:
             _send_update(FLAG_TAKE, {NAME: item, TAKER: player.name})
-            player.captured_list.remove(item)
 
 
 def _mass_transfer() -> None:
@@ -402,7 +203,7 @@ def _mass_transfer() -> None:
             try:
                 client_server_sock.settimeout(5)
                 for homer in world.man_and_bots:
-                    for flag in homer.flag_bag:
+                    for flag in homer.iter_held_flags():
                         _send_update(
                             FLAG_DROP,
                             {

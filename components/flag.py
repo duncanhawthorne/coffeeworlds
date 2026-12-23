@@ -3,6 +3,7 @@ from typing import Any
 
 import pygame
 
+from protocol import CURRENT, OWNER
 from utils import scr_pos
 
 from .base import Base
@@ -13,6 +14,19 @@ class Flag(Base):
         super().__init__(image_path, secondary_image_path)
         self.holder: Any = None
         self._flip_state = 1
+        self.flag_taken = False
+
+    def sync_from_server(
+        self, flag_data: dict[str, Any], candidates: list[Any]
+    ) -> None:
+        owner = flag_data[OWNER]
+        for candidate in candidates:
+            if candidate.name == owner:
+                self.holder = candidate
+                self.flag_taken = True
+                return
+        self.holder = 0
+        self.pos.update(flag_data[CURRENT][0], flag_data[CURRENT][1])
         self.flag_taken = False
 
     def update(self) -> None:

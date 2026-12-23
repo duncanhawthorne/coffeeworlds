@@ -1,5 +1,30 @@
-import pygame
 from typing import Any
+
+import pygame
+
+from game_state import display, input_state, runtime, world
+from protocol import (
+    ANGLE,
+    BULLET,
+    CLONE,
+    CLONE_HOOK,
+    CLONE_SCALE,
+    CLONE_STATE,
+    EXPLOSIVE,
+    FLAG,
+    FLAME,
+    GUN,
+    HEALTH,
+    HOOK,
+    LASER,
+    MAN,
+    POSITION,
+    SCALE,
+    SCORE,
+    VELOCITY,
+)
+from sound import fire, gotlife, injure, play_size_change_sample
+from utils import distance, score_rank
 
 from .man import Man
 
@@ -7,16 +32,127 @@ from .man import Man
 class OtherPlayer(Man):
     def __init__(self, image_path: Any = 0, secondary_image_path: Any = None) -> None:
         super().__init__(image_path, secondary_image_path)
-        self.time_since_update = 0
-        self.last_scroll = 0
+        self._time_since_update = 0
+        self._last_scroll = 0
+
+    def reset_update_timer(self) -> None:
+        self._time_since_update = 0
 
     def update(self) -> None:
         """Overrides Base.update(): skips local physics/collision and extrapolates from network velocity."""
         self._update_color()
 
-        if self.time_since_update != 0:  # in case the server is slow
+        if self._time_since_update != 0:  # in case the server is slow
             self.pos += self.vel * self.TIME_STEP
-        self.time_since_update += 1
+        self._time_since_update += 1
+
+    def apply_server_state(
+        self,
+        player_data: dict[str, Any],
+        scores: list[Any],
+        on_flag_drop: Any = None,
+        on_reset_health: Any = None,
+    ) -> None:
+        new_scroll = player_data[GUN]
+        if new_scroll != self._last_scroll:
+            self._scroll = self._last_scroll
+            self.select_weapon(new_scroll)
+        self._last_scroll = self._scroll
+
+        self.flag.sync_from_server(
+            player_data[FLAG],
+            world.potential_opponents + [world.man],
+        )
+
+        self._score = player_data[SCORE]
+        self._position = score_rank(self._score, scores)
+        if player_data[HEALTH] < self._last_health:
+            injure.play(distance(world.man.pos, self.pos))
+
+        if player_data[HEALTH] > self._last_health:
+            gotlife.play(distance(world.man.pos, self.pos))
+
+        self._last_health = player_data[HEALTH]
+
+        self.scale = player_data[SCALE]
+        try:
+            if self.scale != self.last.scale:
+                if runtime.while_count % 2 == 0:  # and 1 == 2:
+                    # probably should have the sound belonging to the opponent
+                    play_size_change_sample(
+                        self._sound,
+                        self.scale,
+                        distance(self.pos, world.man.pos),
+                    )
+        except Exception:
+            pass
+        self.last.scale = self.scale
+
+        self.vel.update(
+            player_data[VELOCITY][MAN][0],
+            player_data[VELOCITY][MAN][1],
+        )
+        self.pos.update(
+            player_data[POSITION][MAN][0],
+            player_data[POSITION][MAN][1],
+        )
+        self._time_since_update = 0
+
+        bullet_vel = player_data[VELOCITY][BULLET]
+        if player_data[CLONE_STATE] == 0:
+            if (
+                bullet_vel[0] != 0 or bullet_vel[1] != 0
+            ) and self.projectile.has_hit:  # send out bullet
+                fire.play(distance(world.man.pos, self.pos))
+                self.projectile.has_hit = False
+                self.projectile.pos.update(
+                    player_data[POSITION][BULLET][0],
+                    player_data[POSITION][BULLET][1],
+                )
+                self.projectile.vel_override.update(bullet_vel[0], bullet_vel[1])
+                self.projectile.modified.update(1, 1)
+                self.projectile.explosive = player_data[EXPLOSIVE]
+
+        if bullet_vel[0] == 0 and bullet_vel[1] == 0:  # it must be back
+            self.projectile.has_hit = True  # should cause a place reset
+
+        self.gun.angle = player_data[ANGLE]
+        self.hook.sync_from_server(
+            player_data[HOOK],
+            distance(world.man.pos, self.pos),
+        )
+
+        self.cross.pos.update(
+            player_data[POSITION][HOOK][0],
+            player_data[POSITION][HOOK][1],
+        )
+
+        if player_data[CLONE_STATE] == 1:
+            if self.clone not in display.draw_list:
+                display.draw_list.append(self.clone)
+                display.draw_list.append(self.clone.hook)
+            self.clone.pos.update(
+                player_data[POSITION][CLONE][0],
+                player_data[POSITION][CLONE][1],
+            )
+            self.clone.scale = player_data[CLONE_SCALE]
+
+            self.clone.hook.sync_from_server(
+                player_data[CLONE_HOOK],
+                distance(input_state.focused.pos, self.clone.pos),
+            )
+            self.hook.were_going = False
+        else:
+            if self.clone in display.draw_list:
+                display.draw_list.remove(self.clone)
+                display.draw_list.remove(self.clone.hook)
+
+        self.clone.cross.pos.update(
+            player_data[POSITION][CLONE_HOOK][0],
+            player_data[POSITION][CLONE_HOOK][1],
+        )
+        self._gun_list[3].gun.flame.on = player_data[FLAME]
+        self._gun_list[2].gun.laser0.on = player_data[LASER]
 
     def _prepare_redraw_image(self) -> None:
         try:

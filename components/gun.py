@@ -42,7 +42,7 @@ class Gun(Base):
 
     def update(self) -> None:
         self.secondary_original = world.man._original_list[
-            self.gun_number % len(world.man.gun_list)
+            self.gun_number % len(world.man._gun_list)
         ]  # hack
 
         self.scale = self.parent.scale * 1.5

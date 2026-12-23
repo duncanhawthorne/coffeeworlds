@@ -4,7 +4,6 @@ from typing import Any
 from game_state import input_state, world
 from sound import hookfire, hookhit
 from utils import distance, find_angle, real_pos, scr_pos
-
 from .beam import Beam
 
 
@@ -24,6 +23,16 @@ class Hook(Beam):
 
     def stop_firing(self) -> None:
         self.pressing_button3 = False
+
+    def sync_from_server(self, active: Any, sound_dist: float) -> None:
+        if active == 1:
+            hookfire.play(sound_dist)
+            self.were_going = True
+            self.pressing_button3 = True
+        else:  # ie it is a "-"
+            self.were_going = False
+            self.frame_count = 1
+            self.pressing_button3 = False
 
     def update_input(self) -> None:
         man = self.parent
