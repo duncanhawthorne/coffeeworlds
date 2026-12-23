@@ -252,7 +252,7 @@ class Man(Base):
         self.clone.vel_override.update(0, 0)
         self.clone.modified.update(1, 1)
         self.clone._state = 1
-        self.hook.were_going = False
+        self.hook.is_hooked = False
         self.hook.pressing_button3 = False
         self.scale_increment = 0
         input_state.focused = self.clone
@@ -264,7 +264,7 @@ class Man(Base):
         self.clone.scale_increment = 0
         self.clone._state = 0
 
-        self.clone.hook.were_going = False
+        self.clone.hook.is_hooked = False
         self.clone.hook.pressing_button3 = False
         for playertmp in world.potential_opponents + world.man_and_bots:
             if (
@@ -371,7 +371,7 @@ class Man(Base):
             self.vel_override.update(0, 0)
             self.modified.update(1, 1)
             self.force.update(0, 0)
-            self.hook.were_going = False
+            self.hook.is_hooked = False
             self.scale = 30
             self.projectile.has_hit = True
 

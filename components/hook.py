@@ -11,6 +11,7 @@ class Hook(Beam):
     def __init__(self, image_path: Any = 0, secondary_image_path: Any = None) -> None:
         super().__init__(image_path, secondary_image_path)
         self.distance = 0.0
+        self.is_hooked = False
         self.pressing_button3 = False
         self._otherscale = 0.0
         self._setup_done = False
@@ -27,10 +28,10 @@ class Hook(Beam):
     def sync_from_server(self, active: Any, sound_dist: float) -> None:
         if active == 1:
             hookfire.play(sound_dist)
-            self.were_going = True
+            self.is_hooked = True
             self.pressing_button3 = True
         else:  # ie it is a "-"
-            self.were_going = False
+            self.is_hooked = False
             self.frame_count = 1
             self.pressing_button3 = False
 
@@ -46,7 +47,7 @@ class Hook(Beam):
                 if hit_point is not None:
                     man.cross.pos.update(hit_point)
                 if hit:
-                    self.were_going = True
+                    self.is_hooked = True
                     man.cross.hooked_object = (
                         input_state.is_black_object
                     )  # this is useful is the object moves, so the hook can stay stuck to the relative part
@@ -55,11 +56,11 @@ class Hook(Beam):
                         man.cross.relative + man.cross.hooked_object.pos
                     )
                 elif steps > 0:
-                    self.were_going = False
+                    self.is_hooked = False
 
                 self._setup_done = True  # so we dont redo the setup
             if (
-                self.were_going and self.frame_count == self.max_frame
+                self.is_hooked and self.frame_count == self.max_frame
             ):  # check this every click, every fraction of hold, but only act on good clikcs
                 man.cross.pos.update(
                     man.cross.relative + man.cross.hooked_object.pos
@@ -82,7 +83,7 @@ class Hook(Beam):
         if (
             player in world.players
             and player in world.solids
-            and self.were_going
+            and self.is_hooked
             and self.pressing_button3
             and self.frame_count == self.max_frame
         ):
@@ -110,7 +111,7 @@ class Hook(Beam):
     def update(self) -> None:
         self._apply_forces()
         if (
-            self.were_going or self.frame_count < self.max_frame
+            self.is_hooked or self.frame_count < self.max_frame
         ) and self.pressing_button3:
             self._update_beam_geometry(self.parent.pos, self.parent.cross.pos)
 

@@ -15,7 +15,6 @@ class Beam(Base):
         super().__init__(image_path, secondary_image_path)
         self.frame_count = 100
         self.max_frame = 8
-        self.were_going = False
         self.firing_state = False
         self.on = False
         self.end = Vector2(0, 0)
