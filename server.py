@@ -161,7 +161,7 @@ class ServerHandler(Server):
 
         if self.warning_lights_count > 30:
             for crasher in self.potential_crashers:
-                del self.chat[crasher]
+                self.chat.pop(crasher, None)
             for crasher in self.potential_crashers:
                 for item in self.chat:
                     if self.chat[item][FLAG][OWNER] == crasher:
@@ -172,52 +172,76 @@ class ServerHandler(Server):
             print("warning lights going off")
         # crash detection#################
 
-    def handle_data(self, data: list[Any]) -> None:
-        self._check_crashers(data)
-
-        cmd = data[1]
-        payload = data[2] if len(data) > 2 else None
-
+    def _process_command(self, cmd: Any, payload: Any) -> None:
         if cmd == SYNC:
             print(self.chat)
             # fixme this should all be automatic, based on what data is sent
-            _apply_sync(self.chat[payload[NAME]], payload)
+            player = self.chat.get(payload[NAME])
+            if player is not None:
+                _apply_sync(player, payload)
         elif cmd == DAMAGE:
-            target = self.chat[payload[NAME]]
-            target[HEALTH] -= 0.2 * payload[KILLER_SCALE] / target[SCALE]
-            if target[HEALTH] <= 0:
-                target[HEALTH] = 0
-                self.chat[payload[KILLER_NAME]][
-                    SCORE
-                ] += 1  # add 1 to the score of the shooter
+            target = self.chat.get(payload[NAME])
+            if target is not None and target[SCALE]:
+                target[HEALTH] -= 0.2 * payload[KILLER_SCALE] / target[SCALE]
+                if target[HEALTH] <= 0:
+                    target[HEALTH] = 0
+                    killer = self.chat.get(payload[KILLER_NAME])
+                    if killer is not None:
+                        killer[SCORE] += 1  # add 1 to the score of the shooter
         elif cmd == RESET_HEALTH:
-            self.chat[payload[NAME]][HEALTH] = 1
+            target = self.chat.get(payload[NAME])
+            if target is not None:
+                target[HEALTH] = 1
         elif cmd == HEAL:
-            target = self.chat[payload[NAME]]
-            target[HEALTH] = min(target[HEALTH] + 0.2 / target[SCALE] * 30, 1)
+            target = self.chat.get(payload[NAME])
+            if target is not None and target[SCALE]:
+                target[HEALTH] = min(target[HEALTH] + 0.2 / target[SCALE] * 30, 1)
         elif cmd == JOIN:
             self.chat[payload[NAME]] = _new_player_state()
             print(self.chat)
         elif cmd == LEAVE:
-            del self.chat[payload[NAME]]
+            self.chat.pop(payload[NAME], None)
         elif cmd == FLAG_TAKE:
-            self.chat[payload[NAME]][FLAG][OWNER] = payload[TAKER]
-            self.chat[payload[TAKER]][SCORE] += 3  # 3 points for a flag half capture
+            target = self.chat.get(payload[NAME])
+            taker = self.chat.get(payload[TAKER])
+            if target is not None and taker is not None:
+                target[FLAG][OWNER] = payload[TAKER]
+                taker[SCORE] += 3  # 3 points for a flag half capture
         elif cmd == FLAG_DROP:
-            flag = self.chat[payload[NAME]][FLAG]
-            flag[OWNER] = FLAG_OWNER_RETURNABLE
-            flag[CURRENT][0] = payload[WHERE][0]
-            flag[CURRENT][1] = payload[WHERE][1]
+            target = self.chat.get(payload[NAME])
+            if target is not None:
+                flag = target[FLAG]
+                flag[OWNER] = FLAG_OWNER_RETURNABLE
+                flag[CURRENT][0] = payload[WHERE][0]
+                flag[CURRENT][1] = payload[WHERE][1]
         elif cmd == FLAG_CAPTURE:
-            self.chat[payload[BY]][SCORE] += 7  # 7 points for a flag full capture
-            _reset_flag(self.chat[payload[NAME]])
+            scorer = self.chat.get(payload[BY])
+            if scorer is not None:
+                scorer[SCORE] += 7  # 7 points for a flag full capture
+            target = self.chat.get(payload[NAME])
+            if target is not None:
+                _reset_flag(target)
         elif cmd == FLAG_SET_START:
-            flag = self.chat[payload[NAME]][FLAG]
-            flag[INIT][0] = payload[INIT][0]
-            flag[INIT][1] = payload[INIT][1]
-            _reset_flag(self.chat[payload[NAME]])
+            target = self.chat.get(payload[NAME])
+            if target is not None:
+                flag = target[FLAG]
+                flag[INIT][0] = payload[INIT][0]
+                flag[INIT][1] = payload[INIT][1]
+                _reset_flag(target)
         elif cmd == FLAG_RETURN:
-            _reset_flag(self.chat[payload[NAME]])
+            target = self.chat.get(payload[NAME])
+            if target is not None:
+                _reset_flag(target)
+
+    def handle_data(self, data: list[Any]) -> None:
+        try:
+            self._check_crashers(data)
+
+            cmd = data[1]
+            payload = data[2] if len(data) > 2 else None
+            self._process_command(cmd, payload)
+        except Exception as exc:
+            print(f"Warning: ignored invalid server packet ({exc!r}): {data!r}")
 
         self.send_data(self.chat)
 
