@@ -23,8 +23,6 @@ class Display:
         self.clock = None
         self.blur = self.BLUR_OFF
         self.needs_mask = False
-        self.draw_list = []
-        self.update_list = []
         self.camera_center = Vector2(0.0, 0.0)
         self._focused_screen_pos = Vector2(0.0, 0.0)
 

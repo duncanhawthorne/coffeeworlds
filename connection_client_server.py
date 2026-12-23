@@ -80,8 +80,8 @@ def _register_opponent(opponent: Any, player_name: str) -> None:
     )  # could move to where opponent created
     opponent.reset_default_weapon()  # redundant fixme
 
-    display.draw_list.extend(opponent.sprites_to_draw())
-    display.update_list.extend(opponent.sprites_to_update())
+    world.draw_list.extend(opponent.sprites_to_draw())
+    world.update_list.extend(opponent.sprites_to_update())
 
 
 def _unregister_opponent(ground: Any) -> None:
@@ -89,9 +89,9 @@ def _unregister_opponent(ground: Any) -> None:
     world.solids.remove(ground)
 
     for sprite in ground.sprites_to_draw():
-        display.draw_list.remove(sprite)
+        world.draw_list.remove(sprite)
     for sprite in ground.sprites_to_update():
-        display.update_list.remove(sprite)
+        world.update_list.remove(sprite)
 
 
 def _deal_with_data() -> None:

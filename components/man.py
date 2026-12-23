@@ -167,7 +167,7 @@ class Man(Base):
         slot = self._gun_list[self._scroll % len(self._gun_list)]
         self._gun = slot.gun
         self._projectile = slot.projectiles[0]
-        display.draw_list[display.draw_list.index(prev_slot.gun)] = slot.gun
+        world.draw_list[world.draw_list.index(prev_slot.gun)] = slot.gun
 
     def cycle_weapon(self, delta: int) -> None:
         self.select_weapon(self._scroll + delta)
@@ -246,8 +246,8 @@ class Man(Base):
         clone.play(0)
         world.cursor.parent = self.clone
         world.cursor.invalidate_render_cache()  # hack to make colors update
-        display.draw_list.append(self.clone)
-        display.draw_list.append(self.clone.hook)
+        world.draw_list.append(self.clone)
+        world.draw_list.append(self.clone.hook)
         self.clone.pos.update(self.pos)
         self.clone.scale = self.scale
         self.clone._vel_override.update(0, 0)
@@ -273,8 +273,8 @@ class Man(Base):
                     not [playertmp, self] in world.list_of_deaths
                 ):  # only add new deaths.
                     world.list_of_deaths.append([playertmp, self])
-        display.draw_list.remove(self.clone)
-        display.draw_list.remove(self.clone.hook)
+        world.draw_list.remove(self.clone)
+        world.draw_list.remove(self.clone.hook)
         input_state.focused = self
 
     def fire_weapon(self) -> None:

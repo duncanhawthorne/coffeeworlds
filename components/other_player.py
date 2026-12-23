@@ -129,9 +129,9 @@ class OtherPlayer(Man):
         )
 
         if player_data[CLONE_STATE] == 1:
-            if self.clone not in display.draw_list:
-                display.draw_list.append(self.clone)
-                display.draw_list.append(self.clone.hook)
+            if self.clone not in world.draw_list:
+                world.draw_list.append(self.clone)
+                world.draw_list.append(self.clone.hook)
             self.clone.pos.update(
                 player_data[POSITION][CLONE][0],
                 player_data[POSITION][CLONE][1],
@@ -144,9 +144,9 @@ class OtherPlayer(Man):
             )
             self.hook.unlatch()
         else:
-            if self.clone in display.draw_list:
-                display.draw_list.remove(self.clone)
-                display.draw_list.remove(self.clone.hook)
+            if self.clone in world.draw_list:
+                world.draw_list.remove(self.clone)
+                world.draw_list.remove(self.clone.hook)
 
         self.clone._cross.pos.update(
             player_data[POSITION][CLONE_HOOK][0],

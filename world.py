@@ -25,6 +25,8 @@ class World:
         self.players = []
         self.list_of_deaths = []
         self.hearts = []
+        self.draw_list = []
+        self.update_list = []
 
     def initialize(self) -> None:
         """Build the map, players, world objects, render/update lists, and initial spawns."""
@@ -104,20 +106,20 @@ class World:
         self.cursor.parent = self.man
 
     def _setup_draw_list(self) -> None:
-        """Assemble display.draw_list in back-to-front rendering order."""
-        display.draw_list = [self.visual_map, *self.hearts]
-        display.draw_list.extend(self.man.sprites_to_draw())
+        """Assemble self.draw_list in back-to-front rendering order."""
+        self.draw_list = [self.visual_map, *self.hearts]
+        self.draw_list.extend(self.man.sprites_to_draw())
         for bot in self.bots:
-            display.draw_list.extend(bot.sprites_to_draw(include_hook=False))
-        display.draw_list.append(self.cursor)
+            self.draw_list.extend(bot.sprites_to_draw(include_hook=False))
+        self.draw_list.append(self.cursor)
 
     def _setup_update_list(self) -> None:
-        """Assemble display.update_list in physics update order (map first, then parents before children)."""
-        display.update_list = [self.collision_map]
-        display.update_list.extend(self.man.sprites_to_update())
+        """Assemble self.update_list in physics update order (map first, then parents before children)."""
+        self.update_list = [self.collision_map]
+        self.update_list.extend(self.man.sprites_to_update())
         for bot in self.bots:
-            display.update_list.extend(bot.sprites_to_update(include_hook=False))
-        display.update_list.extend([self.visual_map, *self.hearts, self.cursor])
+            self.update_list.extend(bot.sprites_to_update(include_hook=False))
+        self.update_list.extend([self.visual_map, *self.hearts, self.cursor])
 
     def _warmup(self) -> None:
         """Run an initial camera/update/render pass so world.collision_map.rect is scaled and centered."""
@@ -135,7 +137,7 @@ class World:
         display.update_camera()
 
         for _ in range(2):
-            for sprite in display.update_list:
+            for sprite in self.update_list:
                 sprite.update()
                 sprite.render()
         # Now that world.collision_map.rect is scaled and positioned, can place entities in real empty spots

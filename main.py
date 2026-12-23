@@ -54,7 +54,7 @@ async def _update_game() -> None:
     await _check_and_execute_quit()
 
     display.update_camera()
-    for sprite in display.update_list:
+    for sprite in world.update_list:
         sprite.update()
 
 
@@ -77,7 +77,7 @@ def _draw_frame() -> None:
         )
         display.canvas.blit(_local_state.background, (0, 0))
 
-    for sprite in display.draw_list:
+    for sprite in world.draw_list:
         sprite.render()
         display.canvas.blit(sprite.image, sprite.rect)
 
