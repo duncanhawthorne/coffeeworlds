@@ -54,19 +54,17 @@ class Man(Base):
         self._random = random.random()
         self.last_health: float = 1
         self.score = 0
-        self.hook_hit_count = 0
         self.flag_bag: list[Any] = []
         self.captured_list: list[str | int] = []
         self.captured = False
         self.returned = False
         self.scroll = 0
-        self.last_scroll = 0
         self.state = 0
         self._jump_count = 0
         self._modified_scale = 0
         self.spawn_pos = Vector2(0, 0)
         self.gun_list: list[WeaponSlot] = []
-        self.original_list: list[pygame.Surface] = []
+        self._original_list: list[pygame.Surface] = []
         self.sound = Sound("sample.wav", parent=self, load_array=True)
 
     def _set_multi_bullet(self, image: str) -> None:
@@ -79,7 +77,7 @@ class Man(Base):
 
     def _create_gun(self, image: str, number: int) -> Gun:
         gun = Gun(image, image[:-4] + "variable.png")
-        self.original_list.append(gun.secondary_original)
+        self._original_list.append(gun.secondary_original)
         gun.parent = self
         gun.gun_number = number
         return gun

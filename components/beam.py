@@ -73,7 +73,6 @@ class Beam(Base):
         self.image = pygame.transform.rotate(self.image, math.degrees(self.angle))
 
     def _reset_beam(self) -> None:
-        self.parent.hook_hit_count = 0
         self.firing_state = False
         self.pos.update(self.parent.pos)  # ie inside the parent
 

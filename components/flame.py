@@ -1,4 +1,7 @@
 import math
+from typing import Any
+
+from pygame import Vector2
 
 from game_state import input_state, runtime
 from sound import saber
@@ -8,6 +11,12 @@ from .beam import Beam
 
 
 class Flame(Beam):
+    def __init__(
+        self, image_path: Any = 0, secondary_image_path: Any = None
+    ) -> None:
+        super().__init__(image_path, secondary_image_path)
+        self._flame_cross = Vector2(0, 0)
+
     def update(self) -> None:
         if self.on:
             if runtime.while_count % 5 == 0:
@@ -23,9 +32,9 @@ class Flame(Beam):
                 int(70 * self.parent.scale / 32 / 2),
             )
             if hit_point is not None:
-                flame_gun.flame_cross.update(hit_point)
+                self._flame_cross.update(hit_point)
 
-            self._update_beam_geometry(self.parent.pos, flame_gun.flame_cross)
+            self._update_beam_geometry(self.parent.pos, self._flame_cross)
 
             if self.frame_count < self.max_frame:
                 self.frame_count += 1

@@ -23,7 +23,6 @@ class Gun(Base):
         self.laser0: Laser | None = None
         self.laser1: Laser | None = None
         self.flame: Flame | None = None
-        self.flame_cross = Vector2(0, 0)
         self.gun_number = 0
 
     def set_bullet(self, image: str) -> None:
@@ -42,7 +41,7 @@ class Gun(Base):
         self.flame.parent = self.parent
 
     def update(self) -> None:
-        self.secondary_original = world.man.original_list[
+        self.secondary_original = world.man._original_list[
             self.gun_number % len(world.man.gun_list)
         ]  # hack
 

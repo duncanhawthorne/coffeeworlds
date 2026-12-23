@@ -15,6 +15,7 @@ class Hook(Beam):
         self.pressing_button3 = False
         self._otherscale = 0.0
         self._setup_done = False
+        self._hit_count = 0
 
     def start_firing(self) -> None:
         self.pressing_button3 = True
@@ -112,14 +113,18 @@ class Hook(Beam):
             if self.frame_count < self.max_frame:
                 self.frame_count += 1
             if self.frame_count == self.max_frame:
-                if self.parent.hook_hit_count == 1:
+                if self._hit_count == 1:
                     hookfire.stop()
                     hookhit.play(distance(self.pos, world.man.pos))
-                    self.parent.hook_hit_count = 2
-                if self.parent.hook_hit_count == 0:
-                    self.parent.hook_hit_count = 1
+                    self._hit_count = 2
+                if self._hit_count == 0:
+                    self._hit_count = 1
         else:
             self._reset_beam()
+
+    def _reset_beam(self) -> None:
+        self._hit_count = 0
+        super()._reset_beam()
 
     def _beam_width(self) -> int:
         try:
