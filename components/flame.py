@@ -36,12 +36,12 @@ class Flame(Beam):
 
             self._update_beam_geometry(self.parent.pos, self._flame_cross)
 
-            if self.frame_count < self.max_frame:
-                self.frame_count += 1
+            if self._frame_count < self._max_frame:
+                self._frame_count += 1
             else:
                 self._check_beam_kill()
         else:
-            self.frame_count = 1
+            self._frame_count = 1
             self._reset_beam()
 
     def _beam_width(self) -> int:

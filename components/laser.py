@@ -13,65 +13,65 @@ from .beam import Beam
 class Laser(Beam):
     def __init__(self, image_path: Any = 0, secondary_image_path: Any = None) -> None:
         super().__init__(image_path, secondary_image_path)
-        self.max_frame = 3
-        self.on_last = False
+        self._max_frame = 3
+        self._on_last = False
         self._start = Vector2(0, 0)
         self._laser_cross = Vector2(0, 0)
-        self.remembered = Vector2(0, 0)
+        self._remembered = Vector2(0, 0)
         self.laser_count = 0
-        self.tmp_angle = 0.0
+        self._tmp_angle = 0.0
         self._second_fire_count = 0
 
     def update(self) -> None:
-        if self.on and not self.on_last:
+        if self.on and not self._on_last:
             if self.laser_count == 0:
                 laserfire.play(distance(self.pos, input_state.focused.pos))
                 self._start.update(self.parent.pos)
-                self.tmp_angle = math.pi + self.parent.gun.angle
+                self._tmp_angle = math.pi + self.parent.gun.angle
                 self._second_fire_count = 0
             if self.laser_count == 1:  # for bounces
                 laser0 = self.parent._gun_list[2].gun.laser0
-                self._start.update(laser0.remembered)
-                angle = laser0.tmp_angle
+                self._start.update(laser0._remembered)
+                angle = laser0._tmp_angle
                 norm = angle % (2 * math.pi)
                 flipped = (math.pi + angle) % (2 * math.pi)
                 if 3 * math.pi / 4 <= norm <= 5 * math.pi / 4:
-                    self.tmp_angle = math.pi - angle  # top
+                    self._tmp_angle = math.pi - angle  # top
                 elif math.pi / 4 <= flipped <= 3 * math.pi / 4:
-                    self.tmp_angle = 4 * math.pi - angle  # left
+                    self._tmp_angle = 4 * math.pi - angle  # left
                 elif 3 * math.pi / 4 <= flipped <= 5 * math.pi / 4:
-                    self.tmp_angle = 3 * math.pi - angle  # bottom
+                    self._tmp_angle = 3 * math.pi - angle  # bottom
                 elif 5 * math.pi / 4 <= flipped <= 7 * math.pi / 4:
-                    self.tmp_angle = 2 * math.pi - angle  # right
+                    self._tmp_angle = 2 * math.pi - angle  # right
                 else:
                     print("this shoudnt have happened")
-                    self.tmp_angle = math.pi / 2
+                    self._tmp_angle = math.pi / 2
 
             steps = int(70 * self.parent.scale / 32 * 1.5)
             if steps > 0:
-                self.frame_count = 1
+                self._frame_count = 1
             _, hit_point, last_clear, _ = self.raycast(
-                self._start, self.tmp_angle, steps
+                self._start, self._tmp_angle, steps
             )
             if hit_point is not None:
                 self._laser_cross.update(hit_point)
             if last_clear is not None:
-                self.remembered = Vector2(last_clear)
+                self._remembered = Vector2(last_clear)
 
             self.on = False
-        self.on_last = self.on
+        self._on_last = self.on
 
-        if self.frame_count < self.max_frame + 1:
+        if self._frame_count < self._max_frame + 1:
             self._update_beam_geometry(self._start, self._laser_cross)
 
             if (
-                self.frame_count == self.max_frame
+                self._frame_count == self._max_frame
                 and self.laser_count == 0
                 and self._second_fire_count == 0
-                and is_black(scr_pos(self.end))
+                and is_black(scr_pos(self._end))
             ):
                 self.parent._gun_list[2].gun.laser1.on = True
                 self._second_fire_count = 1
-            self.frame_count += 1
+            self._frame_count += 1
         else:
             self._reset_beam()

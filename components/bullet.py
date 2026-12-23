@@ -12,7 +12,7 @@ class Bullet(Base):
     def __init__(self, image_path: Any = 0, secondary_image_path: Any = None) -> None:
         super().__init__(image_path, secondary_image_path)
         self.explode: Any = None
-        self.explode_count = 1
+        self._explode_count = 1
         self.explosive = False
         self.has_hit = True
 
@@ -30,9 +30,9 @@ class Bullet(Base):
         if self.hit_sides.any():
             self.has_hit = True
         if self.has_hit:  # ie if it is a bullet, which has hit an object, ie ignore complicated bit above, and override
-            if self.explode_count == 0:
+            if self._explode_count == 0:
                 self.explode.play(distance(self.pos, world.man.pos))
-                self.explode_count = 1
+                self._explode_count = 1
 
                 if self.explosive:
                     # need to abstract into setblack, for many backgrounds
@@ -41,7 +41,7 @@ class Bullet(Base):
             self.pos.update(self.parent.pos)
             self.vel.update(0, 0)
         else:
-            self.explode_count = 0
+            self._explode_count = 0
 
         self.angle = math.pi + math.atan2(self.vel.x, self.vel.y)
 

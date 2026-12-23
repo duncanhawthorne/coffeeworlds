@@ -174,7 +174,7 @@ class Man(Base):
     def fire_bullet(
         self, speed: float, explosive: bool, sound: Any, sound_dist: float = 0
     ) -> None:
-        self.projectile.explode_count = 0
+        self.projectile._explode_count = 0
         self.projectile.explosive = explosive
         sound.play(sound_dist)
         self.projectile.has_hit = False
@@ -235,7 +235,7 @@ class Man(Base):
 
         self.scale = 30
         self.hit_sides.reset()
-        self.hook.pressing_button3 = False
+        self.hook.stop_firing()
         self._jump_count = 0
 
         if display.blurring:
@@ -252,8 +252,7 @@ class Man(Base):
         self.clone.vel_override.update(0, 0)
         self.clone.modified.update(1, 1)
         self.clone._state = 1
-        self.hook.is_hooked = False
-        self.hook.pressing_button3 = False
+        self.hook.detach()
         self.scale_increment = 0
         input_state.focused = self.clone
 
@@ -264,8 +263,7 @@ class Man(Base):
         self.clone.scale_increment = 0
         self.clone._state = 0
 
-        self.clone.hook.is_hooked = False
-        self.clone.hook.pressing_button3 = False
+        self.clone.hook.detach()
         for playertmp in world.potential_opponents + world.man_and_bots:
             if (
                 distance(playertmp.pos, self.clone.pos) <= 80
@@ -371,7 +369,7 @@ class Man(Base):
             self.vel_override.update(0, 0)
             self.modified.update(1, 1)
             self.force.update(0, 0)
-            self.hook.is_hooked = False
+            self.hook.unlatch()
             self.scale = 30
             self.projectile.has_hit = True
 

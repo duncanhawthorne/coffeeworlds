@@ -141,7 +141,7 @@ class OtherPlayer(Man):
                 player_data[CLONE_HOOK],
                 distance(input_state.focused.pos, self.clone.pos),
             )
-            self.hook.is_hooked = False
+            self.hook.unlatch()
         else:
             if self.clone in display.draw_list:
                 display.draw_list.remove(self.clone)

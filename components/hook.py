@@ -10,34 +10,41 @@ from .beam import Beam
 class Hook(Beam):
     def __init__(self, image_path: Any = 0, secondary_image_path: Any = None) -> None:
         super().__init__(image_path, secondary_image_path)
-        self.distance = 0.0
-        self.is_hooked = False
-        self.pressing_button3 = False
+        self._distance = 0.0
+        self._is_hooked = False
+        self._pressing_button3 = False
         self._otherscale = 0.0
         self._setup_done = False
         self._hit_count = 0
 
     def start_firing(self) -> None:
-        self.pressing_button3 = True
+        self._pressing_button3 = True
         self._setup_done = False
-        self.frame_count = 1
+        self._frame_count = 1
 
     def stop_firing(self) -> None:
-        self.pressing_button3 = False
+        self._pressing_button3 = False
+
+    def detach(self) -> None:
+        self._is_hooked = False
+        self._pressing_button3 = False
+
+    def unlatch(self) -> None:
+        self._is_hooked = False
 
     def sync_from_server(self, active: Any, sound_dist: float) -> None:
         if active == 1:
             hookfire.play(sound_dist)
-            self.is_hooked = True
-            self.pressing_button3 = True
+            self._is_hooked = True
+            self._pressing_button3 = True
         else:  # ie it is a "-"
-            self.is_hooked = False
-            self.frame_count = 1
-            self.pressing_button3 = False
+            self._is_hooked = False
+            self._frame_count = 1
+            self._pressing_button3 = False
 
     def update_input(self) -> None:
         man = self.parent
-        if self.pressing_button3:
+        if self._pressing_button3:
             if not self._setup_done:  # set it up, one time only, but on every click
                 tmpangle = find_angle(man.pos, real_pos(input_state.mouse_pos))
                 steps = int(70 * man.scale / 32)
@@ -47,7 +54,7 @@ class Hook(Beam):
                 if hit_point is not None:
                     man.cross.pos.update(hit_point)
                 if hit:
-                    self.is_hooked = True
+                    self._is_hooked = True
                     man.cross.hooked_object = (
                         input_state.is_black_object
                     )  # this is useful is the object moves, so the hook can stay stuck to the relative part
@@ -56,53 +63,53 @@ class Hook(Beam):
                         man.cross.relative + man.cross.hooked_object.pos
                     )
                 elif steps > 0:
-                    self.is_hooked = False
+                    self._is_hooked = False
 
                 self._setup_done = True  # so we dont redo the setup
             if (
-                self.is_hooked and self.frame_count == self.max_frame
+                self._is_hooked and self._frame_count == self._max_frame
             ):  # check this every click, every fraction of hold, but only act on good clikcs
                 man.cross.pos.update(
                     man.cross.relative + man.cross.hooked_object.pos
                 )  # in case hookedobject has moved
-                self.distance = distance(man.pos, man.cross.pos)
+                self._distance = distance(man.pos, man.cross.pos)
                 man.force.y += (
-                    0.4 * self.distance * math.cos(self.angle) * (man.scale / 100)
+                    0.4 * self._distance * math.cos(self.angle) * (man.scale / 100)
                 )  # not perfect, should be hookdistance-man.width. ie hook from closest side of man, not from center
 
                 man.force.x += (
-                    0.4 * self.distance * math.sin(self.angle) * (man.scale / 100)
+                    0.4 * self._distance * math.sin(self.angle) * (man.scale / 100)
                 )
         else:  # ie stopped pressing button3
             hookfire.stop()
             self._setup_done = False  # so allow to go back into the setup
-            self.frame_count = 1
+            self._frame_count = 1
 
     def _apply_forces(self) -> None:
         player = self.parent
         if (
             player in world.players
             and player in world.solids
-            and self.is_hooked
-            and self.pressing_button3
-            and self.frame_count == self.max_frame
+            and self._is_hooked
+            and self._pressing_button3
+            and self._frame_count == self._max_frame
         ):
             for home_player in world.man_and_bots:
                 if (
                     home_player is not player  # so you dont hook yourself
                     and home_player.rect.collidepoint(*scr_pos(player.cross.pos))
                 ):
-                    self.distance = distance(player.cross.pos, player.pos)
+                    self._distance = distance(player.cross.pos, player.pos)
                     home_player.force.y -= (
                         0.4
-                        * self.distance
+                        * self._distance
                         * math.cos(self.angle)
                         * (player.scale / 100)
                         / (home_player.scale / 100)
                     )
                     home_player.force.x -= (
                         0.4
-                        * self.distance
+                        * self._distance
                         * math.sin(self.angle)
                         * (player.scale / 100)
                         / (home_player.scale / 100)
@@ -111,8 +118,8 @@ class Hook(Beam):
     def update(self) -> None:
         self._apply_forces()
         if (
-            self.is_hooked or self.frame_count < self.max_frame
-        ) and self.pressing_button3:
+            self._is_hooked or self._frame_count < self._max_frame
+        ) and self._pressing_button3:
             self._update_beam_geometry(self.parent.pos, self.parent.cross.pos)
 
             try:  # crash if too big
@@ -120,9 +127,9 @@ class Hook(Beam):
             except ZeroDivisionError:
                 self._otherscale = 600
 
-            if self.frame_count < self.max_frame:
-                self.frame_count += 1
-            if self.frame_count == self.max_frame:
+            if self._frame_count < self._max_frame:
+                self._frame_count += 1
+            if self._frame_count == self._max_frame:
                 if self._hit_count == 1:
                     hookfire.stop()
                     hookhit.play(distance(self.pos, world.man.pos))

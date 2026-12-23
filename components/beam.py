@@ -13,11 +13,11 @@ from .base import Base
 class Beam(Base):
     def __init__(self, image_path: Any = 0, secondary_image_path: Any = None) -> None:
         super().__init__(image_path, secondary_image_path)
-        self.frame_count = 100
-        self.max_frame = 8
+        self._frame_count = 100
+        self._max_frame = 8
         self.firing_state = False
         self.on = False
-        self.end = Vector2(0, 0)
+        self._end = Vector2(0, 0)
 
     @staticmethod
     def raycast(
@@ -38,15 +38,15 @@ class Beam(Base):
 
     def _update_beam_geometry(self, start: Vector2, target: Vector2) -> None:
         self.firing_state = True
-        self.end = start + (self.frame_count / self.max_frame) * (target - start)
-        self.pos.update((self.end + start) / 2)
-        self.scale = distance(self.end, start)
-        self.angle = find_angle(start, self.end)
+        self._end = start + (self._frame_count / self._max_frame) * (target - start)
+        self.pos.update((self._end + start) / 2)
+        self.scale = distance(self._end, start)
+        self.angle = find_angle(start, self._end)
 
     def _check_beam_kill(self) -> None:
         input_state.hitter = self.parent
         is_black(
-            scr_pos(self.end)
+            scr_pos(self._end)
         )  # should be true#just here to get isblackobject output
         if (
             input_state.is_black_object in world.bots
