@@ -53,6 +53,7 @@ class Laser(Beam):
             steps = int(70 * self.parent.scale / 32 * 1.5)
             if steps > 0:
                 self._frame_count = 1
+            input_state.hitter = self.parent
             _, hit_point, last_clear, _ = self.raycast(
                 self._start, self._tmp_angle, steps
             )
@@ -66,6 +67,7 @@ class Laser(Beam):
 
         if self._frame_count < self._max_frame + 1:
             self._update_beam_geometry(self._start, self._laser_cross)
+            self._check_beam_kill()
 
             if (
                 self._frame_count == self._max_frame
