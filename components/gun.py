@@ -53,10 +53,11 @@ class Gun(Base):
         self.pos.update(self.parent.pos)
 
         if self.parent == world.man and input_state.focused == world.man:
-            self._angle = math.pi + math.atan2(
+            raw_angle = math.pi + math.atan2(
                 input_state.mouse_pos.x - display.scr_pos_2(self.pos.x, "x"),
                 input_state.mouse_pos.y - display.scr_pos_2(self.pos.y, "y"),
             )
+            self._angle = math.radians(round(math.degrees(raw_angle) / 2) * 2)
 
     def render(self) -> None:
         rescaled = self._rescale()

@@ -140,6 +140,8 @@ class Bot(Man):
             )  # possible fix me, changed from self.projectile.scale
 
     def update(self) -> None:
+        if self.name == "clone" and self._state == 0:
+            return
         if self in world.bots:
             self._preupdate()
         super().update()
