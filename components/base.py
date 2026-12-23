@@ -28,25 +28,25 @@ class Base(pygame.sprite.Sprite):
         self.image = self.original.copy()
 
         if secondary_image_path is not None:
-            self.secondary_original, _ = load_image(secondary_image_path, None)
+            self._secondary_original, _ = load_image(secondary_image_path, None)
 
         self.orig_size = Vector2(self.rect.width, self.rect.height)
         self.scale: float = self.rect.width
 
         self.pos = Vector2(0, 0)
-        self.vel = Vector2(0.0, 0.0)
-        self.vel_override = Vector2(0.0, 0.0)
-        self.force = Vector2(0.0, 0.0)
+        self._vel = Vector2(0.0, 0.0)
+        self._vel_override = Vector2(0.0, 0.0)
+        self._force = Vector2(0.0, 0.0)
 
-        self.angle: float = 0
-        self.scale_increment = 0.0
-        self.modified = Vector2(0, 0)
+        self._angle: float = 0
+        self._scale_increment = 0.0
+        self._modified = Vector2(0, 0)
 
-        self.hit_sides = HitSides()
+        self._hit_sides = HitSides()
         self.last = PreviousState()
 
         self.name: str | int = 0
-        self.color = RGBColor(0, 0, 0)
+        self._color = RGBColor(0, 0, 0)
         self._render_cache = RenderCache()
 
     def width(self) -> int | float:
@@ -59,16 +59,16 @@ class Base(pygame.sprite.Sprite):
         return self._rescale() | self._recolor() | self._reangle()
 
     def _reangle(self) -> bool:
-        result = self.angle != self._render_cache.prev_angle
-        self._render_cache.prev_angle = self.angle
+        result = self._angle != self._render_cache.prev_angle
+        self._render_cache.prev_angle = self._angle
         return result
 
     def _recolor(self) -> bool:
         result = (
-            self.parent.color != self._render_cache.prev_color
-            or self.parent.color != self.parent._render_cache.prev_color
+            self.parent._color != self._render_cache.prev_color
+            or self.parent._color != self.parent._render_cache.prev_color
         )
-        self._render_cache.prev_color = self.parent.color
+        self._render_cache.prev_color = self.parent._color
         return result
 
     def _rescale(self) -> bool:
@@ -83,7 +83,7 @@ class Base(pygame.sprite.Sprite):
         self, axis: str, direction: int, side: str, max_frac: int
     ) -> None:
         h = self.height()
-        vel = self.vel.x if axis == "x" else self.vel.y
+        vel = self._vel.x if axis == "x" else self._vel.y
         for frac in range(max_frac + 1):
             step = vel * self.TIME_STEP * (frac / max_frac)
             if axis == "x":
@@ -101,32 +101,32 @@ class Base(pygame.sprite.Sprite):
                     Vector2(self.pos.x + self.scale / 4.0, edge_y),
                 )
             if any(is_black(scr_pos(p)) for p in points):
-                setattr(self.hit_sides, side, True)
+                setattr(self._hit_sides, side, True)
                 if side == "b":
                     self._jump_count = 0
                 if direction * vel >= 0:
                     if axis == "x":
-                        self.vel.x *= frac / max_frac
+                        self._vel.x *= frac / max_frac
                     else:
-                        self.vel.y *= frac / max_frac
+                        self._vel.y *= frac / max_frac
                 break
 
-        if axis == "x" and direction * self.vel.x >= 0:
-            self.pos.x += self.vel.x * self.TIME_STEP
-        elif axis == "y" and direction * self.vel.y >= 0:
-            self.pos.y += self.vel.y * self.TIME_STEP
+        if axis == "x" and direction * self._vel.x >= 0:
+            self.pos.x += self._vel.x * self.TIME_STEP
+        elif axis == "y" and direction * self._vel.y >= 0:
+            self.pos.y += self._vel.y * self.TIME_STEP
 
     def _push_from_wall_on_grow(
         self, side: str, probe_offset: Vector2, shift: Vector2
     ) -> None:
-        if getattr(self.hit_sides, side):
+        if getattr(self._hit_sides, side):
             if not is_black(scr_pos(self.pos + probe_offset)):
                 self.pos += shift
 
     def _make_tinted_surface(self) -> pygame.Surface:
         tinted = self.original.copy()
-        overlay = self.secondary_original.copy()
-        overlay.fill(self.parent.color.invert(), None, BLEND_RGB_SUB)
+        overlay = self._secondary_original.copy()
+        overlay.fill(self.parent._color.invert(), None, BLEND_RGB_SUB)
         tinted.blit(overlay, (0, 0))
         return tinted
 
@@ -161,7 +161,7 @@ class Base(pygame.sprite.Sprite):
         self._pre_physics()
 
         self.last.scale = self.scale  # fixme, move to end of update?
-        self.scale = self.scale * (100 + self.scale_increment) / 100
+        self.scale = self.scale * (100 + self._scale_increment) / 100
 
         scale_difference = self.scale - self.last.scale
 
@@ -169,25 +169,25 @@ class Base(pygame.sprite.Sprite):
         # variable forces already added in, so these must be adding not absolute!
         if self in world.man_and_bots or self in world.clones:
             # friction, based on velocity
-            self.force.y += -self.vel.y * self.FRICTION / 5  # /10
+            self._force.y += -self._vel.y * self.FRICTION / 5  # /10
             x_friction = (
                 self.FRICTION * self.GROUND_FRICTION_MULTIPLIER
                 if self.last.hit_sides.b
                 else self.FRICTION
             )
-            self.force.x += -self.vel.x * x_friction
+            self._force.x += -self._vel.x * x_friction
 
         # calculate new velocity based on acceleration
-        self.vel += 2 * self.force * self.TIME_STEP
+        self._vel += 2 * self._force * self.TIME_STEP
 
         # apply non-physical absolute velocities
-        if self.modified.x == 1:
-            self.vel.x = self.vel_override.x
-        if self.modified.y == 1:
-            self.vel.y = self.vel_override.y
+        if self._modified.x == 1:
+            self._vel.x = self._vel_override.x
+        if self._modified.y == 1:
+            self._vel.y = self._vel_override.y
 
         max_frac = (
-            int(max(abs(self.vel.x), abs(self.vel.y)) / 20) + 1
+            int(max(abs(self._vel.x), abs(self._vel.y)) / 20) + 1
         )  # plus 1 to stop zero division#the faster you go, the more it will stop you going through walls. (can still go through really thin walls though)
         # print max_frac
 
@@ -199,14 +199,14 @@ class Base(pygame.sprite.Sprite):
             self._check_side_collision("y", -1, "t", max_frac)
 
         else:
-            self.pos += self.vel * self.TIME_STEP
+            self.pos += self._vel * self.TIME_STEP
 
         self._post_collision()
 
         # this could be the thing blocking shooting when you are stuck between walls
         if (
             (self in world.man_and_bots or self in world.clones)
-            and self.hit_sides.is_pinched()
+            and self._hit_sides.is_pinched()
             and scale_difference > 0
         ):  # not perfect, it should check if expanding is going to make it collide, rather than whether t is colliding already
             self.scale = self.last.scale
@@ -236,14 +236,14 @@ class Base(pygame.sprite.Sprite):
 
         self._update_color()
 
-        self.last.capture_post_update(self)
+        self.last.capture_post_update(self._vel, self._hit_sides)
 
         # reset
-        self.vel_override.update(0, 0)
-        self.force.update(0, 0)
-        self.modified.update(0, 0)
+        self._vel_override.update(0, 0)
+        self._force.update(0, 0)
+        self._modified.update(0, 0)
 
-        self.hit_sides.reset()
+        self._hit_sides.reset()
 
     def render(self) -> None:
         if self._redraw() or runtime.while_count <= 10:
@@ -253,9 +253,9 @@ class Base(pygame.sprite.Sprite):
             self.image = pygame.transform.scale(
                 self.image, (int(self.scale), int(self.height()))
             )
-            if self.angle != 0:
+            if self._angle != 0:
                 self.image = pygame.transform.rotate(
-                    self.image, math.degrees(self.angle)
+                    self.image, math.degrees(self._angle)
                 )
 
         self.rect = self.image.get_rect()

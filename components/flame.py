@@ -18,13 +18,13 @@ class Flame(Beam):
         self._flame_cross = Vector2(0, 0)
 
     def update(self) -> None:
-        if self.on:
+        if self._on:
             if runtime.while_count % 5 == 0:
                 saber.play(distance(input_state.focused.pos, self.pos))
 
             flame_gun = self.parent._gun_list[3].gun
             tmpangle = (
-                math.pi + flame_gun.angle
+                math.pi + flame_gun._angle
             )  # find_angle(man.x, man.y, *real_pos(mpx, mpy))#*to turn into tuple
             _, hit_point, _, _ = self.raycast(
                 self.parent.pos,

@@ -52,15 +52,17 @@ class Hook(Beam):
                     hookfire.play(0)
                 hit, hit_point, _, _ = Beam.raycast(man.pos, tmpangle, steps)
                 if hit_point is not None:
-                    man.cross.pos.update(hit_point)
+                    man._cross.pos.update(hit_point)
                 if hit:
                     self._is_hooked = True
-                    man.cross.hooked_object = (
+                    man._cross._hooked_object = (
                         input_state.is_black_object
                     )  # this is useful is the object moves, so the hook can stay stuck to the relative part
-                    man.cross.relative = man.cross.pos - input_state.is_black_object.pos
-                    man.cross.pos.update(
-                        man.cross.relative + man.cross.hooked_object.pos
+                    man._cross._relative = (
+                        man._cross.pos - input_state.is_black_object.pos
+                    )
+                    man._cross.pos.update(
+                        man._cross._relative + man._cross._hooked_object.pos
                     )
                 elif steps > 0:
                     self._is_hooked = False
@@ -69,16 +71,16 @@ class Hook(Beam):
             if (
                 self._is_hooked and self._frame_count == self._max_frame
             ):  # check this every click, every fraction of hold, but only act on good clikcs
-                man.cross.pos.update(
-                    man.cross.relative + man.cross.hooked_object.pos
+                man._cross.pos.update(
+                    man._cross._relative + man._cross._hooked_object.pos
                 )  # in case hookedobject has moved
-                self._distance = distance(man.pos, man.cross.pos)
-                man.force.y += (
-                    0.4 * self._distance * math.cos(self.angle) * (man.scale / 100)
+                self._distance = distance(man.pos, man._cross.pos)
+                man._force.y += (
+                    0.4 * self._distance * math.cos(self._angle) * (man.scale / 100)
                 )  # not perfect, should be hookdistance-man.width. ie hook from closest side of man, not from center
 
-                man.force.x += (
-                    0.4 * self._distance * math.sin(self.angle) * (man.scale / 100)
+                man._force.x += (
+                    0.4 * self._distance * math.sin(self._angle) * (man.scale / 100)
                 )
         else:  # ie stopped pressing button3
             hookfire.stop()
@@ -97,20 +99,20 @@ class Hook(Beam):
             for home_player in world.man_and_bots:
                 if (
                     home_player is not player  # so you dont hook yourself
-                    and home_player.rect.collidepoint(*scr_pos(player.cross.pos))
+                    and home_player.rect.collidepoint(*scr_pos(player._cross.pos))
                 ):
-                    self._distance = distance(player.cross.pos, player.pos)
-                    home_player.force.y -= (
+                    self._distance = distance(player._cross.pos, player.pos)
+                    home_player._force.y -= (
                         0.4
                         * self._distance
-                        * math.cos(self.angle)
+                        * math.cos(self._angle)
                         * (player.scale / 100)
                         / (home_player.scale / 100)
                     )
-                    home_player.force.x -= (
+                    home_player._force.x -= (
                         0.4
                         * self._distance
-                        * math.sin(self.angle)
+                        * math.sin(self._angle)
                         * (player.scale / 100)
                         / (home_player.scale / 100)
                     )
@@ -120,7 +122,7 @@ class Hook(Beam):
         if (
             self._is_hooked or self._frame_count < self._max_frame
         ) and self._pressing_button3:
-            self._update_beam_geometry(self.parent.pos, self.parent.cross.pos)
+            self._update_beam_geometry(self.parent.pos, self.parent._cross.pos)
 
             try:  # crash if too big
                 self._otherscale = 600 / (self.scale - 1) + 1

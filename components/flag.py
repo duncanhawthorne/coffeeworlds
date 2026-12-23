@@ -12,9 +12,9 @@ from .base import Base
 class Flag(Base):
     def __init__(self, image_path: Any = 0, secondary_image_path: Any = None) -> None:
         super().__init__(image_path, secondary_image_path)
-        self.holder: Any = None
+        self._holder: Any = None
         self._flip_state = 1
-        self.flag_taken = False
+        self._flag_taken = False
 
     def sync_from_server(
         self, flag_data: dict[str, Any], candidates: list[Any]
@@ -22,21 +22,21 @@ class Flag(Base):
         owner = flag_data[OWNER]
         for candidate in candidates:
             if candidate.name == owner:
-                self.holder = candidate
-                self.flag_taken = True
+                self._holder = candidate
+                self._flag_taken = True
                 return
-        self.holder = 0
+        self._holder = 0
         self.pos.update(flag_data[CURRENT][0], flag_data[CURRENT][1])
-        self.flag_taken = False
+        self._flag_taken = False
 
     def update(self) -> None:
 
-        if self.flag_taken:
-            self.pos.x = self.holder.pos.x + self.holder.scale / 2 / 2
+        if self._flag_taken:
+            self.pos.x = self._holder.pos.x + self._holder.scale / 2 / 2
             self.pos.y = (
-                self.holder.pos.y - self.height() / 2
+                self._holder.pos.y - self.height() / 2
             )  # should be different to line above
-            self.scale = self.holder.scale
+            self.scale = self._holder.scale
         else:
             self.scale = 30
 
@@ -53,12 +53,12 @@ class Flag(Base):
             self.image = self._image_straight
             self._flip_state = 1
 
-        if self.flag_taken:
-            if math.pi < self.holder.gun.angle < 2 * math.pi:
+        if self._flag_taken:
+            if math.pi < self._holder._gun._angle < 2 * math.pi:
                 if self._flip_state == 1:
                     self.image = pygame.transform.flip(self._image_straight, 1, 0)
                     self._flip_state = 0
-                self.pos.x -= self.holder.scale / 2
+                self.pos.x -= self._holder.scale / 2
             else:
                 if self._flip_state == 0:
                     self.image = self._image_straight

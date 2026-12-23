@@ -15,8 +15,8 @@ class Beam(Base):
         super().__init__(image_path, secondary_image_path)
         self._frame_count = 100
         self._max_frame = 8
-        self.firing_state = False
-        self.on = False
+        self._firing_state = False
+        self._on = False
         self._end = Vector2(0, 0)
 
     @staticmethod
@@ -37,11 +37,11 @@ class Beam(Base):
         return False, point, last_clear, reached_i
 
     def _update_beam_geometry(self, start: Vector2, target: Vector2) -> None:
-        self.firing_state = True
+        self._firing_state = True
         self._end = start + (self._frame_count / self._max_frame) * (target - start)
         self.pos.update((self._end + start) / 2)
         self.scale = distance(self._end, start)
-        self.angle = find_angle(start, self._end)
+        self._angle = find_angle(start, self._end)
 
     def _check_beam_kill(self) -> None:
         input_state.hitter = self.parent
@@ -68,11 +68,11 @@ class Beam(Base):
             self.image = pygame.transform.scale(
                 self.image, (50, int(math.fabs(self.scale)))
             )  # pygame crash if you scale too big
-        self.image.fill(self.parent.color, None)
-        self.image = pygame.transform.rotate(self.image, math.degrees(self.angle))
+        self.image.fill(self.parent._color, None)
+        self.image = pygame.transform.rotate(self.image, math.degrees(self._angle))
 
     def _reset_beam(self) -> None:
-        self.firing_state = False
+        self._firing_state = False
         self.pos.update(self.parent.pos)  # ie inside the parent
 
     def _render_hidden(self) -> None:
@@ -82,7 +82,7 @@ class Beam(Base):
         self.rect.center = scr_pos(self.pos)
 
     def render(self) -> None:
-        if not self.firing_state:
+        if not self._firing_state:
             self._render_hidden()
             return
         if self._redraw():

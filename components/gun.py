@@ -19,30 +19,30 @@ from .laser import Laser
 class Gun(Base):
     def __init__(self, image_path: Any = 0, secondary_image_path: Any = None) -> None:
         super().__init__(image_path, secondary_image_path)
-        self.projectile: Any = None
-        self.laser0: Laser | None = None
-        self.laser1: Laser | None = None
-        self.flame: Flame | None = None
-        self.gun_number = 0
+        self._projectile: Any = None
+        self._laser0: Laser | None = None
+        self._laser1: Laser | None = None
+        self._flame: Flame | None = None
+        self._gun_number = 0
 
     def set_bullet(self, image: str) -> None:
-        self.projectile = Bullet(image, image[:-4] + "variable.png")
-        self.projectile.parent = self.parent
-        self.projectile.explode = explode
+        self._projectile = Bullet(image, image[:-4] + "variable.png")
+        self._projectile.parent = self.parent
+        self._projectile._explode = explode
 
     def set_laser(self) -> None:
-        self.laser0 = Laser("hook.png")
-        self.laser0.parent = self.parent
-        self.laser1 = Laser("hook.png")
-        self.laser1.parent = self.parent
+        self._laser0 = Laser("hook.png")
+        self._laser0.parent = self.parent
+        self._laser1 = Laser("hook.png")
+        self._laser1.parent = self.parent
 
     def set_flame(self) -> None:
-        self.flame = Flame("hook.png")
-        self.flame.parent = self.parent
+        self._flame = Flame("hook.png")
+        self._flame.parent = self.parent
 
     def update(self) -> None:
-        self.secondary_original = world.man._original_list[
-            self.gun_number % len(world.man._gun_list)
+        self._secondary_original = world.man._original_list[
+            self._gun_number % len(world.man._gun_list)
         ]  # hack
 
         self.scale = self.parent.scale * 1.5
@@ -50,7 +50,7 @@ class Gun(Base):
         self.pos.update(self.parent.pos)
 
         if self.parent == world.man and input_state.focused == world.man:
-            self.angle = math.pi + math.atan2(
+            self._angle = math.pi + math.atan2(
                 input_state.mouse_pos.x - scr_pos_2(self.pos.x, "x"),
                 input_state.mouse_pos.y - scr_pos_2(self.pos.y, "y"),
             )
@@ -63,11 +63,11 @@ class Gun(Base):
         tinted = self._get_tinted_original(recolored)
 
         if rescaled or recolored or reangled:
-            if math.pi < self.angle < 2 * math.pi:
+            if math.pi < self._angle < 2 * math.pi:
                 base = tinted
             else:
                 base = pygame.transform.flip(tinted, 1, 0)
-            rotated = pygame.transform.rotate(base, math.degrees(self.angle))
+            rotated = pygame.transform.rotate(base, math.degrees(self._angle))
             scale_ratio = self.scale / self.orig_size.x
             self.image = pygame.transform.scale(
                 rotated,

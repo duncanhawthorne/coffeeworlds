@@ -51,11 +51,11 @@ class Bot(Man):
                 self._target_found = 1
                 self._touching = 0
             if (
-                runtime.while_count >= 10 and self.flag.pos != self.spawn_pos
+                runtime.while_count >= 10 and self._flag.pos != self.spawn_pos
             ):  # little start up hack
                 # go and rescue your flag, higher priority (ie later) than capturing enemy's flag
                 # should be your flag but rather the network image of your flag?
-                self._target = self.flag.holder if self.flag.flag_taken else self.flag
+                self._target = self._flag._holder if self._flag._flag_taken else self._flag
                 self._target_found = 1
                 self._touching = 0  # to break off objects
 
@@ -64,7 +64,7 @@ class Bot(Man):
                 target
                 for player in world.players
                 if player is not self
-                for target in (player, player.flag)
+                for target in (player, player._flag)
             ]
             distances = [distance(item.pos, self.pos) for item in candidates]
 
@@ -108,26 +108,26 @@ class Bot(Man):
             if distance(self.pos, target_pos) < distance(self._best, target_pos):
                 self._best.update(self.pos)
             next_pos = self._find_next()
-            self.angle = find_angle(self.pos, next_pos)
+            self._angle = find_angle(self.pos, next_pos)
             speed = 42.0
         # role around
         else:
-            self.angle = find_angle(self.pos, target_pos)
+            self._angle = find_angle(self.pos, target_pos)
             dist = distance(self.pos, target_pos)
             # only slows down when gets close
             speed = 70 * dist / 400 if dist <= 100 else 70.0
 
-        self.vel_override.update(
-            speed * math.sin(self.angle),
-            speed * math.cos(self.angle),
+        self._vel_override.update(
+            speed * math.sin(self._angle),
+            speed * math.cos(self._angle),
         )
-        self.modified.update(1, 1)
+        self._modified.update(1, 1)
 
     def _try_fire(self) -> None:
         if (
             self._target in world.players
             and runtime.while_count % 10 == 0  # not such rapid firing
-            and self.projectile.has_hit  # make sure in sync
+            and self._projectile._has_hit  # make sure in sync
         ):
             self.fire_bullet(
                 500, False, pistolfire, distance(self.pos, world.man.pos)
@@ -142,8 +142,8 @@ class Bot(Man):
         target_pos = self._target.pos if hasattr(self._target, "pos") else self._target
         self._update_target(target_pos)
         self._update_movement(target_pos)
-        self.gun.angle = math.pi + find_angle(self.pos, target_pos)
-        self.projectile.force.y += 22 * world.man.scale / 100
+        self._gun._angle = math.pi + find_angle(self.pos, target_pos)
+        self._projectile._force.y += 22 * world.man.scale / 100
         self._try_fire()
 
     def _collide_point(self) -> Vector2 | None:
@@ -203,22 +203,22 @@ class Bot(Man):
     def _choose_clock(self) -> None:
         plus = self._anticlockwise
         if self.last.hit_sides.t:
-            if self.vel_override.x >= 0:
+            if self._vel_override.x >= 0:
                 plus = 1
             else:
                 plus = 0
         if self.last.hit_sides.b:
-            if self.vel_override.x >= 0:
+            if self._vel_override.x >= 0:
                 plus = 0
             else:
                 plus = 1
         if self.last.hit_sides.l:
-            if self.vel_override.y >= 0:
+            if self._vel_override.y >= 0:
                 plus = 0
             else:
                 plus = 1
         if self.last.hit_sides.r:
-            if self.vel_override.y >= 0:
+            if self._vel_override.y >= 0:
                 plus = 1
             else:
                 plus = 0

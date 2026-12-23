@@ -23,14 +23,14 @@ class Laser(Beam):
         self._second_fire_count = 0
 
     def update(self) -> None:
-        if self.on and not self._on_last:
+        if self._on and not self._on_last:
             if self._laser_count == 0:
                 laserfire.play(distance(self.pos, input_state.focused.pos))
                 self._start.update(self.parent.pos)
-                self._tmp_angle = math.pi + self.parent.gun.angle
+                self._tmp_angle = math.pi + self.parent._gun._angle
                 self._second_fire_count = 0
             if self._laser_count == 1:  # for bounces
-                laser0 = self.parent._gun_list[2].gun.laser0
+                laser0 = self.parent._gun_list[2].gun._laser0
                 self._start.update(laser0._remembered)
                 angle = laser0._tmp_angle
                 norm = angle % (2 * math.pi)
@@ -58,8 +58,8 @@ class Laser(Beam):
             if last_clear is not None:
                 self._remembered = Vector2(last_clear)
 
-            self.on = False
-        self._on_last = self.on
+            self._on = False
+        self._on_last = self._on
 
         if self._frame_count < self._max_frame + 1:
             self._update_beam_geometry(self._start, self._laser_cross)
@@ -70,7 +70,7 @@ class Laser(Beam):
                 and self._second_fire_count == 0
                 and is_black(scr_pos(self._end))
             ):
-                self.parent._gun_list[2].gun.laser1.on = True
+                self.parent._gun_list[2].gun._laser1._on = True
                 self._second_fire_count = 1
             self._frame_count += 1
         else:

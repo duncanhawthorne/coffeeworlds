@@ -43,7 +43,7 @@ class OtherPlayer(Man):
         self._update_color()
 
         if self._time_since_update != 0:  # in case the server is slow
-            self.pos += self.vel * self.TIME_STEP
+            self.pos += self._vel * self.TIME_STEP
         self._time_since_update += 1
 
     def apply_server_state(
@@ -59,7 +59,7 @@ class OtherPlayer(Man):
             self.select_weapon(new_scroll)
         self._last_scroll = self._scroll
 
-        self.flag.sync_from_server(
+        self._flag.sync_from_server(
             player_data[FLAG],
             world.potential_opponents + [world.man],
         )
@@ -88,7 +88,7 @@ class OtherPlayer(Man):
             pass
         self.last.scale = self.scale
 
-        self.vel.update(
+        self._vel.update(
             player_data[VELOCITY][MAN][0],
             player_data[VELOCITY][MAN][1],
         )
@@ -102,27 +102,27 @@ class OtherPlayer(Man):
         if player_data[CLONE_STATE] == 0:
             if (
                 bullet_vel[0] != 0 or bullet_vel[1] != 0
-            ) and self.projectile.has_hit:  # send out bullet
+            ) and self._projectile._has_hit:  # send out bullet
                 fire.play(distance(world.man.pos, self.pos))
-                self.projectile.has_hit = False
-                self.projectile.pos.update(
+                self._projectile._has_hit = False
+                self._projectile.pos.update(
                     player_data[POSITION][BULLET][0],
                     player_data[POSITION][BULLET][1],
                 )
-                self.projectile.vel_override.update(bullet_vel[0], bullet_vel[1])
-                self.projectile.modified.update(1, 1)
-                self.projectile.explosive = player_data[EXPLOSIVE]
+                self._projectile._vel_override.update(bullet_vel[0], bullet_vel[1])
+                self._projectile._modified.update(1, 1)
+                self._projectile._explosive = player_data[EXPLOSIVE]
 
         if bullet_vel[0] == 0 and bullet_vel[1] == 0:  # it must be back
-            self.projectile.has_hit = True  # should cause a place reset
+            self._projectile._has_hit = True  # should cause a place reset
 
-        self.gun.angle = player_data[ANGLE]
+        self._gun._angle = player_data[ANGLE]
         self.hook.sync_from_server(
             player_data[HOOK],
             distance(world.man.pos, self.pos),
         )
 
-        self.cross.pos.update(
+        self._cross.pos.update(
             player_data[POSITION][HOOK][0],
             player_data[POSITION][HOOK][1],
         )
@@ -147,18 +147,18 @@ class OtherPlayer(Man):
                 display.draw_list.remove(self.clone)
                 display.draw_list.remove(self.clone.hook)
 
-        self.clone.cross.pos.update(
+        self.clone._cross.pos.update(
             player_data[POSITION][CLONE_HOOK][0],
             player_data[POSITION][CLONE_HOOK][1],
         )
-        self._gun_list[3].gun.flame.on = player_data[FLAME]
-        self._gun_list[2].gun.laser0.on = player_data[LASER]
+        self._gun_list[3].gun._flame._on = player_data[FLAME]
+        self._gun_list[2].gun._laser0._on = player_data[LASER]
 
     def _prepare_redraw_image(self) -> None:
         try:
             pygame.draw.circle(
                 self.image,
-                self.color,
+                self._color,
                 (int(self.orig_size.x / 2), int(self.orig_size.y / 2)),
                 int(self.orig_size.x * 0.4 + 1),
                 0,

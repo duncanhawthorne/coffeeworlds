@@ -12,12 +12,12 @@ from .base import Base
 class Cross(Base):
     def __init__(self, image_path: Any = 0, secondary_image_path: Any = None) -> None:
         super().__init__(image_path, secondary_image_path)
-        self.relative = Vector2(0, 0)
-        self.hooked_object: Any = None
+        self._relative = Vector2(0, 0)
+        self._hooked_object: Any = None
 
     def update(self) -> None:
-        if self is world.man.cross:  # fixme, cross should stop being a sprite soon
-            if not self.parent.hook.firing_state:
+        if self is world.man._cross:  # fixme, cross should stop being a sprite soon
+            if not self.parent.hook._firing_state:
                 self.pos.update(world.man.pos)
         if self is world.cursor:
             self.pos.update(real_pos(input_state.mouse_pos))
@@ -29,7 +29,7 @@ class Cross(Base):
         if self is world.cursor:
             self.image = self.original.copy()
             self.image.fill(
-                input_state.focused.color.invert(),
+                input_state.focused._color.invert(),
                 None,
                 BLEND_RGB_SUB,
             )  # awesome, just changes the non transparent colors#

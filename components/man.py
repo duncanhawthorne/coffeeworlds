@@ -66,12 +66,12 @@ class Man(Base):
     def __init__(self, image_path: Any = 0, secondary_image_path: Any = None) -> None:
         super().__init__(image_path, secondary_image_path)
         self.scale = config.DEFAULT_PLAYER_SCALE
-        self.gun: Gun | None = None
-        self.projectile: Any = None
+        self._gun: Gun | None = None
+        self._projectile: Any = None
         self.clone: Any = None
         self.hook: Hook | None = None
-        self.cross: Cross | None = None
-        self.flag: Flag | None = None
+        self._cross: Cross | None = None
+        self._flag: Flag | None = None
         self._position = 0
         self._random = random.random()
         self._last_health: float = 1
@@ -94,14 +94,14 @@ class Man(Base):
         for i in range(4):
             bullet = Bullet(image, variable_image)
             bullet.parent = self
-            bullet.explode = pistolhit
+            bullet._explode = pistolhit
             self._gun_list[0].projectiles.append(bullet)
 
     def _create_gun(self, image: str, number: int) -> Gun:
         gun = Gun(image, image[:-4] + "variable.png")
-        self._original_list.append(gun.secondary_original)
+        self._original_list.append(gun._secondary_original)
         gun.parent = self
-        gun.gun_number = number
+        gun._gun_number = number
         return gun
 
     def _setup_weapons(self) -> None:
@@ -113,17 +113,17 @@ class Man(Base):
 
         gun1 = self._create_gun("gun1.png", 1)
         gun1.set_bullet("bullet1.png")
-        self._gun_list.append(WeaponSlot(gun1, [gun1.projectile]))
+        self._gun_list.append(WeaponSlot(gun1, [gun1._projectile]))
 
         gun2 = self._create_gun("gun2.png", 2)
         gun2.set_laser()
-        gun2.laser1._laser_count = 1
-        self._gun_list.append(WeaponSlot(gun2, [gun2.laser0, gun2.laser1]))
+        gun2._laser1._laser_count = 1
+        self._gun_list.append(WeaponSlot(gun2, [gun2._laser0, gun2._laser1]))
 
         gun3 = self._create_gun("gun3.png", 3)
         gun3.set_flame()
-        gun3.projectile = gun3.flame
-        self._gun_list.append(WeaponSlot(gun3, [gun3.flame]))
+        gun3._projectile = gun3._flame
+        self._gun_list.append(WeaponSlot(gun3, [gun3._flame]))
 
         gun4 = self._create_gun("gun4.png", 4)
         self.clone = Bot("mantransparent.png")
@@ -134,7 +134,7 @@ class Man(Base):
         self.clone._set_cross()
         world.clones.append(self.clone)
         self._gun_list.append(
-            WeaponSlot(gun4, [self.clone, self.clone.hook, self.clone.cross])
+            WeaponSlot(gun4, [self.clone, self.clone.hook, self.clone._cross])
         )
 
     def _set_hook(self) -> None:
@@ -142,16 +142,16 @@ class Man(Base):
         self.hook.parent = self
 
     def _set_cross(self) -> None:
-        self.cross = Cross("cross.png")
-        self.cross.parent = self
+        self._cross = Cross("cross.png")
+        self._cross.parent = self
 
     def _set_flag(self, image: str) -> None:
-        self.flag = Flag(image, image[:-4] + "variable.png")
-        self.flag.parent = self
+        self._flag = Flag(image, image[:-4] + "variable.png")
+        self._flag.parent = self
 
     def reset_default_weapon(self) -> None:
-        self.gun = self._gun_list[0].gun
-        self.projectile = self._gun_list[0].projectiles[0]
+        self._gun = self._gun_list[0].gun
+        self._projectile = self._gun_list[0].projectiles[0]
 
     def setup_equipment(self) -> None:
         self._setup_weapons()
@@ -164,8 +164,8 @@ class Man(Base):
         prev_slot = self._gun_list[self._scroll % len(self._gun_list)]
         self._scroll = new_scroll
         slot = self._gun_list[self._scroll % len(self._gun_list)]
-        self.gun = slot.gun
-        self.projectile = slot.projectiles[0]
+        self._gun = slot.gun
+        self._projectile = slot.projectiles[0]
         display.draw_list[display.draw_list.index(prev_slot.gun)] = slot.gun
 
     def cycle_weapon(self, delta: int) -> None:
@@ -174,47 +174,47 @@ class Man(Base):
     def fire_bullet(
         self, speed: float, explosive: bool, sound: Any, sound_dist: float = 0
     ) -> None:
-        self.projectile._explode_count = 0
-        self.projectile.explosive = explosive
+        self._projectile._explode_count = 0
+        self._projectile._explosive = explosive
         sound.play(sound_dist)
-        self.projectile.has_hit = False
-        self.projectile.angle = self.gun.angle
-        self.projectile.pos.update(int(self.pos.x), int(self.pos.y))
-        self.projectile.vel_override.update(
-            int(speed * -math.sin(self.gun.angle) * (self.scale / 100))
+        self._projectile._has_hit = False
+        self._projectile._angle = self._gun._angle
+        self._projectile.pos.update(int(self.pos.x), int(self.pos.y))
+        self._projectile._vel_override.update(
+            int(speed * -math.sin(self._gun._angle) * (self.scale / 100))
             + self.last.vel.x,
-            int(speed * -math.cos(self.gun.angle) * (self.scale / 100))
+            int(speed * -math.cos(self._gun._angle) * (self.scale / 100))
             + self.last.vel.y,
         )
-        self.projectile.modified.update(1, 1)
+        self._projectile._modified.update(1, 1)
 
     def start_scaling(self, delta: float) -> None:
         if delta > 0 or self.scale > 5:
-            self.scale_increment = delta
+            self._scale_increment = delta
         self._modified_scale = 1
 
     def stop_scaling(self) -> None:
-        self.scale_increment = 0
+        self._scale_increment = 0
         self._modified_scale = 0
 
     def clamp_min_scale(self) -> None:
         if self.scale < 5:  # provides minimum scaling
-            self.scale_increment = 0
+            self._scale_increment = 0
 
     def apply_horizontal_force(self, direction: int) -> None:
-        if direction * self.vel.x <= 10.0 * (self.scale / 100):
-            self.force.x += direction * 200 * (self.scale / 100)
+        if direction * self._vel.x <= 10.0 * (self.scale / 100):
+            self._force.x += direction * 200 * (self.scale / 100)
         else:  # maximum speed
-            self.force.x += direction * 20 * (self.scale / 100)
+            self._force.x += direction * 20 * (self.scale / 100)
 
     def jump(self) -> None:
         if self._jump_count == 0 or self._jump_count == 1:
             jump.play(0)
-            self.modified.y = 1
-            if self.vel.y >= 0:  # ie going down#to allow double jumping
-                self.vel_override.y = -220 * (self.scale / 100)
+            self._modified.y = 1
+            if self._vel.y >= 0:  # ie going down#to allow double jumping
+                self._vel_override.y = -220 * (self.scale / 100)
             else:
-                self.vel_override.y += -220 * (self.scale / 100)
+                self._vel_override.y += -220 * (self.scale / 100)
             self._jump_count += 1
 
     def reset(self, on_flag_dropped: Callable[[Any], None] | None = None) -> None:
@@ -225,16 +225,16 @@ class Man(Base):
                 on_flag_dropped(flag)
         gotlife.play(0)
         self.pos.update(self.spawn_pos)
-        self.vel_override.update(0, 0)
-        self.modified.update(1, 1)
-        self.projectile.modified.update(1, 1)
+        self._vel_override.update(0, 0)
+        self._modified.update(1, 1)
+        self._projectile._modified.update(1, 1)
 
         for itemtmp in self._gun_list[0].projectiles:
-            itemtmp.has_hit = True
-        self._gun_list[1].gun.projectile.has_hit = True
+            itemtmp._has_hit = True
+        self._gun_list[1].gun._projectile._has_hit = True
 
         self.scale = 30
-        self.hit_sides.reset()
+        self._hit_sides.reset()
         self.hook.stop_firing()
         self._jump_count = 0
 
@@ -249,18 +249,18 @@ class Man(Base):
         display.draw_list.append(self.clone.hook)
         self.clone.pos.update(self.pos)
         self.clone.scale = self.scale
-        self.clone.vel_override.update(0, 0)
-        self.clone.modified.update(1, 1)
+        self.clone._vel_override.update(0, 0)
+        self.clone._modified.update(1, 1)
         self.clone._state = 1
         self.hook.detach()
-        self.scale_increment = 0
+        self._scale_increment = 0
         input_state.focused = self.clone
 
     def detonate_clone(self) -> None:
         world.cursor.parent = self
         world.cursor.invalidate_render_cache()  # hack to make colors update
         explode.play(0)
-        self.clone.scale_increment = 0
+        self.clone._scale_increment = 0
         self.clone._state = 0
 
         self.clone.hook.detach()
@@ -280,34 +280,34 @@ class Man(Base):
         weapon_index = self._scroll % len(self._gun_list)
         if weapon_index == 0:
             for itemtmp in self._gun_list[0].projectiles:
-                self.projectile = itemtmp
-                if self.projectile.has_hit:  # make sure in sync
+                self._projectile = itemtmp
+                if self._projectile._has_hit:  # make sure in sync
                     self.fire_bullet(500, False, pistolfire)
                     break
         elif weapon_index == 1:
-            if self.projectile.has_hit:  # make sure in sync
+            if self._projectile._has_hit:  # make sure in sync
                 self.fire_bullet(200, True, fire)
         elif weapon_index == 2:
-            self._gun_list[2].gun.laser0.on = True
+            self._gun_list[2].gun._laser0._on = True
         elif weapon_index == 3:
-            self._gun_list[3].gun.flame.on = True
+            self._gun_list[3].gun._flame._on = True
         elif weapon_index == 4:
             self._spawn_clone()
 
     def stop_firing_weapon(self) -> None:
-        self._gun_list[3].gun.flame.on = False
+        self._gun_list[3].gun._flame._on = False
 
     def to_sync_payload(self) -> dict[str, Any]:
         return {
             NAME: self.name,
             POSITION: {
                 MAN: [int(self.pos.x), int(self.pos.y)],
-                BULLET: [int(self.projectile.pos.x), int(self.projectile.pos.y)],
-                HOOK: [int(self.cross.pos.x), int(self.cross.pos.y)],
+                BULLET: [int(self._projectile.pos.x), int(self._projectile.pos.y)],
+                HOOK: [int(self._cross.pos.x), int(self._cross.pos.y)],
                 CLONE: [int(self.clone.pos.x), int(self.clone.pos.y)],
                 CLONE_HOOK: [
-                    int(self.clone.cross.pos.x),
-                    int(self.clone.cross.pos.y),
+                    int(self.clone._cross.pos.x),
+                    int(self.clone._cross.pos.y),
                 ],
             },
             SCALE: int(self.scale),
@@ -315,18 +315,18 @@ class Man(Base):
             VELOCITY: {
                 MAN: [int(self.last.vel.x), int(self.last.vel.y)],
                 BULLET: [
-                    int(self.projectile.last.vel.x),
-                    int(self.projectile.last.vel.y),
+                    int(self._projectile.last.vel.x),
+                    int(self._projectile.last.vel.y),
                 ],
             },
-            ANGLE: self.gun.angle,
-            EXPLOSIVE: self.projectile.explosive,
+            ANGLE: self._gun._angle,
+            EXPLOSIVE: self._projectile._explosive,
             CLONE_STATE: self.clone._state,
             GUN: self._scroll,
-            FLAME: self._gun_list[3].gun.flame.on,
-            LASER: self._gun_list[2].gun.laser0.on,
-            HOOK: self.hook.firing_state,
-            CLONE_HOOK: self.clone.hook.firing_state,
+            FLAME: self._gun_list[3].gun._flame._on,
+            LASER: self._gun_list[2].gun._laser0._on,
+            HOOK: self.hook._firing_state,
+            CLONE_HOOK: self.clone.hook._firing_state,
         }
 
     def apply_server_state(
@@ -336,7 +336,7 @@ class Man(Base):
         on_flag_drop: Callable[[Any], None] | None = None,
         on_reset_health: Callable[[], None] | None = None,
     ) -> None:
-        self.flag.sync_from_server(
+        self._flag.sync_from_server(
             player_data[FLAG],
             [
                 p
@@ -366,12 +366,12 @@ class Man(Base):
                 if on_flag_drop is not None:
                     on_flag_drop(flag)
             self.pos.update(self.spawn_pos)
-            self.vel_override.update(0, 0)
-            self.modified.update(1, 1)
-            self.force.update(0, 0)
+            self._vel_override.update(0, 0)
+            self._modified.update(1, 1)
+            self._force.update(0, 0)
             self.hook.unlatch()
             self.scale = 30
-            self.projectile.has_hit = True
+            self._projectile._has_hit = True
 
             self.invalidate_render_cache()  # little hack to make colors update
 
@@ -402,7 +402,7 @@ class Man(Base):
         return list(self._flag_bag)
 
     def sprites_to_draw(self, include_hook: bool = True) -> list[Any]:
-        sprites: list[Any] = [self.flag]
+        sprites: list[Any] = [self._flag]
         if include_hook:
             sprites.append(self.hook)
         for gun_index, slot in enumerate(self._gun_list):
@@ -413,9 +413,9 @@ class Man(Base):
         return sprites
 
     def sprites_to_update(self, include_hook: bool = True) -> list[Any]:
-        sprites: list[Any] = [self, self.flag]
+        sprites: list[Any] = [self, self._flag]
         if include_hook:
-            sprites.extend([self.hook, self.cross])
+            sprites.extend([self.hook, self._cross])
         for slot in self._gun_list:
             sprites.append(slot.gun)  # ie the guns
         for slot in self._gun_list:
@@ -433,11 +433,11 @@ class Man(Base):
             else:
                 color_tmp_calc = 1  # ie full color
 
-        self.color = RGBColor.from_hsv(self._random, self._last_health, color_tmp_calc)
+        self._color = RGBColor.from_hsv(self._random, self._last_health, color_tmp_calc)
 
     def _apply_forces(self) -> None:
         if self is world.man or self is world.man.clone:
-            self.force.y += 22 * self.scale / 100  # gravity
+            self._force.y += 22 * self.scale / 100  # gravity
 
     def _play_size_change_sound(self, scale_difference: float) -> None:
         if True:  # wasm branch
@@ -463,24 +463,24 @@ class Man(Base):
                 continue
             if opponent is self or opponent.name == self.name:
                 continue  # so bot cant pick up network image of self
-            if opponent.flag.flag_taken:  # grab a flag
+            if opponent._flag._flag_taken:  # grab a flag
                 continue
             if (
-                distance(opponent.flag.pos, self.pos)
-                < self.scale + opponent.flag.height() / 2
+                distance(opponent._flag.pos, self.pos)
+                < self.scale + opponent._flag.height() / 2
             ):
-                self._flag_bag.append(opponent.flag)
+                self._flag_bag.append(opponent._flag)
                 self._captured_list.append(opponent.name)
 
         if (
-            distance(self.spawn_pos, self.pos) < self.scale + self.flag.height() / 2
-            and self.flag.pos == self.spawn_pos
+            distance(self.spawn_pos, self.pos) < self.scale + self._flag.height() / 2
+            and self._flag.pos == self.spawn_pos
         ):  # bring it home
             self._captured = True
         if (
-            distance(self.pos, self.flag.pos) < self.scale / 2
-            and self.flag.pos != self.spawn_pos
-            and not self.flag.flag_taken
+            distance(self.pos, self._flag.pos) < self.scale / 2
+            and self._flag.pos != self.spawn_pos
+            and not self._flag._flag_taken
         ):  # return your own flag
             self._returned = True
 
@@ -490,14 +490,14 @@ class Man(Base):
     def _post_grow(self, scale_difference: float) -> None:
         if self is world.man:  # opponents dont use this routine :(
             self._play_size_change_sound(scale_difference)
-            if self.hit_sides.any_new_hit(self.last.hit_sides):
+            if self._hit_sides.any_new_hit(self.last.hit_sides):
                 hitwall.play(0)
 
     def _prepare_redraw_image(self) -> None:
         if self in world.man_and_bots and not self in world.clones:
             pygame.draw.circle(
                 self.image,
-                self.color,
+                self._color,
                 (int(self.orig_size.x / 2), int(self.orig_size.y / 2)),
                 int(self.orig_size.x * 0.4 + 1),
                 0,
