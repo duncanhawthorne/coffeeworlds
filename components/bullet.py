@@ -1,7 +1,6 @@
 import math
 from typing import Any
 
-import utils
 from game_state import world
 from utils import distance
 
@@ -36,7 +35,7 @@ class Bullet(Base):
 
                 if self._explosive:
                     # need to abstract into setblack, for many backgrounds
-                    utils.destroy(self.pos.x, self.pos.y, self)
+                    world.visual_map.destroy(self.pos.x, self.pos.y, self)
 
             self.pos.update(self.parent.pos)
             self._vel.update(0, 0)

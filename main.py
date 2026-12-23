@@ -15,7 +15,7 @@ from components.heart import Heart
 from components.man import Man
 from components.other_player import OtherPlayer
 from game_state import display, input_state, runtime, wasm, world
-from utils import find_empty_position, make_collision_array, update_camera
+from utils import make_collision_array
 
 NUM_HEARTS = 8
 BLUR_DURATION_FRAMES = 150
@@ -129,12 +129,12 @@ def _warmup_world() -> None:
     # camera_center and run update_list (which scales and centers
     # world.collision_map.rect) before find_empty_position() tests against the real map.
     input_state.mouse_pos.update(display.window_to_canvas_pos(pygame.mouse.get_pos()))
-    update_camera()
+    display.update_camera()
 
     # Temporary position for the warm-up pass (overwritten by _spawn_entities())
-    world.man.spawn_pos.update(find_empty_position(world.visual_map))
+    world.man.spawn_pos.update(world.visual_map.find_empty_position())
     world.man.pos.update(world.man.spawn_pos)
-    update_camera()
+    display.update_camera()
 
     for _ in range(2):
         for sprite in display.update_list:
@@ -146,11 +146,11 @@ def _warmup_world() -> None:
 def _spawn_entities() -> None:
     """Place local players, bots, and health pickups at valid empty positions on the map."""
     for item in world.man_and_bots:
-        item.spawn_pos.update(find_empty_position(world.visual_map))
+        item.spawn_pos.update(world.visual_map.find_empty_position())
         item.pos.update(item.spawn_pos)
 
     for heart_piece in world.hearts:
-        heart_piece.pos.update(find_empty_position(world.visual_map))
+        heart_piece.pos.update(world.visual_map.find_empty_position())
 
 
 async def _check_and_execute_quit() -> None:
@@ -169,7 +169,7 @@ async def _update_game() -> None:
     input_handler.handle_input(pygame.event.get())
     await _check_and_execute_quit()
 
-    update_camera()
+    display.update_camera()
     for sprite in display.update_list:
         sprite.update()
 

@@ -4,8 +4,8 @@ from typing import Any
 import pygame
 from pygame import Vector2
 
-from game_state import input_state, world
-from utils import distance, find_angle, is_black, scr_pos
+from game_state import display, input_state, world
+from utils import distance, find_angle, is_black
 
 from .base import Base
 
@@ -31,7 +31,7 @@ class Beam(Base):
         for i in range(steps):
             point = Vector2(start.x + dx * i, start.y + dy * i)
             reached_i = i
-            if is_black(scr_pos(point)):
+            if is_black(display.scr_pos(point)):
                 return True, point, last_clear, reached_i
             last_clear = point
         return False, point, last_clear, reached_i
@@ -46,7 +46,7 @@ class Beam(Base):
     def _check_beam_kill(self) -> None:
         input_state.hitter = self.parent
         is_black(
-            scr_pos(self._end)
+            display.scr_pos(self._end)
         )  # should be true#just here to get isblackobject output
         if (
             input_state.is_black_object in world.bots
@@ -79,7 +79,7 @@ class Beam(Base):
         self.image = pygame.transform.scale(self.original, (0, 0))  # ie disappear
         self.invalidate_render_cache()
         self.rect = self.image.get_rect()
-        self.rect.center = scr_pos(self.pos)
+        self.rect.center = display.scr_pos(self.pos)
 
     def render(self) -> None:
         if not self._firing_state:
@@ -89,4 +89,4 @@ class Beam(Base):
             self._render_beam(self._beam_width())
 
         self.rect = self.image.get_rect()
-        self.rect.center = scr_pos(self.pos)
+        self.rect.center = display.scr_pos(self.pos)

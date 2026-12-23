@@ -3,8 +3,8 @@ from typing import Any
 
 import pygame
 
+from game_state import display
 from protocol import CURRENT, OWNER
-from utils import scr_pos
 
 from .base import Base
 
@@ -65,4 +65,4 @@ class Flag(Base):
                     self._flip_state = 1
 
         self.rect = self.image.get_rect()
-        self.rect.center = scr_pos(self.pos)
+        self.rect.center = display.scr_pos(self.pos)

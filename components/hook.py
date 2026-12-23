@@ -1,9 +1,9 @@
 import math
 from typing import Any
 
-from game_state import input_state, world
+from game_state import display, input_state, world
 from sound import hookfire, hookhit
-from utils import distance, find_angle, real_pos, scr_pos
+from utils import distance, find_angle
 from .beam import Beam
 
 
@@ -46,7 +46,7 @@ class Hook(Beam):
         man = self.parent
         if self._pressing_button3:
             if not self._setup_done:  # set it up, one time only, but on every click
-                tmpangle = find_angle(man.pos, real_pos(input_state.mouse_pos))
+                tmpangle = find_angle(man.pos, display.real_pos(input_state.mouse_pos))
                 steps = int(70 * man.scale / 32)
                 if steps > 0:
                     hookfire.play(0)
@@ -99,7 +99,9 @@ class Hook(Beam):
             for home_player in world.man_and_bots:
                 if (
                     home_player is not player  # so you dont hook yourself
-                    and home_player.rect.collidepoint(*scr_pos(player._cross.pos))
+                    and home_player.rect.collidepoint(
+                        *display.scr_pos(player._cross.pos)
+                    )
                 ):
                     self._distance = distance(player._cross.pos, player.pos)
                     home_player._force.y -= (

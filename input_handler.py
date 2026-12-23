@@ -22,7 +22,6 @@ import connection_client_server as data
 from game_state import display, input_state, runtime, wasm, world
 from protocol import FLAG_RETURN, NAME
 from sound import changegun, initialize_audio
-from utils import toggle_fullscreen
 
 
 class _LocalState:
@@ -44,7 +43,7 @@ def _reset_player(man: object) -> None:
 
 def _handle_keydown(event: pygame.event.Event, man: object) -> None:
     if event.key == K_f:
-        toggle_fullscreen()
+        display.toggle_fullscreen()
     if event.key == K_r:  # reset key
         _reset_player(man)
     if event.key == K_w:

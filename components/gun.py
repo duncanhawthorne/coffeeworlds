@@ -6,9 +6,8 @@ from typing import Any
 import pygame
 from pygame import Vector2
 
-from game_state import input_state, world
+from game_state import display, input_state, world
 from sound import explode
-from utils import scr_pos, scr_pos_2
 
 from .base import Base
 from .bullet import Bullet
@@ -51,8 +50,8 @@ class Gun(Base):
 
         if self.parent == world.man and input_state.focused == world.man:
             self._angle = math.pi + math.atan2(
-                input_state.mouse_pos.x - scr_pos_2(self.pos.x, "x"),
-                input_state.mouse_pos.y - scr_pos_2(self.pos.y, "y"),
+                input_state.mouse_pos.x - display.scr_pos_2(self.pos.x, "x"),
+                input_state.mouse_pos.y - display.scr_pos_2(self.pos.y, "y"),
             )
 
     def render(self) -> None:
@@ -78,4 +77,4 @@ class Gun(Base):
             )
 
         self.rect = self.image.get_rect()
-        self.rect.center = scr_pos(self.pos)
+        self.rect.center = display.scr_pos(self.pos)

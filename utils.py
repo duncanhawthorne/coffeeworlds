@@ -1,9 +1,7 @@
 from __future__ import annotations
 
 import math
-import platform
 import pygame
-import random
 from collections.abc import Sequence
 from pathlib import Path
 from pygame import Vector2
@@ -13,29 +11,6 @@ from typing import Any
 from game_state import display, input_state, wasm, world
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
-
-
-def toggle_fullscreen() -> None:
-    if wasm:
-        doc = platform.window.document
-        if doc.fullscreenElement:
-            doc.exitFullscreen()
-            display.fullscreen = False
-        else:
-            doc.documentElement.requestFullscreen()
-            display.fullscreen = True
-    elif not display.fullscreen:
-        display.fullscreen = True
-        pygame.event.set_grab(True)
-        display.screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
-        display.update_viewport()
-    else:
-        display.fullscreen = False
-        pygame.event.set_grab(False)
-        display.screen = pygame.display.set_mode(
-            display.small_resolution, pygame.RESIZABLE
-        )
-        display.update_viewport()
 
 
 def _objects_are_related(first: Any, second: Any) -> bool:
@@ -96,93 +71,6 @@ def load_sound(filename: str) -> pygame.mixer.Sound:
     fullname = DATA_DIR / filename
     sound = pygame.mixer.Sound(fullname)
     return sound
-
-
-def _camera_center(coord: str) -> tuple[float, float]:
-    area = display.canvas.get_rect()
-    if coord == "x":
-        tmpdist = (
-            input_state.mouse_pos.x - display._focused_screen_pos.x
-        ) / 4  # so it moves with the mouse
-        newpos = input_state.focused.pos.x + tmpdist
-        half_world = world.collision_map.rect.width / 2
-        half_area = area.width / 2
-    else:
-        tmpdist = (input_state.mouse_pos.y - display._focused_screen_pos.y) / 4
-        newpos = input_state.focused.pos.y + tmpdist
-        half_world = world.collision_map.rect.height / 2
-        half_area = area.height / 2
-
-    if -(newpos - half_world) <= half_area:  # so it is block from going off the map
-        center = half_world - half_area
-    elif newpos - (-half_world) <= half_area:
-        center = -half_world + half_area
-    else:
-        center = newpos
-    return center, half_area
-
-
-def scr_pos_2(value: float, coord_tmp: str) -> float:
-    area_tmp = display.canvas.get_rect()
-    if coord_tmp == "x":
-        return value - display.camera_center.x + area_tmp.width / 2
-    return value - display.camera_center.y + area_tmp.height / 2
-
-
-def _real_pos_2(value: float, coord: str) -> float:
-    area = display.canvas.get_rect()
-    if coord == "x":
-        return value + display.camera_center.x - area.width / 2
-    return value + display.camera_center.y - area.height / 2
-
-
-def update_camera() -> None:
-    cx, half_w = _camera_center("x")
-    cy, half_h = _camera_center("y")
-    display.camera_center.update(cx, cy)
-    display._focused_screen_pos.update(
-        input_state.focused.pos.x - cx + half_w,
-        input_state.focused.pos.y - cy + half_h,
-    )
-
-
-def scr_pos(pos: Vector2) -> Vector2:
-    return Vector2(scr_pos_2(pos.x, "x"), scr_pos_2(pos.y, "y"))
-
-
-def real_pos(pos: Vector2) -> Vector2:
-    return Vector2(_real_pos_2(pos.x, "x"), _real_pos_2(pos.y, "y"))
-
-
-def find_empty_position(front: Any) -> Vector2:
-    random.seed()
-    count = 0
-    foundstart = False
-    input_state.hitter = 0
-    x, y = 0, 0
-    while not foundstart:
-        count += 1
-        x = random.randint(int(-front.scale / 2), int(front.scale / 2))
-        y = random.randint(
-            int(-front.height() / 2), int(front.scale / front.height() / 2)
-        )
-        foundstart = True
-        for i in range(-18, 18):
-            for j in range(-18, 18):
-                if is_black(scr_pos(Vector2(x + i, y + j))):
-                    foundstart = False
-                    break
-    return Vector2(x, y)
-
-
-def debug_draw(a: float, b: float) -> None:
-    pygame.draw.circle(
-        world.visual_map.image,
-        (0, 0, 0),
-        (int(a + world.visual_map.scale / 2), int(b + world.visual_map.height())),
-        2,
-        0,
-    )
 
 
 def make_alpha_surface(
@@ -255,7 +143,7 @@ def is_black(pos: Vector2) -> bool:
 
     x = int(pos.x)
     y = int(pos.y)
-    rx, ry = real_pos(Vector2(x, y))  # needs top left to be at 0,0 to work
+    rx, ry = display.real_pos(Vector2(x, y))  # needs top left to be at 0,0 to work
     for item in world.solids:
         if not _objects_are_related(item, by):
             # fixme, for speed, should only do perpixel test on back in grounds, for everything else, just do rectcollide test
@@ -265,11 +153,11 @@ def is_black(pos: Vector2) -> bool:
                 imagex, imagey = (
                     int(
                         (item.orig_size.x / item.width())
-                        * (rx - _real_pos_2(item.rect.left, "x"))
+                        * (rx - display.real_pos_2(item.rect.left, "x"))
                     ),
                     int(
                         (item.orig_size.y / item.height())
-                        * (ry - _real_pos_2(item.rect.top, "y"))
+                        * (ry - display.real_pos_2(item.rect.top, "y"))
                     ),
                 )  # gets coords on image, relative to image
 
@@ -298,55 +186,3 @@ def is_black(pos: Vector2) -> bool:
                 except (IndexError, AttributeError, TypeError):
                     return False
     return False  # if youve got through it all without a return
-
-
-def destroy(x: float, y: float, self: Any) -> None:
-    radius = 7 * self.parent.scale / 30
-    for item in world.solids:
-        if item in world.potential_opponents or item is world.man or item in world.bots:
-            continue
-
-        imagex = int(
-            (item.orig_size.x / item.width()) * (x - _real_pos_2(item.rect.left, "x"))
-        )
-        imagey = int(
-            (item.orig_size.y / item.height()) * (y - _real_pos_2(item.rect.top, "y"))
-        )
-        scale_x = world.visual_map.width() / item.orig_size.x
-        scale_y = world.visual_map.height() / item.orig_size.y
-        k_range = range(int(-scale_x / 2), int(scale_x / 2))
-        l_range = range(int(-scale_y / 2), int(scale_y / 2))
-        images = [
-            img
-            for img in (world.visual_map.image1, world.visual_map.image3)
-            if img is not None
-            and not (
-                img == world.visual_map.image3 and not display.blurring
-            )  # image3 being the blur layer; little hacky to speed up when not blurring
-        ]
-
-        # valuesdone = []#this method you stop hashing lines#make it global if you want it to be perfect, but it is slow
-        for i in range(int(imagex - radius), int(imagex + radius)):
-            for j in range(int(imagey - radius), int(imagey + radius)):
-                try:
-                    if distance(Vector2(imagex, imagey), Vector2(i, j)) > radius:
-                        continue
-                    if not collision_pixel_is_solid(item, i, j):
-                        continue
-                    clear_collision_pixel(item, i, j)
-                    for k in k_range:
-                        for l in l_range:
-                            px = int(i * scale_x + k)
-                            py = int(j * scale_y + l)
-                            for imageq in images:
-                                imageq.lock()
-                                try:
-                                    r, g, b, _a = imageq.get_at((px, py))
-                                    imageq.set_at(
-                                        (px, py), (r / 1.5, g / 1.5, b / 1.5)
-                                    )  # make darker is
-                                except IndexError:
-                                    pass
-                                imageq.unlock()
-                except (IndexError, AttributeError):
-                    pass
