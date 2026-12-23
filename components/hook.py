@@ -2,7 +2,7 @@ import math
 from typing import Any
 
 from display import display
-from game_state import input_state
+from input_handler import input_state
 from world import world
 from sound import hookfire, hookhit
 from utils import distance, find_angle

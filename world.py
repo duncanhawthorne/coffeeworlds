@@ -6,7 +6,6 @@ from typing import Any
 
 import config
 from display import display
-from game_state import input_state
 from utils import collision_pixel_is_solid, make_collision_array, objects_are_related
 
 NUM_HEARTS = 8
@@ -62,6 +61,7 @@ class World:
         from components.bot import Bot
         from components.man import Man
         from components.other_player import OtherPlayer
+        from input_handler import input_state
 
         self.man = Man("man.png")
         input_state.focused = self.man
@@ -124,6 +124,7 @@ class World:
 
     def _warmup(self) -> None:
         """Run an initial camera/update/render pass so world.collision_map.rect is scaled and centered."""
+        from input_handler import input_state
         # world.collision_map.rect starts unscaled from load_image(), so initialize
         # camera_center and run update_list (which scales and centers
         # world.collision_map.rect) before find_empty_position() tests against the real map.
@@ -154,6 +155,8 @@ class World:
 
     def solid_at(self, real_pos: Vector2) -> Any | None:
         """Return the hit solid if the world position hits a solid pixel on any unrelated solid, else None."""
+        from input_handler import input_state
+
         by = input_state.hitter
         screen_pos = display.scr_pos(real_pos)
         x = int(screen_pos.x)

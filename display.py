@@ -5,7 +5,7 @@ import pygame
 from pygame import Vector2
 
 import config
-from game_state import input_state, runtime, wasm
+from runtime import runtime, wasm
 
 
 class Display:
@@ -194,6 +194,7 @@ class Display:
             self.update_viewport()
 
     def _camera_center(self, coord: str) -> tuple[float, float]:
+        from input_handler import input_state
         from world import world
 
         area = self.canvas.get_rect()
@@ -231,6 +232,8 @@ class Display:
         return value + self.camera_center.y - area.height / 2
 
     def update_camera(self) -> None:
+        from input_handler import input_state
+
         cx, half_w = self._camera_center("x")
         cy, half_h = self._camera_center("y")
         self.camera_center.update(cx, cy)

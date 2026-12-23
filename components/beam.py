@@ -4,7 +4,7 @@ from pygame import Vector2
 from typing import Any
 
 from display import display
-from game_state import input_state
+from input_handler import input_state
 from utils import distance, find_angle
 from world import world
 from .base import Base

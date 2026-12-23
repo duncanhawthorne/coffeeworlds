@@ -3,7 +3,8 @@ from typing import Any
 
 from pygame import Vector2
 
-from game_state import input_state, runtime
+from runtime import runtime
+from input_handler import input_state
 from sound import saber
 from utils import distance
 

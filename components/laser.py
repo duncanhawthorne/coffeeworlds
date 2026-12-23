@@ -3,7 +3,7 @@ from typing import Any
 
 from pygame import Vector2
 
-from game_state import input_state
+from input_handler import input_state
 from world import world
 from sound import laserfire
 from utils import distance

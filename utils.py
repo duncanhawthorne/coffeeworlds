@@ -8,7 +8,7 @@ from pygame import Vector2
 from pygame.locals import BLEND_RGBA_MULT, SRCALPHA
 from typing import Any
 
-from game_state import wasm
+from runtime import wasm
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 

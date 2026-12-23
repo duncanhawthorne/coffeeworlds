@@ -1,14 +1,6 @@
 import sys
-from pygame import Vector2
 
 wasm = sys.platform == "emscripten"
-
-
-class InputState:
-    def __init__(self) -> None:
-        self.mouse_pos = Vector2(0, 0)
-        self.hitter = None
-        self.focused = None
 
 
 class RuntimeState:
@@ -20,5 +12,4 @@ class RuntimeState:
         self.returned = 0
 
 
-input_state = InputState()
 runtime = RuntimeState()

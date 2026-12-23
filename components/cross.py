@@ -4,7 +4,7 @@ from pygame import Vector2
 from pygame.locals import BLEND_RGB_SUB
 
 from display import display
-from game_state import input_state
+from input_handler import input_state
 from world import world
 
 from .base import Base

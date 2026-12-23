@@ -6,7 +6,7 @@ from typing import Any
 
 import pygame
 
-from game_state import wasm
+from runtime import wasm
 from utils import load_sound
 
 

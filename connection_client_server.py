@@ -4,7 +4,7 @@ import random
 from typing import Any
 
 from display import display
-from game_state import runtime, wasm
+from runtime import runtime, wasm
 from world import world
 from protocol import (
     ACTION_UPDATE,

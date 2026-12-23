@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import pygame
+from pygame import Vector2
 from pygame.locals import (
     K_ESCAPE,
     K_SPACE,
@@ -20,10 +21,20 @@ from pygame.locals import (
 
 import connection_client_server as data
 from display import display
-from game_state import input_state, runtime, wasm
+from runtime import runtime, wasm
 from world import world
 from protocol import FLAG_RETURN, NAME
 from sound import changegun, initialize_audio
+
+
+class InputState:
+    def __init__(self) -> None:
+        self.mouse_pos = Vector2(0, 0)
+        self.hitter = None
+        self.focused = None
+
+
+input_state = InputState()
 
 
 class _LocalState:

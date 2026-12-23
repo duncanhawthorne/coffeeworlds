@@ -7,7 +7,7 @@ import sys
 import connection_client_server as data
 import input_handler
 from display import display
-from game_state import runtime, wasm
+from runtime import runtime, wasm
 from world import world
 
 TARGET_FPS = 60

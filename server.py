@@ -6,7 +6,7 @@ print("---MASTERMIND SERVER---")
 import signal
 from typing import Any
 
-from game_state import wasm
+from runtime import wasm
 from Net import Server
 from protocol import (
     DAMAGE,
