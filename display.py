@@ -12,6 +12,9 @@ class Display:
     BLUR_OFF = 0
     BLUR_REQUESTED = 1
     BLUR_ACTIVE = 2
+    BLUR_DURATION_FRAMES = 150
+    BLUR_MASK_ALPHA = 100
+    DEFAULT_MASK_ALPHA = 250
 
     def __init__(self) -> None:
         self.blurring = False
@@ -27,6 +30,8 @@ class Display:
         self.needs_mask = False
         self.camera_center = Vector2(0.0, 0.0)
         self._focused_screen_pos = Vector2(0.0, 0.0)
+        self._blur_start_frame = 0
+        self._background: pygame.Surface | None = None
 
     def initialize(self) -> None:
         if not wasm:
@@ -88,6 +93,59 @@ class Display:
             # pygame.event.set_grab(1) #grab the mouse
 
         self.clock = pygame.time.Clock()
+        self._setup_background()
+
+    def _setup_background(self) -> None:
+        """Create the semi-transparent background mask used for motion-blur trails."""
+        # hack. use convert instead of convert_alpha to let later set whole surface alpha. pygame doesn't allow to do this when surface has per pixel alpha
+        self._background = pygame.Surface(self.canvas.get_size()).convert()
+        self._background.fill((250, 250, 250))
+
+        self.blurring = True
+        self.blur = self.BLUR_OFF
+
+    def draw_frame(self, draw_list: list) -> None:
+        """Update blur state, render all sprites onto the logical canvas, and flip the display."""
+        if self.blur == self.BLUR_REQUESTED:
+            self.blur = self.BLUR_ACTIVE
+            self._blur_start_frame = runtime.while_count
+        elif (
+            self.blur == self.BLUR_ACTIVE
+            and runtime.while_count - self._blur_start_frame > self.BLUR_DURATION_FRAMES
+        ):
+            self.blur = self.BLUR_OFF
+
+        if self.needs_mask:
+            self._background.set_alpha(
+                self.BLUR_MASK_ALPHA
+                if self.blur == self.BLUR_ACTIVE
+                else self.DEFAULT_MASK_ALPHA
+            )
+            self.canvas.blit(self._background, (0, 0))
+
+        for sprite in draw_list:
+            sprite.render()
+            self.canvas.blit(sprite.image, sprite.rect)
+
+        self._present_canvas()
+        pygame.display.flip()
+
+    def _present_canvas(self) -> None:
+        """Scale and letterbox self.canvas onto self.screen when their sizes differ."""
+        if self.canvas is self.screen:
+            return
+
+        rect = self.viewport_rect
+        if rect.size != self.screen.get_size():
+            self.screen.fill((0, 0, 0))
+
+        if rect.size == self.canvas.get_size():
+            self.screen.blit(self.canvas, rect.topleft)
+        else:
+            if self.scaled_surface is None:
+                self.scaled_surface = pygame.Surface(rect.size).convert()
+            pygame.transform.smoothscale(self.canvas, rect.size, self.scaled_surface)
+            self.screen.blit(self.scaled_surface, rect.topleft)
 
     def update_viewport(self) -> None:
         if self.screen is None or self.canvas is None:
