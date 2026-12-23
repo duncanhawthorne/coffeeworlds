@@ -3,8 +3,9 @@ import pygame
 from pygame import Vector2
 from typing import Any
 
-from game_state import display, input_state, world
-from utils import distance, find_angle, solid_at
+from game_state import display, input_state
+from utils import distance, find_angle
+from world import world
 from .base import Base
 
 
@@ -29,7 +30,7 @@ class Beam(Base):
         for i in range(steps):
             point = Vector2(start.x + dx * i, start.y + dy * i)
             reached_i = i
-            hit_object = solid_at(point)
+            hit_object = world.solid_at(point)
             if hit_object is not None:
                 return hit_object, point, last_clear, reached_i
             last_clear = point
@@ -44,7 +45,7 @@ class Beam(Base):
 
     def _check_beam_kill(self) -> None:
         input_state.hitter = self.parent
-        hit_target = solid_at(self._end)
+        hit_target = world.solid_at(self._end)
         if hit_target in world.bots or hit_target in world.potential_opponents:
             if [hit_target, self.parent] not in world.list_of_deaths:
                 world.list_of_deaths.append([hit_target, self.parent])

@@ -1,7 +1,8 @@
 import math
 from typing import Any
 
-from game_state import display, input_state, world
+from game_state import display, input_state
+from world import world
 from sound import hookfire, hookhit
 from utils import distance, find_angle
 from .beam import Beam

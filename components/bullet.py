@@ -1,7 +1,7 @@
 import math
 from typing import Any
 
-from game_state import world
+from world import world
 from utils import distance
 
 from .base import Base

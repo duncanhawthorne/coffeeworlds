@@ -14,7 +14,8 @@ from components.ground import Ground
 from components.heart import Heart
 from components.man import Man
 from components.other_player import OtherPlayer
-from game_state import display, input_state, runtime, wasm, world
+from game_state import display, input_state, runtime, wasm
+from world import world
 from utils import make_collision_array
 
 NUM_HEARTS = 8

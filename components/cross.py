@@ -3,7 +3,8 @@ from typing import Any
 from pygame import Vector2
 from pygame.locals import BLEND_RGB_SUB
 
-from game_state import display, input_state, world
+from game_state import display, input_state
+from world import world
 
 from .base import Base
 

@@ -2,9 +2,10 @@ import math
 from pygame import Vector2
 from typing import Any
 
-from game_state import input_state, runtime, world
+from game_state import input_state, runtime
+from world import world
 from sound import pistolfire
-from utils import distance, find_angle, solid_at, score_rank
+from utils import distance, find_angle, score_rank
 from .man import Man
 
 _FIND_NEXT_OFFSETS: dict[
@@ -186,7 +187,7 @@ class Bot(Man):
                 self._collide_point()[1] + count * self.scale * math.cos(tmpangle),
             )  # fixme, needs origwidth trciks
             input_state.hitter = self
-            if solid_at(Vector2(a, b)):
+            if world.solid_at(Vector2(a, b)):
                 found = True
             count += circlefrac / 8
 

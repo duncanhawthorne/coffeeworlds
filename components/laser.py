@@ -4,8 +4,9 @@ from typing import Any
 from pygame import Vector2
 
 from game_state import input_state
+from world import world
 from sound import laserfire
-from utils import distance, solid_at
+from utils import distance
 
 from .beam import Beam
 
@@ -68,7 +69,7 @@ class Laser(Beam):
                 self._frame_count == self._max_frame
                 and self._laser_count == 0
                 and self._second_fire_count == 0
-                and solid_at(self._end)
+                and world.solid_at(self._end)
             ):
                 self.parent._gun_list[2].gun._laser1._on = True
                 self._second_fire_count = 1

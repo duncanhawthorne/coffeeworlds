@@ -2,7 +2,8 @@ from typing import Any
 
 import pygame
 
-from game_state import display, input_state, runtime, world
+from game_state import display, input_state, runtime
+from world import world
 from protocol import (
     ANGLE,
     BULLET,

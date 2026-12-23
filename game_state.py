@@ -6,22 +6,6 @@ from pygame import Vector2
 wasm = sys.platform == "emscripten"
 
 
-class World:
-    def __init__(self) -> None:
-        self.clones = []
-        self.visual_map = None
-        self.collision_map = None
-        self.man = None
-        self.cursor = None
-        self.solids = []
-        self.man_and_bots = []
-        self.bots = []
-        self.potential_opponents = []
-        self.players = []
-        self.list_of_deaths = []
-        self.hearts = []
-
-
 class Display:
     BLUR_OFF = 0
     BLUR_REQUESTED = 1
@@ -91,6 +75,8 @@ class Display:
             self.update_viewport()
 
     def _camera_center(self, coord: str) -> tuple[float, float]:
+        from world import world
+
         area = self.canvas.get_rect()
         if coord == "x":
             tmpdist = (
@@ -157,7 +143,6 @@ class RuntimeState:
         self.returned = 0
 
 
-world = World()
 display = Display()
 input_state = InputState()
 runtime = RuntimeState()

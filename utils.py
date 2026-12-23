@@ -8,12 +8,12 @@ from pygame import Vector2
 from pygame.locals import BLEND_RGBA_MULT, SRCALPHA
 from typing import Any
 
-from game_state import display, input_state, wasm, world
+from game_state import wasm
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
 
 
-def _objects_are_related(first: Any, second: Any) -> bool:
+def objects_are_related(first: Any, second: Any, world: Any) -> bool:
     try:
         if first is second or first is second.parent or second is first.parent:
             return True
@@ -76,6 +76,8 @@ def load_sound(filename: str) -> pygame.mixer.Sound:
 def make_alpha_surface(
     surf: Any, alpha: int
 ) -> tuple[pygame.Surface, pygame.Rect]:  # thanks claudio canepa
+    from world import world
+
     global tmpsurf
     try:
         if world.visual_map.scale != world.visual_map.last.scale or 1 == 1:
@@ -126,23 +128,3 @@ def clear_collision_pixel(item: Any, x: int, y: int) -> None:
             solid[y * w + x] = 0
     else:
         item.array[x][y] = 16777215
-
-
-def solid_at(real_pos: Vector2) -> Any | None:
-    """Return the hit solid if the world position hits a solid pixel on any unrelated solid, else None."""
-    by = input_state.hitter
-    screen_pos = display.scr_pos(real_pos)
-    x = int(screen_pos.x)
-    y = int(screen_pos.y)
-    for item in world.solids:
-        # TODO: for speed, only run per-pixel checks on world.collision_map and use rect collision for players
-        if _objects_are_related(item, by) or not item.rect.collidepoint(x, y):
-            continue
-
-        # Convert screen offset within item.rect into source image pixel coordinates
-        imagex = int((item.orig_size.x / item.width()) * (x - item.rect.left))
-        imagey = int((item.orig_size.y / item.height()) * (y - item.rect.top))
-
-        if collision_pixel_is_solid(item, imagex, imagey):
-            return item
-    return None

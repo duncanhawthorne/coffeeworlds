@@ -1,7 +1,8 @@
 from collections.abc import Callable
 from typing import Any
 
-from game_state import display, world
+from game_state import display
+from world import world
 from sound import gotlife
 from utils import distance
 

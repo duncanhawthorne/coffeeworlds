@@ -19,7 +19,8 @@ from pygame.locals import (
 )
 
 import connection_client_server as data
-from game_state import display, input_state, runtime, wasm, world
+from game_state import display, input_state, runtime, wasm
+from world import world
 from protocol import FLAG_RETURN, NAME
 from sound import changegun, initialize_audio
 

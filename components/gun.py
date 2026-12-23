@@ -6,7 +6,8 @@ from typing import Any
 import pygame
 from pygame import Vector2
 
-from game_state import display, input_state, world
+from game_state import display, input_state
+from world import world
 from sound import explode
 
 from .base import Base

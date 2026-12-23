@@ -5,14 +5,14 @@ import pygame
 from pygame import Vector2
 
 import config
-from game_state import display, input_state, wasm, world
+from game_state import display, input_state, wasm
 from utils import (
     clear_collision_pixel,
     collision_pixel_is_solid,
     distance,
-    solid_at,
     make_alpha_surface,
 )
+from world import world
 
 from .base import Base
 
@@ -39,7 +39,7 @@ class Ground(Base):
             foundstart = True
             for i in range(-18, 18):
                 for j in range(-18, 18):
-                    if solid_at(Vector2(x + i, y + j)):
+                    if world.solid_at(Vector2(x + i, y + j)):
                         foundstart = False
                         break
         return Vector2(x, y)
