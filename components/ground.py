@@ -118,13 +118,6 @@ class Ground(Base):
             elif display.blur == display.BLUR_OFF:
                 self.image = self._image1
 
-        if self is world.collision_map:
-            # Keep world.collision_map.rect synced during update() because solid_at()
-            # tests screen-space collisions against world.collision_map.rect during physics.
-            if self._redraw():
-                self.rect = pygame.Rect(0, 0, int(self.scale), int(self.height()))
-            self.rect.center = display.scr_pos(self.pos)
-
     def render(self) -> None:
         if self is world.collision_map:
             return

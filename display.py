@@ -219,12 +219,12 @@ class Display:
                 input_state.mouse_pos.x - self._focused_screen_pos.x
             ) / 4  # so it moves with the mouse
             newpos = input_state.focused.pos.x + tmpdist
-            half_world = world.collision_map.rect.width / 2
+            half_world = world.collision_map.width() / 2
             half_area = area.width / 2
         else:
             tmpdist = (input_state.mouse_pos.y - self._focused_screen_pos.y) / 4
             newpos = input_state.focused.pos.y + tmpdist
-            half_world = world.collision_map.rect.height / 2
+            half_world = world.collision_map.height() / 2
             half_area = area.height / 2
 
         if -(newpos - half_world) <= half_area:  # so it is block from going off the map
