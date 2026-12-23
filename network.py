@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import random
 from typing import Any
+import threading
 
 from display import display
 from runtime import runtime, wasm
@@ -48,10 +49,12 @@ class _LocalState:
 
 
 _local_state = _LocalState()
+_sock_lock = threading.Lock()
 
 
 def _connect() -> socket.socket:
     client_server_sock_tmp = socket.socket()
+    client_server_sock_tmp.settimeout(5)
     try:
         client_server_sock_tmp.connect((SERVER_HOST, SERVER_PORT))
     except OSError:
@@ -60,17 +63,23 @@ def _connect() -> socket.socket:
     return client_server_sock_tmp
 
 
-def _send_update(command: int, payload: dict[str, Any] | None = None) -> Any:
+def _send_update(command: int | None, payload: dict[str, Any] | None = None) -> Any:
     message: list[Any] = [ACTION_UPDATE, command]
     if payload is not None:
         message.append(payload)
-    send_data(client_server_sock, message)
-    return receive_data(client_server_sock)
+    with _sock_lock:
+        if client_server_sock is None:
+            raise ConnectionError("Not connected to server")
+        send_data(client_server_sock, message)
+        return receive_data(client_server_sock)
 
 
 def send_flag_return(owner_name: str | int) -> None:
     if client_server_sock is not None:
-        _send_update(FLAG_RETURN, {NAME: owner_name})
+        try:
+            _send_update(FLAG_RETURN, {NAME: owner_name})
+        except Exception as error:
+            print(f"Warning: could not send flag return: {error}")
 
 
 def _deal_with_data() -> None:
@@ -107,7 +116,7 @@ def _deal_with_data() -> None:
                 world.register_opponent(opponent, c)
                 break  # as we have found one to set
 
-    for ground in world.solids:  # to need to remove an opponent
+    for ground in list(world.solids):  # to need to remove an opponent
         if (
             ground in world.potential_opponents
         ):  # this comes up with supposedly alive opponents (ie drawn opponents)
@@ -126,14 +135,15 @@ def _transfer_data() -> None:
     for item in list(
         world.list_of_deaths
     ):  # process the deaths recorded by bullet/beam hits
-        _send_update(
-            DAMAGE,
-            {
-                NAME: item[0].name,
-                KILLER_SCALE: item[1].scale,
-                KILLER_NAME: item[1].name,
-            },
-        )  # "-"#will be ignored by server for addding score
+        if item[0].name != 0:
+            _send_update(
+                DAMAGE,
+                {
+                    NAME: item[0].name,
+                    KILLER_SCALE: item[1].scale,
+                    KILLER_NAME: item[1].name,
+                },
+            )  # "-"#will be ignored by server for addding score
         world.list_of_deaths.remove(item)
 
     for (
@@ -153,6 +163,7 @@ def _transfer_data() -> None:
 
 
 def _mass_transfer() -> None:
+    global client_server_sock, clean_up_complete
     # try:
     while 1:
         display.clock.tick(20)
@@ -182,11 +193,24 @@ def _mass_transfer() -> None:
                 try:
                     client_server_sock.close()
                 finally:
-                    global clean_up_complete
                     clean_up_complete = 1
             return
         else:
-            _transfer_data()
+            try:
+                _transfer_data()
+            except Exception as error:
+                print(f"Lost connection to server: {error}")
+                for ground in list(world.solids):
+                    if ground in world.potential_opponents:
+                        world.unregister_opponent(ground)
+                if client_server_sock is not None:
+                    try:
+                        client_server_sock.close()
+                    except OSError:
+                        pass
+                    client_server_sock = None
+                clean_up_complete = 1
+                return
 
 
 def _set_name() -> str:
