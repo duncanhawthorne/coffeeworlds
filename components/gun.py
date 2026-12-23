@@ -27,6 +27,7 @@ class Gun(Base):
         self._laser1: Laser | None = None
         self._flame: Flame | None = None
         self._gun_number = 0
+        self._scaled_cache: pygame.Surface | None = None
 
     def set_bullet(self, image: str) -> None:
         self._projectile = Bullet(image, image[:-4] + "variable.png")
@@ -66,20 +67,18 @@ class Gun(Base):
 
         tinted = self._get_tinted_original(recolored)
 
+        if rescaled or recolored or self._scaled_cache is None:
+            self._scaled_cache = pygame.transform.scale(
+                tinted,
+                (max(1, int(self.scale)), max(1, int(self.height()))),
+            )
+
         if rescaled or recolored or reangled:
             if math.pi < self._angle < 2 * math.pi:
-                base = tinted
+                base = self._scaled_cache
             else:
-                base = pygame.transform.flip(tinted, 1, 0)
-            rotated = pygame.transform.rotate(base, math.degrees(self._angle))
-            scale_ratio = self.scale / self.orig_size.x
-            self.image = pygame.transform.scale(
-                rotated,
-                (
-                    max(1, int(rotated.get_width() * scale_ratio)),
-                    max(1, int(rotated.get_height() * scale_ratio)),
-                ),
-            )
+                base = pygame.transform.flip(self._scaled_cache, 1, 0)
+            self.image = pygame.transform.rotate(base, math.degrees(self._angle))
 
         self.rect = self.image.get_rect()
         self.rect.center = display.scr_pos(self.pos)
