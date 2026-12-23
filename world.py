@@ -189,17 +189,18 @@ class World:
         for sprite in opponent.sprites_to_update():
             self.update_list.remove(sprite)
 
-    def solid_at(self, real_pos: Vector2) -> Base | None:
+    def solid_at(
+        self, real_pos: Vector2, ignore: Base | None = None
+    ) -> Base | None:
         """Return the hit solid if the world position hits a solid pixel on any unrelated solid, else None."""
-        from input_handler import input_state
-
-        by = input_state.hitter
         screen_pos = display.scr_pos(real_pos)
         x = int(screen_pos.x)
         y = int(screen_pos.y)
         for item in self.solids:
             # TODO: for speed, only run per-pixel checks on world.collision_map and use rect collision for players
-            if objects_are_related(item, by, self) or not item.rect.collidepoint(x, y):
+            if (
+                ignore is not None and objects_are_related(item, ignore, self)
+            ) or not item.rect.collidepoint(x, y):
                 continue
 
             # Convert screen offset within item.rect into source image pixel coordinates

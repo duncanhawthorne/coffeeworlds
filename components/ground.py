@@ -35,7 +35,6 @@ class Ground(Base):
         random.seed()
         count = 0
         foundstart = False
-        input_state.hitter = 0
         x, y = 0, 0
         while not foundstart:
             count += 1

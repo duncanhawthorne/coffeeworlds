@@ -107,7 +107,12 @@ class Base(pygame.sprite.Sprite):
                     Vector2(self.pos.x + self.scale / 4.0, edge_y),
                 )
             hit = next(
-                (obj for p in points if (obj := world.solid_at(p)) is not None), None
+                (
+                    obj
+                    for p in points
+                    if (obj := world.solid_at(p, ignore=self)) is not None
+                ),
+                None,
             )
             if hit is not None:
                 self._last_hit_object = hit
@@ -130,7 +135,7 @@ class Base(pygame.sprite.Sprite):
         self, side: str, probe_offset: Vector2, shift: Vector2
     ) -> None:
         if getattr(self._hit_sides, side):
-            if not world.solid_at(self.pos + probe_offset):
+            if not world.solid_at(self.pos + probe_offset, ignore=self):
                 self.pos += shift
 
     def _make_tinted_surface(self) -> pygame.Surface:
@@ -201,7 +206,6 @@ class Base(pygame.sprite.Sprite):
         )  # plus 1 to stop zero division#the faster you go, the more it will stop you going through walls. (can still go through really thin walls though)
         # print max_frac
 
-        input_state.hitter = self
         if self._should_collide():
             self._check_side_collision("x", 1, "r", max_frac)
             self._check_side_collision("x", -1, "l", max_frac)

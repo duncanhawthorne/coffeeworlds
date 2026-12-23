@@ -29,7 +29,6 @@ from sound import changegun, initialize_audio
 class InputState:
     def __init__(self) -> None:
         self.mouse_pos = Vector2(0, 0)
-        self.hitter = None
         self.focused = None
 
 
@@ -87,7 +86,6 @@ def _handle_mousedown(event: pygame.event.Event, man: object) -> None:
 
 def handle_input(events: list[pygame.event.Event]) -> None:
     man = input_state.focused
-    input_state.hitter = man
     input_state.mouse_pos.update(display.window_to_canvas_pos(pygame.mouse.get_pos()))
     man.clamp_min_scale()
     for event in events:

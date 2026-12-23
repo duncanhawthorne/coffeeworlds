@@ -193,8 +193,7 @@ class Bot(Man):
                 self._collide_point()[0] + count * self.scale * math.sin(tmpangle),
                 self._collide_point()[1] + count * self.scale * math.cos(tmpangle),
             )  # fixme, needs origwidth trciks
-            input_state.hitter = self
-            if world.solid_at(Vector2(a, b)):
+            if world.solid_at(Vector2(a, b), ignore=self):
                 found = True
             count += circlefrac / 8
 

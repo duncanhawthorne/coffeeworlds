@@ -31,6 +31,7 @@ class Flame(Beam):
                 self.parent.pos,
                 tmpangle,
                 int(70 * self.parent.scale / 32 / 2),
+                ignore=self.parent,
             )
             if hit_point is not None:
                 self._flame_cross.update(hit_point)

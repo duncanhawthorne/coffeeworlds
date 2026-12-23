@@ -54,7 +54,9 @@ class Hook(Beam):
                 steps = int(70 * man.scale / 32)
                 if steps > 0:
                     hookfire.play(0)
-                hit, hit_point, _, _ = Beam.raycast(man.pos, tmpangle, steps)
+                hit, hit_point, _, _ = Beam.raycast(
+                    man.pos, tmpangle, steps, ignore=man
+                )
                 if hit_point is not None:
                     man._cross.pos.update(hit_point)
                 if hit is not None:

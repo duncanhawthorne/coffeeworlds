@@ -23,7 +23,11 @@ class Beam(Base):
 
     @staticmethod
     def raycast(
-        start: Vector2, angle: float, steps: int, step_size: float = 5
+        start: Vector2,
+        angle: float,
+        steps: int,
+        step_size: float = 5,
+        ignore: Base | None = None,
     ) -> tuple[Base | None, Vector2 | None, Vector2 | None, int | None]:
         dx = math.sin(angle) * step_size
         dy = math.cos(angle) * step_size
@@ -33,7 +37,7 @@ class Beam(Base):
         for i in range(steps):
             point = Vector2(start.x + dx * i, start.y + dy * i)
             reached_i = i
-            hit_object = world.solid_at(point)
+            hit_object = world.solid_at(point, ignore=ignore)
             if hit_object is not None:
                 return hit_object, point, last_clear, reached_i
             last_clear = point
@@ -47,8 +51,7 @@ class Beam(Base):
         self._angle = find_angle(start, self._end)
 
     def _check_beam_kill(self) -> None:
-        input_state.hitter = self.parent
-        hit_target = world.solid_at(self._end)
+        hit_target = world.solid_at(self._end, ignore=self.parent)
         if hit_target in world.bots or hit_target in world.potential_opponents:
             if [hit_target, self.parent] not in world.list_of_deaths:
                 world.list_of_deaths.append([hit_target, self.parent])
