@@ -5,6 +5,7 @@ import pygame
 from collections.abc import Sequence
 from pathlib import Path
 from pygame import Vector2
+from pygame.locals import BLEND_RGBA_MULT, SRCALPHA
 from typing import TYPE_CHECKING, Any
 
 from runtime import wasm
@@ -77,7 +78,7 @@ def load_sound(filename: str) -> pygame.mixer.Sound:
 
 
 def make_alpha_surface(
-    surf: Any, alpha: int
+    surf: pygame.Surface, alpha: int
 ) -> tuple[pygame.Surface, pygame.Rect]:  # thanks claudio canepa
     from world import world
 
