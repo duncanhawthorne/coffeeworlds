@@ -8,6 +8,7 @@ from pygame import Vector2
 from typing import TYPE_CHECKING
 
 import config
+import sound
 from runtime import runtime, wasm
 
 if TYPE_CHECKING:
@@ -44,8 +45,7 @@ class Display:
             os.environ["SDL_VIDEO_CENTERED"] = "1"  # hacky
 
         random.seed()
-        if wasm:
-            pygame.mixer.pre_init(44100, -16, 2, 2048)
+        sound.pre_init_audio()
         pygame.init()
         runtime.while_count = 0
         if wasm:

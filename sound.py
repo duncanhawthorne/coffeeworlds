@@ -104,11 +104,11 @@ class _TonePlayer:
             self.queued_end_phase = 0.0
 
 
-if not wasm:
-    if not pygame.mixer:
+def pre_init_audio() -> None:
+    if not wasm and not pygame.mixer:
         print("Warning, sound disabled")
-    pygame.mixer.pre_init(44100, -16, 2, 1024)
-    pygame.mixer.init()
+    buffer_size = 2048 if wasm else 1024
+    pygame.mixer.pre_init(44100, -16, 2, buffer_size)
 
 
 _tone_player = _TonePlayer()
@@ -174,7 +174,11 @@ class Sound:
         self, name: str, parent: Base | None = None, load_array: bool = False
     ) -> None:
         self.name = name
-        self.sound = None if wasm else load_sound(name)
+        self.sound = (
+            load_sound(name)
+            if not wasm and pygame.mixer.get_init() is not None
+            else None
+        )
         self.array = None
         if load_array and not wasm:
             try:
