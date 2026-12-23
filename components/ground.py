@@ -114,6 +114,7 @@ class Ground(Base):
             self is world.visual_map and not display.needs_mask
         ):  # more general needed for more fronts#general fixme on thihs point#ie if self in fronts
             if display.blur == display.BLUR_ACTIVE and self._image3 is not None:
+                self._image3.set_alpha(display.blur_alpha())
                 self.image = self._image3
             elif display.blur == display.BLUR_OFF:
                 self.image = self._image1

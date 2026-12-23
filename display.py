@@ -21,7 +21,7 @@ class Display:
     BLUR_ACTIVE = 2
     BLUR_DURATION_FRAMES = 150
     BLUR_MASK_ALPHA = 100
-    DEFAULT_MASK_ALPHA = 250
+    DEFAULT_MASK_ALPHA = 255
 
     def __init__(self) -> None:
         self.blurring = False
@@ -110,6 +110,20 @@ class Display:
         self.blurring = True
         self.blur = self.BLUR_OFF
 
+    def blur_alpha(self, max_alpha: int = 255) -> int:
+        """Return the current blur alpha, ramping linearly from BLUR_MASK_ALPHA to max_alpha."""
+        if self.blur != self.BLUR_ACTIVE:
+            return max_alpha
+        progress = min(
+            1.0,
+            max(
+                0.0,
+                (runtime.while_count - self._blur_start_frame)
+                / self.BLUR_DURATION_FRAMES,
+            ),
+        )
+        return int(self.BLUR_MASK_ALPHA + (max_alpha - self.BLUR_MASK_ALPHA) * progress)
+
     def draw_frame(self, draw_list: list[Base]) -> None:
         """Update blur state, render all sprites onto the logical canvas, and flip the display."""
         if self.blur == self.BLUR_REQUESTED:
@@ -122,11 +136,7 @@ class Display:
             self.blur = self.BLUR_OFF
 
         if self.needs_mask:
-            self._background.set_alpha(
-                self.BLUR_MASK_ALPHA
-                if self.blur == self.BLUR_ACTIVE
-                else self.DEFAULT_MASK_ALPHA
-            )
+            self._background.set_alpha(self.blur_alpha(self.DEFAULT_MASK_ALPHA))
             self.canvas.blit(self._background, (0, 0))
 
         for sprite in draw_list:
