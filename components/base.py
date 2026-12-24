@@ -1,8 +1,9 @@
 from __future__ import annotations
 
+from typing import Any
+
 import pygame
 from pygame import Vector2
-from typing import Any
 
 from utils import load_image
 

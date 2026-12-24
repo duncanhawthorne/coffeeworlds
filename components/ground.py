@@ -1,9 +1,10 @@
 from __future__ import annotations
 
-import pygame
 import random
-from pygame import Vector2
 from typing import TYPE_CHECKING
+
+import pygame
+from pygame import Vector2
 
 import config
 from display import display
@@ -14,6 +15,7 @@ from utils import (
     distance,
 )
 from world import world
+
 from .transformable import Transformable
 
 if TYPE_CHECKING:

@@ -1,10 +1,11 @@
 from __future__ import annotations
 
 import math
-import pygame
 from collections.abc import Callable
-from pygame import Vector2
 from typing import TYPE_CHECKING, Any
+
+import pygame
+from pygame import Vector2
 
 import config
 from display import display
@@ -45,6 +46,7 @@ from sound import (
 )
 from utils import distance, score_rank
 from world import world
+
 from .bullet import Bullet
 from .physics_body import PhysicsBody
 from .player import Player

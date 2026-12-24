@@ -7,13 +7,13 @@ import pygame
 
 from display import display
 from input_handler import input_state
-from world import world
 from sound import explode
+from world import world
 
-from .transformable import Transformable
 from .bullet import Bullet
 from .flame import Flame
 from .laser import Laser
+from .transformable import Transformable
 
 
 class Gun(Transformable):

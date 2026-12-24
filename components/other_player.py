@@ -5,9 +5,7 @@ from typing import Any
 import pygame
 from pygame import Vector2
 
-from runtime import runtime
 from input_handler import input_state
-from world import world
 from protocol import (
     ANGLE,
     BULLET,
@@ -28,8 +26,10 @@ from protocol import (
     SCORE,
     VELOCITY,
 )
+from runtime import runtime
 from sound import fire, gotlife, injure, play_size_change_sample
 from utils import distance, score_rank
+from world import world
 
 from .bullet import Bullet
 from .physics_body import PhysicsBody

@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import network
 from display import display
-from world import world
 from sound import gotlife
 from utils import distance
+from world import world
 
 from .base import Base
 

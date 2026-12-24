@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 import math
-import pygame
 from collections.abc import Sequence
 from pathlib import Path
-from pygame import Vector2
 from typing import TYPE_CHECKING, Any
+
+import pygame
+from pygame import Vector2
 
 from runtime import wasm
 

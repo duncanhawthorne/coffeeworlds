@@ -7,35 +7,35 @@ import random
 import threading
 from typing import Any
 
-from runtime import runtime, wasm
-from world import world
 from protocol import (
     ACTION_UPDATE,
+    BY,
     DAMAGE,
     FLAG_CAPTURE,
     FLAG_DROP,
+    FLAG_OWNER_NONE,
+    FLAG_OWNER_RETURNABLE,
     FLAG_RETURN,
     FLAG_SET_START,
     FLAG_TAKE,
     HEAL,
-    JOIN,
-    LEAVE,
-    NO_MESSAGE,
-    RESET_HEALTH,
-    SYNC,
-    FLAG_OWNER_NONE,
-    FLAG_OWNER_RETURNABLE,
-    BY,
     INIT,
+    JOIN,
     KILLER_NAME,
     KILLER_SCALE,
+    LEAVE,
     NAME,
+    NO_MESSAGE,
+    RESET_HEALTH,
     SCORE,
-    TAKER,
-    WHERE,
     SERVER_HOST,
     SERVER_PORT,
+    SYNC,
+    TAKER,
+    WHERE,
 )
+from runtime import runtime, wasm
+from world import world
 
 if not wasm:
     from Net import receive_data, send_data, socket

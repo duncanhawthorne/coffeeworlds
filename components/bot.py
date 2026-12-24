@@ -1,11 +1,13 @@
 import math
-from pygame import Vector2
 from typing import Any
 
+from pygame import Vector2
+
 from runtime import runtime
-from world import world
 from sound import pistolfire
 from utils import distance, find_angle, score_rank
+from world import world
+
 from .hit_sides import Side
 from .man import Man
 

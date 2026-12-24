@@ -3,9 +3,9 @@ import math
 from pygame import Vector2
 
 from input_handler import input_state
-from world import world
 from sound import laserfire
 from utils import distance
+from world import world
 
 from .beam import Beam
 

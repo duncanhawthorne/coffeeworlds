@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import math
+
 import pygame
 from pygame.locals import BLEND_RGB_SUB
 
 from display import display
 from runtime import runtime
+
 from .base import Base
 from .render_cache import RenderCache
 from .rgb_color import RGBColor

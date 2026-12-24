@@ -1,12 +1,13 @@
 """Application entry point, world initialization, and main game loop."""
 
 import asyncio
-import pygame
 import sys
 import time
 
-import network
+import pygame
+
 import input_handler
+import network
 from display import display
 from runtime import runtime, wasm
 from world import world

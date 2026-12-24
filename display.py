@@ -3,9 +3,10 @@ from __future__ import annotations
 import os
 import platform
 import random
+from typing import TYPE_CHECKING
+
 import pygame
 from pygame import Vector2
-from typing import TYPE_CHECKING
 
 import config
 import sound

@@ -2,8 +2,8 @@ import math
 
 from pygame import Vector2
 
-from runtime import runtime
 from input_handler import input_state
+from runtime import runtime
 from sound import saber
 from utils import distance
 

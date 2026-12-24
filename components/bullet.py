@@ -1,8 +1,8 @@
 import math
 from typing import Any
 
-from world import world
 from utils import distance
+from world import world
 
 from .physics_body import PhysicsBody
 

@@ -22,8 +22,8 @@ from pygame.locals import (
 import network
 from display import display
 from runtime import runtime, wasm
-from world import world
 from sound import changegun, initialize_audio
+from world import world
 
 
 class InputState:

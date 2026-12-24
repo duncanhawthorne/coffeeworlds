@@ -7,22 +7,8 @@ import socket
 from types import FrameType
 from typing import Any
 
-from runtime import wasm
 from Net import Server
 from protocol import (
-    DAMAGE,
-    FLAG_CAPTURE,
-    FLAG_DROP,
-    FLAG_RETURN,
-    FLAG_SET_START,
-    FLAG_TAKE,
-    HEAL,
-    JOIN,
-    LEAVE,
-    RESET_HEALTH,
-    SYNC,
-    FLAG_OWNER_NONE,
-    FLAG_OWNER_RETURNABLE,
     ANGLE,
     BULLET,
     BY,
@@ -31,28 +17,42 @@ from protocol import (
     CLONE_SCALE,
     CLONE_STATE,
     CURRENT,
+    DAMAGE,
     EXPLOSIVE,
     FLAG,
+    FLAG_CAPTURE,
+    FLAG_DROP,
+    FLAG_OWNER_NONE,
+    FLAG_OWNER_RETURNABLE,
+    FLAG_RETURN,
+    FLAG_SET_START,
+    FLAG_TAKE,
     FLAME,
     GUN,
+    HEAL,
     HEALTH,
     HOOK,
     INIT,
+    JOIN,
     KILLER_NAME,
     KILLER_SCALE,
     LASER,
+    LEAVE,
     MAN,
     NAME,
     OWNER,
     POSITION,
+    RESET_HEALTH,
     SCALE,
     SCORE,
+    SERVER_HOST,
+    SERVER_PORT,
+    SYNC,
     TAKER,
     VELOCITY,
     WHERE,
-    SERVER_HOST,
-    SERVER_PORT,
 )
+from runtime import wasm
 
 print("---MASTERMIND SERVER---")
 

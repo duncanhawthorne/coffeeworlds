@@ -1,9 +1,11 @@
 from __future__ import annotations
 
-from pygame import Vector2
 from typing import Any
 
+from pygame import Vector2
+
 from world import world
+
 from .hit_sides import Axis, HitSides, Side
 from .previous_state import PreviousState
 from .transformable import Transformable
