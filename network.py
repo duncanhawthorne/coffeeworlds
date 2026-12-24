@@ -3,10 +3,10 @@ from __future__ import annotations
 import contextlib
 import queue
 import random
-from typing import Any
 import threading
+import time
+from typing import Any
 
-from display import display
 from runtime import runtime, wasm
 from world import world
 from protocol import (
@@ -50,7 +50,13 @@ class _LocalState:
 
 _local_state = _LocalState()
 _sock_lock = threading.Lock()
-_pending_heals: queue.SimpleQueue[str] = queue.SimpleQueue()
+_state_lock = threading.Lock()
+_outgoing_events: queue.SimpleQueue[tuple[int, dict[str, Any]]] = queue.SimpleQueue()
+_outgoing_syncs: list[dict[str, Any]] = []
+_incoming_chat: dict[str, Any] | None = None
+_disconnected = False
+_shutdown_queued = False
+_shutdown_event = threading.Event()
 
 
 def _connect() -> socket.socket:
@@ -76,24 +82,25 @@ def _send_update(command: int | None, payload: dict[str, Any] | None = None) -> 
 
 
 def send_flag_return(owner_name: str | None) -> None:
-    if client_server_sock is not None:
-        try:
-            _send_update(FLAG_RETURN, {NAME: owner_name})
-        except Exception as error:
-            print(f"Warning: could not send flag return: {error}")
+    if is_server_connected() and owner_name is not None:
+        _outgoing_events.put((FLAG_RETURN, {NAME: owner_name}))
 
 
 def queue_heal(player_name: str | None) -> None:
     if is_server_connected() and player_name is not None:
-        _pending_heals.put(player_name)
+        _outgoing_events.put((HEAL, {NAME: player_name}))
 
 
-def _deal_with_data() -> None:
-    runtime.number_of_players = len(_local_state.chat)
-    _local_state.scores = [p[SCORE] for p in _local_state.chat.values()]
+def _deal_with_data(chat: dict[str, Any]) -> None:
+    """Apply a server state snapshot on the main thread."""
+    if not chat:
+        return
+    _local_state.chat = chat
+    runtime.number_of_players = len(chat)
+    _local_state.scores = [p[SCORE] for p in chat.values()]
     _local_state.score_average = sum(_local_state.scores) / runtime.number_of_players
 
-    for c, player_data in _local_state.chat.items():
+    for c, player_data in chat.items():
         local_match = next(
             (item for item in world.man_and_bots if item.name == c), None
         )
@@ -101,116 +108,163 @@ def _deal_with_data() -> None:
             local_match.apply_server_state(
                 player_data,
                 _local_state.scores,
-                on_flag_drop=lambda flag, m=local_match: _send_update(
-                    FLAG_DROP,
-                    {
-                        NAME: flag.parent.name,
-                        WHERE: [m.pos.x, m.pos.y],
-                    },
+                on_flag_drop=lambda flag, m=local_match: _outgoing_events.put(
+                    (
+                        FLAG_DROP,
+                        {
+                            NAME: flag.parent.name,
+                            WHERE: [m.pos.x, m.pos.y],
+                        },
+                    )
                 ),
-                on_reset_health=lambda m=local_match: _send_update(
-                    RESET_HEALTH, {NAME: m.name}
+                on_reset_health=lambda m=local_match: _outgoing_events.put(
+                    (RESET_HEALTH, {NAME: m.name})
                 ),
             )
             continue  # uncomment this will turn off seeing network image of bots#not redundant
 
-        for opponent in world.potential_opponents:
-            if opponent.name == c:
-                opponent.apply_server_state(player_data, _local_state.scores)
-                break  # as we have found one to update
-            if opponent.name is None:  # need to create another opponent
-                world.register_opponent(opponent, c)
-                break  # as we have found one to set
+        opponent = next(
+            (opp for opp in world.potential_opponents if opp.name == c), None
+        )
+        if opponent is None:
+            opponent = world.register_opponent(c)
+        opponent.apply_server_state(player_data, _local_state.scores)
 
-    for ground in list(world.solids):  # to need to remove an opponent
-        if (
-            ground in world.potential_opponents
-            and ground.name not in _local_state.chat
-        ):  # this comes up with supposedly alive opponents (ie drawn opponents)
-            world.unregister_opponent(ground)
+    for opponent in list(world.potential_opponents):
+        if opponent.name not in chat:
+            world.unregister_opponent(opponent)
 
 
-def _transfer_data() -> None:
-    for item in world.bots + [world.man]:  # sends all the data to the server
-        _local_state.chat = _send_update(
-            SYNC, item.to_sync_payload()
-        )  # send your position / get data from server
+def poll() -> None:
+    """Apply latest network snapshot and collect outgoing events on the main thread."""
+    global _incoming_chat, _disconnected, _shutdown_queued
 
-    _deal_with_data()  # create a new ground setup basically
+    if wasm:
+        return
+
+    with _state_lock:
+        disconnected = _disconnected
+        _disconnected = False
+        chat = _incoming_chat
+        _incoming_chat = None
+
+    if disconnected:
+        for opponent in list(world.potential_opponents):
+            world.unregister_opponent(opponent)
+        return
+
+    if client_server_sock is None:
+        return
+
+    if runtime.going_down_for_quit and not _shutdown_queued:
+        _shutdown_queued = True
+        for homer in world.man_and_bots:
+            for flag in homer.iter_held_flags():
+                _outgoing_events.put(
+                    (
+                        FLAG_DROP,
+                        {
+                            NAME: flag.parent.name,
+                            WHERE: [homer.pos.x, homer.pos.y],
+                        },
+                    )
+                )  # fixme could go wrong if someone is freefalling when they legitimately quit
+        for item in world.man_and_bots:
+            _outgoing_events.put((LEAVE, {NAME: item.name}))
+        _shutdown_event.set()
+        return
+
+    if chat is not None:
+        _deal_with_data(chat)
 
     for item in list(
         world.list_of_deaths
     ):  # process the deaths recorded by bullet/beam hits
         if item[0].name is not None:
-            _send_update(
-                DAMAGE,
-                {
-                    NAME: item[0].name,
-                    KILLER_SCALE: item[1].scale,
-                    KILLER_NAME: item[1].name,
-                },
+            _outgoing_events.put(
+                (
+                    DAMAGE,
+                    {
+                        NAME: item[0].name,
+                        KILLER_SCALE: item[1].scale,
+                        KILLER_NAME: item[1].name,
+                    },
+                )
             )  # "-"#will be ignored by server for addding score
         world.list_of_deaths.remove(item)
 
-    while not _pending_heals.empty():
-        _send_update(HEAL, {NAME: _pending_heals.get_nowait()})
     for player in world.man_and_bots:  # ie man and all bots
         captured_flags, returned, taken_names = player.drain_flag_events()
         for flag in captured_flags:
-            _send_update(FLAG_CAPTURE, {NAME: flag.parent.name, BY: player.name})
+            _outgoing_events.put(
+                (FLAG_CAPTURE, {NAME: flag.parent.name, BY: player.name})
+            )
         if returned:
-            _send_update(FLAG_RETURN, {NAME: player.name})
+            _outgoing_events.put((FLAG_RETURN, {NAME: player.name}))
         for item in taken_names:
-            _send_update(FLAG_TAKE, {NAME: item, TAKER: player.name})
+            _outgoing_events.put((FLAG_TAKE, {NAME: item, TAKER: player.name}))
+
+    syncs = [item.to_sync_payload() for item in world.bots + [world.man]]
+    with _state_lock:
+        _outgoing_syncs[:] = syncs
+
+
+def _transfer_data() -> None:
+    """Send latest sync payloads and queued events over the socket (network thread only)."""
+    global _incoming_chat
+
+    with _state_lock:
+        syncs = list(_outgoing_syncs)
+
+    latest_chat: dict[str, Any] | None = None
+    for payload in syncs:  # sends all the data to the server
+        latest_chat = _send_update(
+            SYNC, payload
+        )  # send your position / get data from server
+
+    if latest_chat is not None:
+        with _state_lock:
+            _incoming_chat = latest_chat
+
+    while not _outgoing_events.empty():
+        command, payload = _outgoing_events.get_nowait()
+        _send_update(command, payload)
 
 
 def _mass_transfer() -> None:
-    global client_server_sock, clean_up_complete
-    # try:
-    while 1:
-        display.clock.tick(20)
-        # display.clock.tick(60) #maybe there should be some sort of ticking, but just thought try as fast as possible
-        # time.sleep(0.016)
-        if runtime.going_down_for_quit:
+    """Background network loop: performs only socket I/O, never mutates world/Pygame state."""
+    global client_server_sock, clean_up_complete, _disconnected
+    while True:
+        time.sleep(1 / 20)
+        if _shutdown_event.is_set():
             try:
-                client_server_sock.settimeout(5)
-                for homer in world.man_and_bots:
-                    for flag in homer.iter_held_flags():
-                        _send_update(
-                            FLAG_DROP,
-                            {
-                                NAME: flag.parent.name,
-                                WHERE: [homer.pos.x, homer.pos.y],
-                            },
-                        )  # fixme could go wrong if someone is freefalling when they legitimately quit
-
-                # send_data(client_server_sock,[ACTION_UPDATE,"-",(man.name, "empty")]) #why is this necesary!, put it here instead of other thread
-                # trash = receive_data(client_server_sock)
-
-                for item in world.man_and_bots:
-                    _send_update(LEAVE, {NAME: item.name})
+                if client_server_sock is not None:
+                    client_server_sock.settimeout(5)
+                while not _outgoing_events.empty():
+                    command, payload = _outgoing_events.get_nowait()
+                    _send_update(command, payload)
             except Exception as error:
                 print(f"Could not complete server cleanup: {error}")
             finally:
-                try:
-                    client_server_sock.close()
-                finally:
-                    clean_up_complete = 1
-            return
-        else:
-            try:
-                _transfer_data()
-            except Exception as error:
-                print(f"Lost connection to server: {error}")
-                for ground in list(world.solids):
-                    if ground in world.potential_opponents:
-                        world.unregister_opponent(ground)
                 if client_server_sock is not None:
                     with contextlib.suppress(OSError):
                         client_server_sock.close()
                     client_server_sock = None
                 clean_up_complete = 1
-                return
+            return
+
+        try:
+            _transfer_data()
+        except Exception as error:
+            print(f"Lost connection to server: {error}")
+            if client_server_sock is not None:
+                with contextlib.suppress(OSError):
+                    client_server_sock.close()
+                client_server_sock = None
+            with _state_lock:
+                _disconnected = True
+            clean_up_complete = 1
+            return
 
 
 def _set_name() -> str:
@@ -248,7 +302,9 @@ def initial_and_ongoing_transfer() -> None:
         )
 
     runtime.while_count = 0  # need this!
+    poll()  # capture initial sync payloads before starting background transfer
     _transfer_data()  # one head start of data transfer, probably not necessary
+    poll()  # apply initial snapshot on the main thread
     threading.Thread(target=_mass_transfer, daemon=True).start()
 
 

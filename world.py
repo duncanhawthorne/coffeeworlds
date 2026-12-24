@@ -58,11 +58,10 @@ class World:
         self.visual_map.scale = config.MAP_SCALE
 
     def _setup_players(self) -> None:
-        """Create the local player, optional bots, and pre-allocated opponent pool with equipment."""
+        """Create the local player and optional bots with equipment."""
         import network
         from components.bot import Bot
         from components.man import Man
-        from components.other_player import OtherPlayer
         from input_handler import input_state
 
         self.man = Man("man.png")
@@ -81,15 +80,8 @@ class World:
             self.bots = []
         self.man_and_bots = [self.man, *self.bots]
 
-        # Pre-allocate opponent slots on the main thread so their Pygame surfaces are
-        # loaded safely before the background network thread activates them on join.
-        if network.is_server_connected():
-            self.potential_opponents = [
-                OtherPlayer("man.png") for _ in range(config.NUM_OPPONENTS)
-            ]
-        else:
-            self.potential_opponents = []
-        self.players = [*self.man_and_bots, *self.potential_opponents]
+        self.potential_opponents = []
+        self.players = list(self.man_and_bots)
 
         for player in self.players:
             player.setup_equipment()
@@ -137,31 +129,43 @@ class World:
         for sprite in self.update_list:
             sprite.update()
 
-    def register_opponent(self, opponent: OtherPlayer, player_name: str) -> None:
-        """Activate a pre-allocated opponent and add its sprites to solids, draw, and update lists."""
+    def register_opponent(self, player_name: str) -> OtherPlayer:
+        """Create an opponent on the main thread and add its sprites to solids, draw, and update lists."""
+        from components.other_player import OtherPlayer
+
+        opponent = OtherPlayer("man.png")
+        opponent.setup_equipment()
         opponent.name = player_name
         opponent.last.scale = opponent.scale
         opponent.reset_update_timer()
+        self.potential_opponents.append(opponent)
+        self.players.append(opponent)
         self.solids.append(
             opponent
         )  # want this first;want test for movable object to hook onto to hook the person before the gun and bullet if possible
-        opponent.array = make_collision_array(
-            opponent.image
-        )  # could move to where opponent created
+        opponent.array = make_collision_array(opponent.image)
         opponent.reset_default_weapon()  # redundant fixme
 
         self.draw_list.extend(opponent.sprites_to_draw())
         self.update_list.extend(opponent.sprites_to_update())
+        return opponent
 
     def unregister_opponent(self, opponent: OtherPlayer) -> None:
-        """Deactivate a disconnected opponent and remove its sprites from solids, draw, and update lists."""
+        """Remove a disconnected opponent and its sprites from solids, draw, and update lists."""
         opponent.name = None
-        self.solids.remove(opponent)
+        if opponent in self.potential_opponents:
+            self.potential_opponents.remove(opponent)
+        if opponent in self.players:
+            self.players.remove(opponent)
+        if opponent in self.solids:
+            self.solids.remove(opponent)
 
         for sprite in opponent.sprites_to_draw():
-            self.draw_list.remove(sprite)
+            if sprite in self.draw_list:
+                self.draw_list.remove(sprite)
         for sprite in opponent.sprites_to_update():
-            self.update_list.remove(sprite)
+            if sprite in self.update_list:
+                self.update_list.remove(sprite)
 
     def solid_at(
         self, real_pos: Vector2, ignore: Base | None = None

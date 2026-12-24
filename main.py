@@ -26,8 +26,9 @@ async def _check_and_execute_quit() -> None:
 
 
 async def _update_game() -> None:
-    """Process input events, update the camera, and advance all sprites by one tick."""
+    """Process input events, sync network state, update the camera, and advance all sprites by one tick."""
     input_handler.handle_input(pygame.event.get())
+    network.poll()
     await _check_and_execute_quit()
 
     display.update_camera()
