@@ -1,10 +1,10 @@
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import queue
 import random
 import threading
-import time
 from typing import Any
 
 from runtime import runtime, wasm
@@ -231,11 +231,11 @@ def _transfer_data() -> None:
         _send_update(command, payload)
 
 
-def _mass_transfer() -> None:
+async def _mass_transfer() -> None:
     """Background network loop: performs only socket I/O, never mutates world/Pygame state."""
     global client_server_sock, clean_up_complete, _disconnected
     while True:
-        time.sleep(1 / 20)
+        await asyncio.sleep(1 / 20)
         if _shutdown_event.is_set():
             try:
                 if client_server_sock is not None:
@@ -305,7 +305,9 @@ def initial_and_ongoing_transfer() -> None:
     poll()  # capture initial sync payloads before starting background transfer
     _transfer_data()  # one head start of data transfer, probably not necessary
     poll()  # apply initial snapshot on the main thread
-    threading.Thread(target=_mass_transfer, daemon=True).start()
+    threading.Thread(
+        target=lambda: asyncio.run(_mass_transfer()), daemon=True
+    ).start()
 
 
 def is_server_connected() -> bool:

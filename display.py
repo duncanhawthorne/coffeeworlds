@@ -32,7 +32,6 @@ class Display:
         self.canvas = None
         self.scaled_surface = None
         self.viewport_rect = pygame.Rect(0, 0, 1, 1)
-        self.clock = None
         self.blur = self.BLUR_OFF
         self.needs_mask = False
         self.camera_center = Vector2(0.0, 0.0)
@@ -98,7 +97,6 @@ class Display:
             pygame.mouse.set_visible(0)
             # pygame.event.set_grab(1) #grab the mouse
 
-        self.clock = pygame.time.Clock()
         self._setup_background()
 
     def _setup_background(self) -> None:
