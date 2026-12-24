@@ -23,7 +23,7 @@ def initialize_audio() -> None:
     if pygame.mixer.get_init() is not None:
         pygame.mixer.quit()
     buffer_size = 2048 if wasm else 1024
-    pygame.mixer.init(44100, -16, 2, buffer_size)
+    pygame.mixer.init(44100, -16, 1, buffer_size)
     _audio_initialized = True
 
 
@@ -115,7 +115,7 @@ def pre_init_audio() -> None:
     if not wasm and not pygame.mixer:
         print("Warning, sound disabled")
     buffer_size = 2048 if wasm else 1024
-    pygame.mixer.pre_init(44100, -16, 2, buffer_size)
+    pygame.mixer.pre_init(44100, -16, 1, buffer_size)
 
 
 def _make_tone_chunk(
@@ -134,6 +134,7 @@ def _make_tone_chunk(
     two_pi_over_sr = 2.0 * math.pi / sample_rate
     freq_step = (end_freq - start_freq) / sample_count
     samples = array.array("h")
+    append = samples.append
     for index in range(sample_count):
         if fade_out:
             amp = 2000.0 * (1.0 + math.cos(math.pi * index / sample_count))
@@ -143,8 +144,9 @@ def _make_tone_chunk(
             amp = 4000.0
         value = int(amp * math.sin(phase))
         phase += (start_freq + freq_step * index) * two_pi_over_sr
-        for _ in range(channels):
-            samples.append(value)
+        append(value)
+        if channels == 2:
+            append(value)
     end_phase = phase % (2.0 * math.pi)
     return pygame.mixer.Sound(buffer=samples.tobytes()), end_phase
 
