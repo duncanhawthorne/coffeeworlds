@@ -304,8 +304,11 @@ class Man(Player, PhysicsBody):
             TypeError, ValueError, ZeroDivisionError, ImportError, NotImplementedError
         ):
             if (
-                runtime.while_count % 2 == 0 and self._modified_scale == 1
-            ):  # and 1 == 2:
+                runtime.elapsed_time - getattr(self, "_last_scale_sound_time", 0.0)
+                >= 2 / 60
+                and self._modified_scale == 1
+            ):
+                self._last_scale_sound_time = runtime.elapsed_time
                 play_size_change_sample(self._sound, self.scale)
 
     def _pre_physics(self) -> None:

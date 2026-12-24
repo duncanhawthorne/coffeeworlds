@@ -13,6 +13,7 @@ from runtime import runtime, wasm
 from world import world
 
 TARGET_FPS = 60
+MAX_DT = 0.05
 
 
 async def _check_and_execute_quit() -> None:
@@ -26,25 +27,30 @@ async def _check_and_execute_quit() -> None:
     sys.exit()
 
 
-async def _update_game() -> None:
-    """Process input events, sync network state, update the camera, and advance all sprites by one tick."""
+async def _update_game(dt: float) -> None:
+    """Process input events, sync network state, update the camera, and advance all sprites by dt seconds."""
     input_handler.handle_input(pygame.event.get())
     network.poll()
     await _check_and_execute_quit()
 
     display.update_camera()
-    world.update()
+    world.update(dt)
 
 
 async def _run_game() -> None:
     """Run the async 60 FPS main loop with unified async frame pacing across desktop and WASM."""
     frame_duration = 1 / TARGET_FPS
-    next_frame = time.perf_counter()
-    runtime.while_count = 0
+    prev_time = time.perf_counter()
+    next_frame = prev_time
+    runtime.elapsed_time = 0.0
 
     while True:  # THIS RUNS EVERY FRAME, and includes all of the game logic
-        runtime.while_count += 1
-        await _update_game()
+        now = time.perf_counter()
+        dt = min(now - prev_time, MAX_DT)
+        prev_time = now
+        runtime.elapsed_time += dt
+
+        await _update_game(dt)
         display.draw_frame(world.draw_list)
 
         next_frame += frame_duration

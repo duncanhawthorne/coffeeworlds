@@ -31,7 +31,7 @@ class Flag(Transformable):
         self.pos.update(flag_data[CURRENT][0], flag_data[CURRENT][1])
         self._flag_taken = False
 
-    def update(self) -> None:
+    def update(self, dt: float = 0.0) -> None:
 
         if self._flag_taken:
             self.pos.x = self._holder.pos.x + self._holder.scale / 2 / 2

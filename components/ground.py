@@ -106,7 +106,7 @@ class Ground(Transformable):
                     except (IndexError, AttributeError):
                         pass
 
-    def update(self) -> None:
+    def update(self, dt: float = 0.0) -> None:
         # blurring stuff
         if (
             self is world.visual_map and not display.needs_mask

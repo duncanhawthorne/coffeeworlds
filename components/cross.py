@@ -18,7 +18,7 @@ class Cross(Transformable):
         self._relative = Vector2(0, 0)
         self._hooked_object: Any = None
 
-    def update(self) -> None:
+    def update(self, dt: float = 0.0) -> None:
         if (
             self is world.man._cross and not self.parent.hook._firing_state
         ):  # fixme, cross should stop being a sprite soon

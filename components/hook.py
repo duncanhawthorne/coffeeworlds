@@ -24,7 +24,7 @@ class Hook(Beam):
     def start_firing(self) -> None:
         self._pressing_button3 = True
         self._setup_done = False
-        self._frame_count = 1
+        self._elapsed = 0.0
 
     def stop_firing(self) -> None:
         self._pressing_button3 = False
@@ -43,7 +43,7 @@ class Hook(Beam):
             self._pressing_button3 = True
         else:  # ie it is a "-"
             self._is_hooked = False
-            self._frame_count = 1
+            self._elapsed = 0.0
             self._pressing_button3 = False
 
     def update_input(self) -> None:
@@ -71,7 +71,7 @@ class Hook(Beam):
 
                 self._setup_done = True  # so we dont redo the setup
             if (
-                self._is_hooked and self._frame_count == self._max_frame
+                self._is_hooked and self._elapsed >= self._duration
             ):  # check this every click, every fraction of hold, but only act on good clikcs
                 man._cross.pos.update(
                     man._cross._relative + man._cross._hooked_object.pos
@@ -87,7 +87,7 @@ class Hook(Beam):
         else:  # ie stopped pressing button3
             hookfire.stop()
             self._setup_done = False  # so allow to go back into the setup
-            self._frame_count = 1
+            self._elapsed = 0.0
 
     def _apply_forces(self) -> None:
         player = self.parent
@@ -96,7 +96,7 @@ class Hook(Beam):
             and player in world.solids
             and self._is_hooked
             and self._pressing_button3
-            and self._frame_count == self._max_frame
+            and self._elapsed >= self._duration
         ):
             for home_player in world.man_and_bots:
                 if (
@@ -121,10 +121,10 @@ class Hook(Beam):
                         / (home_player.scale / 100)
                     )
 
-    def update(self) -> None:
+    def update(self, dt: float) -> None:
         self._apply_forces()
         if (
-            self._is_hooked or self._frame_count < self._max_frame
+            self._is_hooked or self._elapsed < self._duration
         ) and self._pressing_button3:
             self._update_beam_geometry(self.parent.pos, self.parent._cross.pos)
 
@@ -133,9 +133,9 @@ class Hook(Beam):
             except ZeroDivisionError:
                 self._otherscale = 600
 
-            if self._frame_count < self._max_frame:
-                self._frame_count += 1
-            if self._frame_count == self._max_frame:
+            if self._elapsed < self._duration:
+                self._elapsed = min(self._duration, self._elapsed + dt)
+            if self._elapsed >= self._duration:
                 if self._hit_count == 1:
                     hookfire.stop()
                     hookhit.play(distance(self.pos, world.man.pos))

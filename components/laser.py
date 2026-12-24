@@ -15,7 +15,8 @@ class Laser(Beam):
         self, image_path: str | None = None, secondary_image_path: str | None = None
     ) -> None:
         super().__init__(image_path, secondary_image_path)
-        self._max_frame = 3
+        self._duration = 3 / 60  # seconds (previously 3 frames at 60 FPS)
+        self._elapsed = self._duration + 1.0
         self._on_last = False
         self._start = Vector2(0, 0)
         self._laser_cross = Vector2(0, 0)
@@ -24,7 +25,7 @@ class Laser(Beam):
         self._tmp_angle = 0.0
         self._second_fire_count = 0
 
-    def update(self) -> None:
+    def update(self, dt: float) -> None:
         if self._on and not self._on_last:
             if self._laser_count == 0:
                 laserfire.play(distance(self.pos, input_state.focused.pos))
@@ -51,7 +52,7 @@ class Laser(Beam):
 
             steps = int(70 * self.parent.scale / 32 * 1.5)
             if steps > 0:
-                self._frame_count = 1
+                self._elapsed = dt
             _, hit_point, last_clear, _ = self.raycast(
                 self._start, self._tmp_angle, steps, ignore=self.parent
             )
@@ -63,18 +64,18 @@ class Laser(Beam):
             self._on = False
         self._on_last = self._on
 
-        if self._frame_count < self._max_frame + 1:
+        if self._elapsed <= self._duration:
             self._update_beam_geometry(self._start, self._laser_cross)
             self._check_beam_kill()
 
             if (
-                self._frame_count == self._max_frame
+                self._elapsed + dt > self._duration
                 and self._laser_count == 0
                 and self._second_fire_count == 0
                 and world.solid_at(self._end, ignore=self.parent)
             ):
                 self.parent._loadout.laser1._on = True
                 self._second_fire_count = 1
-            self._frame_count += 1
+            self._elapsed += dt
         else:
             self._reset_beam()

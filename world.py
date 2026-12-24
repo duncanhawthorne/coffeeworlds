@@ -124,10 +124,10 @@ class World:
         for heart_piece in self.hearts:
             heart_piece.pos.update(self.visual_map.find_empty_position())
 
-    def update(self) -> None:
-        """Advance all sprites in physics update order by one tick."""
+    def update(self, dt: float) -> None:
+        """Advance all sprites in physics update order by dt seconds."""
         for sprite in self.update_list:
-            sprite.update()
+            sprite.update(dt)
 
     def register_opponent(self, player_name: str) -> OtherPlayer:
         """Create an opponent on the main thread and add its sprites to solids, draw, and update lists."""

@@ -64,7 +64,7 @@ class Transformable(Base):
         pass
 
     def render(self) -> None:
-        if self._redraw() or runtime.while_count <= 10:
+        if self._redraw() or runtime.elapsed_time <= 10 / 60:
             self.image = self.original
             self._prepare_redraw_image()
 

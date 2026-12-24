@@ -14,7 +14,8 @@ from .transformable import Transformable
 class PhysicsBody(Transformable):
     """Transformable sprite with velocity, forces, friction, and solid wall collision."""
 
-    TIME_STEP = 0.2  # time step
+    PHYSICS_RATE = 12.0  # physics units per second (0.2 per frame at 60 FPS)
+    REF_FPS = 60.0
     FRICTION = 0.1
     GROUND_FRICTION_MULTIPLIER = 1.0  # more friction if you are running on the bottom
 
@@ -34,12 +35,12 @@ class PhysicsBody(Transformable):
         self.last = PreviousState()
 
     def _check_side_collision(
-        self, axis: Axis, direction: int, side: Side, max_frac: int
+        self, axis: Axis, direction: int, side: Side, max_frac: int, step_dt: float
     ) -> None:
         h = self.height()
         vel = self._vel.x if axis is Axis.X else self._vel.y
         for frac in range(max_frac + 1):
-            step = vel * self.TIME_STEP * (frac / max_frac)
+            step = vel * step_dt * (frac / max_frac)
             if axis is Axis.X:
                 edge_x = self.pos.x + direction * (self.scale / 2) + step
                 points = (
@@ -75,9 +76,9 @@ class PhysicsBody(Transformable):
                 break
 
         if axis is Axis.X and direction * self._vel.x >= 0:
-            self.pos.x += self._vel.x * self.TIME_STEP
+            self.pos.x += self._vel.x * step_dt
         elif axis is Axis.Y and direction * self._vel.y >= 0:
-            self.pos.y += self._vel.y * self.TIME_STEP
+            self.pos.y += self._vel.y * step_dt
 
     def _push_from_wall_on_grow(
         self, side: Side, probe_offset: Vector2, shift: Vector2
@@ -105,12 +106,15 @@ class PhysicsBody(Transformable):
     def _update_color(self) -> None:
         pass
 
-    def update(self) -> None:  # man and otherss
+    def update(self, dt: float) -> None:  # man and otherss
+        step_dt = dt * self.PHYSICS_RATE
         self._apply_forces()
         self._pre_physics()
 
         self.last.scale = self.scale  # fixme, move to end of update?
-        self.scale = self.scale * (100 + self._scale_increment) / 100
+        self.scale = self.scale * ((100 + self._scale_increment) / 100) ** (
+            dt * self.REF_FPS
+        )
 
         scale_difference = self.scale - self.last.scale
 
@@ -127,7 +131,7 @@ class PhysicsBody(Transformable):
             self._force.x += -self._vel.x * x_friction
 
         # calculate new velocity based on acceleration
-        self._vel += 2 * self._force * self.TIME_STEP
+        self._vel += 2 * self._force * step_dt
 
         # apply non-physical absolute velocities
         if self._modified.x == 1:
@@ -136,18 +140,18 @@ class PhysicsBody(Transformable):
             self._vel.y = self._vel_override.y
 
         max_frac = (
-            int(max(abs(self._vel.x), abs(self._vel.y)) / 20) + 1
+            int(max(abs(self._vel.x), abs(self._vel.y)) * step_dt / 4) + 1
         )  # plus 1 to stop zero division#the faster you go, the more it will stop you going through walls. (can still go through really thin walls though)
         # print max_frac
 
         if self._should_collide():
-            self._check_side_collision(Axis.X, 1, Side.RIGHT, max_frac)
-            self._check_side_collision(Axis.X, -1, Side.LEFT, max_frac)
-            self._check_side_collision(Axis.Y, 1, Side.BOTTOM, max_frac)
-            self._check_side_collision(Axis.Y, -1, Side.TOP, max_frac)
+            self._check_side_collision(Axis.X, 1, Side.RIGHT, max_frac, step_dt)
+            self._check_side_collision(Axis.X, -1, Side.LEFT, max_frac, step_dt)
+            self._check_side_collision(Axis.Y, 1, Side.BOTTOM, max_frac, step_dt)
+            self._check_side_collision(Axis.Y, -1, Side.TOP, max_frac, step_dt)
 
         else:
-            self.pos += self._vel * self.TIME_STEP
+            self.pos += self._vel * step_dt
 
         self._post_collision()
 

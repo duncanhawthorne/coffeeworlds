@@ -16,8 +16,8 @@ class Beam(Transformable):
         self, image_path: str | None = None, secondary_image_path: str | None = None
     ) -> None:
         super().__init__(image_path, secondary_image_path)
-        self._frame_count = 100
-        self._max_frame = 8
+        self._duration = 8 / 60  # seconds (previously 8 frames at 60 FPS)
+        self._elapsed = self._duration + 1.0
         self._firing_state = False
         self._on = False
         self._end = Vector2(0, 0)
@@ -46,7 +46,8 @@ class Beam(Transformable):
 
     def _update_beam_geometry(self, start: Vector2, target: Vector2) -> None:
         self._firing_state = True
-        self._end = start + (self._frame_count / self._max_frame) * (target - start)
+        progress = min(1.0, self._elapsed / self._duration) if self._duration > 0 else 1.0
+        self._end = start + progress * (target - start)
         self.pos.update((self._end + start) / 2)
         self.scale = distance(self._end, start)
         self._angle = find_angle(start, self._end)

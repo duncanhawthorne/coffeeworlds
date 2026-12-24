@@ -44,19 +44,20 @@ class OtherPlayer(Player):
         super().__init__(image_path, secondary_image_path)
         self._vel = Vector2(0.0, 0.0)
         self.last = PreviousState()
-        self._time_since_update = 0
+        self._time_since_update = 0.0
         self._last_scroll = 0
+        self._last_scale_sound_time = 0.0
 
     def reset_update_timer(self) -> None:
-        self._time_since_update = 0
+        self._time_since_update = 0.0
 
-    def update(self) -> None:
+    def update(self, dt: float) -> None:
         """Skips local physics/collision and extrapolates from network velocity."""
         self._update_color()
 
-        if self._time_since_update != 0:  # in case the server is slow
-            self.pos += self._vel * PhysicsBody.TIME_STEP
-        self._time_since_update += 1
+        if self._time_since_update > 0.0:  # in case the server is slow
+            self.pos += self._vel * (dt * PhysicsBody.PHYSICS_RATE)
+        self._time_since_update += dt
 
     def apply_server_state(
         self,
@@ -90,7 +91,11 @@ class OtherPlayer(Player):
         with contextlib.suppress(
             TypeError, ValueError, ZeroDivisionError, ImportError, NotImplementedError
         ):
-            if self.scale != self.last.scale and runtime.while_count % 2 == 0:  # and 1 == 2:
+            if (
+                self.scale != self.last.scale
+                and runtime.elapsed_time - self._last_scale_sound_time >= 2 / 60
+            ):
+                self._last_scale_sound_time = runtime.elapsed_time
                 # probably should have the sound belonging to the opponent
                 play_size_change_sample(
                     self._sound,
@@ -107,7 +112,7 @@ class OtherPlayer(Player):
             player_data[POSITION][MAN][0],
             player_data[POSITION][MAN][1],
         )
-        self._time_since_update = 0
+        self._time_since_update = 0.0
 
         bullet_vel = player_data[VELOCITY][BULLET]
         if (

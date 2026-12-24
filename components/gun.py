@@ -43,7 +43,7 @@ class Gun(Transformable):
         self._flame = Flame("hook.png")
         self._flame.parent = self.parent
 
-    def update(self) -> None:
+    def update(self, dt: float = 0.0) -> None:
         self._secondary_original = world.man._loadout.originals[
             self._gun_number % len(world.man._loadout.slots)
         ]  # hack

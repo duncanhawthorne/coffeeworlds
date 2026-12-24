@@ -20,7 +20,7 @@ class Display:
     BLUR_OFF = 0
     BLUR_REQUESTED = 1
     BLUR_ACTIVE = 2
-    BLUR_DURATION_FRAMES = 150
+    BLUR_DURATION = 2.5  # seconds (previously 150 frames at 60 FPS)
     BLUR_MASK_ALPHA = 100
     DEFAULT_MASK_ALPHA = 255
 
@@ -37,7 +37,7 @@ class Display:
         self.needs_mask = False
         self.camera_center = Vector2(0.0, 0.0)
         self._focused_screen_pos = Vector2(0.0, 0.0)
-        self._blur_start_frame = 0
+        self._blur_start_time = 0.0
         self._background: pygame.Surface | None = None
 
     def initialize(self) -> None:
@@ -47,7 +47,7 @@ class Display:
         random.seed()
         sound.pre_init_audio()
         pygame.init()
-        runtime.while_count = 0
+        runtime.elapsed_time = 0.0
         if wasm:
             self.resolution = (config.VIEWPORT_WIDTH, config.VIEWPORT_HEIGHT)
             self.small_resolution = self.resolution
@@ -117,8 +117,7 @@ class Display:
             1.0,
             max(
                 0.0,
-                (runtime.while_count - self._blur_start_frame)
-                / self.BLUR_DURATION_FRAMES,
+                (runtime.elapsed_time - self._blur_start_time) / self.BLUR_DURATION,
             ),
         )
         return int(self.BLUR_MASK_ALPHA + (max_alpha - self.BLUR_MASK_ALPHA) * progress)
@@ -127,10 +126,10 @@ class Display:
         """Update blur state, render all sprites onto the logical canvas, and flip the display."""
         if self.blur == self.BLUR_REQUESTED:
             self.blur = self.BLUR_ACTIVE
-            self._blur_start_frame = runtime.while_count
+            self._blur_start_time = runtime.elapsed_time
         elif (
             self.blur == self.BLUR_ACTIVE
-            and runtime.while_count - self._blur_start_frame > self.BLUR_DURATION_FRAMES
+            and runtime.elapsed_time - self._blur_start_time > self.BLUR_DURATION
         ):
             self.blur = self.BLUR_OFF
 

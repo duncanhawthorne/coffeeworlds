@@ -26,6 +26,10 @@ _FIND_NEXT_OFFSETS: dict[
 
 
 class Bot(Man):
+    STARTUP_DELAY = 10 / 60  # seconds (previously 10 frames at 60 FPS)
+    TOUCHING_DURATION = 4 / 60  # seconds (previously 4 frames at 60 FPS)
+    FIRE_COOLDOWN = 10 / 60  # seconds (previously every 10 frames at 60 FPS)
+
     def __init__(
         self, image_path: str | None = None, secondary_image_path: str | None = None
     ) -> None:
@@ -34,7 +38,8 @@ class Bot(Man):
         self._best = Vector2(0, 0)
         self._last_test: Side | None = None
         self._touching = 0
-        self._touching_count = 0
+        self._touching_time = 0.0
+        self._fire_timer = self.FIRE_COOLDOWN
         self._target_found = 0
         self._target: Any
         try:
@@ -58,7 +63,8 @@ class Bot(Man):
                 self._target_found = 1
                 self._touching = 0
             if (
-                runtime.while_count >= 10 and self._flag.pos != self.spawn_pos
+                runtime.elapsed_time >= self.STARTUP_DELAY
+                and self._flag.pos != self.spawn_pos
             ):  # little start up hack
                 # go and rescue your flag, higher priority (ie later) than capturing enemy's flag
                 # should be your flag but rather the network image of your flag?
@@ -88,13 +94,13 @@ class Bot(Man):
             self._target_found = 1
             self._touching = 2
 
-    def _update_movement(self, target_pos: Vector2) -> None:
+    def _update_movement(self, target_pos: Vector2, dt: float) -> None:
         if self._touching == 2:
-            if self._touching_count >= 4:
+            if self._touching_time >= self.TOUCHING_DURATION:
                 self._touching = 0
-            self._touching_count += 1
+            self._touching_time += dt
         else:
-            self._touching_count = 0
+            self._touching_time = 0.0
 
         if self._touching == 0 and self.last.hit_sides.any():
             self._choose_clock()
@@ -132,30 +138,32 @@ class Bot(Man):
         )
         self._modified.update(1, 1)
 
-    def _try_fire(self) -> None:
+    def _try_fire(self, dt: float) -> None:
+        self._fire_timer += dt
         if (
             self._target in world.players
-            and runtime.while_count % 10 == 0  # not such rapid firing
+            and self._fire_timer >= self.FIRE_COOLDOWN  # not such rapid firing
             and self._projectile._has_hit  # make sure in sync
         ):
+            self._fire_timer = 0.0
             self.fire_bullet(
                 500, False, pistolfire, distance(self.pos, world.man.pos)
             )  # possible fix me, changed from self.projectile.scale
 
-    def update(self) -> None:
+    def update(self, dt: float) -> None:
         if self.name == "clone" and self._state == 0:
             return
         if self in world.bots:
-            self._preupdate()
-        super().update()
+            self._preupdate(dt)
+        super().update(dt)
 
-    def _preupdate(self) -> None:
+    def _preupdate(self, dt: float) -> None:
         target_pos = self._target.pos if hasattr(self._target, "pos") else self._target
         self._update_target(target_pos)
-        self._update_movement(target_pos)
+        self._update_movement(target_pos, dt)
         self._gun._angle = math.pi + find_angle(self.pos, target_pos)
         self._projectile._force.y += 22 * world.man.scale / 100
-        self._try_fire()
+        self._try_fire(dt)
 
     def _collide_point(self) -> Vector2 | None:
         if self.last.hit_sides.top:

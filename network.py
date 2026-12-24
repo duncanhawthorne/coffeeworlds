@@ -306,7 +306,7 @@ def initial_and_ongoing_transfer() -> None:
             {NAME: player.name, INIT: [player.spawn_pos.x, player.spawn_pos.y]},
         )
 
-    runtime.while_count = 0  # need this!
+    runtime.elapsed_time = 0.0  # need this!
     poll()  # capture initial sync payloads before starting background transfer
     _transfer_data()  # one head start of data transfer, probably not necessary
     poll()  # apply initial snapshot on the main thread
