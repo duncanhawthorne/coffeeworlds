@@ -69,8 +69,10 @@ class Ground(Transformable):
             )
             scale_x = self.width() / item.orig_size.x
             scale_y = self.height() / item.orig_size.y
-            k_range = range(int(-scale_x / 2), int(scale_x / 2))
-            m_range = range(int(-scale_y / 2), int(scale_y / 2))
+            offset_x = int(-scale_x / 2)
+            offset_y = int(-scale_y / 2)
+            cell_w = max(1, int(scale_x / 2) - offset_x)
+            cell_h = max(1, int(scale_y / 2) - offset_y)
             images = [
                 img
                 for img in (self._image1, self._image3)
@@ -93,23 +95,17 @@ class Ground(Transformable):
                     except (IndexError, AttributeError):
                         pass
 
+            # Multiply RGB by 170/255 (~1/1.5) to darken destroyed terrain in C
+            darken_color = (170, 170, 170)
             for imageq in images:
-                imageq.lock()
-                try:
-                    for i, j in cleared_cells:
-                        for k in k_range:
-                            px = int(i * scale_x + k)
-                            for m in m_range:
-                                py = int(j * scale_y + m)
-                                try:
-                                    r, g, b, _a = imageq.get_at((px, py))
-                                    imageq.set_at(
-                                        (px, py), (r / 1.5, g / 1.5, b / 1.5)
-                                    )  # make darker is
-                                except IndexError:
-                                    pass
-                finally:
-                    imageq.unlock()
+                for i, j in cleared_cells:
+                    rect = pygame.Rect(
+                        int(i * scale_x) + offset_x,
+                        int(j * scale_y) + offset_y,
+                        cell_w,
+                        cell_h,
+                    )
+                    imageq.fill(darken_color, rect, special_flags=pygame.BLEND_RGB_MULT)
 
     def update(self, dt: float = 0.0) -> None:
         # blurring stuff
