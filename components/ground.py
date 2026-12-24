@@ -80,7 +80,7 @@ class Ground(Transformable):
                 )  # image3 being the blur layer; little hacky to speed up when not blurring
             ]
 
-            # valuesdone = []#this method you stop hashing lines#make it global if you want it to be perfect, but it is slow
+            cleared_cells: list[tuple[int, int]] = []
             for i in range(int(imagex - radius), int(imagex + radius)):
                 for j in range(int(imagey - radius), int(imagey + radius)):
                     try:
@@ -89,22 +89,27 @@ class Ground(Transformable):
                         if not collision_pixel_is_solid(item, i, j):
                             continue
                         clear_collision_pixel(item, i, j)
-                        for k in k_range:
-                            for m in m_range:
-                                px = int(i * scale_x + k)
-                                py = int(j * scale_y + m)
-                                for imageq in images:
-                                    imageq.lock()
-                                    try:
-                                        r, g, b, _a = imageq.get_at((px, py))
-                                        imageq.set_at(
-                                            (px, py), (r / 1.5, g / 1.5, b / 1.5)
-                                        )  # make darker is
-                                    except IndexError:
-                                        pass
-                                    imageq.unlock()
+                        cleared_cells.append((i, j))
                     except (IndexError, AttributeError):
                         pass
+
+            for imageq in images:
+                imageq.lock()
+                try:
+                    for i, j in cleared_cells:
+                        for k in k_range:
+                            px = int(i * scale_x + k)
+                            for m in m_range:
+                                py = int(j * scale_y + m)
+                                try:
+                                    r, g, b, _a = imageq.get_at((px, py))
+                                    imageq.set_at(
+                                        (px, py), (r / 1.5, g / 1.5, b / 1.5)
+                                    )  # make darker is
+                                except IndexError:
+                                    pass
+                finally:
+                    imageq.unlock()
 
     def update(self, dt: float = 0.0) -> None:
         # blurring stuff
