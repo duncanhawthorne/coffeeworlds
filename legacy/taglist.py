@@ -48,17 +48,12 @@ class taglist:
         # 		self.data.remove(self.data[i])
 
     def __repr__(self) -> str:
-        data = []
-        for item in self.data:
-            data.append(item[0])
+        data = [item[0] for item in self.data]
         return repr(data)
         # return repr(self.data)
 
     def __add__(self, arg: Any) -> None:
-        if type(arg) is list:
-            tags = arg
-        else:
-            tags = [arg]
+        tags = arg if type(arg) is list else [arg]
 
         if self.parent is not None:
             for item in self.data:
@@ -74,10 +69,7 @@ class taglist:
             print("error")
 
     def __eq__(self, arg: object) -> None:
-        if type(arg) is list:
-            tags = arg
-        else:
-            tags = [arg]
+        tags = arg if type(arg) is list else [arg]
 
         if self.parent is not None:
             for item in self.data:
@@ -94,10 +86,7 @@ class taglist:
             print("error")
 
     def __sub__(self, arg: Any) -> None:
-        if type(arg) is list:
-            tags = arg
-        else:
-            tags = [arg]
+        tags = arg if type(arg) is list else [arg]
 
         if self.parent is not None:
             for item in self.data:
@@ -119,11 +108,11 @@ class taglist:
             for item in self.data:
                 # print "first"
                 # key = item[0]
-                for i in range(len(self.parent.data)):
-                    # print "second"
-                    if self.parent.data[i][0] == item[0]:
-                        # self.parent.data[i][1] = []
-                        answer.append(self.parent.data[i][1])
+                answer.extend(
+                    self.parent.data[i][1]
+                    for i in range(len(self.parent.data))
+                    if self.parent.data[i][0] == item[0]
+                )
             return answer
         else:
             print("error")

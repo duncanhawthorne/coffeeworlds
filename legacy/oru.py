@@ -22,10 +22,10 @@ class OrderedRenderUpdates(RenderClear):
     # add_internal won't work.
     def add(self, sprite: Any) -> None:
         if hasattr(sprite, "_spritegroup"):
-            for sprite in sprite.sprites():
-                if sprite not in self.spritedict:
-                    self.add_internal(sprite)
-                    sprite.add_internal(self)
+            for item in sprite.sprites():
+                if item not in self.spritedict:
+                    self.add_internal(item)
+                    item.add_internal(self)
         else:
             try:
                 len(sprite)
@@ -34,10 +34,10 @@ class OrderedRenderUpdates(RenderClear):
                     self.add_internal(sprite)
                     sprite.add_internal(self)
             else:
-                for sprite in sprite:
-                    if sprite not in self.spritedict:
-                        self.add_internal(sprite)
-                        sprite.add_internal(self)
+                for item in sprite:
+                    if item not in self.spritedict:
+                        self.add_internal(item)
+                        item.add_internal(self)
 
     def add_internal(self, sprite: Any) -> None:
         RenderClear.add_internal(self, sprite)

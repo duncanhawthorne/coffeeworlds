@@ -61,12 +61,10 @@ class SubPixelSurface:
         x_steps = [float(n) / self.x_level for n in range(self.x_level)]
         y_steps = [float(n) / self.y_level for n in range(self.y_level)]
 
-        self.surfaces = []
-        for frac_y in y_steps:
-            row = []
-            self.surfaces.append(row)
-            for frac_x in x_steps:
-                row.append(SubPixelSurface._generate(s, frac_x, frac_y))
+        self.surfaces = [
+            [SubPixelSurface._generate(s, frac_x, frac_y) for frac_x in x_steps]
+            for frac_y in y_steps
+        ]
 
     @staticmethod
     def _generate(s: Any, frac_x: float, frac_y: float) -> pygame.Surface:

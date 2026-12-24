@@ -8,11 +8,7 @@ class Bob:
 
 
 def py_name(self: Any) -> list[str]:
-    result = []
-    for item in globals():
-        if globals()[item] is self:
-            result.append(item)
-    return result
+    return [item for item in globals() if globals()[item] is self]
 
 
 bob = "fred"
