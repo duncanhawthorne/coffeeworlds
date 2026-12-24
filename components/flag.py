@@ -3,6 +3,7 @@ from typing import Any
 
 import pygame
 
+import network
 from display import display
 from protocol import CURRENT, OWNER
 
@@ -43,6 +44,13 @@ class Flag(Transformable):
             self.scale = 30
 
     def render(self) -> None:
+        if not network.is_server_connected():
+            if self.image.get_size() != (0, 0):
+                self.image = pygame.Surface((0, 0))
+                self.rect = self.image.get_rect()
+                self.invalidate_render_cache()
+            return
+
         rescaled = self._rescale()
         recolored = self._recolor()
 
