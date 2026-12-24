@@ -55,8 +55,9 @@ async def _run_game() -> None:
 
 
 def main() -> None:
-    """Initialize Pygame, set up the world, start network sync, and launch the game loop."""
+    """Connect to the server, initialize Pygame, set up the world, and launch the game loop."""
 
+    network.connect()
     display.initialize()
     world.initialize()
 

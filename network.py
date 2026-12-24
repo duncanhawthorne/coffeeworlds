@@ -259,28 +259,37 @@ def cleanup_still_in_progress() -> bool:
     return clean_up_complete == 0
 
 
-clean_up_complete = 0
+client_server_sock: Any = None
+clean_up_complete = 1
+name = "offline-wasm" if wasm else ""
 
-if wasm:
-    client_server_sock = None
-    clean_up_complete = 1
-    name = "offline-wasm"
-else:
+
+def connect() -> None:
+    """Connect to the game server (if available on desktop) and set the player's screen name."""
+    global client_server_sock, clean_up_complete, name
+
+    if wasm:
+        client_server_sock = None
+        clean_up_complete = 1
+        name = "offline-wasm"
+        return
+
+    clean_up_complete = 0
     try:
         client_server_sock = _connect()
     except OSError:
         client_server_sock = None
 
-_local_state.chat = []
+    _local_state.chat = []
 
-if not wasm and client_server_sock is None:
-    print("server.py not running")
-    name = "offline-" + "".join(
-        random.choice("abcdefghijklmnopqrstuvwxyz0123456789") for _ in range(12)
-    )
-    clean_up_complete = 1
-elif not wasm:
-    _local_state.chat = _send_update(
-        NO_MESSAGE
-    )  # empty unused message just to connect / get data from server
-    name = _set_name()
+    if client_server_sock is None:
+        print("server.py not running")
+        name = "offline-" + "".join(
+            random.choice("abcdefghijklmnopqrstuvwxyz0123456789") for _ in range(12)
+        )
+        clean_up_complete = 1
+    else:
+        _local_state.chat = _send_update(
+            NO_MESSAGE
+        )  # empty unused message just to connect / get data from server
+        name = _set_name()
