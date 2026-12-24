@@ -8,6 +8,8 @@ from .physics_body import PhysicsBody
 
 
 class Bullet(PhysicsBody):
+    MAX_FLIGHT_SECONDS = 3.0
+
     def __init__(
         self, image_path: str | None = None, secondary_image_path: str | None = None
     ) -> None:
@@ -16,6 +18,18 @@ class Bullet(PhysicsBody):
         self._explode_count = 1
         self._explosive = False
         self._has_hit = True
+        self._flight_time = 0.0
+
+    def update(self, dt: float) -> None:
+        if not self._has_hit:
+            self._flight_time += dt
+            if self._flight_time >= self.MAX_FLIGHT_SECONDS:
+                self._has_hit = True
+                self._explode_count = 1
+                self._flight_time = 0.0
+        else:
+            self._flight_time = 0.0
+        super().update(dt)
 
     def _apply_forces(self) -> None:
         if self is self.parent._projectile and self.parent not in world.bots:
