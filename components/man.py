@@ -194,10 +194,14 @@ class Man(Player, PhysicsBody):
             CLONE_SCALE: int(self.clone.scale),
             VELOCITY: {
                 MAN: [int(self.last.vel.x), int(self.last.vel.y)],
-                BULLET: [
-                    int(self._projectile.last.vel.x),
-                    int(self._projectile.last.vel.y),
-                ],
+                BULLET: (
+                    [
+                        int(self._projectile.last.vel.x),
+                        int(self._projectile.last.vel.y),
+                    ]
+                    if isinstance(self._projectile, PhysicsBody)
+                    else [0, 0]
+                ),
             },
             ANGLE: self._gun._angle,
             EXPLOSIVE: (
