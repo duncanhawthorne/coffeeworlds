@@ -8,6 +8,7 @@ import pygame
 from pygame import Vector2
 
 import config
+import network
 from display import display
 from input_handler import input_state
 from protocol import (
@@ -282,6 +283,10 @@ class Man(Player, PhysicsBody):
         if self._last_health <= 0:
             if killer is not self:
                 killer._score += 1
+                scores = [p._score for p in world.man_and_bots]
+                for p in world.man_and_bots:
+                    p._position = score_rank(p._score, scores)
+                    p.invalidate_render_cache()
             if self is world.man:
                 display.blur = display.BLUR_OFF
             self._target_found = 0
@@ -336,7 +341,11 @@ class Man(Player, PhysicsBody):
             self._tone_player.stop()
 
     def _pre_physics(self) -> None:
-        if self not in world.man_and_bots or self in world.clones:
+        if (
+            self not in world.man_and_bots
+            or self in world.clones
+            or not network.is_server_connected()
+        ):
             return
 
         for opponent in world.players:

@@ -79,6 +79,9 @@ class World:
         else:
             self.bots = []
         self.man_and_bots = [self.man, *self.bots]
+        from runtime import runtime
+
+        runtime.number_of_players = len(self.man_and_bots)
 
         self.potential_opponents = []
         self.players = list(self.man_and_bots)
