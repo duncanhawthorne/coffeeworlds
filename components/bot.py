@@ -11,14 +11,14 @@ from .man import Man
 _FIND_NEXT_OFFSETS: dict[
     tuple[bool, str], tuple[str, tuple[int, int], tuple[int, int]]
 ] = {
-    (True, "t"): ("right", (1, 0), (0, 1)),
-    (True, "b"): ("left", (-1, 0), (0, -1)),
-    (True, "l"): ("top", (0, -1), (1, 0)),
-    (True, "r"): ("bottom", (0, 1), (-1, 0)),  # fixme origwidth
-    (False, "t"): ("left", (-1, 0), (0, 1)),
-    (False, "b"): ("right", (1, 0), (0, -1)),
-    (False, "l"): ("bottom", (0, 1), (1, 0)),
-    (False, "r"): ("top", (0, -1), (-1, 0)),  # fixme origwidth
+    (True, "top"): ("right", (1, 0), (0, 1)),
+    (True, "bottom"): ("left", (-1, 0), (0, -1)),
+    (True, "left"): ("top", (0, -1), (1, 0)),
+    (True, "right"): ("bottom", (0, 1), (-1, 0)),  # fixme origwidth
+    (False, "top"): ("left", (-1, 0), (0, 1)),
+    (False, "bottom"): ("right", (1, 0), (0, -1)),
+    (False, "left"): ("bottom", (0, 1), (1, 0)),
+    (False, "right"): ("top", (0, -1), (-1, 0)),  # fixme origwidth
 }
 
 
@@ -156,25 +156,25 @@ class Bot(Man):
 
     def _collide_point(self) -> Vector2 | None:
         if self.last.hit_sides.top:
-            self._last_test = "t"
+            self._last_test = "top"
             return Vector2(self.pos.x, self.pos.y - self.scale / 2)
         if self.last.hit_sides.bottom:
-            self._last_test = "b"
+            self._last_test = "bottom"
             return Vector2(self.pos.x, self.pos.y + self.scale / 2)
         if self.last.hit_sides.left:
-            self._last_test = "l"
+            self._last_test = "left"
             return Vector2(self.pos.x - self.height() / 2, self.pos.y)
         if self.last.hit_sides.right:
-            self._last_test = "r"
+            self._last_test = "right"
             return Vector2(self.pos.x + self.height() / 2, self.pos.y)
 
-        if self._last_test == "t":
+        if self._last_test == "top":
             return Vector2(self.pos.x, self.pos.y - self.scale / 2)
-        if self._last_test == "b":
+        if self._last_test == "bottom":
             return Vector2(self.pos.x, self.pos.y + self.scale / 2)
-        if self._last_test == "l":
+        if self._last_test == "left":
             return Vector2(self.pos.x - self.height() / 2, self.pos.y)
-        if self._last_test == "r":
+        if self._last_test == "right":
             return Vector2(self.pos.x + self.height() / 2, self.pos.y)
 
     # anticlockwise = 1
