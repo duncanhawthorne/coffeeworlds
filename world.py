@@ -92,8 +92,7 @@ class World:
         from components.heart import Heart
 
         self.solids = [self.collision_map, self.man, *self.bots]
-        for solid in self.solids:
-            solid.array = make_collision_array(solid.image)
+        self.collision_map.array = make_collision_array(self.collision_map.image)
 
         self.hearts = [Heart("heart.png", "heartempty.png") for _ in range(NUM_HEARTS)]
 
@@ -143,7 +142,6 @@ class World:
         self.solids.append(
             opponent
         )  # want this first;want test for movable object to hook onto to hook the person before the gun and bullet if possible
-        opponent.array = make_collision_array(opponent.image)
         opponent.reset_default_weapon()  # redundant fixme
 
         self.draw_list.extend(opponent.sprites_to_draw())
@@ -170,25 +168,29 @@ class World:
     def solid_at(
         self, real_pos: Vector2, ignore: Base | None = None
     ) -> Base | None:
-        """Return the hit solid if the world position hits a solid pixel on any unrelated solid, else None."""
+        """Return the hit solid if the world position hits terrain (per-pixel) or an unrelated player (circle), else None."""
         for item in self.solids:
-            # TODO: for speed, only run per-pixel checks on world.collision_map and use rect collision for players
             if ignore is not None and objects_are_related(item, ignore, self):
                 continue
 
-            w = item.width()
-            h = item.height()
-            dx = real_pos.x - (item.pos.x - w / 2)
-            dy = real_pos.y - (item.pos.y - h / 2)
-            if not (0 <= dx < w and 0 <= dy < h):
-                continue
+            if item is self.collision_map:
+                w = item.width()
+                h = item.height()
+                dx = real_pos.x - (item.pos.x - w / 2)
+                dy = real_pos.y - (item.pos.y - h / 2)
+                if not (0 <= dx < w and 0 <= dy < h):
+                    continue
 
-            # Convert world-space offset within item bounds into source image pixel coordinates
-            imagex = int((item.orig_size.x / w) * dx)
-            imagey = int((item.orig_size.y / h) * dy)
+                # Convert world-space offset within item bounds into source image pixel coordinates
+                imagex = int((item.orig_size.x / w) * dx)
+                imagey = int((item.orig_size.y / h) * dy)
 
-            if collision_pixel_is_solid(item, imagex, imagey):
-                return item
+                if collision_pixel_is_solid(item, imagex, imagey):
+                    return item
+            else:
+                radius = item.width() / 2
+                if real_pos.distance_squared_to(item.pos) <= radius * radius:
+                    return item
         return None
 
 
