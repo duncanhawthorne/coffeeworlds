@@ -120,6 +120,7 @@ class World:
         for item in self.man_and_bots:
             item.spawn_pos.update(self.visual_map.find_empty_position())
             item.pos.update(item.spawn_pos)
+            item._flag.pos.update(item.spawn_pos)
 
         for heart_piece in self.hearts:
             heart_piece.pos.update(self.visual_map.find_empty_position())
@@ -162,6 +163,12 @@ class World:
         for sprite in opponent.sprites_to_draw():
             if sprite in self.draw_list:
                 self.draw_list.remove(sprite)
+        if opponent.clone is not None:
+            for sprite in (opponent.clone, opponent.clone.hook):
+                if sprite in self.draw_list:
+                    self.draw_list.remove(sprite)
+            if opponent.clone in self.clones:
+                self.clones.remove(opponent.clone)
         for sprite in opponent.sprites_to_update():
             if sprite in self.update_list:
                 self.update_list.remove(sprite)

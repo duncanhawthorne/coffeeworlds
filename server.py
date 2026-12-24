@@ -175,16 +175,20 @@ class ServerHandler(Server):
                 target[HEALTH] = min(target[HEALTH] + 0.2 / target[SCALE] * 30, 1)
         elif cmd == JOIN:
             player_name = payload[NAME]
-            self.chat[player_name] = _new_player_state()
-            self.socket_to_players.setdefault(self.sending_socket, set()).add(
-                player_name
-            )
+            if player_name not in self.chat:
+                self.chat[player_name] = _new_player_state()
+                self.socket_to_players.setdefault(self.sending_socket, set()).add(
+                    player_name
+                )
             print(self.chat)
         elif cmd == LEAVE:
             player_name = payload[NAME]
             self.chat.pop(player_name, None)
             if self.sending_socket in self.socket_to_players:
                 self.socket_to_players[self.sending_socket].discard(player_name)
+            for state in self.chat.values():
+                if state[FLAG][OWNER] == player_name:
+                    _reset_flag(state)
         elif cmd == FLAG_TAKE:
             target = self.chat.get(payload[NAME])
             taker = self.chat.get(payload[TAKER])

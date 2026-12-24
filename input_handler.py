@@ -78,17 +78,17 @@ def _handle_mousedown(event: pygame.event.Event, man: object) -> None:
             input_state.focused == world.man.clone
         ):  # needs to above where it is set to be man.clone
             world.man.detonate_clone()
-        if man is world.man:
+        elif man is world.man:
             man.fire_weapon()
     if event.button == 3:
         man.hook.start_firing()
 
 
 def handle_input(events: list[pygame.event.Event]) -> None:
-    man = input_state.focused
     input_state.mouse_pos.update(display.window_to_canvas_pos(pygame.mouse.get_pos()))
-    man.clamp_min_scale()
+    input_state.focused.clamp_min_scale()
     for event in events:
+        man = input_state.focused
         if wasm and event.type in (KEYDOWN, MOUSEBUTTONDOWN):
             initialize_audio()
         if (
@@ -125,6 +125,7 @@ def handle_input(events: list[pygame.event.Event]) -> None:
                 # Check input_state.focused rather than man, since an earlier event
                 # in this batch may have spawned or detonated the clone and changed focus.
                 input_state.focused.stop_firing_weapon()
+    man = input_state.focused
     man.hook.update_input()
     if _local_state.pressing_a == 1:
         man.apply_horizontal_force(-1)

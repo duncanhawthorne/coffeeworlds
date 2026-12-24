@@ -73,7 +73,7 @@ class OtherPlayer(Player):
 
         self._flag.sync_from_server(
             player_data[FLAG],
-            world.potential_opponents + [world.man],
+            world.potential_opponents + world.bots + [world.man],
         )
 
         self._score = player_data[SCORE]

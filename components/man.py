@@ -212,7 +212,7 @@ class Man(Player, PhysicsBody):
             CLONE_STATE: self.clone._state,
             GUN: self._scroll,
             FLAME: self._loadout.flame._on,
-            LASER: self._loadout.laser0._on,
+            LASER: self._loadout.laser0._on or self._loadout.laser0._firing_state,
             HOOK: self.hook._firing_state,
             CLONE_HOOK: self.clone.hook._firing_state,
         }
@@ -259,7 +259,7 @@ class Man(Player, PhysicsBody):
             self._force.update(0, 0)
             self.hook.unlatch()
             self.scale = 30
-            self._projectile._has_hit = True
+            self._loadout.reset_projectiles()
 
             self.invalidate_render_cache()  # little hack to make colors update
 

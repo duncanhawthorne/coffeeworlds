@@ -39,7 +39,7 @@ class Ground(Transformable):
             count += 1
             x = random.randint(int(-self.scale / 2), int(self.scale / 2))
             y = random.randint(
-                int(-self.height() / 2), int(self.scale / self.height() / 2)
+                int(-self.height() / 2), int(self.height() / 2)
             )
             foundstart = True
             for i in range(-18, 18):

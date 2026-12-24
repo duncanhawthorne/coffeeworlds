@@ -59,7 +59,8 @@ class Laser(Beam):
             if last_clear is not None:
                 self._remembered = Vector2(last_clear)
 
-            self._on = False
+            if self._laser_count == 1:
+                self._on = False
         self._on_last = self._on
 
         if self._elapsed < self._duration:

@@ -81,8 +81,10 @@ class WeaponLoadout:
         if len(self.slots) > 0:
             for itemtmp in self.slots[0].projectiles:
                 itemtmp._has_hit = True
+                itemtmp._explode_count = 1
         if len(self.slots) > 1:
             self.slots[1].gun._projectile._has_hit = True
+            self.slots[1].gun._projectile._explode_count = 1
 
     def select(self, owner: Man, new_scroll: int) -> None:
         self.stop_firing()
