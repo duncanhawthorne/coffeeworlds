@@ -26,9 +26,9 @@ _FIND_NEXT_OFFSETS: dict[
 
 
 class Bot(Man):
-    STARTUP_DELAY = 10 / 60  # seconds (previously 10 frames at 60 FPS)
-    TOUCHING_DURATION = 4 / 60  # seconds (previously 4 frames at 60 FPS)
-    FIRE_COOLDOWN = 10 / 60  # seconds (previously every 10 frames at 60 FPS)
+    STARTUP_DELAY = 10 / 60  # seconds (equivalent to 10 frames at 60 FPS)
+    TOUCHING_DURATION = 4 / 60  # seconds (equivalent to 4 frames at 60 FPS)
+    FIRE_COOLDOWN = 10 / 60  # seconds (equivalent to 10 frames at 60 FPS)
 
     def __init__(
         self, image_path: str | None = None, secondary_image_path: str | None = None

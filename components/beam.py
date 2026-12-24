@@ -16,7 +16,7 @@ class Beam(Transformable):
         self, image_path: str | None = None, secondary_image_path: str | None = None
     ) -> None:
         super().__init__(image_path, secondary_image_path)
-        self._duration = 8 / 60  # seconds (previously 8 frames at 60 FPS)
+        self._duration = 8 / 60  # seconds (equivalent to 8 frames at 60 FPS)
         self._elapsed = self._duration + 1.0
         self._firing_state = False
         self._on = False

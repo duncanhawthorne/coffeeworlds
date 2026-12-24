@@ -10,7 +10,7 @@ from .beam import Beam
 
 
 class Flame(Beam):
-    SOUND_INTERVAL = 5 / 60  # seconds (previously every 5 frames at 60 FPS)
+    SOUND_INTERVAL = 5 / 60  # seconds (equivalent to 5 frames at 60 FPS)
 
     def __init__(
         self, image_path: str | None = None, secondary_image_path: str | None = None

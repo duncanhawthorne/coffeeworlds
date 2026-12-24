@@ -15,7 +15,7 @@ class Laser(Beam):
         self, image_path: str | None = None, secondary_image_path: str | None = None
     ) -> None:
         super().__init__(image_path, secondary_image_path)
-        self._duration = 3 / 60  # seconds (previously 3 frames at 60 FPS)
+        self._duration = 3 / 60  # seconds (equivalent to 3 frames at 60 FPS)
         self._elapsed = self._duration + 1.0
         self._on_last = False
         self._start = Vector2(0, 0)

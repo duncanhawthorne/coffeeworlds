@@ -20,7 +20,7 @@ class Display:
     BLUR_OFF = 0
     BLUR_REQUESTED = 1
     BLUR_ACTIVE = 2
-    BLUR_DURATION = 2.5  # seconds (previously 150 frames at 60 FPS)
+    BLUR_DURATION = 2.5  # seconds (equivalent to 150 frames at 60 FPS)
     BLUR_MASK_ALPHA = 100
     DEFAULT_MASK_ALPHA = 255
 
