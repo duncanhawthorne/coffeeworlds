@@ -305,9 +305,7 @@ def initial_and_ongoing_transfer() -> None:
     poll()  # capture initial sync payloads before starting background transfer
     _transfer_data()  # one head start of data transfer, probably not necessary
     poll()  # apply initial snapshot on the main thread
-    threading.Thread(
-        target=lambda: asyncio.run(_mass_transfer()), daemon=True
-    ).start()
+    threading.Thread(target=lambda: asyncio.run(_mass_transfer()), daemon=True).start()
 
 
 def is_server_connected() -> bool:

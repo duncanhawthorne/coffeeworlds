@@ -166,9 +166,7 @@ class World:
             if sprite in self.update_list:
                 self.update_list.remove(sprite)
 
-    def solid_at(
-        self, real_pos: Vector2, ignore: Base | None = None
-    ) -> Base | None:
+    def solid_at(self, real_pos: Vector2, ignore: Base | None = None) -> Base | None:
         """Return the hit solid if the world position hits terrain (per-pixel) or an unrelated player (circle), else None."""
         for item in self.solids:
             if ignore is not None and objects_are_related(item, ignore, self):
