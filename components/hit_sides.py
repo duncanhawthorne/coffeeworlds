@@ -4,11 +4,6 @@ from dataclasses import dataclass
 from enum import Enum, auto
 
 
-class Axis(Enum):
-    X = auto()
-    Y = auto()
-
-
 class Side(Enum):
     TOP = auto()
     BOTTOM = auto()

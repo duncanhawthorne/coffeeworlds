@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Sequence
+from enum import Enum, auto
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -15,6 +16,11 @@ if TYPE_CHECKING:
     from world import World
 
 DATA_DIR = Path(__file__).resolve().parent / "data"
+
+
+class Axis(Enum):
+    X = auto()
+    Y = auto()
 
 
 def objects_are_related(first: Base, second: Base | None, world: World) -> bool:

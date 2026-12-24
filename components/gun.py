@@ -8,6 +8,7 @@ import pygame
 from display import display
 from input_handler import input_state
 from sound import explode
+from utils import Axis
 from world import world
 
 from .bullet import Bullet
@@ -54,8 +55,8 @@ class Gun(Transformable):
 
         if self.parent == world.man and input_state.focused == world.man:
             raw_angle = math.pi + math.atan2(
-                input_state.mouse_pos.x - display.scr_pos_2(self.pos.x, "x"),
-                input_state.mouse_pos.y - display.scr_pos_2(self.pos.y, "y"),
+                input_state.mouse_pos.x - display.scr_pos_2(self.pos.x, Axis.X),
+                input_state.mouse_pos.y - display.scr_pos_2(self.pos.y, Axis.Y),
             )
             self._angle = math.radians(round(math.degrees(raw_angle) / 2) * 2)
 

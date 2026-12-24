@@ -11,6 +11,7 @@ from pygame import Vector2
 import config
 import sound
 from runtime import runtime, wasm
+from utils import Axis
 
 if TYPE_CHECKING:
     from components.base import Base
@@ -207,12 +208,12 @@ class Display:
             )
             self.update_viewport()
 
-    def _camera_center(self, coord: str) -> tuple[float, float]:
+    def _camera_center(self, axis: Axis) -> tuple[float, float]:
         from input_handler import input_state
         from world import world
 
         area = self.canvas.get_rect()
-        if coord == "x":
+        if axis is Axis.X:
             tmpdist = (
                 input_state.mouse_pos.x - self._focused_screen_pos.x
             ) / 4  # so it moves with the mouse
@@ -233,23 +234,23 @@ class Display:
             center = newpos
         return center, half_area
 
-    def scr_pos_2(self, value: float, coord_tmp: str) -> float:
+    def scr_pos_2(self, value: float, axis: Axis) -> float:
         area_tmp = self.canvas.get_rect()
-        if coord_tmp == "x":
+        if axis is Axis.X:
             return value - self.camera_center.x + area_tmp.width / 2
         return value - self.camera_center.y + area_tmp.height / 2
 
-    def real_pos_2(self, value: float, coord: str) -> float:
+    def real_pos_2(self, value: float, axis: Axis) -> float:
         area = self.canvas.get_rect()
-        if coord == "x":
+        if axis is Axis.X:
             return value + self.camera_center.x - area.width / 2
         return value + self.camera_center.y - area.height / 2
 
     def update_camera(self) -> None:
         from input_handler import input_state
 
-        cx, half_w = self._camera_center("x")
-        cy, half_h = self._camera_center("y")
+        cx, half_w = self._camera_center(Axis.X)
+        cy, half_h = self._camera_center(Axis.Y)
         self.camera_center.update(cx, cy)
         self._focused_screen_pos.update(
             input_state.focused.pos.x - cx + half_w,
@@ -257,10 +258,10 @@ class Display:
         )
 
     def scr_pos(self, pos: Vector2) -> Vector2:
-        return Vector2(self.scr_pos_2(pos.x, "x"), self.scr_pos_2(pos.y, "y"))
+        return Vector2(self.scr_pos_2(pos.x, Axis.X), self.scr_pos_2(pos.y, Axis.Y))
 
     def real_pos(self, pos: Vector2) -> Vector2:
-        return Vector2(self.real_pos_2(pos.x, "x"), self.real_pos_2(pos.y, "y"))
+        return Vector2(self.real_pos_2(pos.x, Axis.X), self.real_pos_2(pos.y, Axis.Y))
 
 
 display = Display()
