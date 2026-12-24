@@ -32,17 +32,31 @@ class Beam(Transformable):
     ) -> tuple[Base | None, Vector2 | None, Vector2 | None, int | None]:
         dx = math.sin(angle) * step_size
         dy = math.cos(angle) * step_size
-        point: Vector2 | None = None
-        last_clear: Vector2 | None = None
+        point = Vector2()
+        last_clear = Vector2()
+        has_point = False
+        has_last_clear = False
         reached_i: int | None = None
         for i in range(steps):
-            point = Vector2(start.x + dx * i, start.y + dy * i)
+            point.update(start.x + dx * i, start.y + dy * i)
+            has_point = True
             reached_i = i
             hit_object = world.solid_at(point, ignore=ignore)
             if hit_object is not None:
-                return hit_object, point, last_clear, reached_i
-            last_clear = point
-        return None, point, last_clear, reached_i
+                return (
+                    hit_object,
+                    point.copy(),
+                    last_clear.copy() if has_last_clear else None,
+                    reached_i,
+                )
+            last_clear.update(point)
+            has_last_clear = True
+        return (
+            None,
+            point.copy() if has_point else None,
+            last_clear.copy() if has_last_clear else None,
+            reached_i,
+        )
 
     def _update_beam_geometry(self, start: Vector2, target: Vector2) -> None:
         self._firing_state = True

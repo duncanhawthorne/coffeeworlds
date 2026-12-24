@@ -34,32 +34,30 @@ class PhysicsBody(Transformable):
         self._hit_sides = HitSides()
         self._last_hit_object: Any = None
         self.last = PreviousState()
+        self._probe_points = (Vector2(), Vector2(), Vector2())
 
     def _check_side_collision(
         self, axis: Axis, direction: int, side: Side, max_frac: int, step_dt: float
     ) -> None:
         h = self.height()
         vel = self._vel.x if axis is Axis.X else self._vel.y
+        p0, p1, p2 = self._probe_points
         for frac in range(max_frac + 1):
             step = vel * step_dt * (frac / max_frac)
             if axis is Axis.X:
                 edge_x = self.pos.x + direction * (self.scale / 2) + step
-                points = (
-                    Vector2(edge_x, self.pos.y),
-                    Vector2(edge_x, self.pos.y - h / 4.0),
-                    Vector2(edge_x, self.pos.y + h / 4.0),
-                )
+                p0.update(edge_x, self.pos.y)
+                p1.update(edge_x, self.pos.y - h / 4.0)
+                p2.update(edge_x, self.pos.y + h / 4.0)
             else:
                 edge_y = self.pos.y + direction * (h / 2) + step
-                points = (
-                    Vector2(self.pos.x, edge_y),
-                    Vector2(self.pos.x - self.scale / 4.0, edge_y),
-                    Vector2(self.pos.x + self.scale / 4.0, edge_y),
-                )
+                p0.update(self.pos.x, edge_y)
+                p1.update(self.pos.x - self.scale / 4.0, edge_y)
+                p2.update(self.pos.x + self.scale / 4.0, edge_y)
             hit = next(
                 (
                     obj
-                    for p in points
+                    for p in self._probe_points
                     if (obj := world.solid_at(p, ignore=self)) is not None
                 ),
                 None,
