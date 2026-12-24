@@ -81,12 +81,10 @@ class Bot(Man):
                 if player is not self
                 for target in (player, player._flag)
             ]
-            distances = [distance(item.pos, self.pos) for item in candidates]
-
-            # fixme all nonsense, not even comparing distances#####THIS IS A SERIOUS FIXME
-            for candidate, dist in zip(candidates, distances, strict=False):
-                if score_rank(dist, distances) == 1:
-                    self._target = candidate
+            if candidates:
+                self._target = min(
+                    candidates, key=lambda item: distance(item.pos, self.pos)
+                )
 
             if self._target == world.man:  # bodge safety
                 self._target = world.man.pos.copy()
@@ -162,51 +160,60 @@ class Bot(Man):
         self._update_target(target_pos)
         self._update_movement(target_pos, dt)
         self._gun._angle = math.pi + find_angle(self.pos, target_pos)
-        self._projectile._force.y += 22 * world.man.scale / 100
+        self._projectile._force.y += 22 * self.scale / 100
         self._try_fire(dt)
 
     def _collide_point(self) -> Vector2 | None:
         if self.last.hit_sides.top:
             self._last_test = Side.TOP
-            return Vector2(self.pos.x, self.pos.y - self.scale / 2)
+            return Vector2(self.pos.x, self.pos.y - self.height() / 2)
         if self.last.hit_sides.bottom:
             self._last_test = Side.BOTTOM
-            return Vector2(self.pos.x, self.pos.y + self.scale / 2)
+            return Vector2(self.pos.x, self.pos.y + self.height() / 2)
         if self.last.hit_sides.left:
             self._last_test = Side.LEFT
-            return Vector2(self.pos.x - self.height() / 2, self.pos.y)
+            return Vector2(self.pos.x - self.scale / 2, self.pos.y)
         if self.last.hit_sides.right:
             self._last_test = Side.RIGHT
-            return Vector2(self.pos.x + self.height() / 2, self.pos.y)
+            return Vector2(self.pos.x + self.scale / 2, self.pos.y)
 
         if self._last_test is Side.TOP:
-            return Vector2(self.pos.x, self.pos.y - self.scale / 2)
+            return Vector2(self.pos.x, self.pos.y - self.height() / 2)
         if self._last_test is Side.BOTTOM:
-            return Vector2(self.pos.x, self.pos.y + self.scale / 2)
+            return Vector2(self.pos.x, self.pos.y + self.height() / 2)
         if self._last_test is Side.LEFT:
-            return Vector2(self.pos.x - self.height() / 2, self.pos.y)
+            return Vector2(self.pos.x - self.scale / 2, self.pos.y)
         if self._last_test is Side.RIGHT:
-            return Vector2(self.pos.x + self.height() / 2, self.pos.y)
+            return Vector2(self.pos.x + self.scale / 2, self.pos.y)
+        return None
 
     # anticlockwise = 1
     def _find_next(self) -> Vector2:
+        collide_point = self._collide_point()
+        if collide_point is None:
+            return self.pos.copy()
+
         found = False
-        tmpangle = math.pi + find_angle(self.pos, self._collide_point())
-        count = 1
+        tmpangle = math.pi + find_angle(self.pos, collide_point)
+        count = 1.0
         circlefrac = 1 / 32
         a, b = self.pos.x, self.pos.y
-        while not found:
+        for _ in range(512):
             if self._anticlockwise == 1:
                 tmpangle += 2 * math.pi * circlefrac
             else:
                 tmpangle -= 2 * math.pi * circlefrac
             a, b = (
-                self._collide_point()[0] + count * self.scale * math.sin(tmpangle),
-                self._collide_point()[1] + count * self.scale * math.cos(tmpangle),
-            )  # fixme, needs origwidth trciks
+                collide_point.x + count * self.scale * math.sin(tmpangle),
+                collide_point.y + count * self.scale * math.cos(tmpangle),
+            )
             if world.solid_at(Vector2(a, b), ignore=self):
                 found = True
+                break
             count += circlefrac / 8
+
+        if not found:
+            return self.pos.copy()
 
         entry = (
             _FIND_NEXT_OFFSETS.get((self._anticlockwise == 1, self._last_test))

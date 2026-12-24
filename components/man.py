@@ -112,7 +112,7 @@ class Man(Player, PhysicsBody):
             if self._vel.y >= 0:  # ie going down#to allow double jumping
                 self._vel_override.y = -220 * (self.scale / 100)
             else:
-                self._vel_override.y += -220 * (self.scale / 100)
+                self._vel_override.y = self._vel.y - 220 * (self.scale / 100)
             self._jump_count += 1
 
     def reset(self, on_flag_dropped: Callable[[Flag], None] | None = None) -> None:

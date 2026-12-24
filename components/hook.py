@@ -38,7 +38,8 @@ class Hook(Beam):
 
     def sync_from_server(self, active: bool | int, sound_dist: float) -> None:
         if active == 1:
-            hookfire.play(sound_dist)
+            if not self._pressing_button3:
+                hookfire.play(sound_dist)
             self._is_hooked = True
             self._pressing_button3 = True
         else:  # ie it is a "-"
@@ -85,7 +86,8 @@ class Hook(Beam):
                     0.4 * self._distance * math.sin(self._angle) * (man.scale / 100)
                 )
         else:  # ie stopped pressing button3
-            hookfire.stop()
+            if self._setup_done:
+                hookfire.stop()
             self._setup_done = False  # so allow to go back into the setup
             self._elapsed = 0.0
 

@@ -68,10 +68,11 @@ class PhysicsBody(Transformable):
                 if side is Side.BOTTOM:
                     self._jump_count = 0
                 if direction * vel >= 0:
+                    safe_frac = max(0, frac - 1) / max_frac
                     if axis is Axis.X:
-                        self._vel.x *= frac / max_frac
+                        self._vel.x *= safe_frac
                     else:
-                        self._vel.y *= frac / max_frac
+                        self._vel.y *= safe_frac
                 break
 
         if axis is Axis.X and direction * self._vel.x >= 0:
@@ -167,7 +168,7 @@ class PhysicsBody(Transformable):
             aspect = self.height() / self.width()
             dy_probe = (self.scale + scale_difference) * aspect / 2
             dy_shift = scale_difference * aspect / 2
-            dx_probe = self.scale + scale_difference
+            dx_probe = (self.scale + scale_difference) / 2
             dx_shift = scale_difference / 2
 
             self._push_from_wall_on_grow(

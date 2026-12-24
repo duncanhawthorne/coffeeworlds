@@ -46,7 +46,7 @@ class TonePlayer:
 
         audio_format = pygame.mixer.get_init()
         if audio_format is None:
-            raise RuntimeError("pygame mixer is not initialized")
+            return
         sample_rate, sample_size, channels = audio_format
         if sample_size != -16 or channels not in (1, 2):
             raise RuntimeError(f"Unsupported pygame mixer format: {audio_format}")
@@ -164,7 +164,7 @@ class Sound:
         self.onlast = False
 
     def play(self, dist: float = 0) -> None:
-        if not _audio_initialized:
+        if not _audio_initialized or pygame.mixer.get_init() is None:
             return
         if self.sound is None:
             self.sound = load_sound(self.name)
