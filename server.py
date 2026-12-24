@@ -120,8 +120,8 @@ def _apply_sync(player_state: dict[str, Any], payload: dict[str, Any]) -> None:
 class ServerHandler(Server):
     def __init__(self) -> None:
         Server.__init__(self)
-        self.chat = {}
-        self.warning_lights_count = 0
+        self.chat: dict[str, dict[str, Any]] = {}
+        self.socket_to_players: dict[socket.socket, set[str]] = {}
 
     def connect_func(self, sock: socket.socket, host: str, port: int) -> None:
         print(f"Server successfully connected to {host} on port {port}!")
@@ -141,37 +141,13 @@ class ServerHandler(Server):
             f"A client, (ip: {address[0]}, code: {address[1]}) "
             f"disconnected from port {port}!"
         )
-        print("warning lights going on")
-        self.warning_lights_count = 1
-        # if len(self.chat) == 1 or len(self.chat)==0:#the zero case is a legitimate last person leaving
-        #    self.chat=[]#blank it because it wont update by itself
-        #    self.warning_lights_count = 0
-        #    print "warning lights going off"
-        self.potential_crashers = list(self.chat)
-
-    def _check_crashers(self, data: list[Any]) -> None:
-        # crash detection##still sucks if sveral disconnect at once
-        if self.warning_lights_count != 0:
-            print(self.warning_lights_count)
-            self.warning_lights_count += 1
-            try:  # as on first connect of new guy there is no name sent
-                if data[2][NAME] in self.potential_crashers:
-                    self.potential_crashers.remove(data[2][NAME])
-            except Exception:
-                pass
-
-        if self.warning_lights_count > 30:
-            for crasher in self.potential_crashers:
-                self.chat.pop(crasher, None)
-            for crasher in self.potential_crashers:
-                for item in self.chat:
-                    if self.chat[item][FLAG][OWNER] == crasher:
-                        # need to return it as could have dropped to infinity
-                        _reset_flag(self.chat[item])
-
-            self.warning_lights_count = 0
-            print("warning lights going off")
-        # crash detection#################
+        disconnected_players = self.socket_to_players.pop(sock, set())
+        for player_name in disconnected_players:
+            self.chat.pop(player_name, None)
+            for state in self.chat.values():
+                if state[FLAG][OWNER] == player_name:
+                    # return any flag held by the disconnected player
+                    _reset_flag(state)
 
     def _process_command(self, cmd: Any, payload: Any) -> None:
         if cmd == SYNC:
@@ -198,10 +174,17 @@ class ServerHandler(Server):
             if target is not None and target[SCALE]:
                 target[HEALTH] = min(target[HEALTH] + 0.2 / target[SCALE] * 30, 1)
         elif cmd == JOIN:
-            self.chat[payload[NAME]] = _new_player_state()
+            player_name = payload[NAME]
+            self.chat[player_name] = _new_player_state()
+            self.socket_to_players.setdefault(self.sending_socket, set()).add(
+                player_name
+            )
             print(self.chat)
         elif cmd == LEAVE:
-            self.chat.pop(payload[NAME], None)
+            player_name = payload[NAME]
+            self.chat.pop(player_name, None)
+            if self.sending_socket in self.socket_to_players:
+                self.socket_to_players[self.sending_socket].discard(player_name)
         elif cmd == FLAG_TAKE:
             target = self.chat.get(payload[NAME])
             taker = self.chat.get(payload[TAKER])
@@ -236,8 +219,6 @@ class ServerHandler(Server):
 
     def handle_data(self, data: list[Any]) -> None:
         try:
-            self._check_crashers(data)
-
             cmd = data[1]
             payload = data[2] if len(data) > 2 else None
             self._process_command(cmd, payload)
