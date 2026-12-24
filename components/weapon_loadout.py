@@ -83,6 +83,7 @@ class WeaponLoadout:
         self.slots[1].gun._projectile._has_hit = True
 
     def select(self, owner: Man, new_scroll: int) -> None:
+        self.stop_firing()
         prev_slot = self.slot_for(owner._scroll)
         owner._scroll = new_scroll
         slot = self.slot_for(owner._scroll)
@@ -99,6 +100,7 @@ class WeaponLoadout:
                     owner.fire_bullet(500, False, pistolfire)
                     break
         elif weapon_index == 1:
+            owner._projectile = self.slots[1].projectiles[0]
             if owner._projectile._has_hit:  # make sure in sync
                 owner.fire_bullet(200, True, fire)
         elif weapon_index == 2:
@@ -109,6 +111,7 @@ class WeaponLoadout:
             owner._spawn_clone()
 
     def stop_firing(self) -> None:
+        self.slots[2].gun._laser0._on = False
         self.slots[3].gun._flame._on = False
 
     @property

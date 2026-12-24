@@ -83,7 +83,8 @@ class Man(Player, PhysicsBody):
             int(speed * -math.cos(self._gun._angle) * (self.scale / 100))
             + self.last.vel.y,
         )
-        self._projectile._modified.update(1, 1)
+        if isinstance(self._projectile, PhysicsBody):
+            self._projectile._modified.update(1, 1)
 
     def start_scaling(self, delta: float) -> None:
         if delta > 0 or self.scale > 5:
@@ -124,7 +125,8 @@ class Man(Player, PhysicsBody):
         self.pos.update(self.spawn_pos)
         self._vel_override.update(0, 0)
         self._modified.update(1, 1)
-        self._projectile._modified.update(1, 1)
+        if isinstance(self._projectile, PhysicsBody):
+            self._projectile._modified.update(1, 1)
 
         self._loadout.reset_projectiles()
 

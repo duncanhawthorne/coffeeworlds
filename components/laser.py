@@ -1,12 +1,10 @@
 import math
-
 from pygame import Vector2
 
 from input_handler import input_state
 from sound import laserfire
 from utils import distance
 from world import world
-
 from .beam import Beam
 
 
@@ -52,7 +50,7 @@ class Laser(Beam):
 
             steps = int(70 * self.parent.scale / 32 * 1.5)
             if steps > 0:
-                self._elapsed = dt
+                self._elapsed = 0.0
             _, hit_point, last_clear, _ = self.raycast(
                 self._start, self._tmp_angle, steps, ignore=self.parent
             )
@@ -64,18 +62,18 @@ class Laser(Beam):
             self._on = False
         self._on_last = self._on
 
-        if self._elapsed <= self._duration:
+        if self._elapsed < self._duration:
+            self._elapsed = min(self._duration, self._elapsed + dt)
             self._update_beam_geometry(self._start, self._laser_cross)
             self._check_beam_kill()
 
             if (
-                self._elapsed + dt > self._duration
+                self._elapsed >= self._duration
                 and self._laser_count == 0
                 and self._second_fire_count == 0
                 and world.solid_at(self._end, ignore=self.parent)
             ):
                 self.parent._loadout.laser1._on = True
                 self._second_fire_count = 1
-            self._elapsed += dt
         else:
             self._reset_beam()
