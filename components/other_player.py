@@ -87,7 +87,9 @@ class OtherPlayer(Player):
         self._last_health = player_data[HEALTH]
 
         self.scale = player_data[SCALE]
-        try:
+        with contextlib.suppress(
+            TypeError, ValueError, ZeroDivisionError, ImportError, NotImplementedError
+        ):
             if self.scale != self.last.scale and runtime.while_count % 2 == 0:  # and 1 == 2:
                 # probably should have the sound belonging to the opponent
                 play_size_change_sample(
@@ -95,8 +97,6 @@ class OtherPlayer(Player):
                     self.scale,
                     distance(self.pos, world.man.pos),
                 )
-        except Exception:
-            pass
         self.last.scale = self.scale
 
         self._vel.update(

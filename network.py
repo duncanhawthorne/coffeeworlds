@@ -39,6 +39,11 @@ from world import world
 
 if not wasm:
     from Net import receive_data, send_data, socket
+    from Net.Errors import JSONError, SocketError
+
+    _NETWORK_ERRORS: tuple[type[Exception], ...] = (OSError, SocketError, JSONError)
+else:
+    _NETWORK_ERRORS = (OSError,)
 
 
 class _LocalState:
@@ -243,7 +248,7 @@ async def _mass_transfer() -> None:
                 while not _outgoing_events.empty():
                     command, payload = _outgoing_events.get_nowait()
                     _send_update(command, payload)
-            except Exception as error:
+            except _NETWORK_ERRORS as error:
                 print(f"Could not complete server cleanup: {error}")
             finally:
                 if client_server_sock is not None:
@@ -255,7 +260,7 @@ async def _mass_transfer() -> None:
 
         try:
             _transfer_data()
-        except Exception as error:
+        except _NETWORK_ERRORS as error:
             print(f"Lost connection to server: {error}")
             if client_server_sock is not None:
                 with contextlib.suppress(OSError):

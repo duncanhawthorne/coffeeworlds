@@ -183,7 +183,7 @@ class Sound:
         if load_array and not wasm:
             try:
                 self.array = get_sound_array(self.sound)
-            except Exception:
+            except (ImportError, NotImplementedError, TypeError, ValueError, pygame.error):
                 print(
                     "please install numeric for your version of python, a version for python 2.5 (windows) can be found on the pygame download page"
                 )

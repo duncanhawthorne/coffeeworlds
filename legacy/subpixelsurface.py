@@ -15,9 +15,9 @@ try:
 except ImportError:
     try:
         import Numeric
-    except ImportError as e:
+    except ImportError:
         print("Requires NumPy or Numeric!")
-        raise e
+        raise
     BYTE = Numeric.UnsignedInt8
     DWORD = Numeric.Int32
 

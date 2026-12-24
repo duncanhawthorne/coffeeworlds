@@ -5,7 +5,7 @@ import socket
 from typing import Any
 
 from .Communicate import receive_data, send_data
-from .Errors import ServerError, SocketError
+from .Errors import JSONError, ServerError, SocketError
 
 
 class Server:
@@ -73,7 +73,7 @@ class Server:
 
     def serve_forever(self) -> None:
         while self.looping:
-            input_ready, output_ready, except_ready = select.select(
+            input_ready, _output_ready, _except_ready = select.select(
                 [self.unconnected_socket] + self.connected_sockets, [], [], 1.0
             )
             for sock in input_ready:
@@ -90,7 +90,7 @@ class Server:
                         data = receive_data(sock)
                         address = self.socketaddresses[sock]
                         self.input_func(sock, self.host, self.port, address)
-                    except Exception:
+                    except (SocketError, JSONError, OSError, KeyError):
                         data = "client quit"
                     if data is not None:
                         if data == "client quit":
@@ -107,7 +107,7 @@ class Server:
             send_data(self.sending_socket, data)
             address = self.socketaddresses[self.sending_socket]
             self.input_func(self.sending_socket, self.host, self.port, address)
-        except Exception:
+        except (SocketError, JSONError, OSError, KeyError):
             self.remove_socket(self.sending_socket)
 
     def quit(self) -> None:

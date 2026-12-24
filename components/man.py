@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import contextlib
 import math
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
@@ -299,13 +300,13 @@ class Man(Player, PhysicsBody):
                 stop_tone()
             return
 
-        try:
+        with contextlib.suppress(
+            TypeError, ValueError, ZeroDivisionError, ImportError, NotImplementedError
+        ):
             if (
                 runtime.while_count % 2 == 0 and self._modified_scale == 1
             ):  # and 1 == 2:
                 play_size_change_sample(self._sound, self.scale)
-        except Exception:
-            pass  # if you dont have numeric
 
     def _pre_physics(self) -> None:
         if self not in world.man_and_bots or self in world.clones:

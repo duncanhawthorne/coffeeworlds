@@ -222,7 +222,7 @@ class ServerHandler(Server):
             cmd = data[1]
             payload = data[2] if len(data) > 2 else None
             self._process_command(cmd, payload)
-        except Exception as exc:
+        except (IndexError, KeyError, TypeError, ValueError, ZeroDivisionError) as exc:
             print(f"Warning: ignored invalid server packet ({exc!r}): {data!r}")
 
         self.send_data(self.chat)
