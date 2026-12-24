@@ -128,7 +128,7 @@ class Ground(Transformable):
                 self.original, (int(self.scale), int(self.height()))
             )
             if display.blurring and (not wasm or config.SHOULD_BLUR_ON_WASM):
-                self._image3 = self._image1.convert()
+                self._image3 = self._image1.convert(display.canvas)
                 self._image3.set_alpha(100)
             else:
                 self._image3 = None

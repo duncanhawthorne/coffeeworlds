@@ -71,9 +71,14 @@ def score_rank(score: float, scores: Sequence[float]) -> int:
 def load_image(
     filename: str, colorkey: int | tuple[int, int, int] | None = None
 ) -> tuple[pygame.Surface, pygame.Rect]:
+    from display import display
+
     fullname = DATA_DIR / filename
     image = pygame.image.load(fullname)
-    image = image.convert_alpha()
+    if display.alpha_format is not None:
+        image = image.convert(display.alpha_format)
+    else:
+        image = image.convert_alpha()
     return image, image.get_rect()
 
 

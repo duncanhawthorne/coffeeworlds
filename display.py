@@ -2,11 +2,10 @@ from __future__ import annotations
 
 import os
 import platform
-import random
-from typing import TYPE_CHECKING
-
 import pygame
+import random
 from pygame import Vector2
+from typing import TYPE_CHECKING
 
 import config
 import sound
@@ -31,8 +30,11 @@ class Display:
         self.small_resolution = None
         self.resolution = None
         self.screen = None
+        self.window = None
+        self.renderer = None
+        self.texture = None
         self.canvas = None
-        self.scaled_surface = None
+        self.alpha_format = None
         self.viewport_rect = pygame.Rect(0, 0, 1, 1)
         self.blur = self.BLUR_OFF
         self.needs_mask = False
@@ -44,6 +46,7 @@ class Display:
     def initialize(self) -> None:
         if not wasm:
             os.environ["SDL_VIDEO_CENTERED"] = "1"  # hacky
+            os.environ["SDL_RENDER_SCALE_QUALITY"] = "1"
 
         random.seed()
         sound.pre_init_audio()
@@ -52,7 +55,11 @@ class Display:
         if wasm:
             self.resolution = (config.VIEWPORT_WIDTH, config.VIEWPORT_HEIGHT)
             self.small_resolution = self.resolution
+            self.screen = pygame.display.set_mode(self.small_resolution, 0)
+            self.canvas = self.screen
         else:
+            from pygame._sdl2.video import Renderer, Texture, Window
+
             try:
                 display_info = pygame.display.Info()
                 self.resolution = (
@@ -75,36 +82,41 @@ class Display:
                 int(resolution_height * scale),
             )
 
-        display_flags = 0 if wasm else pygame.RESIZABLE
-        self.screen = pygame.display.set_mode(self.small_resolution, display_flags)
-        if wasm:
-            self.canvas = self.screen
-        else:
+            self.window = Window(
+                "coffeeworlds", size=self.small_resolution, resizable=True
+            )
+            self.renderer = Renderer(self.window, accelerated=1)
+            self.renderer.logical_size = (
+                config.VIEWPORT_WIDTH,
+                config.VIEWPORT_HEIGHT,
+            )
             self.canvas = pygame.Surface(
-                (config.VIEWPORT_WIDTH, config.VIEWPORT_HEIGHT)
-            ).convert()
+                (config.VIEWPORT_WIDTH, config.VIEWPORT_HEIGHT), 0, 32
+            )
+            self.alpha_format = pygame.Surface((1, 1), pygame.SRCALPHA, 32)
+            self.texture = Texture(
+                self.renderer,
+                (config.VIEWPORT_WIDTH, config.VIEWPORT_HEIGHT),
+                streaming=True,
+            )
+
         self.update_viewport()
         self.fullscreen = False
 
         if not wasm:
             os.environ.pop("SDL_VIDEO_CENTERED", None)
-            # os.environ["SDL_VIDEO_CENTERED"] = "" #hacky#dont need it to be centered from now on
-            # area = display.screen.get_rect()
-            pygame.display.set_caption("coffeeworlds")
-
             pygame.mouse.set_pos(
-                pygame.display.get_surface().get_rect().width / 2,
-                pygame.display.get_surface().get_rect().height / 2,
+                self.small_resolution[0] / 2,
+                self.small_resolution[1] / 2,
             )  # thanks pymike
             pygame.mouse.set_visible(0)
-            # pygame.event.set_grab(1) #grab the mouse
 
         self._setup_background()
 
     def _setup_background(self) -> None:
         """Create the semi-transparent background mask used for motion-blur trails."""
         # hack. use convert instead of convert_alpha to let later set whole surface alpha. pygame doesn't allow to do this when surface has per pixel alpha
-        self._background = pygame.Surface(self.canvas.get_size()).convert()
+        self._background = pygame.Surface(self.canvas.get_size()).convert(self.canvas)
         self._background.fill((250, 250, 250))
 
         self.blurring = True
@@ -142,30 +154,24 @@ class Display:
             sprite.render()
             self.canvas.blit(sprite.image, sprite.rect)
 
-        self._present_canvas()
-        pygame.display.flip()
-
-    def _present_canvas(self) -> None:
-        """Scale and letterbox self.canvas onto self.screen when their sizes differ."""
-        if self.canvas is self.screen:
-            return
-
-        rect = self.viewport_rect
-        if rect.size != self.screen.get_size():
-            self.screen.fill((0, 0, 0))
-
-        if rect.size == self.canvas.get_size():
-            self.screen.blit(self.canvas, rect.topleft)
+        if self.renderer is not None and self.texture is not None:
+            self.texture.update(self.canvas)
+            self.renderer.draw_color = (0, 0, 0, 255)
+            self.renderer.clear()
+            self.renderer.blit(self.texture)
+            self.renderer.present()
         else:
-            if self.scaled_surface is None:
-                self.scaled_surface = pygame.Surface(rect.size).convert()
-            pygame.transform.smoothscale(self.canvas, rect.size, self.scaled_surface)
-            self.screen.blit(self.scaled_surface, rect.topleft)
+            pygame.display.flip()
 
     def update_viewport(self) -> None:
-        if self.screen is None or self.canvas is None:
+        if self.canvas is None:
             return
-        window_w, window_h = self.screen.get_size()
+        if self.window is not None:
+            window_w, window_h = self.window.size
+        elif self.screen is not None:
+            window_w, window_h = self.screen.get_size()
+        else:
+            return
         canvas_w, canvas_h = self.canvas.get_size()
         scale = min(window_w / canvas_w, window_h / canvas_h)
         scaled_w = max(1, round(canvas_w * scale))
@@ -173,7 +179,6 @@ class Display:
         offset_x = (window_w - scaled_w) // 2
         offset_y = (window_h - scaled_h) // 2
         self.viewport_rect = pygame.Rect(offset_x, offset_y, scaled_w, scaled_h)
-        self.scaled_surface = None
 
     def window_to_canvas_pos(self, pos: tuple[int, int]) -> Vector2:
         if self.canvas is None:
@@ -195,17 +200,16 @@ class Display:
             else:
                 doc.documentElement.requestFullscreen()
                 self.fullscreen = True
-        elif not self.fullscreen:
-            self.fullscreen = True
-            pygame.event.set_grab(True)
-            self.screen = pygame.display.set_mode((0, 0), pygame.FULLSCREEN)
-            self.update_viewport()
-        else:
-            self.fullscreen = False
-            pygame.event.set_grab(False)
-            self.screen = pygame.display.set_mode(
-                self.small_resolution, pygame.RESIZABLE
-            )
+        elif self.window is not None:
+            if not self.fullscreen:
+                self.fullscreen = True
+                pygame.event.set_grab(True)
+                self.window.set_fullscreen(True)
+            else:
+                self.fullscreen = False
+                pygame.event.set_grab(False)
+                self.window.set_windowed()
+                self.window.size = self.small_resolution
             self.update_viewport()
 
     def _camera_center(self, axis: Axis) -> tuple[float, float]:

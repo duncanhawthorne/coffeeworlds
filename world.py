@@ -51,7 +51,7 @@ class World:
         display.needs_mask = scene == config.TRANSPARENT_MASK_SCENE
         self.visual_map = Ground(f"map{scene}front.png")
         if not display.needs_mask:
-            self.visual_map.original = self.visual_map.original.convert()
+            self.visual_map.original = self.visual_map.original.convert(display.canvas)
         self.collision_map = Ground(f"map{scene}back.png")
 
         # Both maps share the same world-space width (4800px; 6400px for map2) so collision and visuals align 1:1

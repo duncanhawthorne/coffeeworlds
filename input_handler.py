@@ -91,11 +91,13 @@ def handle_input(events: list[pygame.event.Event]) -> None:
     for event in events:
         if wasm and event.type in (KEYDOWN, MOUSEBUTTONDOWN):
             initialize_audio()
-        if event.type == pygame.VIDEORESIZE and not wasm and not display.fullscreen:
-            display.small_resolution = event.size
-            display.screen = pygame.display.set_mode(
-                display.small_resolution, pygame.RESIZABLE
-            )  # event.size gives the size of the resized window as a rect
+        if (
+            event.type in (pygame.WINDOWRESIZED, pygame.VIDEORESIZE)
+            and not wasm
+            and not display.fullscreen
+        ):
+            if display.window is not None:
+                display.small_resolution = display.window.size
             display.update_viewport()
         if not wasm and (
             event.type == QUIT
