@@ -3,23 +3,11 @@ from __future__ import annotations
 from math import floor
 from typing import Any
 
+import numpy as np
 import pygame
 
-# Try to import Numpy, or Numeric
-try:
-    import numpy as Numeric
-
-    BYTE = "u1"
-    DWORD = "u4"
-
-except ImportError:
-    try:
-        import Numeric
-    except ImportError:
-        print("Requires NumPy or Numeric!")
-        raise
-    BYTE = Numeric.UnsignedInt8
-    DWORD = Numeric.Int32
+BYTE = np.uint8
+DWORD = np.uint32
 
 
 class SubPixelSurface:
@@ -42,11 +30,11 @@ class SubPixelSurface:
         w += 2
         h += 2
 
-        surf_array_rgb = Numeric.zeros((w, h, 3), BYTE)
+        surf_array_rgb = np.zeros((w, h, 3), BYTE)
         surf_array_rgb[1 : ow + 1 :, 1 : oh + 1 :, ::] = pygame.surfarray.array3d(
             surface
         )
-        surf_array_a = Numeric.zeros((w, h), BYTE)
+        surf_array_a = np.zeros((w, h), BYTE)
         surf_array_a[1 : ow + 1 :, 1 : oh + 1 :] = pygame.surfarray.array_alpha(surface)
 
         surf_array_rgb[0, ::] = surf_array_rgb[1, ::]
@@ -54,7 +42,7 @@ class SubPixelSurface:
         surf_array_rgb[w - 1, ::] = surf_array_rgb[w - 2, ::]
         surf_array_rgb[::, h - 1] = surf_array_rgb[::, h - 2]
 
-        s = Numeric.zeros(surf_array_rgb.shape[:2] + (4,), DWORD)
+        s = np.zeros(surf_array_rgb.shape[:2] + (4,), DWORD)
         s[::-1, ::, :3] = surf_array_rgb
         s[::-1, ::, 3] = surf_array_a
 
@@ -87,8 +75,8 @@ class SubPixelSurface:
         a += d
         a >>= 8
 
-        rgba_data = a.astype(BYTE).tostring()
-        pygame_surface = pygame.image.fromstring(rgba_data, a.shape[:2][::-1], "RGBA")
+        rgba_data = a.astype(BYTE).tobytes()
+        pygame_surface = pygame.image.frombytes(rgba_data, a.shape[:2][::-1], "RGBA")
         pygame_surface = pygame.transform.rotate(pygame_surface, 270)
 
         return pygame_surface

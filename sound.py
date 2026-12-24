@@ -185,7 +185,7 @@ class Sound:
                 self.array = get_sound_array(self.sound)
             except (ImportError, NotImplementedError, TypeError, ValueError, pygame.error):
                 print(
-                    "please install numeric for your version of python, a version for python 2.5 (windows) can be found on the pygame download page"
+                    "Optional dependency 'numpy' is required for sound array effects (pip install numpy)."
                 )
         self.parent = parent
         self.on = False
