@@ -45,6 +45,7 @@ from sound import (
 )
 from utils import distance, score_rank
 from world import world
+from .bullet import Bullet
 from .physics_body import PhysicsBody
 from .player import Player
 
@@ -199,7 +200,11 @@ class Man(Player, PhysicsBody):
                 ],
             },
             ANGLE: self._gun._angle,
-            EXPLOSIVE: getattr(self._projectile, "_explosive", False),
+            EXPLOSIVE: (
+                self._projectile._explosive
+                if isinstance(self._projectile, Bullet)
+                else False
+            ),
             CLONE_STATE: self.clone._state,
             GUN: self._scroll,
             FLAME: self._loadout.flame._on,

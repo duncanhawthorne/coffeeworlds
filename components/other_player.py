@@ -31,6 +31,7 @@ from protocol import (
 from sound import fire, gotlife, injure, play_size_change_sample
 from utils import distance, score_rank
 
+from .bullet import Bullet
 from .physics_body import PhysicsBody
 from .player import Player
 from .previous_state import PreviousState
@@ -112,7 +113,8 @@ class OtherPlayer(Player):
         if (
             player_data[CLONE_STATE] == 0
             and (bullet_vel[0] != 0 or bullet_vel[1] != 0)
-            and getattr(self._projectile, "_has_hit", True)
+            and isinstance(self._projectile, Bullet)
+            and self._projectile._has_hit
         ):  # send out bullet
             fire.play(distance(world.man.pos, self.pos))
             self._projectile._has_hit = False
@@ -124,7 +126,11 @@ class OtherPlayer(Player):
             self._projectile._modified.update(1, 1)
             self._projectile._explosive = player_data[EXPLOSIVE]
 
-        if bullet_vel[0] == 0 and bullet_vel[1] == 0:  # it must be back
+        if (
+            isinstance(self._projectile, Bullet)
+            and bullet_vel[0] == 0
+            and bullet_vel[1] == 0
+        ):  # it must be back
             self._projectile._has_hit = True  # should cause a place reset
 
         self._gun._angle = player_data[ANGLE]
