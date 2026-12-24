@@ -310,7 +310,7 @@ class Man(Player, PhysicsBody):
                 continue
             if opponent is self or opponent.name == self.name:
                 continue  # so bot cant pick up network image of self
-            if opponent._flag._flag_taken:  # grab a flag
+            if opponent._flag._flag_taken or opponent._flag in self._flag_bag:  # grab a flag
                 continue
             if (
                 distance(opponent._flag.pos, self.pos)

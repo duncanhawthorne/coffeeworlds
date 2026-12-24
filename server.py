@@ -158,12 +158,12 @@ class ServerHandler(Server):
                 _apply_sync(player, payload)
         elif cmd == DAMAGE:
             target = self.chat.get(payload[NAME])
-            if target is not None and target[SCALE]:
+            if target is not None and target[SCALE] and target[HEALTH] > 0:
                 target[HEALTH] -= 0.2 * payload[KILLER_SCALE] / target[SCALE]
                 if target[HEALTH] <= 0:
                     target[HEALTH] = 0
                     killer = self.chat.get(payload[KILLER_NAME])
-                    if killer is not None:
+                    if killer is not None and killer is not target:
                         killer[SCORE] += 1  # add 1 to the score of the shooter
         elif cmd == RESET_HEALTH:
             target = self.chat.get(payload[NAME])
@@ -188,7 +188,11 @@ class ServerHandler(Server):
         elif cmd == FLAG_TAKE:
             target = self.chat.get(payload[NAME])
             taker = self.chat.get(payload[TAKER])
-            if target is not None and taker is not None:
+            if (
+                target is not None
+                and taker is not None
+                and target[FLAG][OWNER] in (FLAG_OWNER_NONE, FLAG_OWNER_RETURNABLE)
+            ):
                 target[FLAG][OWNER] = payload[TAKER]
                 taker[SCORE] += 3  # 3 points for a flag half capture
         elif cmd == FLAG_DROP:
@@ -200,10 +204,13 @@ class ServerHandler(Server):
                 flag[CURRENT][1] = payload[WHERE][1]
         elif cmd == FLAG_CAPTURE:
             scorer = self.chat.get(payload[BY])
-            if scorer is not None:
-                scorer[SCORE] += 7  # 7 points for a flag full capture
             target = self.chat.get(payload[NAME])
-            if target is not None:
+            if (
+                scorer is not None
+                and target is not None
+                and target[FLAG][OWNER] == payload[BY]
+            ):
+                scorer[SCORE] += 7  # 7 points for a flag full capture
                 _reset_flag(target)
         elif cmd == FLAG_SET_START:
             target = self.chat.get(payload[NAME])

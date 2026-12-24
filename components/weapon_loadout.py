@@ -78,9 +78,11 @@ class WeaponLoadout:
         owner._projectile = self.slots[0].projectiles[0]
 
     def reset_projectiles(self) -> None:
-        for itemtmp in self.slots[0].projectiles:
-            itemtmp._has_hit = True
-        self.slots[1].gun._projectile._has_hit = True
+        if len(self.slots) > 0:
+            for itemtmp in self.slots[0].projectiles:
+                itemtmp._has_hit = True
+        if len(self.slots) > 1:
+            self.slots[1].gun._projectile._has_hit = True
 
     def select(self, owner: Man, new_scroll: int) -> None:
         self.stop_firing()

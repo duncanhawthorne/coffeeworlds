@@ -67,6 +67,8 @@ class Beam(Transformable):
         self._angle = find_angle(start, self._end)
 
     def _check_beam_kill(self) -> None:
+        if self.parent not in world.man_and_bots:
+            return
         hit_target = world.solid_at(self._end, ignore=self.parent)
         if (
             hit_target in world.bots or hit_target in world.potential_opponents
