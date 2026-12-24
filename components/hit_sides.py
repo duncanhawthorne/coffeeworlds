@@ -5,33 +5,33 @@ from dataclasses import dataclass
 
 @dataclass
 class HitSides:
-    t: bool = False
-    b: bool = False
-    l: bool = False
-    r: bool = False
+    top: bool = False
+    bottom: bool = False
+    left: bool = False
+    right: bool = False
 
     def reset(self) -> None:
-        self.t = False
-        self.b = False
-        self.l = False
-        self.r = False
+        self.top = False
+        self.bottom = False
+        self.left = False
+        self.right = False
 
     def copy_from(self, other: HitSides) -> None:
-        self.t = other.t
-        self.b = other.b
-        self.l = other.l
-        self.r = other.r
+        self.top = other.top
+        self.bottom = other.bottom
+        self.left = other.left
+        self.right = other.right
 
     def any(self) -> bool:
-        return self.t or self.b or self.l or self.r
+        return self.top or self.bottom or self.left or self.right
 
     def is_pinched(self) -> bool:
-        return (self.t and self.b) or (self.l and self.r)
+        return (self.top and self.bottom) or (self.left and self.right)
 
     def any_new_hit(self, last: HitSides) -> bool:
         return (
-            (self.t and not last.t)
-            or (self.b and not last.b)
-            or (self.l and not last.l)
-            or (self.r and not last.r)
+            (self.top and not last.top)
+            or (self.bottom and not last.bottom)
+            or (self.left and not last.left)
+            or (self.right and not last.right)
         )

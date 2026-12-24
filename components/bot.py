@@ -11,14 +11,14 @@ from .man import Man
 _FIND_NEXT_OFFSETS: dict[
     tuple[bool, str], tuple[str, tuple[int, int], tuple[int, int]]
 ] = {
-    (True, "t"): ("r", (1, 0), (0, 1)),
-    (True, "b"): ("l", (-1, 0), (0, -1)),
-    (True, "l"): ("t", (0, -1), (1, 0)),
-    (True, "r"): ("b", (0, 1), (-1, 0)),  # fixme origwidth
-    (False, "t"): ("l", (-1, 0), (0, 1)),
-    (False, "b"): ("r", (1, 0), (0, -1)),
-    (False, "l"): ("b", (0, 1), (1, 0)),
-    (False, "r"): ("t", (0, -1), (-1, 0)),  # fixme origwidth
+    (True, "t"): ("right", (1, 0), (0, 1)),
+    (True, "b"): ("left", (-1, 0), (0, -1)),
+    (True, "l"): ("top", (0, -1), (1, 0)),
+    (True, "r"): ("bottom", (0, 1), (-1, 0)),  # fixme origwidth
+    (False, "t"): ("left", (-1, 0), (0, 1)),
+    (False, "b"): ("right", (1, 0), (0, -1)),
+    (False, "l"): ("bottom", (0, 1), (1, 0)),
+    (False, "r"): ("top", (0, -1), (-1, 0)),  # fixme origwidth
 }
 
 
@@ -100,10 +100,10 @@ class Bot(Man):
 
         delta = target_pos - self.pos
         moving_away_from_wall = (
-            (self.last.hit_sides.t and delta.y > 0)
-            or (self.last.hit_sides.b and delta.y < 0)
-            or (self.last.hit_sides.l and delta.x > 0)
-            or (self.last.hit_sides.r and delta.x < 0)
+            (self.last.hit_sides.top and delta.y > 0)
+            or (self.last.hit_sides.bottom and delta.y < 0)
+            or (self.last.hit_sides.left and delta.x > 0)
+            or (self.last.hit_sides.right and delta.x < 0)
         )
         if moving_away_from_wall and distance(self.pos, target_pos) < distance(
             self._best, target_pos
@@ -155,16 +155,16 @@ class Bot(Man):
         self._try_fire()
 
     def _collide_point(self) -> Vector2 | None:
-        if self.last.hit_sides.t:
+        if self.last.hit_sides.top:
             self._last_test = "t"
             return Vector2(self.pos.x, self.pos.y - self.scale / 2)
-        if self.last.hit_sides.b:
+        if self.last.hit_sides.bottom:
             self._last_test = "b"
             return Vector2(self.pos.x, self.pos.y + self.scale / 2)
-        if self.last.hit_sides.l:
+        if self.last.hit_sides.left:
             self._last_test = "l"
             return Vector2(self.pos.x - self.height() / 2, self.pos.y)
-        if self.last.hit_sides.r:
+        if self.last.hit_sides.right:
             self._last_test = "r"
             return Vector2(self.pos.x + self.height() / 2, self.pos.y)
 
@@ -209,12 +209,12 @@ class Bot(Man):
 
     def _choose_clock(self) -> None:
         plus = self._anticlockwise
-        if self.last.hit_sides.t:
+        if self.last.hit_sides.top:
             plus = 1 if self._vel_override.x >= 0 else 0
-        if self.last.hit_sides.b:
+        if self.last.hit_sides.bottom:
             plus = 0 if self._vel_override.x >= 0 else 1
-        if self.last.hit_sides.l:
+        if self.last.hit_sides.left:
             plus = 0 if self._vel_override.y >= 0 else 1
-        if self.last.hit_sides.r:
+        if self.last.hit_sides.right:
             plus = 1 if self._vel_override.y >= 0 else 0
         self._anticlockwise = plus

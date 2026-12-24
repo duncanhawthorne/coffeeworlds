@@ -63,7 +63,7 @@ class PhysicsBody(Transformable):
             if hit is not None:
                 self._last_hit_object = hit
                 setattr(self._hit_sides, side, True)
-                if side == "b":
+                if side == "bottom":
                     self._jump_count = 0
                 if direction * vel >= 0:
                     if axis == "x":
@@ -119,7 +119,7 @@ class PhysicsBody(Transformable):
             self._force.y += -self._vel.y * self.FRICTION / 5  # /10
             x_friction = (
                 self.FRICTION * self.GROUND_FRICTION_MULTIPLIER
-                if self.last.hit_sides.b
+                if self.last.hit_sides.bottom
                 else self.FRICTION
             )
             self._force.x += -self._vel.x * x_friction
@@ -139,10 +139,10 @@ class PhysicsBody(Transformable):
         # print max_frac
 
         if self._should_collide():
-            self._check_side_collision("x", 1, "r", max_frac)
-            self._check_side_collision("x", -1, "l", max_frac)
-            self._check_side_collision("y", 1, "b", max_frac)
-            self._check_side_collision("y", -1, "t", max_frac)
+            self._check_side_collision("x", 1, "right", max_frac)
+            self._check_side_collision("x", -1, "left", max_frac)
+            self._check_side_collision("y", 1, "bottom", max_frac)
+            self._check_side_collision("y", -1, "top", max_frac)
 
         else:
             self.pos += self._vel * self.TIME_STEP
@@ -166,16 +166,16 @@ class PhysicsBody(Transformable):
             dx_shift = scale_difference / 2
 
             self._push_from_wall_on_grow(
-                "b", Vector2(0, -dy_probe), Vector2(0, -dy_shift)
+                "bottom", Vector2(0, -dy_probe), Vector2(0, -dy_shift)
             )
             self._push_from_wall_on_grow(
-                "t", Vector2(0, dy_probe), Vector2(0, dy_shift)
+                "top", Vector2(0, dy_probe), Vector2(0, dy_shift)
             )
             self._push_from_wall_on_grow(
-                "l", Vector2(dx_probe, 0), Vector2(dx_shift, 0)
+                "left", Vector2(dx_probe, 0), Vector2(dx_shift, 0)
             )
             self._push_from_wall_on_grow(
-                "r", Vector2(-dx_probe, 0), Vector2(-dx_shift, 0)
+                "right", Vector2(-dx_probe, 0), Vector2(-dx_shift, 0)
             )
 
         self._post_grow(scale_difference)
