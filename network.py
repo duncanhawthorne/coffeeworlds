@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import contextlib
+import queue
 import random
 from typing import Any
 import threading
@@ -49,6 +50,7 @@ class _LocalState:
 
 _local_state = _LocalState()
 _sock_lock = threading.Lock()
+_pending_heals: queue.SimpleQueue[str] = queue.SimpleQueue()
 
 
 def _connect() -> socket.socket:
@@ -79,6 +81,11 @@ def send_flag_return(owner_name: str | None) -> None:
             _send_update(FLAG_RETURN, {NAME: owner_name})
         except Exception as error:
             print(f"Warning: could not send flag return: {error}")
+
+
+def queue_heal(player_name: str | None) -> None:
+    if is_server_connected() and player_name is not None:
+        _pending_heals.put(player_name)
 
 
 def _deal_with_data() -> None:
@@ -145,12 +152,8 @@ def _transfer_data() -> None:
             )  # "-"#will be ignored by server for addding score
         world.list_of_deaths.remove(item)
 
-    for (
-        heartpiece
-    ) in (
-        world.hearts
-    ):  # not really the right place for this to go in the data transfer thread, but it has the nice use of telling me when this thread has died, as the hearts dont change state
-        heartpiece.tick_pickup(lambda item: _send_update(HEAL, {NAME: item.name}))
+    while not _pending_heals.empty():
+        _send_update(HEAL, {NAME: _pending_heals.get_nowait()})
     for player in world.man_and_bots:  # ie man and all bots
         captured_flags, returned, taken_names = player.drain_flag_events()
         for flag in captured_flags:
