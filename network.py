@@ -140,11 +140,20 @@ def _deal_with_data(chat: dict[str, Any]) -> None:
             world.unregister_opponent(opponent)
 
 
+def _process_offline_deaths() -> None:
+    for item in list(world.list_of_deaths):
+        target, killer = item[0], item[1]
+        if target in world.man_and_bots:
+            target.take_damage(killer)
+        world.list_of_deaths.remove(item)
+
+
 def poll() -> None:
     """Apply latest network snapshot and collect outgoing events on the main thread."""
     global _incoming_chat, _disconnected, _shutdown_queued
 
     if wasm:
+        _process_offline_deaths()
         return
 
     with _state_lock:
@@ -159,6 +168,7 @@ def poll() -> None:
         return
 
     if client_server_sock is None:
+        _process_offline_deaths()
         return
 
     if runtime.going_down_for_quit and not _shutdown_queued:
@@ -186,12 +196,15 @@ def poll() -> None:
         world.list_of_deaths
     ):  # process the deaths recorded by bullet/beam hits
         if item[0].name is not None:
+            killer_scale = (
+                item[1].scale * 0.1 if item[1] in world.bots else item[1].scale
+            )
             _outgoing_events.put(
                 (
                     DAMAGE,
                     {
                         NAME: item[0].name,
-                        KILLER_SCALE: item[1].scale,
+                        KILLER_SCALE: killer_scale,
                         KILLER_NAME: item[1].name,
                     },
                 )

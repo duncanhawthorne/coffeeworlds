@@ -267,6 +267,40 @@ class Man(Player, PhysicsBody):
                 on_reset_health()
             gotlife.play(distance(world.man.pos, self.pos))
 
+    def take_damage(self, killer: Any) -> None:
+        if not self.scale or self._last_health <= 0:
+            return
+        damage_multiplier = 0.1 if killer in world.bots else 1.0
+        self._last_health = max(
+            0.0,
+            self._last_health - 0.2 * damage_multiplier * killer.scale / self.scale,
+        )
+        self.invalidate_render_cache()
+        injure.play(0 if self is world.man else distance(world.man.pos, self.pos))
+        if display.blurring and self is world.man:
+            display.blur = display.BLUR_REQUESTED
+        if self._last_health <= 0:
+            if killer is not self:
+                killer._score += 1
+            if self is world.man:
+                display.blur = display.BLUR_OFF
+            self._target_found = 0
+            self.pos.update(self.spawn_pos)
+            self._vel_override.update(0, 0)
+            self._modified.update(1, 1)
+            self._force.update(0, 0)
+            self.hook.unlatch()
+            self.scale = 30
+            self._loadout.reset_projectiles()
+            self._last_health = 1.0
+            self.invalidate_render_cache()
+            gotlife.play(distance(world.man.pos, self.pos))
+
+    def heal(self) -> None:
+        if self.scale:
+            self._last_health = min(self._last_health + 0.2 / self.scale * 30, 1.0)
+            self.invalidate_render_cache()
+
     def drain_flag_events(self) -> tuple[list[Flag], bool, list[str | int]]:
         captured_flags: list[Any] = []
         if self._captured:

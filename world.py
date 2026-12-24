@@ -1,8 +1,7 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
-
 from pygame import Vector2
+from typing import TYPE_CHECKING
 
 import config
 from display import display
