@@ -10,7 +10,6 @@ import config
 from display import display
 from runtime import wasm
 from utils import (
-    Axis,
     clear_collision_pixel,
     collision_pixel_is_solid,
     distance,
@@ -62,11 +61,11 @@ class Ground(Transformable):
 
             imagex = int(
                 (item.orig_size.x / item.width())
-                * (x - display.real_pos_2(item.rect.left, Axis.X))
+                * (x - (item.pos.x - item.width() / 2))
             )
             imagey = int(
                 (item.orig_size.y / item.height())
-                * (y - display.real_pos_2(item.rect.top, Axis.Y))
+                * (y - (item.pos.y - item.height() / 2))
             )
             scale_x = self.width() / item.orig_size.x
             scale_y = self.height() / item.orig_size.y
