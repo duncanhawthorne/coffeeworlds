@@ -80,9 +80,10 @@ class PhysicsBody(Transformable):
     def _push_from_wall_on_grow(
         self, side: str, probe_offset: Vector2, shift: Vector2
     ) -> None:
-        if getattr(self._hit_sides, side):
-            if not world.solid_at(self.pos + probe_offset, ignore=self):
-                self.pos += shift
+        if getattr(self._hit_sides, side) and not world.solid_at(
+            self.pos + probe_offset, ignore=self
+        ):
+            self.pos += shift
 
     def _apply_forces(self) -> None:
         pass

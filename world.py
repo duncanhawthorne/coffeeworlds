@@ -73,7 +73,7 @@ class World:
         bots_enabled = "n"
         if bots_enabled == "y":  # ie bots turned on
             all_bots = [Bot("man.png") for _ in range(config.NUM_BOTS)]
-            for bot, suffix in zip(all_bots, ["-", "1", "2", "3"]):
+            for bot, suffix in zip(all_bots, ["-", "1", "2", "3"], strict=False):
                 bot.scale = config.DEFAULT_BOT_SCALE
                 bot.name = f"{network.name}bot{suffix}"
             self.bots = [all_bots[0]]

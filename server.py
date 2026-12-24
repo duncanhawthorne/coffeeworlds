@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
-print("---MASTERMIND SERVER---")
 # before dictionary switch 151
 import signal
 import socket
@@ -54,6 +53,8 @@ from protocol import (
     SERVER_HOST,
     SERVER_PORT,
 )
+
+print("---MASTERMIND SERVER---")
 
 
 _SYNC_POS_KEYS = (MAN, BULLET, HOOK, CLONE, CLONE_HOOK)

@@ -81,8 +81,7 @@ class Player(Transformable):
         sprites: list[Any] = [self, self._flag]
         if include_hook:
             sprites.extend([self.hook, self._cross])
-        for slot in self._loadout.slots:
-            sprites.append(slot.gun)  # ie the guns
+        sprites.extend(slot.gun for slot in self._loadout.slots)  # ie the guns
         for slot in self._loadout.slots:
             sprites.extend(slot.projectiles)  # ie the bullets
         return sprites
@@ -93,9 +92,8 @@ class Player(Transformable):
                 self._position / runtime.number_of_players * 0.8 + 0.2
             )  ##scale 0.2 to 1
         except (AttributeError, ZeroDivisionError):
-            if self in world.clones:
-                color_tmp_calc = 0  # black
-            else:
-                color_tmp_calc = 1  # ie full color
+            color_tmp_calc = (
+                0 if self in world.clones else 1
+            )  # black for clones, full color otherwise
 
         self._color = RGBColor.from_hsv(self._random, self._last_health, color_tmp_calc)

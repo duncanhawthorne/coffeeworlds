@@ -119,11 +119,10 @@ def handle_input(events: list[pygame.event.Event]) -> None:
             if event.button == 3:
                 man.hook.stop_firing()
 
-            if event.button == 1:
-                if input_state.focused is world.man:
-                    # Check input_state.focused rather than man, since an earlier event
-                    # in this batch may have spawned or detonated the clone and changed focus.
-                    input_state.focused.stop_firing_weapon()
+            if event.button == 1 and input_state.focused is world.man:
+                # Check input_state.focused rather than man, since an earlier event
+                # in this batch may have spawned or detonated the clone and changed focus.
+                input_state.focused.stop_firing_weapon()
     man.hook.update_input()
     if _local_state.pressing_a == 1:
         man.apply_horizontal_force(-1)

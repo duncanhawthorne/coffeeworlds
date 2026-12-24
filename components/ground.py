@@ -1,10 +1,9 @@
 from __future__ import annotations
 
-import random
-from typing import TYPE_CHECKING
-
 import pygame
+import random
 from pygame import Vector2
+from typing import TYPE_CHECKING
 
 import config
 from display import display
@@ -15,7 +14,6 @@ from utils import (
     distance,
 )
 from world import world
-
 from .transformable import Transformable
 
 if TYPE_CHECKING:
@@ -70,7 +68,7 @@ class Ground(Transformable):
             scale_x = self.width() / item.orig_size.x
             scale_y = self.height() / item.orig_size.y
             k_range = range(int(-scale_x / 2), int(scale_x / 2))
-            l_range = range(int(-scale_y / 2), int(scale_y / 2))
+            m_range = range(int(-scale_y / 2), int(scale_y / 2))
             images = [
                 img
                 for img in (self._image1, self._image3)
@@ -90,9 +88,9 @@ class Ground(Transformable):
                             continue
                         clear_collision_pixel(item, i, j)
                         for k in k_range:
-                            for l in l_range:
+                            for m in m_range:
                                 px = int(i * scale_x + k)
-                                py = int(j * scale_y + l)
+                                py = int(j * scale_y + m)
                                 for imageq in images:
                                     imageq.lock()
                                     try:
@@ -135,5 +133,7 @@ class Ground(Transformable):
                 self._image1
             )  # just the first time setup#should be done elsewhere fixme
 
-            self.rect = self.image.get_rect()  # can be tabbed, as this only changes if the image changes, ie needs a redraw (FIXME, ie put me everywhere)
+            self.rect = (
+                self.image.get_rect()
+            )  # can be tabbed, as this only changes if the image changes, ie needs a redraw (FIXME, ie put me everywhere)
         self.rect.center = display.scr_pos(self.pos)

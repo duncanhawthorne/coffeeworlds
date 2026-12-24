@@ -1,3 +1,4 @@
+import contextlib
 from collections.abc import Callable
 from typing import Any
 
@@ -86,14 +87,13 @@ class OtherPlayer(Player):
 
         self.scale = player_data[SCALE]
         try:
-            if self.scale != self.last.scale:
-                if runtime.while_count % 2 == 0:  # and 1 == 2:
-                    # probably should have the sound belonging to the opponent
-                    play_size_change_sample(
-                        self._sound,
-                        self.scale,
-                        distance(self.pos, world.man.pos),
-                    )
+            if self.scale != self.last.scale and runtime.while_count % 2 == 0:  # and 1 == 2:
+                # probably should have the sound belonging to the opponent
+                play_size_change_sample(
+                    self._sound,
+                    self.scale,
+                    distance(self.pos, world.man.pos),
+                )
         except Exception:
             pass
         self.last.scale = self.scale
@@ -109,19 +109,20 @@ class OtherPlayer(Player):
         self._time_since_update = 0
 
         bullet_vel = player_data[VELOCITY][BULLET]
-        if player_data[CLONE_STATE] == 0:
-            if (bullet_vel[0] != 0 or bullet_vel[1] != 0) and getattr(
-                self._projectile, "_has_hit", True
-            ):  # send out bullet
-                fire.play(distance(world.man.pos, self.pos))
-                self._projectile._has_hit = False
-                self._projectile.pos.update(
-                    player_data[POSITION][BULLET][0],
-                    player_data[POSITION][BULLET][1],
-                )
-                self._projectile._vel_override.update(bullet_vel[0], bullet_vel[1])
-                self._projectile._modified.update(1, 1)
-                self._projectile._explosive = player_data[EXPLOSIVE]
+        if (
+            player_data[CLONE_STATE] == 0
+            and (bullet_vel[0] != 0 or bullet_vel[1] != 0)
+            and getattr(self._projectile, "_has_hit", True)
+        ):  # send out bullet
+            fire.play(distance(world.man.pos, self.pos))
+            self._projectile._has_hit = False
+            self._projectile.pos.update(
+                player_data[POSITION][BULLET][0],
+                player_data[POSITION][BULLET][1],
+            )
+            self._projectile._vel_override.update(bullet_vel[0], bullet_vel[1])
+            self._projectile._modified.update(1, 1)
+            self._projectile._explosive = player_data[EXPLOSIVE]
 
         if bullet_vel[0] == 0 and bullet_vel[1] == 0:  # it must be back
             self._projectile._has_hit = True  # should cause a place reset
@@ -165,7 +166,7 @@ class OtherPlayer(Player):
         self._loadout.laser0._on = player_data[LASER]
 
     def _prepare_redraw_image(self) -> None:
-        try:
+        with contextlib.suppress(AttributeError, TypeError):
             pygame.draw.circle(
                 self.image,
                 self._color,
@@ -173,5 +174,3 @@ class OtherPlayer(Player):
                 int(self.orig_size.x * 0.4 + 1),
                 0,
             )
-        except (AttributeError, TypeError):
-            pass

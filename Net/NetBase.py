@@ -50,14 +50,14 @@ class Server:
             self.unconnected_socket.bind((self.host, self.port))
             self.unconnected_socket.listen(5)
             self.connect_func(self.unconnected_socket, self.host, self.port)
-        except Exception:
+        except Exception as err:
             if self.unconnected_socket is not None:
                 self.unconnected_socket.close()
             raise ServerError(
                 "Only one instance of the server on port "
                 + str(self.port)
                 + " may run at one time!"
-            )
+            ) from err
         self.connected_sockets = []
         self.socketaddresses = {}
         self.looping = True
@@ -131,11 +131,11 @@ class Client:
         try:
             self.sock = socket.socket()
             self.sock.connect((self.host, self.port))
-        except Exception:
+        except Exception as err:
             self.sock.close()
             raise SocketError(
                 "The connection could not be opened.  It must be created first with a server object."
-            )
+            ) from err
 
     def send_data(self, data: Any) -> None:
         send_data(self.sock, data)

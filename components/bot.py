@@ -41,10 +41,11 @@ class Bot(Man):
 
     def _update_target(self, target_pos: Vector2) -> None:
         if (
-            self._touching == 0 and self._target_found == 1
+            self._touching == 0
+            and self._target_found == 1
+            and distance(self.pos, target_pos) <= 30
         ):  # you've only got there once you've left a wall
-            if distance(self.pos, target_pos) <= 30:
-                self._target_found = 0
+            self._target_found = 0
 
         if self._touching == 0 or self._target_found == 0:
             if (
@@ -74,7 +75,7 @@ class Bot(Man):
             distances = [distance(item.pos, self.pos) for item in candidates]
 
             # fixme all nonsense, not even comparing distances#####THIS IS A SERIOUS FIXME
-            for candidate, dist in zip(candidates, distances):
+            for candidate, dist in zip(candidates, distances, strict=False):
                 if score_rank(dist, distances) == 1:
                     self._target = candidate
 
@@ -209,23 +210,11 @@ class Bot(Man):
     def _choose_clock(self) -> None:
         plus = self._anticlockwise
         if self.last.hit_sides.t:
-            if self._vel_override.x >= 0:
-                plus = 1
-            else:
-                plus = 0
+            plus = 1 if self._vel_override.x >= 0 else 0
         if self.last.hit_sides.b:
-            if self._vel_override.x >= 0:
-                plus = 0
-            else:
-                plus = 1
+            plus = 0 if self._vel_override.x >= 0 else 1
         if self.last.hit_sides.l:
-            if self._vel_override.y >= 0:
-                plus = 0
-            else:
-                plus = 1
+            plus = 0 if self._vel_override.y >= 0 else 1
         if self.last.hit_sides.r:
-            if self._vel_override.y >= 0:
-                plus = 1
-            else:
-                plus = 0
+            plus = 1 if self._vel_override.y >= 0 else 0
         self._anticlockwise = plus

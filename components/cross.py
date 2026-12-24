@@ -19,9 +19,10 @@ class Cross(Transformable):
         self._hooked_object: Any = None
 
     def update(self) -> None:
-        if self is world.man._cross:  # fixme, cross should stop being a sprite soon
-            if not self.parent.hook._firing_state:
-                self.pos.update(world.man.pos)
+        if (
+            self is world.man._cross and not self.parent.hook._firing_state
+        ):  # fixme, cross should stop being a sprite soon
+            self.pos.update(world.man.pos)
         if self is world.cursor:
             self.pos.update(display.real_pos(input_state.mouse_pos))
             self.scale = (

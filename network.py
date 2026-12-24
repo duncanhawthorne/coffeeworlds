@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import contextlib
 import random
 from typing import Any
 import threading
@@ -117,9 +118,9 @@ def _deal_with_data() -> None:
     for ground in list(world.solids):  # to need to remove an opponent
         if (
             ground in world.potential_opponents
+            and ground.name not in _local_state.chat
         ):  # this comes up with supposedly alive opponents (ie drawn opponents)
-            if ground.name not in _local_state.chat:
-                world.unregister_opponent(ground)
+            world.unregister_opponent(ground)
 
 
 def _transfer_data() -> None:
@@ -202,10 +203,8 @@ def _mass_transfer() -> None:
                     if ground in world.potential_opponents:
                         world.unregister_opponent(ground)
                 if client_server_sock is not None:
-                    try:
+                    with contextlib.suppress(OSError):
                         client_server_sock.close()
-                    except OSError:
-                        pass
                     client_server_sock = None
                 clean_up_complete = 1
                 return
@@ -218,10 +217,9 @@ def _set_name() -> str:
         prompt = "Sorry, name already taken. Please enter a new one: "
         if not nametmp.strip(" "):
             continue
-        if (
-            nametmp in _local_state.chat
-            or nametmp == FLAG_OWNER_NONE
-            or nametmp == FLAG_OWNER_RETURNABLE
+        if nametmp in _local_state.chat or nametmp in (
+            FLAG_OWNER_NONE,
+            FLAG_OWNER_RETURNABLE,
         ):
             continue
         return nametmp

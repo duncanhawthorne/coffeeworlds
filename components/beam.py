@@ -51,9 +51,10 @@ class Beam(Transformable):
 
     def _check_beam_kill(self) -> None:
         hit_target = world.solid_at(self._end, ignore=self.parent)
-        if hit_target in world.bots or hit_target in world.potential_opponents:
-            if [hit_target, self.parent] not in world.list_of_deaths:
-                world.list_of_deaths.append([hit_target, self.parent])
+        if (
+            hit_target in world.bots or hit_target in world.potential_opponents
+        ) and [hit_target, self.parent] not in world.list_of_deaths:
+            world.list_of_deaths.append([hit_target, self.parent])
 
     def _beam_width(self) -> int:
         return int(self.parent.scale / 6)

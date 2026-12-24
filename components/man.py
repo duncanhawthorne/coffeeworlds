@@ -163,11 +163,9 @@ class Man(Player, PhysicsBody):
         for playertmp in world.potential_opponents + world.man_and_bots:
             if (
                 distance(playertmp.pos, self.clone.pos) <= 80
-            ):  # so no advantage to scaling
-                if (
-                    [playertmp, self] not in world.list_of_deaths
-                ):  # only add new deaths.
-                    world.list_of_deaths.append([playertmp, self])
+                and [playertmp, self] not in world.list_of_deaths
+            ):  # so no advantage to scaling; only add new deaths.
+                world.list_of_deaths.append([playertmp, self])
         world.draw_list.remove(self.clone)
         world.draw_list.remove(self.clone.hook)
         input_state.focused = self
@@ -295,9 +293,10 @@ class Man(Player, PhysicsBody):
             return
 
         try:
-            if runtime.while_count % 2 == 0:  # and 1 == 2:
-                if self._modified_scale == 1:
-                    play_size_change_sample(self._sound, self.scale)
+            if (
+                runtime.while_count % 2 == 0 and self._modified_scale == 1
+            ):  # and 1 == 2:
+                play_size_change_sample(self._sound, self.scale)
         except Exception:
             pass  # if you dont have numeric
 

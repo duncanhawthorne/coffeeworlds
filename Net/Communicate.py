@@ -12,15 +12,15 @@ def send_data(sock: socket.socket, data: Any) -> None:
     try:
         data = json.dumps(data).encode("utf-8")
         data = str(len(data)).encode("ascii") + b"||" + data
-    except Exception:
+    except Exception as err:
         sock.close()
-        raise JSONError("The data could not be serialized to JSON.")
+        raise JSONError("The data could not be serialized to JSON.") from err
     # send data
     try:
         sock.sendall(data)
-    except Exception:
+    except Exception as err:
         sock.close()
-        raise SocketError("Connection is broken; data could not be sent!")
+        raise SocketError("Connection is broken; data could not be sent!") from err
 
 
 def receive_data(sock: socket.socket) -> Any:
@@ -45,13 +45,13 @@ def receive_data(sock: socket.socket) -> Any:
             chunks.append(chunk)
             remaining -= len(chunk)
         buf = b"".join(chunks)
-    except Exception:
+    except Exception as err:
         sock.close()
-        raise SocketError("Connection is broken; data could not be received!")
+        raise SocketError("Connection is broken; data could not be received!") from err
     # deserialize data
     try:
         data = json.loads(buf.decode("utf-8"))
         return data
-    except Exception:
+    except Exception as err:
         sock.close()
-        raise JSONError("The data could not be deserialized from JSON.")
+        raise JSONError("The data could not be deserialized from JSON.") from err

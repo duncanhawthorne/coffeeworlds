@@ -83,7 +83,7 @@ def make_collision_array(surface: pygame.Surface) -> Any:
     raw = pygame.image.tobytes(surface, "RGB")
     solid = bytearray(
         1 if (r != 255 or g != 255 or b != 255) else 0
-        for r, g, b in zip(raw[0::3], raw[1::3], raw[2::3])
+        for r, g, b in zip(raw[0::3], raw[1::3], raw[2::3], strict=False)
     )
     return (w, h, solid)
 
