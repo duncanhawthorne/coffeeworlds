@@ -1,9 +1,11 @@
 import math
+
 from pygame import Vector2
 
 from input_handler import input_state
 from sound import saber
 from utils import distance
+
 from .beam import Beam
 
 

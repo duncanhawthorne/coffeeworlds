@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import contextlib
 import math
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
@@ -32,7 +31,6 @@ from protocol import (
     SCORE,
     VELOCITY,
 )
-from runtime import runtime
 from sound import (
     Sound,
     clone,
@@ -41,7 +39,6 @@ from sound import (
     hitwall,
     injure,
     jump,
-    play_size_change_sample,
     play_tone,
     stop_tone,
 )
@@ -293,23 +290,10 @@ class Man(Player, PhysicsBody):
             self._force.y += 22 * self.scale / 100  # gravity
 
     def _play_size_change_sound(self, scale_difference: float) -> None:
-        if True:  # wasm branch
-            if self._modified_scale == 1 and scale_difference != 0:
-                play_tone(800 * (config.DEFAULT_PLAYER_SCALE / self.scale) ** 0.5)
-            else:
-                stop_tone()
-            return
-
-        with contextlib.suppress(
-            TypeError, ValueError, ZeroDivisionError, ImportError, NotImplementedError
-        ):
-            if (
-                runtime.elapsed_time - getattr(self, "_last_scale_sound_time", 0.0)
-                >= 2 / 60
-                and self._modified_scale == 1
-            ):
-                self._last_scale_sound_time = runtime.elapsed_time
-                play_size_change_sample(self._sound, self.scale)
+        if self._modified_scale == 1 and scale_difference != 0:
+            play_tone(800 * (config.DEFAULT_PLAYER_SCALE / self.scale) ** 0.5)
+        else:
+            stop_tone()
 
     def _pre_physics(self) -> None:
         if self not in world.man_and_bots or self in world.clones:

@@ -5,6 +5,7 @@ from typing import Any
 import pygame
 from pygame import Vector2
 
+import config
 from input_handler import input_state
 from protocol import (
     ANGLE,
@@ -26,8 +27,7 @@ from protocol import (
     SCORE,
     VELOCITY,
 )
-from runtime import runtime
-from sound import fire, gotlife, injure, play_size_change_sample
+from sound import fire, gotlife, injure, play_tone
 from utils import distance, score_rank
 from world import world
 
@@ -46,7 +46,6 @@ class OtherPlayer(Player):
         self.last = PreviousState()
         self._time_since_update = 0.0
         self._last_scroll = 0
-        self._last_scale_sound_time = 0.0
 
     def reset_update_timer(self) -> None:
         self._time_since_update = 0.0
@@ -88,20 +87,8 @@ class OtherPlayer(Player):
         self._last_health = player_data[HEALTH]
 
         self.scale = player_data[SCALE]
-        with contextlib.suppress(
-            TypeError, ValueError, ZeroDivisionError, ImportError, NotImplementedError
-        ):
-            if (
-                self.scale != self.last.scale
-                and runtime.elapsed_time - self._last_scale_sound_time >= 2 / 60
-            ):
-                self._last_scale_sound_time = runtime.elapsed_time
-                # probably should have the sound belonging to the opponent
-                play_size_change_sample(
-                    self._sound,
-                    self.scale,
-                    distance(self.pos, world.man.pos),
-                )
+        if self.scale != self.last.scale and self.scale > 0:
+            play_tone(800 * (config.DEFAULT_PLAYER_SCALE / self.scale) ** 0.5)
         self.last.scale = self.scale
 
         self._vel.update(

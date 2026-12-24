@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import array
 import math
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import pygame
 
@@ -148,45 +148,14 @@ def _make_tone_chunk(
     return pygame.mixer.Sound(buffer=samples.tobytes()), end_phase
 
 
-def get_sound_array(sound: pygame.mixer.Sound) -> Any:
-    return pygame.sndarray.array(sound)
-
-
-def play_size_change_sample(sound: Sound, scale: float, distance: float = 0) -> None:
-    sound.stop()
-    for sound_index in range(len(sound.array)):
-        # print sound_index
-        # print array[sound_index]
-        sound.array[sound_index][0] = int(
-            4000 * math.sin(sound_index / 220 * 2 * math.pi / scale * 240)
-        )
-        sound.array[sound_index][1] = sound.array[sound_index][0]
-    # print 1/220*2*math.pi/man.scale*120
-
-    sound.set_array()
-    sound.play(distance)
-
-    # print array
-
-
 class Sound:
-    def __init__(
-        self, name: str, parent: Base | None = None, load_array: bool = False
-    ) -> None:
+    def __init__(self, name: str, parent: Base | None = None) -> None:
         self.name = name
         self.sound = (
             load_sound(name)
             if not wasm and pygame.mixer.get_init() is not None
             else None
         )
-        self.array = None
-        if load_array and not wasm:
-            try:
-                self.array = get_sound_array(self.sound)
-            except (ImportError, NotImplementedError, TypeError, ValueError, pygame.error):
-                print(
-                    "Optional dependency 'numpy' is required for sound array effects (pip install numpy)."
-                )
         self.parent = parent
         self.on = False
         self.onlast = False
@@ -212,10 +181,6 @@ class Sound:
             self.stop()
         self.onlast = self.on
         # need to set self.on to be zero when sound has finished playing
-
-    def set_array(self) -> None:
-        if self.sound is not None:
-            self.sound = pygame.sndarray.make_sound(self.array)
 
 
 explode = Sound("explode.wav")
