@@ -27,7 +27,7 @@ from protocol import (
     SCORE,
     VELOCITY,
 )
-from sound import fire, gotlife, injure, play_tone
+from sound import fire, gotlife, injure
 from utils import distance, score_rank
 from world import world
 
@@ -88,7 +88,12 @@ class OtherPlayer(Player):
 
         self.scale = player_data[SCALE]
         if self.scale != self.last.scale and self.scale > 0:
-            play_tone(800 * (config.DEFAULT_PLAYER_SCALE / self.scale) ** 0.5)
+            self._tone_player.play(
+                800 * (config.DEFAULT_PLAYER_SCALE / self.scale) ** 0.5,
+                distance(self.pos, world.man.pos),
+            )
+        else:
+            self._tone_player.stop()
         self.last.scale = self.scale
 
         self._vel.update(

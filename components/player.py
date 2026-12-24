@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Any
 
 import config
 from runtime import runtime
+from sound import TonePlayer
 from world import world
 
 from .cross import Cross
@@ -39,6 +40,7 @@ class Player(Transformable):
         self._score = 0
         self._scroll = 0
         self._loadout = WeaponLoadout()
+        self._tone_player = TonePlayer()
 
     def _set_hook(self) -> None:
         self.hook = Hook("hook.png")

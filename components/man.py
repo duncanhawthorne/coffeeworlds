@@ -39,8 +39,6 @@ from sound import (
     hitwall,
     injure,
     jump,
-    play_tone,
-    stop_tone,
 )
 from utils import distance, score_rank
 from world import world
@@ -291,9 +289,11 @@ class Man(Player, PhysicsBody):
 
     def _play_size_change_sound(self, scale_difference: float) -> None:
         if self._modified_scale == 1 and scale_difference != 0:
-            play_tone(800 * (config.DEFAULT_PLAYER_SCALE / self.scale) ** 0.5)
+            self._tone_player.play(
+                800 * (config.DEFAULT_PLAYER_SCALE / self.scale) ** 0.5
+            )
         else:
-            stop_tone()
+            self._tone_player.stop()
 
     def _pre_physics(self) -> None:
         if self not in world.man_and_bots or self in world.clones:
