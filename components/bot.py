@@ -6,19 +6,20 @@ from runtime import runtime
 from world import world
 from sound import pistolfire
 from utils import distance, find_angle, score_rank
+from .hit_sides import Side
 from .man import Man
 
 _FIND_NEXT_OFFSETS: dict[
-    tuple[bool, str], tuple[str, tuple[int, int], tuple[int, int]]
+    tuple[bool, Side], tuple[Side, tuple[int, int], tuple[int, int]]
 ] = {
-    (True, "top"): ("right", (1, 0), (0, 1)),
-    (True, "bottom"): ("left", (-1, 0), (0, -1)),
-    (True, "left"): ("top", (0, -1), (1, 0)),
-    (True, "right"): ("bottom", (0, 1), (-1, 0)),  # fixme origwidth
-    (False, "top"): ("left", (-1, 0), (0, 1)),
-    (False, "bottom"): ("right", (1, 0), (0, -1)),
-    (False, "left"): ("bottom", (0, 1), (1, 0)),
-    (False, "right"): ("top", (0, -1), (-1, 0)),  # fixme origwidth
+    (True, Side.TOP): (Side.RIGHT, (1, 0), (0, 1)),
+    (True, Side.BOTTOM): (Side.LEFT, (-1, 0), (0, -1)),
+    (True, Side.LEFT): (Side.TOP, (0, -1), (1, 0)),
+    (True, Side.RIGHT): (Side.BOTTOM, (0, 1), (-1, 0)),  # fixme origwidth
+    (False, Side.TOP): (Side.LEFT, (-1, 0), (0, 1)),
+    (False, Side.BOTTOM): (Side.RIGHT, (1, 0), (0, -1)),
+    (False, Side.LEFT): (Side.BOTTOM, (0, 1), (1, 0)),
+    (False, Side.RIGHT): (Side.TOP, (0, -1), (-1, 0)),  # fixme origwidth
 }
 
 
@@ -29,7 +30,7 @@ class Bot(Man):
         super().__init__(image_path, secondary_image_path)
         self._anticlockwise = 0
         self._best = Vector2(0, 0)
-        self._last_test: str | int = 0
+        self._last_test: Side | None = None
         self._touching = 0
         self._touching_count = 0
         self._target_found = 0
@@ -156,25 +157,25 @@ class Bot(Man):
 
     def _collide_point(self) -> Vector2 | None:
         if self.last.hit_sides.top:
-            self._last_test = "top"
+            self._last_test = Side.TOP
             return Vector2(self.pos.x, self.pos.y - self.scale / 2)
         if self.last.hit_sides.bottom:
-            self._last_test = "bottom"
+            self._last_test = Side.BOTTOM
             return Vector2(self.pos.x, self.pos.y + self.scale / 2)
         if self.last.hit_sides.left:
-            self._last_test = "left"
+            self._last_test = Side.LEFT
             return Vector2(self.pos.x - self.height() / 2, self.pos.y)
         if self.last.hit_sides.right:
-            self._last_test = "right"
+            self._last_test = Side.RIGHT
             return Vector2(self.pos.x + self.height() / 2, self.pos.y)
 
-        if self._last_test == "top":
+        if self._last_test is Side.TOP:
             return Vector2(self.pos.x, self.pos.y - self.scale / 2)
-        if self._last_test == "bottom":
+        if self._last_test is Side.BOTTOM:
             return Vector2(self.pos.x, self.pos.y + self.scale / 2)
-        if self._last_test == "left":
+        if self._last_test is Side.LEFT:
             return Vector2(self.pos.x - self.height() / 2, self.pos.y)
-        if self._last_test == "right":
+        if self._last_test is Side.RIGHT:
             return Vector2(self.pos.x + self.height() / 2, self.pos.y)
 
     # anticlockwise = 1
@@ -197,11 +198,15 @@ class Bot(Man):
                 found = True
             count += circlefrac / 8
 
-        entry = _FIND_NEXT_OFFSETS.get((self._anticlockwise == 1, self._last_test))
+        entry = (
+            _FIND_NEXT_OFFSETS.get((self._anticlockwise == 1, self._last_test))
+            if self._last_test is not None
+            else None
+        )
         if entry is not None:
             check_side, clear_dir, blocked_dir = entry
             dx, dy = (
-                blocked_dir if getattr(self.last.hit_sides, check_side) else clear_dir
+                blocked_dir if self.last.hit_sides.get(check_side) else clear_dir
             )
             return Vector2(a + dx * self.scale, b + dy * self.scale)
 

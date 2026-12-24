@@ -4,7 +4,7 @@ from pygame import Vector2
 from typing import Any
 
 from world import world
-from .hit_sides import HitSides
+from .hit_sides import Axis, HitSides, Side
 from .previous_state import PreviousState
 from .transformable import Transformable
 
@@ -32,13 +32,13 @@ class PhysicsBody(Transformable):
         self.last = PreviousState()
 
     def _check_side_collision(
-        self, axis: str, direction: int, side: str, max_frac: int
+        self, axis: Axis, direction: int, side: Side, max_frac: int
     ) -> None:
         h = self.height()
-        vel = self._vel.x if axis == "x" else self._vel.y
+        vel = self._vel.x if axis is Axis.X else self._vel.y
         for frac in range(max_frac + 1):
             step = vel * self.TIME_STEP * (frac / max_frac)
-            if axis == "x":
+            if axis is Axis.X:
                 edge_x = self.pos.x + direction * (self.scale / 2) + step
                 points = (
                     Vector2(edge_x, self.pos.y),
@@ -62,25 +62,25 @@ class PhysicsBody(Transformable):
             )
             if hit is not None:
                 self._last_hit_object = hit
-                setattr(self._hit_sides, side, True)
-                if side == "bottom":
+                self._hit_sides.set(side, True)
+                if side is Side.BOTTOM:
                     self._jump_count = 0
                 if direction * vel >= 0:
-                    if axis == "x":
+                    if axis is Axis.X:
                         self._vel.x *= frac / max_frac
                     else:
                         self._vel.y *= frac / max_frac
                 break
 
-        if axis == "x" and direction * self._vel.x >= 0:
+        if axis is Axis.X and direction * self._vel.x >= 0:
             self.pos.x += self._vel.x * self.TIME_STEP
-        elif axis == "y" and direction * self._vel.y >= 0:
+        elif axis is Axis.Y and direction * self._vel.y >= 0:
             self.pos.y += self._vel.y * self.TIME_STEP
 
     def _push_from_wall_on_grow(
-        self, side: str, probe_offset: Vector2, shift: Vector2
+        self, side: Side, probe_offset: Vector2, shift: Vector2
     ) -> None:
-        if getattr(self._hit_sides, side) and not world.solid_at(
+        if self._hit_sides.get(side) and not world.solid_at(
             self.pos + probe_offset, ignore=self
         ):
             self.pos += shift
@@ -139,10 +139,10 @@ class PhysicsBody(Transformable):
         # print max_frac
 
         if self._should_collide():
-            self._check_side_collision("x", 1, "right", max_frac)
-            self._check_side_collision("x", -1, "left", max_frac)
-            self._check_side_collision("y", 1, "bottom", max_frac)
-            self._check_side_collision("y", -1, "top", max_frac)
+            self._check_side_collision(Axis.X, 1, Side.RIGHT, max_frac)
+            self._check_side_collision(Axis.X, -1, Side.LEFT, max_frac)
+            self._check_side_collision(Axis.Y, 1, Side.BOTTOM, max_frac)
+            self._check_side_collision(Axis.Y, -1, Side.TOP, max_frac)
 
         else:
             self.pos += self._vel * self.TIME_STEP
@@ -166,16 +166,16 @@ class PhysicsBody(Transformable):
             dx_shift = scale_difference / 2
 
             self._push_from_wall_on_grow(
-                "bottom", Vector2(0, -dy_probe), Vector2(0, -dy_shift)
+                Side.BOTTOM, Vector2(0, -dy_probe), Vector2(0, -dy_shift)
             )
             self._push_from_wall_on_grow(
-                "top", Vector2(0, dy_probe), Vector2(0, dy_shift)
+                Side.TOP, Vector2(0, dy_probe), Vector2(0, dy_shift)
             )
             self._push_from_wall_on_grow(
-                "left", Vector2(dx_probe, 0), Vector2(dx_shift, 0)
+                Side.LEFT, Vector2(dx_probe, 0), Vector2(dx_shift, 0)
             )
             self._push_from_wall_on_grow(
-                "right", Vector2(-dx_probe, 0), Vector2(-dx_shift, 0)
+                Side.RIGHT, Vector2(-dx_probe, 0), Vector2(-dx_shift, 0)
             )
 
         self._post_grow(scale_difference)

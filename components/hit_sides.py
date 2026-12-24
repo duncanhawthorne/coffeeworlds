@@ -1,6 +1,19 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from enum import Enum, auto
+
+
+class Axis(Enum):
+    X = auto()
+    Y = auto()
+
+
+class Side(Enum):
+    TOP = auto()
+    BOTTOM = auto()
+    LEFT = auto()
+    RIGHT = auto()
 
 
 @dataclass
@@ -9,6 +22,25 @@ class HitSides:
     bottom: bool = False
     left: bool = False
     right: bool = False
+
+    def get(self, side: Side) -> bool:
+        if side is Side.TOP:
+            return self.top
+        if side is Side.BOTTOM:
+            return self.bottom
+        if side is Side.LEFT:
+            return self.left
+        return self.right
+
+    def set(self, side: Side, value: bool) -> None:
+        if side is Side.TOP:
+            self.top = value
+        elif side is Side.BOTTOM:
+            self.bottom = value
+        elif side is Side.LEFT:
+            self.left = value
+        else:
+            self.right = value
 
     def reset(self) -> None:
         self.top = False
