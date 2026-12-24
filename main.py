@@ -1,10 +1,9 @@
 """Application entry point, world initialization, and main game loop."""
 
 import asyncio
+import pygame
 import sys
 import time
-
-import pygame
 
 import input_handler
 import network
@@ -28,13 +27,14 @@ async def _check_and_execute_quit() -> None:
 
 
 async def _update_game(dt: float) -> None:
-    """Process input events, sync network state, update the camera, and advance all sprites by dt seconds."""
+    """Process input events, sync network state, advance all sprites by dt seconds, and update the camera."""
     input_handler.handle_input(pygame.event.get())
     network.poll()
     await _check_and_execute_quit()
 
-    display.update_camera()
     world.update(dt)
+    display.update_camera()
+    world.cursor.update(0.0)
 
 
 async def _run_game() -> None:
