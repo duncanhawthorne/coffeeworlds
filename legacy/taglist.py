@@ -60,7 +60,7 @@ class taglist:
         else:
             tags = [arg]
 
-        if not self.parent is None:
+        if self.parent is not None:
             for item in self.data:
                 # print "first"
                 # key = item[0]
@@ -79,7 +79,7 @@ class taglist:
         else:
             tags = [arg]
 
-        if not self.parent is None:
+        if self.parent is not None:
             for item in self.data:
                 # print "first"
                 # key = item[0]
@@ -99,7 +99,7 @@ class taglist:
         else:
             tags = [arg]
 
-        if not self.parent is None:
+        if self.parent is not None:
             for item in self.data:
                 # print "first"
                 # key = item[0]
@@ -115,7 +115,7 @@ class taglist:
 
     def gettags(self) -> list[Any] | None:
         answer = []
-        if not self.parent is None:
+        if self.parent is not None:
             for item in self.data:
                 # print "first"
                 # key = item[0]

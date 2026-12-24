@@ -1,5 +1,4 @@
 import math
-from typing import Any
 
 from display import display
 from input_handler import input_state

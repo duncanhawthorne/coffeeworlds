@@ -1,5 +1,4 @@
 import math
-from typing import Any
 
 from pygame import Vector2
 

@@ -165,7 +165,7 @@ class Man(Player, PhysicsBody):
                 distance(playertmp.pos, self.clone.pos) <= 80
             ):  # so no advantage to scaling
                 if (
-                    not [playertmp, self] in world.list_of_deaths
+                    [playertmp, self] not in world.list_of_deaths
                 ):  # only add new deaths.
                     world.list_of_deaths.append([playertmp, self])
         world.draw_list.remove(self.clone)
@@ -341,7 +341,7 @@ class Man(Player, PhysicsBody):
                 hitwall.play(0)
 
     def _prepare_redraw_image(self) -> None:
-        if self in world.man_and_bots and not self in world.clones:
+        if self in world.man_and_bots and self not in world.clones:
             pygame.draw.circle(
                 self.image,
                 self._color,

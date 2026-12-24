@@ -3,7 +3,6 @@ from pygame import Vector2
 from typing import Any
 
 from runtime import runtime
-from input_handler import input_state
 from world import world
 from sound import pistolfire
 from utils import distance, find_angle, score_rank

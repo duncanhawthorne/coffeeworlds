@@ -4,7 +4,6 @@ from typing import Any
 import pygame
 from pygame import Vector2
 
-from display import display
 from runtime import runtime
 from input_handler import input_state
 from world import world
