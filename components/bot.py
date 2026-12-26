@@ -78,6 +78,7 @@ class Bot(Man):
         self._physics_unstuck_timer = 0.0
         self._physics_unstuck_dir = 1
         self._off_network_timer = 0.0
+        self._no_los_timer = 0.0
 
         self._fire_timer = self.FIRE_COOLDOWN
         self._target_found = 0
@@ -557,6 +558,15 @@ class Bot(Man):
             if config.BOT_USE_PHYSICS
             else config.DEFAULT_BOT_SCALE
         )
+        # In physics mode, allow growing larger in open rooms when climbing high so jump & hook reach ceilings
+        if (
+            config.BOT_USE_PHYSICS
+            and self._roadmap_path
+            and (self._roadmap_path[0].y - self.pos.y) < -150.0
+            and direct_clear
+            and not self.last.hit_sides.any()
+        ):
+            target_scale = 90.0
         if self.scale > self.MIN_BOT_SCALE and (
             escaping
             or self.last.hit_sides.is_pinched()
@@ -566,6 +576,7 @@ class Bot(Man):
             )
             or can_squeeze_through
             or tight_passage
+            or (config.BOT_USE_PHYSICS and self.scale > target_scale + 4.0)
         ):
             self.start_scaling(-5)
         elif (
@@ -778,10 +789,16 @@ class Bot(Man):
         else:
             self._off_network_timer += dt
 
+        if self._roadmap_path and not self._has_line_of_sight(self._roadmap_path[0]):
+            self._no_los_timer += dt
+        else:
+            self._no_los_timer = 0.0
+
         self._roadmap_replan_timer += dt
         need_replan = (
             not self._roadmap_path
             or self._off_network_timer >= 2.0
+            or self._no_los_timer >= 0.4
             or (
                 self._roadmap_replan_timer >= self._ROADMAP_REPLAN_INTERVAL
                 and distance(goal_pos, self._roadmap_path[-1]) > 220.0
@@ -791,9 +808,14 @@ class Bot(Man):
             self._roadmap_path = world.roadmap.find_path(self.pos, goal_pos)
             self._roadmap_replan_timer = 0.0
             self._off_network_timer = 0.0
+            self._no_los_timer = 0.0
 
-        # Tight reach radius so the bot reaches each corner waypoint before turning
-        reach_radius = max(self.scale * 0.5, 16.0)
+        # Tight reach radius in flight mode; slightly wider in physics mode so floor-level waypoints pop cleanly
+        reach_radius = (
+            max(self.scale * 0.85, 22.0)
+            if config.BOT_USE_PHYSICS
+            else max(self.scale * 0.5, 16.0)
+        )
         while (
             self._roadmap_path
             and distance(self.pos, self._roadmap_path[0]) <= reach_radius
@@ -900,10 +922,10 @@ class Bot(Man):
         # Bias aim upward toward the waypoint so the hook pulls us up and across
         aim_target = Vector2(steer_pos.x, min(steer_pos.y, self.pos.y) - 80.0)
         base_angle = find_angle(self.pos, aim_target)
-        for offset in (0.0, 0.25, -0.25, 0.5, -0.5, 0.8, -0.8):
+        for offset in (0.0, 0.25, -0.25, 0.5, -0.5, 0.8, -0.8, 1.1, -1.1):
             cand = (base_angle + offset) % (2 * math.pi)
-            # Only hook upward or sideways-upward (cos(angle) < 0.2 in pygame y-down coords)
-            if math.cos(cand) > 0.2:
+            # Only hook upward or sideways-upward (cos(angle) < 0.25 in pygame y-down coords)
+            if math.cos(cand) > 0.25:
                 continue
             hit, hit_pt, _, _ = Beam.raycast(self.pos, cand, steps, ignore=self)
             if hit is not None and hit_pt is not None and distance(self.pos, hit_pt) > self.scale * 1.2:
@@ -939,9 +961,9 @@ class Bot(Man):
             elif dist >= stop_dist:
                 move_dir = 1 if dx > 8.0 else (-1 if dx < -8.0 else 0)
         else:
-            if dx > 10.0:
+            if dx > 3.0:
                 move_dir = 1
-            elif dx < -10.0:
+            elif dx < -3.0:
                 move_dir = -1
 
         if move_dir != 0:
@@ -952,8 +974,8 @@ class Bot(Man):
             move_dir < 0 and self.last.hit_sides.left
         )
         want_jump = (
-            (dy < -25.0 and (self.last.hit_sides.bottom or self._vel.y > 20.0))
-            or blocked_horiz
+            (dy < -14.0 and (self.last.hit_sides.bottom or self._vel.y > 20.0))
+            or (blocked_horiz and dy <= 20.0 and self.last.hit_sides.bottom)
         )
         if want_jump and self._jump_count < 2 and self._jump_cooldown <= 0.0:
             self.jump()
@@ -993,7 +1015,7 @@ class Bot(Man):
         self._update_scale(desired_angle, direct_clear)
 
         # 4. Corner un-wedge recovery: if physically stuck, detach hook, step back, and hop clear
-        trying_to_move = move_dir != 0 or dy < -25.0
+        trying_to_move = move_dir != 0 or abs(dy) > 20.0
         if trying_to_move and self._physics_unstuck_timer <= 0.0:
             self._stuck_timer += dt
             if self._stuck_timer >= 0.45:
@@ -1024,6 +1046,33 @@ class Bot(Man):
             self._stuck_timer = 0.0
             self._stuck_count = 0
             self._stuck_anchor.update(self.pos)
+
+        self._diag_timer += dt
+        if config.DEBUG_DRAW_ROADMAP and self._diag_timer >= self._DIAG_INTERVAL:
+            self._diag_timer = 0.0
+            hits = (
+                ("L" if self.last.hit_sides.left else "")
+                + ("R" if self.last.hit_sides.right else "")
+                + ("T" if self.last.hit_sides.top else "")
+                + ("B" if self.last.hit_sides.bottom else "")
+            ) or "-"
+            if self.hook is not None and self.hook._pressing_button3:
+                hk = (
+                    f"1({int(self._cross.pos.x)},{int(self._cross.pos.y)})"
+                    if self.hook._is_hooked
+                    else "M"
+                )
+            else:
+                hk = "0"
+            pts = ",".join(f"({int(p.x)},{int(p.y)})" for p in self._roadmap_path[:2])
+            extra = f"+{len(self._roadmap_path) - 2}" if len(self._roadmap_path) > 2 else ""
+            print(
+                f"P {runtime.elapsed_time:.1f} p({int(self.pos.x)},{int(self.pos.y)}) "
+                f"v({int(self._vel.x)},{int(self._vel.y)}) s{int(self.scale)} h{hits} "
+                f"j{self._jump_count} k{hk} u{self._physics_unstuck_timer:.1f} "
+                f"o{self._off_network_timer:.1f} n{self._no_los_timer:.1f} "
+                f"c{self._stuck_count} [{pts}{extra}]"
+            )
 
     def _preupdate(self, dt: float) -> None:
         self._print_collision_map()
