@@ -128,9 +128,14 @@ class World:
             heart_piece.pos.update(self.visual_map.find_empty_position())
 
     def update(self, dt: float) -> None:
-        """Advance all sprites in physics update order by dt seconds."""
+        """Advance all sprites in physics update order by dt seconds and process local damage."""
         for sprite in self.update_list:
             sprite.update(dt)
+        for item in list(self.list_of_deaths):
+            target, killer = item[0], item[1]
+            if target in self.man_and_bots:
+                target.take_damage(killer)
+            self.list_of_deaths.remove(item)
 
     def register_opponent(self, player_name: str) -> OtherPlayer:
         """Create an opponent on the main thread and add its sprites to solids, draw, and update lists."""

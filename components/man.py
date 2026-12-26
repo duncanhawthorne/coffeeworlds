@@ -216,14 +216,13 @@ class Man(Player, PhysicsBody):
             LASER: self._loadout.laser0._on or self._loadout.laser0._firing_state,
             HOOK: self.hook._firing_state,
             CLONE_HOOK: self.clone.hook._firing_state,
+            HEALTH: self._last_health,
         }
 
     def apply_server_state(
         self,
         player_data: dict[str, Any],
         scores: list[Any],
-        on_flag_drop: Callable[[Any], None] | None = None,
-        on_reset_health: Callable[[], None] | None = None,
     ) -> None:
         self._flag.sync_from_server(
             player_data[FLAG],
@@ -233,40 +232,8 @@ class Man(Player, PhysicsBody):
                 if p is not self
             ],
         )
-
-        if player_data[HEALTH] < self._last_health:
-            self.invalidate_render_cache()  # little hack to make colors update
-            injure.play(0)
-
-            if display.blurring and self is world.man:
-                display.blur = display.BLUR_REQUESTED
-
-        self._last_health = player_data[HEALTH]
         self._score = player_data[SCORE]
         self._position = score_rank(self._score, scores)
-
-        if player_data[HEALTH] == 0:  # ie dead
-            if self is world.man:
-                display.blur = display.BLUR_OFF  # hacky
-            self._target_found = 0
-
-            for flag in list(self._flag_bag):
-                self._flag_bag.remove(flag)
-                if on_flag_drop is not None:
-                    on_flag_drop(flag)
-            self.pos.update(self.spawn_pos)
-            self._vel_override.update(0, 0)
-            self._modified.update(1, 1)
-            self._force.update(0, 0)
-            self.hook.unlatch()
-            self.scale = 30
-            self._loadout.reset_projectiles()
-
-            self.invalidate_render_cache()  # little hack to make colors update
-
-            if on_reset_health is not None:
-                on_reset_health()
-            gotlife.play(distance(world.man.pos, self.pos))
 
     def take_damage(self, killer: Any) -> None:
         if not self.scale or self._last_health <= 0:
@@ -276,6 +243,7 @@ class Man(Player, PhysicsBody):
             0.0,
             self._last_health - 0.2 * damage_multiplier * killer.scale / self.scale,
         )
+        self._update_color()
         self.invalidate_render_cache()
         injure.play(0 if self is world.man else distance(world.man.pos, self.pos))
         if display.blurring and self is world.man:
@@ -290,6 +258,9 @@ class Man(Player, PhysicsBody):
             if self is world.man:
                 display.blur = display.BLUR_OFF
             self._target_found = 0
+            for flag in list(self._flag_bag):
+                self._flag_bag.remove(flag)
+                network.send_flag_drop(flag.parent.name, self.pos)
             self.pos.update(self.spawn_pos)
             self._vel_override.update(0, 0)
             self._modified.update(1, 1)
@@ -298,12 +269,14 @@ class Man(Player, PhysicsBody):
             self.scale = 30
             self._loadout.reset_projectiles()
             self._last_health = 1.0
+            self._update_color()
             self.invalidate_render_cache()
             gotlife.play(distance(world.man.pos, self.pos))
 
     def heal(self) -> None:
         if self.scale:
-            self._last_health = min(self._last_health + 0.2 / self.scale * 30, 1.0)
+            self._last_health = min(self._last_health + 0.5, 1.0)
+            self._update_color()
             self.invalidate_render_cache()
 
     def drain_flag_events(self) -> tuple[list[Flag], bool, list[str | int]]:

@@ -70,6 +70,7 @@ _SYNC_SCALAR_KEYS = (
     LASER,
     HOOK,
     CLONE_HOOK,
+    HEALTH,
 )
 
 
@@ -156,23 +157,6 @@ class ServerHandler(Server):
             player = self.chat.get(payload[NAME])
             if player is not None:
                 _apply_sync(player, payload)
-        elif cmd == DAMAGE:
-            target = self.chat.get(payload[NAME])
-            if target is not None and target[SCALE] and target[HEALTH] > 0:
-                target[HEALTH] -= 0.2 * payload[KILLER_SCALE] / target[SCALE]
-                if target[HEALTH] <= 0:
-                    target[HEALTH] = 0
-                    killer = self.chat.get(payload[KILLER_NAME])
-                    if killer is not None and killer is not target:
-                        killer[SCORE] += 1  # add 1 to the score of the shooter
-        elif cmd == RESET_HEALTH:
-            target = self.chat.get(payload[NAME])
-            if target is not None:
-                target[HEALTH] = 1
-        elif cmd == HEAL:
-            target = self.chat.get(payload[NAME])
-            if target is not None and target[SCALE]:
-                target[HEALTH] = min(target[HEALTH] + 0.2 / target[SCALE] * 30, 1)
         elif cmd == JOIN:
             player_name = payload[NAME]
             if player_name not in self.chat:

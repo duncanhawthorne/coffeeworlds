@@ -91,9 +91,11 @@ def send_flag_return(owner_name: str | None) -> None:
         _outgoing_events.put((FLAG_RETURN, {NAME: owner_name}))
 
 
-def queue_heal(player_name: str | None) -> None:
-    if is_server_connected() and player_name is not None:
-        _outgoing_events.put((HEAL, {NAME: player_name}))
+def send_flag_drop(owner_name: str | None, pos: Any) -> None:
+    if is_server_connected() and owner_name is not None:
+        _outgoing_events.put(
+            (FLAG_DROP, {NAME: owner_name, WHERE: [pos.x, pos.y]})
+        )
 
 
 def _deal_with_data(chat: dict[str, Any]) -> None:
@@ -110,22 +112,7 @@ def _deal_with_data(chat: dict[str, Any]) -> None:
             (item for item in world.man_and_bots if item.name == c), None
         )
         if local_match is not None:
-            local_match.apply_server_state(
-                player_data,
-                _local_state.scores,
-                on_flag_drop=lambda flag, m=local_match: _outgoing_events.put(
-                    (
-                        FLAG_DROP,
-                        {
-                            NAME: flag.parent.name,
-                            WHERE: [m.pos.x, m.pos.y],
-                        },
-                    )
-                ),
-                on_reset_health=lambda m=local_match: _outgoing_events.put(
-                    (RESET_HEALTH, {NAME: m.name})
-                ),
-            )
+            local_match.apply_server_state(player_data, _local_state.scores)
             continue  # uncomment this will turn off seeing network image of bots#not redundant
 
         opponent = next(
@@ -140,20 +127,11 @@ def _deal_with_data(chat: dict[str, Any]) -> None:
             world.unregister_opponent(opponent)
 
 
-def _process_offline_deaths() -> None:
-    for item in list(world.list_of_deaths):
-        target, killer = item[0], item[1]
-        if target in world.man_and_bots:
-            target.take_damage(killer)
-        world.list_of_deaths.remove(item)
-
-
 def poll() -> None:
     """Apply latest network snapshot and collect outgoing events on the main thread."""
     global _incoming_chat, _disconnected, _shutdown_queued
 
     if wasm:
-        _process_offline_deaths()
         return
 
     with _state_lock:
@@ -168,7 +146,6 @@ def poll() -> None:
         return
 
     if client_server_sock is None:
-        _process_offline_deaths()
         return
 
     if runtime.going_down_for_quit and not _shutdown_queued:
@@ -191,25 +168,6 @@ def poll() -> None:
 
     if chat is not None:
         _deal_with_data(chat)
-
-    for item in list(
-        world.list_of_deaths
-    ):  # process the deaths recorded by bullet/beam hits
-        if item[0].name is not None:
-            killer_scale = (
-                item[1].scale * 0.1 if item[1] in world.bots else item[1].scale
-            )
-            _outgoing_events.put(
-                (
-                    DAMAGE,
-                    {
-                        NAME: item[0].name,
-                        KILLER_SCALE: killer_scale,
-                        KILLER_NAME: item[1].name,
-                    },
-                )
-            )  # "-"#will be ignored by server for addding score
-        world.list_of_deaths.remove(item)
 
     for player in world.man_and_bots:  # ie man and all bots
         captured_flags, returned, taken_names = player.drain_flag_events()

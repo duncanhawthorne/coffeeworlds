@@ -42,10 +42,7 @@ class Heart(Base):
                     self._catch_count = 1
                 self._swap_images()  # doesnt work with scaling, shoudl replace original#fixme
                 self._time_since_last_health = 0.0
-                if network.is_server_connected():
-                    network.queue_heal(item.name)  # should be based on scale fixme
-                else:
-                    item.heal()
+                item.heal()
                 self._full_state = 0
                 break
 

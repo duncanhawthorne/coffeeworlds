@@ -230,7 +230,9 @@ class Display:
             half_world = world.collision_map.height() / 2
             half_area = area.height / 2
 
-        if -(newpos - half_world) <= half_area:  # so it is block from going off the map
+        if half_world <= half_area:
+            center = 0.0
+        elif -(newpos - half_world) <= half_area:  # so it is block from going off the map
             center = half_world - half_area
         elif newpos - (-half_world) <= half_area:
             center = -half_world + half_area
