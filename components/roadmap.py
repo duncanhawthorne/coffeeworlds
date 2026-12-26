@@ -1395,3 +1395,18 @@ class WaypointRoadmap:
             radius = int((self.SAFE_DIAMETER if is_safe else self.FALLBACK_DIAMETER) / 2)
             pygame.draw.circle(surface, black, (int(sp.x), int(sp.y)), radius, 3)
             pygame.draw.circle(surface, black, (int(sp.x), int(sp.y)), 4)
+
+        # Draw each bot's active planned path in red (bot -> network entry -> edges/blue boxes -> target)
+        from world import world
+
+        red = (220, 30, 30)
+        for bot in world.bots:
+            if not bot._roadmap_path:
+                continue
+            screen_pts = [display.scr_pos(bot.pos)] + [
+                display.scr_pos(p) for p in bot._roadmap_path
+            ]
+            if len(screen_pts) >= 2:
+                pygame.draw.lines(surface, red, False, screen_pts, 5)
+            for sp in screen_pts[1:]:
+                pygame.draw.circle(surface, red, (int(sp.x), int(sp.y)), 6)
