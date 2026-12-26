@@ -536,7 +536,7 @@ class Bot(Man):
         if new_target is None:
             candidates: list[Any] = []
             for player in world.players:
-                if player is self:
+                if player is self or player in world.bots:
                     continue
                 candidates.append(player)
                 if online and not player._flag._flag_taken:
@@ -762,7 +762,9 @@ class Bot(Man):
 
     def _find_visible_enemy(self) -> Any | None:
         visible = [
-            p for p in world.players if p is not self and self._has_line_of_sight(p.pos)
+            p
+            for p in world.players
+            if p is not self and p not in world.bots and self._has_line_of_sight(p.pos)
         ]
         if not visible:
             return None
@@ -841,7 +843,7 @@ class Bot(Man):
         if self._fire_timer < self.FIRE_COOLDOWN or not self._projectile._has_hit:
             return
         candidates = sorted(
-            (p for p in world.players if p is not self),
+            (p for p in world.players if p is not self and p not in world.bots),
             key=lambda p: distance(p.pos, self.pos),
         )
         for enemy in candidates:

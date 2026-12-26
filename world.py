@@ -70,14 +70,17 @@ class World:
         self.man.name = network.name
 
         if config.BOTS_ENABLED:
-            bot = Bot("man.png")
-            bot.scale = (
+            bot_scale = (
                 config.DEFAULT_PLAYER_SCALE
                 if config.BOT_USE_PHYSICS
                 else config.DEFAULT_BOT_SCALE
             )
-            bot.name = f"{network.name}bot-"
-            self.bots = [bot]
+            self.bots = []
+            for i in range(config.NUM_BOTS):
+                bot = Bot("man.png")
+                bot.scale = bot_scale
+                bot.name = f"{network.name}bot-{i + 1}"
+                self.bots.append(bot)
         else:
             self.bots = []
         self.man_and_bots = [self.man, *self.bots]
