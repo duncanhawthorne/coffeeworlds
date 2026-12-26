@@ -754,18 +754,89 @@ class Bot(Man):
             return None
         return min(visible, key=lambda p: distance(p.pos, self.pos))
 
+    def _solve_ballistic_aim(self, enemy: Any) -> float | None:
+        """Solve for gun angle to hit a moving/falling enemy with a parabolic bullet, verifying arc clearance."""
+        if self.scale <= 0:
+            return None
+        v_b = 500.0 * (self.scale / 100.0)
+        g_b = 44.0 * (self.scale / 100.0)
+        g_e = (
+            44.0 * (enemy.scale / 100.0)
+            if not enemy.last.hit_sides.bottom
+            else 0.0
+        )
+
+        # Find the earliest physics-time T (t * 12) where required launch speed <= v_b
+        evx, evy = enemy.last.vel.x, enemy.last.vel.y
+        bvx, bvy = self.last.vel.x, self.last.vel.y
+        best_t: float | None = None
+        best_theta: float | None = None
+
+        t_prev = 0.25
+        for step in range(1, 60):
+            t_cur = 0.25 + step * 0.35  # up to ~21 physics units (~1.75s real time)
+            ex = enemy.pos.x + evx * t_cur
+            ey = enemy.pos.y + evy * t_cur + 0.5 * g_e * t_cur * t_cur
+            req_vx = (ex - self.pos.x) / t_cur - bvx
+            req_vy = (ey - self.pos.y - 0.5 * g_b * t_cur * t_cur) / t_cur - bvy
+            if math.hypot(req_vx, req_vy) <= v_b:
+                # Refine exact intercept time T via 6-step binary search on [t_prev, t_cur]
+                lo, hi = t_prev, t_cur
+                for _ in range(6):
+                    mid = (lo + hi) * 0.5
+                    mex = enemy.pos.x + evx * mid
+                    mey = enemy.pos.y + evy * mid + 0.5 * g_e * mid * mid
+                    mvx = (mex - self.pos.x) / mid - bvx
+                    mvy = (mey - self.pos.y - 0.5 * g_b * mid * mid) / mid - bvy
+                    if math.hypot(mvx, mvy) <= v_b:
+                        hi = mid
+                    else:
+                        lo = mid
+                best_t = hi
+                fex = enemy.pos.x + evx * best_t
+                fey = enemy.pos.y + evy * best_t + 0.5 * g_e * best_t * best_t
+                fvx = (fex - self.pos.x) / best_t - bvx
+                fvy = (fey - self.pos.y - 0.5 * g_b * best_t * best_t) / best_t - bvy
+                best_theta = math.atan2(-fvx, -fvy) % (2 * math.pi)
+                break
+            t_prev = t_cur
+
+        if best_t is None or best_theta is None:
+            return None
+
+        # Verify the actual parabolic bullet arc is clear of walls up to the predicted hit point
+        lvx = -v_b * math.sin(best_theta) + bvx
+        lvy = -v_b * math.cos(best_theta) + bvy
+        samples = max(4, int(best_t * 3))
+        for i in range(1, samples):
+            tau = best_t * (i / samples)
+            px = self.pos.x + lvx * tau
+            py = self.pos.y + lvy * tau + 0.5 * g_b * tau * tau
+            hit = world.solid_at(Vector2(px, py), ignore=self)
+            if hit is not None and hit is not enemy:
+                return None
+
+        return best_theta
+
     def _try_fire(self, dt: float) -> None:
         if config.DEBUG_DRAW_ROADMAP:
             return
         self._fire_timer += dt
         if self._fire_timer < self.FIRE_COOLDOWN or not self._projectile._has_hit:
             return
-        enemy = self._find_visible_enemy()
-        if enemy is None:
-            return
-        self._gun._angle = math.pi + find_angle(self.pos, enemy.pos)
-        self._fire_timer = 0.0
-        self.fire_bullet(500, False, pistolfire, distance(self.pos, world.man.pos))
+        candidates = sorted(
+            (p for p in world.players if p is not self),
+            key=lambda p: distance(p.pos, self.pos),
+        )
+        for enemy in candidates:
+            aim_angle = self._solve_ballistic_aim(enemy)
+            if aim_angle is not None:
+                self._gun._angle = aim_angle
+                self._fire_timer = 0.0
+                self.fire_bullet(
+                    500, False, pistolfire, distance(self.pos, world.man.pos)
+                )
+                return
 
     def update(self, dt: float) -> None:
         if self.name == "clone" and self._state == 0:
