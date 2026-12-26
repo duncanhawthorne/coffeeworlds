@@ -76,11 +76,7 @@ class Bot(Man, LegacyWallFollowerMixin):
 
         self._fire_timer = self.FIRE_COOLDOWN
         self._target_found = 0
-        self._target: Any
-        try:
-            self._target = world.man
-        except AttributeError:
-            self._target = Vector2()
+        self._target: Any = world.man if world.man is not None else Vector2()
 
     def _target_pos(self) -> Vector2:
         return self._target.pos if hasattr(self._target, "pos") else self._target

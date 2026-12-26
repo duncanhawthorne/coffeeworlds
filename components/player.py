@@ -88,11 +88,11 @@ class Player(Transformable):
         return sprites
 
     def _update_color(self) -> None:
-        try:  # otherwise it is a race condition between the two threads
-            color_tmp_calc = (
-                self._position / runtime.number_of_players * 0.8 + 0.2
-            )  ##scale 0.2 to 1
-        except (AttributeError, ZeroDivisionError):
+        pos = getattr(self, "_position", None)
+        n_players = runtime.number_of_players
+        if pos is not None and n_players > 0:
+            color_tmp_calc = pos / n_players * 0.8 + 0.2  # scale 0.2 to 1
+        else:
             color_tmp_calc = (
                 0 if self in world.clones else 1
             )  # black for clones, full color otherwise

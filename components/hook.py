@@ -134,10 +134,7 @@ class Hook(Beam):
         ) and self._pressing_button3:
             self._update_beam_geometry(self.parent.pos, self.parent._cross.pos)
 
-            try:  # crash if too big
-                self._otherscale = 600 / (self.scale - 1) + 1
-            except ZeroDivisionError:
-                self._otherscale = 600
+            self._otherscale = 600 / (self.scale - 1) + 1 if self.scale != 1 else 600
 
             if self._elapsed < self._duration:
                 self._elapsed = min(self._duration, self._elapsed + dt)

@@ -22,24 +22,17 @@ class Axis(Enum):
 
 
 def objects_are_related(first: Base, second: Base | None, world: World) -> bool:
-    try:
-        if first is second or first is second.parent or second is first.parent:
-            return True
-    except AttributeError:
-        pass
-
-    try:
-        if first.name == second.name and first.name is not None:
-            return True
-    except AttributeError:
-        pass
-
-    try:
-        if first.name is not None and second.parent.name == first.name:
-            return True
-    except AttributeError:
-        pass
-
+    if second is None:
+        return False
+    second_parent = getattr(second, "parent", None)
+    if first is second or first is second_parent or second is getattr(first, "parent", None):
+        return True
+    first_name = getattr(first, "name", None)
+    if first_name is not None and (
+        first_name == getattr(second, "name", None)
+        or first_name == getattr(second_parent, "name", None)
+    ):
+        return True
     return second in world.bots and first in world.players
 
 
