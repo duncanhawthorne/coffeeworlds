@@ -1,3 +1,22 @@
+"""Autonomous bot controller inheriting from `Man`.
+
+Navigation modes (selected via `config.USE_WAYPOINT_ROADMAP` and `config.BOT_USE_PHYSICS`):
+1. **Physics Roadmap Mode** (default): Follows `world.roadmap` paths using the exact same
+   physics primitives as a human player (`apply_horizontal_force`, `jump`, `start_scaling`,
+   and grappling `hook`). Temporarily penalizes waypoints after repeated stuck events so
+   replanning explores alternate routes.
+2. **Flight Roadmap Mode** (`BOT_USE_PHYSICS = False`): Directly steers velocity along
+   roadmap edges with local angular sliding around grazed corners.
+3. **Legacy Wall-Follower** (`USE_WAYPOINT_ROADMAP = False`): Reactive CW/CCW wall-hugging
+   with ghost-bot lookahead simulation (`_simulate_wall_route`) and grid loop detection.
+
+Targeting & combat:
+- Bots target non-bot players (and flags/hearts when applicable), ignoring other bots in
+  `world.bots` so multiple bots do not chase or shoot each other.
+- `_solve_ballistic_aim` solves parabolic bullet intercept trajectories and verifies arc
+  clearance before firing.
+"""
+
 from __future__ import annotations
 
 import math
@@ -515,6 +534,7 @@ class Bot(Man):
         self._stuck_count = 0
 
     def _update_target(self) -> None:
+        """Select the bot's current objective (flag return, flag chase, low-health heart, or nearest non-bot player)."""
         online = network.is_server_connected()
         new_target: Any = None
 
@@ -554,6 +574,7 @@ class Bot(Man):
             self._nav_history.clear()
 
     def _update_scale(self, desired_angle: float, direct_clear: bool) -> None:
+        """Dynamically shrink to squeeze through tight passages/corners, or grow in open rooms to climb higher."""
         self.clamp_min_scale()
         gap_lookahead = max(self.scale * 1.5, 40.0)
         can_squeeze_through = not direct_clear and self._is_direction_clear(
@@ -837,6 +858,7 @@ class Bot(Man):
         return best_theta
 
     def _try_fire(self, dt: float) -> None:
+        """Attempt to fire a parabolic shot at the nearest non-bot enemy with a clear ballistic arc."""
         if config.DEBUG_DRAW_ROADMAP:
             return
         self._fire_timer += dt
@@ -864,7 +886,7 @@ class Bot(Man):
         super().update(dt)
 
     def _resolve_roadmap_target(self, goal_pos: Vector2, dt: float) -> Vector2:
-        """Follow the precomputed waypoint roadmap tightly node-by-node."""
+        """Maintain and advance the bot's roadmap path, throttling off-network checks and replanning when needed."""
         if not config.USE_WAYPOINT_ROADMAP or world.roadmap is None:
             return goal_pos
 

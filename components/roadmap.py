@@ -1,3 +1,21 @@
+"""Hybrid 2D navigation roadmap built directly from the destructible collision bitmap.
+
+Architecture overview:
+- **Blue super-rectangles** (`super_rects`): Largest obstacle-free convex boxes found on a
+  200x200 Chebyshev clearance grid. Open rooms are navigated smoothly via BFS over precomputed
+  box adjacency (`_box_adj`) and the Simple Stupid Funnel Algorithm (`_funnel_path`).
+- **Tiered waypoint graph** (`waypoints`, `edges`): Corners of super-rectangles, open-space
+  safe spots (Tier 1), and corridor-centered fallback spots (Tier 2) connected by planar
+  clearance-checked edges, bridged across disconnected shafts with bounded bitmap A*
+  (`_fine_astar`), and stitched at dead ends.
+- **Fast runtime queries**: A 10x10 spatial hash (`_spatial_edges`) accelerates
+  `is_on_network` and `_nearest_network_point`; `_rect_id` gives O(1) box containment lookups;
+  `has_terrain_los`, `ray_free_distance`, and `raycast_terrain` read `_solid_buf` directly
+  with zero per-step allocations.
+- **Destructible terrain**: `on_terrain_destroyed` patches only the blast bounding box in
+  `_solid_buf` and adds newly opened local waypoints/shortcut edges.
+"""
+
 from __future__ import annotations
 
 import heapq
@@ -99,6 +117,7 @@ class WaypointRoadmap:
         return self._solid_buf[iy * self._ow + ix] != 0
 
     def _build_grid(self) -> None:
+        """Build the coarse 100x100 solid grid and 2-pass Chebyshev distance transform (clearance)."""
         n = self.GRID_SIZE
         self._solid = [
             [self._cell_is_solid(gx, gy) for gx in range(n)] for gy in range(n)
@@ -269,6 +288,7 @@ class WaypointRoadmap:
                     self._box_adj[r2].append((r1, p_right, p_left))
 
     def _place_waypoints(self) -> None:
+        """Place rectangle-corner nodes, Tier-1 open-space safe nodes, and Tier-2 corridor nodes."""
         assert self._cmap is not None
         n = self.GRID_SIZE
         cell_w = self._cmap.width() / n
@@ -724,6 +744,7 @@ class WaypointRoadmap:
         return None
 
     def _connected_components(self) -> list[list[int]]:
+        """Return graph connected components sorted largest-first (used to bridge isolated shafts)."""
         visited: set[int] = set()
         components: list[list[int]] = []
         for i in range(len(self.waypoints)):
@@ -951,6 +972,7 @@ class WaypointRoadmap:
                 row[cx].append(pair)
 
     def _rebuild_spatial_hash(self) -> None:
+        """Bucket all edges (and isolated nodes) into a 10x10 grid for fast local network queries."""
         s = self.SPATIAL_GRID_SIZE
         self._spatial_edges = [[[] for _ in range(s)] for _ in range(s)]
         seen_pairs: set[tuple[int, int]] = set()
@@ -1381,6 +1403,7 @@ class WaypointRoadmap:
             smoothed = self._shortcut_super_rectangles(pts)
             return smoothed[1:] if len(smoothed) > 1 else [exit_pt.copy()]
 
+        # Penalize nodes near recently stuck waypoints so replanning tries an alternate route
         penalized_nodes: set[int] = set()
         if penalized_points:
             pen_r_sq = 50.0 * 50.0
