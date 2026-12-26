@@ -647,10 +647,13 @@ class Bot(Man):
                     self._nav_budget = self._BASE_WALL_BUDGET
                     self._clear_cell_history()
             elif loop_detected:
-                path_str = "->".join(f"{x},{y}" for x, y in self._visited_order[-12:])
-                print(
-                    f"[BOT LOOP t={runtime.elapsed_time:.1f}] revisited={self._current_cell} path={path_str}"
-                )
+                if config.DEBUG_PRINT_NAV:
+                    path_str = "->".join(
+                        f"{x},{y}" for x, y in self._visited_order[-12:]
+                    )
+                    print(
+                        f"[BOT LOOP t={runtime.elapsed_time:.1f}] revisited={self._current_cell} path={path_str}"
+                    )
                 self._loop_count += 1
                 self._visited_cells.clear()
                 self._visited_order.clear()
@@ -1035,20 +1038,28 @@ class Bot(Man):
 
     def _find_hook_angle(self, steer_pos: Vector2) -> float | None:
         """Raycast upward/toward steer_pos and pick the solid anchor that best pulls toward steer_pos."""
-        from .beam import Beam
-
         steps = int(70 * self.scale / 32)
         if steps <= 0:
             return None
+        use_fast = world.roadmap is not None and world.roadmap._built
+        if not use_fast:
+            from .beam import Beam
         aim_target = Vector2(steer_pos.x, min(steer_pos.y, self.pos.y) - 80.0)
         base_angle = find_angle(self.pos, aim_target)
+        min_hit_dist_sq = (self.scale * 1.2) ** 2
         best: tuple[float, float] | None = None
         for offset in (0.0, 0.25, -0.25, 0.5, -0.5, 0.8, -0.8, 1.1, -1.1):
             cand = (base_angle + offset) % (2 * math.pi)
             if math.cos(cand) > 0.25:
                 continue
-            hit, hit_pt, _, _ = Beam.raycast(self.pos, cand, steps, ignore=self)
-            if hit is not None and hit_pt is not None and distance(self.pos, hit_pt) > self.scale * 1.2:
+            if use_fast:
+                assert world.roadmap is not None
+                hit_pt = world.roadmap.raycast_terrain(self.pos, cand, steps)
+            else:
+                hit, hit_pt, _, _ = Beam.raycast(self.pos, cand, steps, ignore=self)
+                if hit is None:
+                    hit_pt = None
+            if hit_pt is not None and self.pos.distance_squared_to(hit_pt) > min_hit_dist_sq:
                 # Prefer anchors closer to steer_pos and higher above the bot
                 score = distance(hit_pt, steer_pos) + (hit_pt.y - self.pos.y) * 0.5
                 if best is None or score < best[0]:
@@ -1188,7 +1199,7 @@ class Bot(Man):
             self._stuck_anchor.update(self.pos)
 
         self._diag_timer += dt
-        if config.DEBUG_DRAW_ROADMAP and self._diag_timer >= self._DIAG_INTERVAL:
+        if config.DEBUG_PRINT_NAV and self._diag_timer >= self._DIAG_INTERVAL:
             self._diag_timer = 0.0
             hits = (
                 ("L" if self.last.hit_sides.left else "")

@@ -69,7 +69,7 @@ class WaypointRoadmap:
         self._built = True
         import config
 
-        if config.DEBUG_DRAW_ROADMAP:
+        if config.DEBUG_PRINT_NAV:
             self.print_summary()
             if getattr(config, "DEBUG_VERIFY_ROADMAP", False):
                 self.verify_coverage()
@@ -504,6 +504,37 @@ class WaypointRoadmap:
                     return cleared
             cleared = d
         return max_dist
+
+    def raycast_terrain(
+        self,
+        start: Vector2,
+        angle: float,
+        steps: int,
+        step_size: float = 5.0,
+    ) -> Vector2 | None:
+        """Fast 1-ray terrain hit point directly on _solid_buf (zero Vector2 allocations in loop)."""
+        if not self._built or self._cmap is None or steps <= 0:
+            return None
+        w = self._cmap.width()
+        h = self._cmap.height()
+        x0 = self._cmap.pos.x - w / 2
+        y0 = self._cmap.pos.y - h / 2
+        sx = self._ow / w
+        sy = self._oh / h
+        ow = self._ow
+        sbuf = self._solid_buf
+        dx = math.sin(angle) * step_size
+        dy = math.cos(angle) * step_size
+        ox = start.x - x0
+        oy = start.y - y0
+        for i in range(steps):
+            cx = ox + dx * i
+            cy = oy + dy * i
+            if not (0.0 <= cx < w and 0.0 <= cy < h):
+                return Vector2(x0 + cx, y0 + cy)
+            if sbuf[int(cy * sy) * ow + int(cx * sx)]:
+                return Vector2(x0 + cx, y0 + cy)
+        return None
 
     def _line_clear_grid(self, a: Vector2, b: Vector2) -> bool:
         """Pixel-accurate 3-ray clearance check (zero Vector2 allocations in inner loop)."""
