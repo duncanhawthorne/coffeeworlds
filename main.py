@@ -35,6 +35,8 @@ async def _update_game(dt: float) -> None:
     world.update(dt)
     display.update_camera()
     world.cursor.update(0.0)
+    if world.man._gun is not None:
+        world.man._gun.update(0.0)
 
 
 async def _run_game() -> None:
