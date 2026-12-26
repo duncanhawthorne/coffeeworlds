@@ -110,44 +110,56 @@ class WaypointRoadmap:
         iy = min(self._oh - 1, int((gy + 0.5) * self._oh / n))
         return self._solid_buf[iy * self._ow + ix] != 0
 
+    def _compute_clearance_grid(self, n: int) -> tuple[list[list[bool]], list[list[int]]]:
+        """Sample the solid bitmap onto an n×n grid and run a 2-pass Chebyshev distance transform."""
+        ow, oh = self._ow, self._oh
+        sbuf = self._solid_buf
+        solid = [
+            [
+                sbuf[min(oh - 1, int((gy + 0.5) * oh / n)) * ow + min(ow - 1, int((gx + 0.5) * ow / n))] != 0
+                for gx in range(n)
+            ]
+            for gy in range(n)
+        ]
+        inf = n * 2
+        clr = [[0 if solid[gy][gx] else inf for gx in range(n)] for gy in range(n)]
+        for gy in range(n):
+            row = clr[gy]
+            prev = clr[gy - 1] if gy > 0 else None
+            for gx in range(n):
+                if row[gx] == 0:
+                    continue
+                best = row[gx]
+                if gx > 0:
+                    best = min(best, row[gx - 1] + 1)
+                if prev is not None:
+                    best = min(best, prev[gx] + 1)
+                    if gx > 0:
+                        best = min(best, prev[gx - 1] + 1)
+                    if gx < n - 1:
+                        best = min(best, prev[gx + 1] + 1)
+                row[gx] = best
+        for gy in range(n - 1, -1, -1):
+            row = clr[gy]
+            nxt = clr[gy + 1] if gy < n - 1 else None
+            for gx in range(n - 1, -1, -1):
+                if row[gx] == 0:
+                    continue
+                best = row[gx]
+                if gx < n - 1:
+                    best = min(best, row[gx + 1] + 1)
+                if nxt is not None:
+                    best = min(best, nxt[gx] + 1)
+                    if gx > 0:
+                        best = min(best, nxt[gx - 1] + 1)
+                    if gx < n - 1:
+                        best = min(best, nxt[gx + 1] + 1)
+                row[gx] = best
+        return solid, clr
+
     def _build_grid(self) -> None:
         """Build the coarse 100x100 solid grid and 2-pass Chebyshev distance transform (clearance)."""
-        n = self.GRID_SIZE
-        self._solid = [
-            [self._cell_is_solid(gx, gy) for gx in range(n)] for gy in range(n)
-        ]
-        # 2-pass Chebyshev distance transform from solid cells
-        inf = n * 2
-        clr = [[0 if self._solid[gy][gx] else inf for gx in range(n)] for gy in range(n)]
-        for gy in range(n):
-            for gx in range(n):
-                if clr[gy][gx] == 0:
-                    continue
-                best = clr[gy][gx]
-                if gy > 0:
-                    best = min(best, clr[gy - 1][gx] + 1)
-                    if gx > 0:
-                        best = min(best, clr[gy - 1][gx - 1] + 1)
-                    if gx < n - 1:
-                        best = min(best, clr[gy - 1][gx + 1] + 1)
-                if gx > 0:
-                    best = min(best, clr[gy][gx - 1] + 1)
-                clr[gy][gx] = best
-        for gy in range(n - 1, -1, -1):
-            for gx in range(n - 1, -1, -1):
-                if clr[gy][gx] == 0:
-                    continue
-                best = clr[gy][gx]
-                if gy < n - 1:
-                    best = min(best, clr[gy + 1][gx] + 1)
-                    if gx > 0:
-                        best = min(best, clr[gy + 1][gx - 1] + 1)
-                    if gx < n - 1:
-                        best = min(best, clr[gy + 1][gx + 1] + 1)
-                if gx < n - 1:
-                    best = min(best, clr[gy][gx + 1] + 1)
-                clr[gy][gx] = best
-        self._clearance = clr
+        self._solid, self._clearance = self._compute_clearance_grid(self.GRID_SIZE)
 
     def _world_to_rect_cell(self, pos: Vector2) -> tuple[int, int]:
         assert self._cmap is not None
@@ -162,53 +174,8 @@ class WaypointRoadmap:
         """Find large and half-size smaller convex obstacle-free blue rectangles with wall clearance."""
         assert self._cmap is not None
         rn = self.RECT_GRID_SIZE
-        ow = int(self._cmap.orig_size.x)
-        oh = int(self._cmap.orig_size.y)
-
         # Build 200x200 clearance grid so smaller blue boxes have exact wall clearance
-        inf = rn * 2
-        sbuf = self._solid_buf
-        clr = [
-            [
-                0
-                if sbuf[min(oh - 1, int((gy + 0.5) * oh / rn)) * ow + min(ow - 1, int((gx + 0.5) * ow / rn))]
-                else inf
-                for gx in range(rn)
-            ]
-            for gy in range(rn)
-        ]
-        for gy in range(rn):
-            row = clr[gy]
-            prev = clr[gy - 1] if gy > 0 else None
-            for gx in range(rn):
-                if row[gx] == 0:
-                    continue
-                best = row[gx]
-                if gx > 0:
-                    best = min(best, row[gx - 1] + 1)
-                if prev is not None:
-                    best = min(best, prev[gx] + 1)
-                    if gx > 0:
-                        best = min(best, prev[gx - 1] + 1)
-                    if gx < rn - 1:
-                        best = min(best, prev[gx + 1] + 1)
-                row[gx] = best
-        for gy in range(rn - 1, -1, -1):
-            row = clr[gy]
-            nxt = clr[gy + 1] if gy < rn - 1 else None
-            for gx in range(rn - 1, -1, -1):
-                if row[gx] == 0:
-                    continue
-                best = row[gx]
-                if gx < rn - 1:
-                    best = min(best, row[gx + 1] + 1)
-                if nxt is not None:
-                    best = min(best, nxt[gx] + 1)
-                    if gx > 0:
-                        best = min(best, nxt[gx - 1] + 1)
-                    if gx < rn - 1:
-                        best = min(best, nxt[gx + 1] + 1)
-                row[gx] = best
+        _, clr = self._compute_clearance_grid(rn)
 
         self._rect_id = [[-1 for _ in range(rn)] for _ in range(rn)]
         self.super_rects = []
@@ -628,6 +595,23 @@ class WaypointRoadmap:
         components.sort(key=len, reverse=True)
         return components
 
+    def _add_path_chain(self, u: int, v: int, path: list[Vector2]) -> None:
+        """Promote interior A* bend points to centered waypoints and wire bidirectional edges from u to v."""
+        chain = [u]
+        for pt in path[1:-1]:
+            new_idx = len(self.waypoints)
+            self.waypoints.append(self._center_in_corridor(pt))
+            self.waypoint_is_safe.append(False)
+            self.edges[new_idx] = {}
+            chain.append(new_idx)
+        chain.append(v)
+        for k in range(len(chain) - 1):
+            a_idx, b_idx = chain[k], chain[k + 1]
+            a, b = self.waypoints[a_idx], self.waypoints[b_idx]
+            d = distance(a, b)
+            self.edges[a_idx][b_idx] = (d, [a.copy(), b.copy()])
+            self.edges[b_idx][a_idx] = (d, [b.copy(), a.copy()])
+
     def _bridge_disconnected_components(self) -> None:
         """Bridge disconnected shaft/tunnel components by promoting A* corner bends to real waypoints."""
         failed_pairs: set[tuple[int, int]] = set()
@@ -655,20 +639,7 @@ class WaypointRoadmap:
             if path is None or len(path) < 2:
                 failed_pairs.add((min(u, v), max(u, v)))
                 continue
-            chain = [u]
-            for pt in path[1:-1]:
-                new_idx = len(self.waypoints)
-                self.waypoints.append(self._center_in_corridor(pt))
-                self.waypoint_is_safe.append(False)
-                self.edges[new_idx] = {}
-                chain.append(new_idx)
-            chain.append(v)
-            for k in range(len(chain) - 1):
-                a_idx, b_idx = chain[k], chain[k + 1]
-                a, b = self.waypoints[a_idx], self.waypoints[b_idx]
-                d = distance(a, b)
-                self.edges[a_idx][b_idx] = (d, [a.copy(), b.copy()])
-                self.edges[b_idx][a_idx] = (d, [b.copy(), a.copy()])
+            self._add_path_chain(u, v, path)
 
     def _connect_rectangle_edges(self, accepted: list[tuple[int, int]]) -> None:
         """Connect the 4 perimeter edges of each blue rectangle, plus touching rectangles."""
@@ -887,20 +858,7 @@ class WaypointRoadmap:
                 if path_len > 700.0:
                     continue
 
-                chain = [u]
-                for pt in path[1:-1]:
-                    new_idx = len(self.waypoints)
-                    self.waypoints.append(self._center_in_corridor(pt))
-                    self.waypoint_is_safe.append(False)
-                    self.edges[new_idx] = {}
-                    chain.append(new_idx)
-                chain.append(v)
-                for k in range(len(chain) - 1):
-                    a_idx, b_idx = chain[k], chain[k + 1]
-                    a, b = self.waypoints[a_idx], self.waypoints[b_idx]
-                    d = distance(a, b)
-                    self.edges[a_idx][b_idx] = (d, [a.copy(), b.copy()])
-                    self.edges[b_idx][a_idx] = (d, [b.copy(), a.copy()])
+                self._add_path_chain(u, v, path)
                 break
 
     def on_terrain_destroyed(self, world_x: float, world_y: float, radius: float) -> None:
