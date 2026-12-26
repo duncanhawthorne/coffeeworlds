@@ -38,6 +38,8 @@ class Bot(Man):
     _MAP_PRINT_DIVISIONS = 200
     _LOOP_REVISIT_MIN_AGE = 1.5
     _ROADMAP_REPLAN_INTERVAL = 0.75
+    _ON_NETWORK_CHECK_INTERVAL = 0.2
+    _STUCK_PENALTY_DURATION = 8.0
     _DIAG_INTERVAL = 0.5
     DEBUG_LOG = False
     DEBUG_PRINT_MAP = False
@@ -78,6 +80,9 @@ class Bot(Man):
         self._physics_unstuck_timer = 0.0
         self._physics_unstuck_dir = 1
         self._off_network_timer = 0.0
+        self._on_network_check_timer = self._ON_NETWORK_CHECK_INTERVAL
+        self._is_on_network_cached = True
+        self._penalized_waypoints: list[tuple[Vector2, float]] = []
         self._no_los_timer = 0.0
 
         self._fire_timer = self.FIRE_COOLDOWN
@@ -855,7 +860,12 @@ class Bot(Man):
             self._roadmap_replan_timer = self._ROADMAP_REPLAN_INTERVAL
             return goal_pos
 
-        if world.roadmap.is_on_network(self.pos):
+        self._on_network_check_timer += dt
+        if self._on_network_check_timer >= self._ON_NETWORK_CHECK_INTERVAL:
+            self._on_network_check_timer = 0.0
+            self._is_on_network_cached = world.roadmap.is_on_network(self.pos)
+
+        if self._is_on_network_cached:
             self._off_network_timer = 0.0
         else:
             self._off_network_timer += dt
@@ -876,7 +886,14 @@ class Bot(Man):
             )
         )
         if need_replan:
-            self._roadmap_path = world.roadmap.find_path(self.pos, goal_pos)
+            now = runtime.elapsed_time
+            self._penalized_waypoints = [
+                (pt, exp) for pt, exp in self._penalized_waypoints if exp > now
+            ]
+            pen_pts = [pt for pt, _ in self._penalized_waypoints] or None
+            self._roadmap_path = world.roadmap.find_path(
+                self.pos, goal_pos, penalized_points=pen_pts
+            )
             self._roadmap_replan_timer = 0.0
             self._off_network_timer = 0.0
             self._no_los_timer = 0.0
@@ -892,6 +909,24 @@ class Bot(Man):
             and distance(self.pos, self._roadmap_path[0]) <= reach_radius
         ):
             self._roadmap_path.pop(0)
+
+        # In physics mode, advance past wp0 if we already have clear LOS to wp1 and have progressed past wp0
+        if config.BOT_USE_PHYSICS:
+            normal_pass_radius = max(self.scale * 2.5, 90.0)
+            while len(self._roadmap_path) >= 2:
+                wp0 = self._roadmap_path[0]
+                wp1 = self._roadmap_path[1]
+                if not self._has_line_of_sight(wp1):
+                    break
+                closer_to_next = distance(self.pos, wp1) < distance(wp0, wp1)
+                passed_normal = (
+                    (self.pos - wp0).dot(wp1 - wp0) > 0.0
+                    and distance(self.pos, wp0) <= normal_pass_radius
+                )
+                if closer_to_next or passed_normal:
+                    self._roadmap_path.pop(0)
+                else:
+                    break
 
         return self._roadmap_path[0] if self._roadmap_path else goal_pos
 
@@ -972,6 +1007,13 @@ class Bot(Man):
                         self._escape_angle = self._best_escape_angle()
                     self._escape_timer = 0.35
                     if self._stuck_count >= 2:
+                        if self._roadmap_path:
+                            self._penalized_waypoints.append(
+                                (
+                                    self._roadmap_path[0].copy(),
+                                    runtime.elapsed_time + self._STUCK_PENALTY_DURATION,
+                                )
+                            )
                         self._roadmap_path.clear()
                         self._stuck_count = 0
                 else:
@@ -1117,6 +1159,13 @@ class Bot(Man):
                         self.jump()
                         self._jump_cooldown = 0.28
                     if self._stuck_count >= 2:
+                        if self._roadmap_path:
+                            self._penalized_waypoints.append(
+                                (
+                                    self._roadmap_path[0].copy(),
+                                    runtime.elapsed_time + self._STUCK_PENALTY_DURATION,
+                                )
+                            )
                         self._roadmap_path.clear()
                         self._stuck_count = 0
                 else:

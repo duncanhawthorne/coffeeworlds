@@ -27,6 +27,7 @@ class WaypointRoadmap:
     EDGE_NEIGHBORS = 6
     LARGE_SUPER_RECT_CELLS = 6  # Same size as 3x3 on 100x100 grid (~144x81px)
     SMALL_SUPER_RECT_CELLS = 3  # Half the size (~72x40px), still with wall clearance
+    SPATIAL_GRID_SIZE = 10
 
     def __init__(self) -> None:
         self.waypoints: list[Vector2] = []
@@ -38,6 +39,8 @@ class WaypointRoadmap:
         self._rect_id: list[list[int]] = []
         self.super_rects: list[tuple[Vector2, Vector2]] = []
         self._rect_corners: list[tuple[int, int, int, int]] = []
+        self._box_adj: dict[int, list[tuple[int, Vector2, Vector2]]] = {}
+        self._spatial_edges: list[list[list[tuple[int, int]]]] = []
         self._cmap: Ground | None = None
         self._ow = 0
         self._oh = 0
@@ -252,6 +255,17 @@ class WaypointRoadmap:
                 tl = Vector2(wx0 + x0 * w / rn, wy0 + y0 * h / rn)
                 br = Vector2(wx0 + (x1 + 1) * w / rn, wy0 + (y1 + 1) * h / rn)
                 self.super_rects.append((tl, br))
+
+        # Precompute adjacency list of touching blue boxes with oriented (left, right) portals
+        num_rects = len(self.super_rects)
+        self._box_adj = {r: [] for r in range(num_rects)}
+        for r1 in range(num_rects):
+            for r2 in range(r1 + 1, num_rects):
+                portal = self._shared_portal(r1, r2)
+                if portal is not None:
+                    p_left, p_right = portal
+                    self._box_adj[r1].append((r2, p_left, p_right))
+                    self._box_adj[r2].append((r1, p_right, p_left))
 
     def _place_waypoints(self) -> None:
         assert self._cmap is not None
@@ -776,6 +790,43 @@ class WaypointRoadmap:
 
         self._bridge_disconnected_components()
         self._stitch_dead_ends()
+        self._rebuild_spatial_hash()
+
+    def _spatial_cell_coords(self, x: float, y: float) -> tuple[int, int]:
+        assert self._cmap is not None
+        w = self._cmap.width()
+        h = self._cmap.height()
+        s = self.SPATIAL_GRID_SIZE
+        cx = max(0, min(s - 1, int((x - (self._cmap.pos.x - w / 2)) / w * s)))
+        cy = max(0, min(s - 1, int((y - (self._cmap.pos.y - h / 2)) / h * s)))
+        return cx, cy
+
+    def _add_edge_to_spatial_hash(self, i: int, j: int) -> None:
+        if not self._spatial_edges:
+            return
+        pair = (min(i, j), max(i, j))
+        a = self.waypoints[pair[0]]
+        b = self.waypoints[pair[1]]
+        cx0, cy0 = self._spatial_cell_coords(min(a.x, b.x), min(a.y, b.y))
+        cx1, cy1 = self._spatial_cell_coords(max(a.x, b.x), max(a.y, b.y))
+        for cy in range(cy0, cy1 + 1):
+            row = self._spatial_edges[cy]
+            for cx in range(cx0, cx1 + 1):
+                row[cx].append(pair)
+
+    def _rebuild_spatial_hash(self) -> None:
+        s = self.SPATIAL_GRID_SIZE
+        self._spatial_edges = [[[] for _ in range(s)] for _ in range(s)]
+        seen_pairs: set[tuple[int, int]] = set()
+        for i, nbrs in self.edges.items():
+            if not nbrs:
+                self._add_edge_to_spatial_hash(i, i)
+                continue
+            for j in nbrs:
+                pair = (min(i, j), max(i, j))
+                if pair not in seen_pairs:
+                    seen_pairs.add(pair)
+                    self._add_edge_to_spatial_hash(pair[0], pair[1])
 
     def _stitch_dead_ends(self) -> None:
         """Connect degree-1 dead-end waypoints to nearby waypoints that aren't already close in the graph."""
@@ -882,6 +933,7 @@ class WaypointRoadmap:
                     a = self.waypoints[i]
                     self.edges[new_idx][i] = (d, [cand.copy(), a.copy()])
                     self.edges[i][new_idx] = (d, [a.copy(), cand.copy()])
+                    self._add_edge_to_spatial_hash(new_idx, i)
                 local_wps.append(new_idx)
 
         # 3. Check only waypoints near the blast for newly opened straight-line shortcuts
@@ -897,6 +949,7 @@ class WaypointRoadmap:
                 if d <= self.EDGE_MAX_DIST and self._line_clear_grid(a, b):
                     self.edges[i][j] = (d, [a.copy(), b.copy()])
                     self.edges[j][i] = (d, [b.copy(), a.copy()])
+                    self._add_edge_to_spatial_hash(i, j)
 
     def is_on_network(self, pos: Vector2, tolerance: float = 28.0) -> bool:
         """Return True if pos is inside any blue super-rectangle or within tolerance of a black edge/node."""
@@ -905,21 +958,25 @@ class WaypointRoadmap:
         if self._rects_containing(pos):
             return True
         tol_sq = tolerance * tolerance
+        cx0, cy0 = self._spatial_cell_coords(pos.x - tolerance, pos.y - tolerance)
+        cx1, cy1 = self._spatial_cell_coords(pos.x + tolerance, pos.y + tolerance)
         seen_pairs: set[tuple[int, int]] = set()
-        for i, nbrs in self.edges.items():
-            a = self.waypoints[i]
-            if not nbrs:
-                if pos.distance_squared_to(a) <= tol_sq:
-                    return True
-                continue
-            for j in nbrs:
-                pair = (min(i, j), max(i, j))
-                if pair in seen_pairs:
-                    continue
-                seen_pairs.add(pair)
-                proj = self._closest_point_on_segment(a, self.waypoints[j], pos)
-                if pos.distance_squared_to(proj) <= tol_sq:
-                    return True
+        for cy in range(cy0, cy1 + 1):
+            row = self._spatial_edges[cy]
+            for cx in range(cx0, cx1 + 1):
+                for pair in row[cx]:
+                    if pair in seen_pairs:
+                        continue
+                    seen_pairs.add(pair)
+                    i, j = pair
+                    a = self.waypoints[i]
+                    if i == j:
+                        if pos.distance_squared_to(a) <= tol_sq:
+                            return True
+                    else:
+                        proj = self._closest_point_on_segment(a, self.waypoints[j], pos)
+                        if pos.distance_squared_to(proj) <= tol_sq:
+                            return True
         return False
 
     def _rects_containing(self, pos: Vector2, margin: float = 4.0) -> set[int]:
@@ -935,35 +992,49 @@ class WaypointRoadmap:
 
     def _nearest_network_point(self, pos: Vector2) -> tuple[Vector2, int, int] | None:
         """Find the closest point on the waypoint network (nodes or edges) with clear LOS to pos."""
-        if not self.waypoints:
+        if not self.waypoints or self._cmap is None:
             return None
 
         best_los: tuple[float, Vector2, int, int] | None = None
         best_any: tuple[float, Vector2, int, int] | None = None
 
-        # Check all edges (includes their endpoint vertices via t=0 and t=1)
+        s = self.SPATIAL_GRID_SIZE
+        cx0, cy0 = self._spatial_cell_coords(pos.x, pos.y)
+        min_cell_dim = min(self._cmap.width() / s, self._cmap.height() / s)
         seen_pairs: set[tuple[int, int]] = set()
-        for i, nbrs in self.edges.items():
-            a = self.waypoints[i]
-            if not nbrs:
-                d = distance(pos, a)
-                if best_any is None or d < best_any[0]:
-                    best_any = (d, a.copy(), i, i)
-                if (best_los is None or d < best_los[0]) and self._line_clear_grid(pos, a):
-                    best_los = (d, a.copy(), i, i)
-                continue
-            for j in nbrs:
-                pair = (min(i, j), max(i, j))
-                if pair in seen_pairs:
-                    continue
-                seen_pairs.add(pair)
-                b = self.waypoints[j]
-                proj = self._closest_point_on_segment(a, b, pos)
-                d = distance(pos, proj)
-                if best_any is None or d < best_any[0]:
-                    best_any = (d, proj, i, j)
-                if (best_los is None or d < best_los[0]) and self._line_clear_grid(pos, proj):
-                    best_los = (d, proj, i, j)
+
+        for ring in range(s):
+            y_lo = max(0, cy0 - ring)
+            y_hi = min(s - 1, cy0 + ring)
+            x_lo = max(0, cx0 - ring)
+            x_hi = min(s - 1, cx0 + ring)
+
+            for cy in range(y_lo, y_hi + 1):
+                row = self._spatial_edges[cy]
+                for cx in range(x_lo, x_hi + 1):
+                    if ring > 0 and x_lo < cx < x_hi and y_lo < cy < y_hi:
+                        continue
+                    for pair in row[cx]:
+                        if pair in seen_pairs:
+                            continue
+                        seen_pairs.add(pair)
+                        i, j = pair
+                        a = self.waypoints[i]
+                        if i == j:
+                            proj = a.copy()
+                        else:
+                            proj = self._closest_point_on_segment(a, self.waypoints[j], pos)
+                        d = distance(pos, proj)
+                        if best_any is None or d < best_any[0]:
+                            best_any = (d, proj, i, j)
+                        if (best_los is None or d < best_los[0]) and self._line_clear_grid(
+                            pos, proj
+                        ):
+                            best_los = (d, proj, i, j)
+
+            # Any edge in ring + 1 is at least ring * min_cell_dim away from pos
+            if best_los is not None and ring >= 1 and best_los[0] <= ring * min_cell_dim:
+                break
 
         chosen = best_los if best_los is not None else best_any
         if chosen is None:
@@ -1005,23 +1076,26 @@ class WaypointRoadmap:
         # In screen/world coords (y down): cross < 0 means p1 is to the left of c1->c2
         return (p1, p2) if cross <= 0 else (p2, p1)
 
-    def _find_box_chain(self, start_rects: set[int], end_rects: set[int]) -> list[int] | None:
-        """BFS over contiguous blue super-rectangles to find a short box channel from start_rects to end_rects."""
+    def _find_box_chain_portals(
+        self, start_rects: set[int], end_rects: set[int]
+    ) -> list[tuple[Vector2, Vector2]] | None:
+        """BFS over precomputed blue super-rectangle adjacency, returning oriented portals."""
         from collections import deque
 
-        queue: deque[list[int]] = deque([r] for r in start_rects)
+        queue: deque[tuple[int, list[tuple[Vector2, Vector2]]]] = deque(
+            (r, []) for r in start_rects
+        )
         visited = set(start_rects)
         while queue:
-            chain = queue.popleft()
-            cur = chain[-1]
+            cur, portals = queue.popleft()
             if cur in end_rects:
-                return chain
-            if len(chain) >= 8:
+                return portals
+            if len(portals) >= 7:
                 continue
-            for nxt in range(len(self.super_rects)):
-                if nxt not in visited and self._shared_portal(cur, nxt) is not None:
+            for nxt, p_left, p_right in self._box_adj.get(cur, ()):
+                if nxt not in visited:
                     visited.add(nxt)
-                    queue.append([*chain, nxt])
+                    queue.append((nxt, [*portals, (p_left, p_right)]))
         return None
 
     @staticmethod
@@ -1109,22 +1183,13 @@ class WaypointRoadmap:
                     rects_b = self._rects_containing(pts[cand_far])
                     if not rects_b:
                         continue
-                    chain = self._find_box_chain(rects_a, rects_b)
-                    if chain is not None and len(chain) >= 2:
-                        portals: list[tuple[Vector2, Vector2]] = []
-                        valid = True
-                        for k in range(len(chain) - 1):
-                            portal = self._shared_portal(chain[k], chain[k + 1])
-                            if portal is None:
-                                valid = False
-                                break
-                            portals.append(portal)
-                        if valid:
-                            sub = self._funnel_path(pts[idx], pts[cand_far], portals)
-                            out.extend(sub[1:])
-                            idx = cand_far
-                            funneled = True
-                            break
+                    portals = self._find_box_chain_portals(rects_a, rects_b)
+                    if portals:
+                        sub = self._funnel_path(pts[idx], pts[cand_far], portals)
+                        out.extend(sub[1:])
+                        idx = cand_far
+                        funneled = True
+                        break
                 if funneled:
                     continue
 
@@ -1132,7 +1197,12 @@ class WaypointRoadmap:
             idx += 1
         return out
 
-    def find_path(self, start: Vector2, goal: Vector2) -> list[Vector2]:
+    def find_path(
+        self,
+        start: Vector2,
+        goal: Vector2,
+        penalized_points: list[Vector2] | None = None,
+    ) -> list[Vector2]:
         """Snap start and goal onto the closest LOS network points (nodes or edges), run A*, and funnel blue boxes."""
         if not self._built or not self.waypoints:
             return []
@@ -1146,16 +1216,10 @@ class WaypointRoadmap:
 
         # Direct funnel if start and goal are connected by a contiguous chain of blue boxes
         if start_rects and goal_rects:
-            chain = self._find_box_chain(start_rects, goal_rects)
-            if chain is not None and len(chain) >= 2:
-                portals = [
-                    p
-                    for k in range(len(chain) - 1)
-                    if (p := self._shared_portal(chain[k], chain[k + 1])) is not None
-                ]
-                if len(portals) == len(chain) - 1:
-                    sub = self._funnel_path(start, goal, portals)
-                    return sub[1:] if len(sub) > 1 else [goal.copy()]
+            portals = self._find_box_chain_portals(start_rects, goal_rects)
+            if portals:
+                sub = self._funnel_path(start, goal, portals)
+                return sub[1:] if len(sub) > 1 else [goal.copy()]
 
         entry = self._nearest_network_point(start)
         exit_pt_info = self._nearest_network_point(goal)
@@ -1170,6 +1234,15 @@ class WaypointRoadmap:
             pts = [start.copy(), entry_pt.copy(), exit_pt.copy()]
             smoothed = self._shortcut_super_rectangles(pts)
             return smoothed[1:] if len(smoothed) > 1 else [exit_pt.copy()]
+
+        penalized_nodes: set[int] = set()
+        if penalized_points:
+            pen_r_sq = 50.0 * 50.0
+            for idx, wp in enumerate(self.waypoints):
+                for pp in penalized_points:
+                    if wp.distance_squared_to(pp) <= pen_r_sq:
+                        penalized_nodes.add(idx)
+                        break
 
         start_id = -1
         goal_id = -2
@@ -1222,6 +1295,8 @@ class WaypointRoadmap:
                     nbrs_iter.append((goal_id, distance(self.waypoints[cur], exit_pt)))
 
             for nxt, edge_cost in nbrs_iter:
+                if penalized_nodes and (cur in penalized_nodes or nxt in penalized_nodes):
+                    edge_cost = edge_cost * 4.0 + 600.0
                 ng = cur_g + edge_cost
                 if ng < g_score.get(nxt, float("inf")):
                     g_score[nxt] = ng
