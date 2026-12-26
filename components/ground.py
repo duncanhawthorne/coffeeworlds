@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import math
 import random
 from typing import TYPE_CHECKING
 
@@ -29,6 +30,109 @@ class Ground(Transformable):
         super().__init__(image_path, secondary_image_path)
         self._image1 = self.image
         self._image3: pygame.Surface | None = None
+
+    def has_terrain_los(self, a: Vector2, b: Vector2, step: float = 8.0) -> bool:
+        """Fast 1-ray terrain line-of-sight check directly on self.array (zero Vector2 allocations)."""
+        arr = getattr(self, "array", None)
+        if arr is None:
+            return True
+        dx_total = b.x - a.x
+        dy_total = b.y - a.y
+        dist = math.hypot(dx_total, dy_total)
+        if dist <= 1.0:
+            return True
+        ow, oh, sbuf = arr
+        w = self.width()
+        h = self.height()
+        x0 = self.pos.x - w / 2
+        y0 = self.pos.y - h / 2
+        sx = ow / w
+        sy = oh / h
+        steps = max(1, int(dist / step))
+        inv_steps = 1.0 / steps
+        dx = dx_total * inv_steps
+        dy = dy_total * inv_steps
+        ax = a.x - x0
+        ay = a.y - y0
+        for i in range(1, steps + 1):
+            cx = ax + dx * i
+            cy = ay + dy * i
+            if not (0.0 <= cx < w and 0.0 <= cy < h):
+                return False
+            if sbuf[int(cy * sy) * ow + int(cx * sx)]:
+                return False
+        return True
+
+    def ray_free_distance(
+        self,
+        origin: Vector2,
+        angle: float,
+        max_dist: float,
+        half_w: float,
+        step: float,
+    ) -> float:
+        """Fast 3-ray clearance distance check directly on self.array (zero Vector2 allocations)."""
+        arr = getattr(self, "array", None)
+        if arr is None:
+            return max_dist
+        ow, oh, sbuf = arr
+        w = self.width()
+        h = self.height()
+        x0 = self.pos.x - w / 2
+        y0 = self.pos.y - h / 2
+        sx = ow / w
+        sy = oh / h
+        steps = max(1, int(max_dist / step))
+        dx = math.sin(angle)
+        dy = math.cos(angle)
+        px = dy * half_w
+        py = -dx * half_w
+        ox = origin.x - x0
+        oy = origin.y - y0
+        cleared = 0.0
+        for i in range(steps + 1):
+            d = min(max_dist, i * step)
+            total = d + half_w
+            cx = ox + dx * total
+            cy = oy + dy * total
+            for tx, ty in ((cx, cy), (cx + px, cy + py), (cx - px, cy - py)):
+                if not (0.0 <= tx < w and 0.0 <= ty < h):
+                    return cleared
+                if sbuf[int(ty * sy) * ow + int(tx * sx)]:
+                    return cleared
+            cleared = d
+        return max_dist
+
+    def raycast_terrain(
+        self,
+        start: Vector2,
+        angle: float,
+        steps: int,
+        step_size: float = 5.0,
+    ) -> Vector2 | None:
+        """Fast 1-ray terrain hit point directly on self.array (zero Vector2 allocations in loop)."""
+        arr = getattr(self, "array", None)
+        if arr is None or steps <= 0:
+            return None
+        ow, oh, sbuf = arr
+        w = self.width()
+        h = self.height()
+        x0 = self.pos.x - w / 2
+        y0 = self.pos.y - h / 2
+        sx = ow / w
+        sy = oh / h
+        dx = math.sin(angle) * step_size
+        dy = math.cos(angle) * step_size
+        ox = start.x - x0
+        oy = start.y - y0
+        for i in range(steps):
+            cx = ox + dx * i
+            cy = oy + dy * i
+            if not (0.0 <= cx < w and 0.0 <= cy < h):
+                return Vector2(x0 + cx, y0 + cy)
+            if sbuf[int(cy * sy) * ow + int(cx * sx)]:
+                return Vector2(x0 + cx, y0 + cy)
+        return None
 
     def find_empty_position(self) -> Vector2:
         random.seed()

@@ -4,12 +4,10 @@ import math
 from collections.abc import Sequence
 from enum import Enum, auto
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import pygame
 from pygame import Vector2
-
-from runtime import wasm
 
 if TYPE_CHECKING:
     from components.base import Base
@@ -88,9 +86,8 @@ def load_sound(filename: str) -> pygame.mixer.Sound:
     return sound
 
 
-def make_collision_array(surface: pygame.Surface) -> Any:
-    if not wasm:
-        return pygame.surfarray.array2d(surface)
+def make_collision_array(surface: pygame.Surface) -> tuple[int, int, bytearray]:
+    """Build a flat row-major solid byte buffer (w, h, bytearray) with 1=solid, 0=empty."""
     w, h = surface.get_size()
     raw = pygame.image.tobytes(surface, "RGB")
     solid = bytearray(
@@ -101,12 +98,6 @@ def make_collision_array(surface: pygame.Surface) -> Any:
 
 
 def collision_pixel_is_solid(item: Base, x: int, y: int) -> bool:
-    if not wasm:
-        w, h = item.array.shape
-        if x < 0 or y < 0 or x >= w or y >= h:
-            return False
-        return item.array[x][y] != 16777215
-
     w, h, solid = item.array
     if x < 0 or y < 0 or x >= w or y >= h:
         return False
@@ -114,9 +105,6 @@ def collision_pixel_is_solid(item: Base, x: int, y: int) -> bool:
 
 
 def clear_collision_pixel(item: Base, x: int, y: int) -> None:
-    if wasm:
-        w, h, solid = item.array
-        if 0 <= x < w and 0 <= y < h:
-            solid[y * w + x] = 0
-    else:
-        item.array[x][y] = 16777215
+    w, h, solid = item.array
+    if 0 <= x < w and 0 <= y < h:
+        solid[y * w + x] = 0

@@ -86,8 +86,8 @@ class Bot(Man, LegacyWallFollowerMixin):
         return self._target.pos if hasattr(self._target, "pos") else self._target
 
     def _has_line_of_sight(self, target_pos: Vector2) -> bool:
-        if world.roadmap is not None and world.roadmap._built:
-            return world.roadmap.has_terrain_los(self.pos, target_pos, step=8.0)
+        if world.collision_map is not None and hasattr(world.collision_map, "array"):
+            return world.collision_map.has_terrain_los(self.pos, target_pos, step=8.0)
         dist = distance(self.pos, target_pos)
         if dist <= 1.0:
             return True
@@ -110,8 +110,8 @@ class Bot(Man, LegacyWallFollowerMixin):
         aspect = self.orig_size.y / self.orig_size.x if self.orig_size.x > 0 else 1.0
         half_w = max(scale, scale * aspect) * 0.55
         step = max(8.0, scale * 0.35)
-        if world.roadmap is not None and world.roadmap._built:
-            return world.roadmap.ray_free_distance(
+        if world.collision_map is not None and hasattr(world.collision_map, "array"):
+            return world.collision_map.ray_free_distance(
                 self.pos, angle, max_dist, half_w, step
             )
         steps = max(1, int(max_dist / step))
@@ -564,7 +564,9 @@ class Bot(Man, LegacyWallFollowerMixin):
         steps = int(70 * self.scale / 32)
         if steps <= 0:
             return None
-        use_fast = world.roadmap is not None and world.roadmap._built
+        use_fast = world.collision_map is not None and hasattr(
+            world.collision_map, "array"
+        )
         if not use_fast:
             from .beam import Beam
         aim_target = Vector2(steer_pos.x, min(steer_pos.y, self.pos.y) - 80.0)
@@ -576,8 +578,8 @@ class Bot(Man, LegacyWallFollowerMixin):
             if math.cos(cand) > 0.25:
                 continue
             if use_fast:
-                assert world.roadmap is not None
-                hit_pt = world.roadmap.raycast_terrain(self.pos, cand, steps)
+                assert world.collision_map is not None
+                hit_pt = world.collision_map.raycast_terrain(self.pos, cand, steps)
             else:
                 hit, hit_pt, _, _ = Beam.raycast(self.pos, cand, steps, ignore=self)
                 if hit is None:

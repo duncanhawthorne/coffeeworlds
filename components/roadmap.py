@@ -66,15 +66,9 @@ class WaypointRoadmap:
         self._built = False
 
     def _refresh_solid_buf(self) -> None:
-        """Build a fast mutable flat row-major solid byte buffer (1=solid, 0=empty) for both desktop and WASM."""
+        """Bind directly to the collision map's shared flat row-major solid byte buffer (1=solid, 0=empty)."""
         assert self._cmap is not None
-        self._ow = int(self._cmap.orig_size.x)
-        self._oh = int(self._cmap.orig_size.y)
-        arr = self._cmap.array
-        if isinstance(arr, tuple):
-            self._solid_buf = arr[2]
-        else:
-            self._solid_buf = bytearray((arr.T != 16777215).tobytes())
+        self._ow, self._oh, self._solid_buf = self._cmap.array
 
     def build(self, collision_map: Ground) -> None:
         """Build the 100x100 grid, blue super-rectangles, Tier-1/Tier-2 waypoints, and planar edges."""
@@ -452,109 +446,6 @@ class WaypointRoadmap:
             if not self._world_pos_is_solid(cand):
                 p = cand
         return p
-
-    def has_terrain_los(self, a: Vector2, b: Vector2, step: float = 8.0) -> bool:
-        """Fast 1-ray terrain line-of-sight check directly on _solid_buf (zero Vector2 allocations)."""
-        if not self._built or self._cmap is None:
-            return True
-        dx_total = b.x - a.x
-        dy_total = b.y - a.y
-        dist = math.hypot(dx_total, dy_total)
-        if dist <= 1.0:
-            return True
-        w = self._cmap.width()
-        h = self._cmap.height()
-        x0 = self._cmap.pos.x - w / 2
-        y0 = self._cmap.pos.y - h / 2
-        sx = self._ow / w
-        sy = self._oh / h
-        ow = self._ow
-        sbuf = self._solid_buf
-        steps = max(1, int(dist / step))
-        inv_steps = 1.0 / steps
-        dx = dx_total * inv_steps
-        dy = dy_total * inv_steps
-        ax = a.x - x0
-        ay = a.y - y0
-        for i in range(1, steps + 1):
-            cx = ax + dx * i
-            cy = ay + dy * i
-            if not (0.0 <= cx < w and 0.0 <= cy < h):
-                return False
-            if sbuf[int(cy * sy) * ow + int(cx * sx)]:
-                return False
-        return True
-
-    def ray_free_distance(
-        self,
-        origin: Vector2,
-        angle: float,
-        max_dist: float,
-        half_w: float,
-        step: float,
-    ) -> float:
-        """Fast 3-ray clearance distance check directly on _solid_buf (zero Vector2 allocations)."""
-        if not self._built or self._cmap is None:
-            return max_dist
-        w = self._cmap.width()
-        h = self._cmap.height()
-        x0 = self._cmap.pos.x - w / 2
-        y0 = self._cmap.pos.y - h / 2
-        sx = self._ow / w
-        sy = self._oh / h
-        ow = self._ow
-        sbuf = self._solid_buf
-        steps = max(1, int(max_dist / step))
-        dx = math.sin(angle)
-        dy = math.cos(angle)
-        px = dy * half_w
-        py = -dx * half_w
-        ox = origin.x - x0
-        oy = origin.y - y0
-        cleared = 0.0
-        for i in range(steps + 1):
-            d = min(max_dist, i * step)
-            total = d + half_w
-            cx = ox + dx * total
-            cy = oy + dy * total
-            for tx, ty in ((cx, cy), (cx + px, cy + py), (cx - px, cy - py)):
-                if not (0.0 <= tx < w and 0.0 <= ty < h):
-                    return cleared
-                if sbuf[int(ty * sy) * ow + int(tx * sx)]:
-                    return cleared
-            cleared = d
-        return max_dist
-
-    def raycast_terrain(
-        self,
-        start: Vector2,
-        angle: float,
-        steps: int,
-        step_size: float = 5.0,
-    ) -> Vector2 | None:
-        """Fast 1-ray terrain hit point directly on _solid_buf (zero Vector2 allocations in loop)."""
-        if not self._built or self._cmap is None or steps <= 0:
-            return None
-        w = self._cmap.width()
-        h = self._cmap.height()
-        x0 = self._cmap.pos.x - w / 2
-        y0 = self._cmap.pos.y - h / 2
-        sx = self._ow / w
-        sy = self._oh / h
-        ow = self._ow
-        sbuf = self._solid_buf
-        dx = math.sin(angle) * step_size
-        dy = math.cos(angle) * step_size
-        ox = start.x - x0
-        oy = start.y - y0
-        for i in range(steps):
-            cx = ox + dx * i
-            cy = oy + dy * i
-            if not (0.0 <= cx < w and 0.0 <= cy < h):
-                return Vector2(x0 + cx, y0 + cy)
-            if sbuf[int(cy * sy) * ow + int(cx * sx)]:
-                return Vector2(x0 + cx, y0 + cy)
-        return None
 
     def _line_clear_grid(self, a: Vector2, b: Vector2) -> bool:
         """Pixel-accurate 3-ray clearance check (zero Vector2 allocations in inner loop)."""
@@ -1041,29 +932,11 @@ class WaypointRoadmap:
                 break
 
     def on_terrain_destroyed(self, world_x: float, world_y: float, radius: float) -> None:
-        """Locally update solid pixels in the blast box and add any new shortcut edges nearby."""
+        """Add any newly opened waypoints/shortcut edges near a blast (_solid_buf is shared with collision_map)."""
         if not self._built or self._cmap is None:
             return
-        w = self._cmap.width()
-        h = self._cmap.height()
-        x0 = self._cmap.pos.x - w / 2
-        y0 = self._cmap.pos.y - h / 2
-        ow, oh = self._ow, self._oh
 
-        # 1. Update only the blast bounding box in _solid_buf (no full-map copy)
-        if not isinstance(self._cmap.array, tuple):
-            ix0 = max(0, int((world_x - radius - x0) * ow / w) - 1)
-            ix1 = min(ow - 1, int((world_x + radius - x0) * ow / w) + 1)
-            iy0 = max(0, int((world_y - radius - y0) * oh / h) - 1)
-            iy1 = min(oh - 1, int((world_y + radius - y0) * oh / h) + 1)
-            arr = self._cmap.array
-            sbuf = self._solid_buf
-            for iy in range(iy0, iy1 + 1):
-                row_off = iy * ow
-                for ix in range(ix0, ix1 + 1):
-                    sbuf[row_off + ix] = 1 if arr[ix, iy] != 16777215 else 0
-
-        # 2. Check if a new waypoint fits in the destroyed space and can link into the network
+        # 1. Check if a new waypoint fits in the destroyed space and can link into the network
         center = Vector2(world_x, world_y)
         search_r = radius + self.EDGE_MAX_DIST * 0.6
         local_wps = [
