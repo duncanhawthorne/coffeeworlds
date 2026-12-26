@@ -294,12 +294,12 @@ class Bot(Man, LegacyWallFollowerMixin):
         """Solve for gun angle to hit a moving/falling enemy with a parabolic bullet, verifying arc clearance."""
         if self.scale <= 0:
             return None
-        v_b = 500.0 * (self.scale / 100.0)
+        v_b = config.PISTOL_SPEED * (self.scale / 100.0)
         if distance(self.pos, enemy.pos) > v_b * 22.0:
             return None
-        g_b = 44.0 * (self.scale / 100.0)
+        g_b = (config.GRAVITY_SCALE * 2.0) * (self.scale / 100.0)
         g_e = (
-            44.0 * (enemy.scale / 100.0)
+            (config.GRAVITY_SCALE * 2.0) * (enemy.scale / 100.0)
             if not enemy.last.hit_sides.bottom
             else 0.0
         )
@@ -373,7 +373,7 @@ class Bot(Man, LegacyWallFollowerMixin):
                 self._gun._angle = aim_angle
                 self._fire_timer = 0.0
                 self.fire_bullet(
-                    500, False, pistolfire, distance(self.pos, world.man.pos)
+                    config.PISTOL_SPEED, False, pistolfire, distance(self.pos, world.man.pos)
                 )
                 return
 
@@ -763,5 +763,5 @@ class Bot(Man, LegacyWallFollowerMixin):
         elif config.USE_LEGACY_WALL_FOLLOWER:
             self._update_movement(goal_pos, dt)
         self._gun._angle = math.pi + find_angle(self.pos, goal_pos)
-        self._projectile._force.y += 22 * self.scale / 100
+        self._projectile._force.y += config.GRAVITY_SCALE * self.scale / 100
         self._try_fire(dt)

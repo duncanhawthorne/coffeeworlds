@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING
 import pygame
 from pygame import Vector2
 
-from utils import collision_pixel_is_solid, distance
+from utils import distance
 
 if TYPE_CHECKING:
     from components.ground import Ground
@@ -396,34 +396,12 @@ class WaypointRoadmap:
 
     def _world_pos_is_solid(self, pos: Vector2) -> bool:
         assert self._cmap is not None
-        w = self._cmap.width()
-        h = self._cmap.height()
-        dx = pos.x - (self._cmap.pos.x - w / 2)
-        dy = pos.y - (self._cmap.pos.y - h / 2)
-        if not (0 <= dx < w and 0 <= dy < h):
-            return True
-        ix = int((self._ow / w) * dx)
-        iy = int((self._oh / h) * dy)
-        return self._solid_buf[iy * self._ow + ix] != 0
+        return self._cmap.is_solid_at_world(pos.x, pos.y)
 
     def _pos_has_clearance(self, pos: Vector2, radius: float) -> bool:
         """Return True if pos has at least `radius` pixels of free space in 8 directions."""
-        if self._world_pos_is_solid(pos):
-            return False
-        diag = radius * 0.7071
-        for ox, oy in (
-            (radius, 0.0),
-            (-radius, 0.0),
-            (0.0, radius),
-            (0.0, -radius),
-            (diag, diag),
-            (diag, -diag),
-            (-diag, diag),
-            (-diag, -diag),
-        ):
-            if self._world_pos_is_solid(Vector2(pos.x + ox, pos.y + oy)):
-                return False
-        return True
+        assert self._cmap is not None
+        return self._cmap.has_clearance(pos, radius)
 
     def _center_in_corridor(self, pos: Vector2) -> Vector2:
         """Nudge a waypoint away from nearby walls/roof/floor into the center of a narrow corridor."""
@@ -510,24 +488,18 @@ class WaypointRoadmap:
 
     def _fine_world_to_cell(self, pos: Vector2) -> tuple[int, int]:
         assert self._cmap is not None
+        pt = self._cmap.world_to_pixel(pos.x, pos.y)
+        if pt is not None:
+            return pt
         w = self._cmap.width()
         h = self._cmap.height()
-        ow = int(self._cmap.orig_size.x)
-        oh = int(self._cmap.orig_size.y)
-        ix = max(0, min(ow - 1, int((pos.x - (self._cmap.pos.x - w / 2)) / w * ow)))
-        iy = max(0, min(oh - 1, int((pos.y - (self._cmap.pos.y - h / 2)) / h * oh)))
+        ix = max(0, min(self._ow - 1, int((pos.x - (self._cmap.pos.x - w / 2)) / w * self._ow)))
+        iy = max(0, min(self._oh - 1, int((pos.y - (self._cmap.pos.y - h / 2)) / h * self._oh)))
         return ix, iy
 
     def _fine_cell_to_world(self, ix: int, iy: int) -> Vector2:
         assert self._cmap is not None
-        w = self._cmap.width()
-        h = self._cmap.height()
-        ow = int(self._cmap.orig_size.x)
-        oh = int(self._cmap.orig_size.y)
-        return Vector2(
-            (self._cmap.pos.x - w / 2) + (ix + 0.5) * w / ow,
-            (self._cmap.pos.y - h / 2) + (iy + 0.5) * h / oh,
-        )
+        return self._cmap.pixel_to_world(ix, iy)
 
     def _fine_cell_has_clearance(
         self, ix: int, iy: int, rx: int, ry: int, ow: int, oh: int

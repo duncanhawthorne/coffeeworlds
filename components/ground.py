@@ -10,11 +10,7 @@ from pygame import Vector2
 import config
 from display import display
 from runtime import wasm
-from utils import (
-    clear_collision_pixel,
-    collision_pixel_is_solid,
-    distance,
-)
+from utils import distance
 from world import world
 
 from .transformable import Transformable
@@ -30,6 +26,86 @@ class Ground(Transformable):
         super().__init__(image_path, secondary_image_path)
         self._image1 = self.image
         self._image3: pygame.Surface | None = None
+
+    def build_collision_array(self) -> None:
+        """Build a flat row-major solid byte buffer (w, h, bytearray) with 1=solid, 0=empty."""
+        w, h = self.image.get_size()
+        raw = pygame.image.tobytes(self.image, "RGB")
+        solid = bytearray(
+            1 if (r != 255 or g != 255 or b != 255) else 0
+            for r, g, b in zip(raw[0::3], raw[1::3], raw[2::3], strict=False)
+        )
+        self.array = (w, h, solid)
+
+    def world_to_pixel(self, x: float, y: float) -> tuple[int, int] | None:
+        """Convert world coordinates (x, y) to collision-image pixel (ix, iy), or None if out of bounds."""
+        w = self.width()
+        h = self.height()
+        dx = x - (self.pos.x - w / 2)
+        dy = y - (self.pos.y - h / 2)
+        if not (0.0 <= dx < w and 0.0 <= dy < h):
+            return None
+        ow = int(self.orig_size.x)
+        oh = int(self.orig_size.y)
+        return int((ow / w) * dx), int((oh / h) * dy)
+
+    def pixel_to_world(self, ix: int, iy: int) -> Vector2:
+        """Convert collision-image pixel (ix, iy) center to world coordinates."""
+        w = self.width()
+        h = self.height()
+        ow = int(self.orig_size.x)
+        oh = int(self.orig_size.y)
+        return Vector2(
+            (self.pos.x - w / 2) + (ix + 0.5) * w / ow,
+            (self.pos.y - h / 2) + (iy + 0.5) * h / oh,
+        )
+
+    def is_solid_at_pixel(self, ix: int, iy: int) -> bool:
+        """Return True if collision-image pixel (ix, iy) is in bounds and solid."""
+        arr = getattr(self, "array", None)
+        if arr is None:
+            return False
+        ow, oh, sbuf = arr
+        if ix < 0 or iy < 0 or ix >= ow or iy >= oh:
+            return False
+        return sbuf[iy * ow + ix] != 0
+
+    def clear_pixel(self, ix: int, iy: int) -> None:
+        """Mark collision-image pixel (ix, iy) as empty."""
+        arr = getattr(self, "array", None)
+        if arr is None:
+            return
+        ow, oh, sbuf = arr
+        if 0 <= ix < ow and 0 <= iy < oh:
+            sbuf[iy * ow + ix] = 0
+
+    def is_solid_at_world(
+        self, x: float, y: float, out_of_bounds_solid: bool = True
+    ) -> bool:
+        """Return True if world position (x, y) is solid (or outside the map when out_of_bounds_solid=True)."""
+        pt = self.world_to_pixel(x, y)
+        if pt is None:
+            return out_of_bounds_solid
+        return self.is_solid_at_pixel(pt[0], pt[1])
+
+    def has_clearance(self, pos: Vector2, radius: float) -> bool:
+        """Return True if pos has at least `radius` pixels of free terrain in 8 directions."""
+        if self.is_solid_at_world(pos.x, pos.y):
+            return False
+        diag = radius * 0.7071
+        for ox, oy in (
+            (radius, 0.0),
+            (-radius, 0.0),
+            (0.0, radius),
+            (0.0, -radius),
+            (diag, diag),
+            (diag, -diag),
+            (-diag, diag),
+            (-diag, -diag),
+        ):
+            if self.is_solid_at_world(pos.x + ox, pos.y + oy):
+                return False
+        return True
 
     def has_terrain_los(self, a: Vector2, b: Vector2, step: float = 8.0) -> bool:
         """Fast 1-ray terrain line-of-sight check directly on self.array (zero Vector2 allocations)."""
@@ -136,22 +212,29 @@ class Ground(Transformable):
 
     def find_empty_position(self) -> Vector2:
         random.seed()
-        count = 0
-        foundstart = False
-        x, y = 0, 0
-        while not foundstart:
-            count += 1
+        cmap = world.collision_map
+        use_fast = cmap is not None and hasattr(cmap, "array")
+        while True:
             x = random.randint(int(-self.scale / 2), int(self.scale / 2))
             y = random.randint(
                 int(-self.height() / 2), int(self.height() / 2)
             )
-            foundstart = True
-            for i in range(-18, 18):
-                for j in range(-18, 18):
-                    if world.solid_at(Vector2(x + i, y + j)):
-                        foundstart = False
+            pos = Vector2(x, y)
+            if use_fast:
+                assert cmap is not None
+                if cmap.has_clearance(pos, 18.0) and world.solid_at(pos) is None:
+                    return pos
+            else:
+                found = True
+                for i in range(-18, 18):
+                    for j in range(-18, 18):
+                        if world.solid_at(Vector2(x + i, y + j)):
+                            found = False
+                            break
+                    if not found:
                         break
-        return Vector2(x, y)
+                if found:
+                    return pos
 
     def destroy(self, x: float, y: float, bullet: Bullet) -> None:
         radius = 7 * bullet.parent.scale / 30
@@ -163,14 +246,10 @@ class Ground(Transformable):
             ):
                 continue
 
-            imagex = int(
-                (item.orig_size.x / item.width())
-                * (x - (item.pos.x - item.width() / 2))
-            )
-            imagey = int(
-                (item.orig_size.y / item.height())
-                * (y - (item.pos.y - item.height() / 2))
-            )
+            pt = item.world_to_pixel(x, y)
+            if pt is None:
+                continue
+            imagex, imagey = pt
             scale_x = self.width() / item.orig_size.x
             scale_y = self.height() / item.orig_size.y
             offset_x = int(-scale_x / 2)
@@ -192,9 +271,9 @@ class Ground(Transformable):
                     try:
                         if distance(Vector2(imagex, imagey), Vector2(i, j)) > radius:
                             continue
-                        if not collision_pixel_is_solid(item, i, j):
+                        if not item.is_solid_at_pixel(i, j):
                             continue
-                        clear_collision_pixel(item, i, j)
+                        item.clear_pixel(i, j)
                         cleared_cells.append((i, j))
                     except (IndexError, AttributeError):
                         pass

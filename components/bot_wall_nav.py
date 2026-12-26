@@ -14,7 +14,7 @@ from pygame import Vector2
 
 import config
 from runtime import runtime
-from utils import collision_pixel_is_solid, distance, find_angle
+from utils import distance, find_angle
 from world import world
 
 
@@ -277,8 +277,8 @@ class LegacyWallFollowerMixin:
             row = "".join(
                 (
                     "#"
-                    if collision_pixel_is_solid(
-                        cmap, min(ow - 1, int((gx + 0.5) * ow / n)), iy
+                    if cmap.is_solid_at_pixel(
+                        min(ow - 1, int((gx + 0.5) * ow / n)), iy
                     )
                     else "."
                 )

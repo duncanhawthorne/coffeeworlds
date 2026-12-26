@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 
 import config
 from display import display
-from utils import collision_pixel_is_solid, make_collision_array, objects_are_related
+from utils import objects_are_related
 
 if TYPE_CHECKING:
     from components.base import Base
@@ -101,7 +101,7 @@ class World:
         from components.roadmap import WaypointRoadmap
 
         self.solids = [self.collision_map, self.man, *self.bots]
-        self.collision_map.array = make_collision_array(self.collision_map.image)
+        self.collision_map.build_collision_array()
         if config.BOTS_ENABLED and config.USE_WAYPOINT_ROADMAP:
             self.roadmap = WaypointRoadmap()
             self.roadmap.build(self.collision_map)
@@ -202,18 +202,9 @@ class World:
                 continue
 
             if item is self.collision_map:
-                w = item.width()
-                h = item.height()
-                dx = real_pos.x - (item.pos.x - w / 2)
-                dy = real_pos.y - (item.pos.y - h / 2)
-                if not (0 <= dx < w and 0 <= dy < h):
-                    continue
-
-                # Convert world-space offset within item bounds into source image pixel coordinates
-                imagex = int((item.orig_size.x / w) * dx)
-                imagey = int((item.orig_size.y / h) * dy)
-
-                if collision_pixel_is_solid(item, imagex, imagey):
+                if item.is_solid_at_world(
+                    real_pos.x, real_pos.y, out_of_bounds_solid=False
+                ):
                     return item
             else:
                 radius = item.width() / 2

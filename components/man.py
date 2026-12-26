@@ -309,7 +309,7 @@ class Man(Player, PhysicsBody):
             or self is world.man.clone
             or (config.BOT_USE_PHYSICS and self in world.bots)
         ):
-            self._force.y += 22 * self.scale / 100  # gravity
+            self._force.y += config.GRAVITY_SCALE * self.scale / 100  # gravity
 
     def _play_size_change_sound(self, scale_difference: float) -> None:
         if self._modified_scale == 1 and scale_difference != 0:

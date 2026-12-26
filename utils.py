@@ -84,27 +84,3 @@ def load_sound(filename: str) -> pygame.mixer.Sound:
     fullname = DATA_DIR / filename
     sound = pygame.mixer.Sound(fullname)
     return sound
-
-
-def make_collision_array(surface: pygame.Surface) -> tuple[int, int, bytearray]:
-    """Build a flat row-major solid byte buffer (w, h, bytearray) with 1=solid, 0=empty."""
-    w, h = surface.get_size()
-    raw = pygame.image.tobytes(surface, "RGB")
-    solid = bytearray(
-        1 if (r != 255 or g != 255 or b != 255) else 0
-        for r, g, b in zip(raw[0::3], raw[1::3], raw[2::3], strict=False)
-    )
-    return (w, h, solid)
-
-
-def collision_pixel_is_solid(item: Base, x: int, y: int) -> bool:
-    w, h, solid = item.array
-    if x < 0 or y < 0 or x >= w or y >= h:
-        return False
-    return solid[y * w + x] != 0
-
-
-def clear_collision_pixel(item: Base, x: int, y: int) -> None:
-    w, h, solid = item.array
-    if 0 <= x < w and 0 <= y < h:
-        solid[y * w + x] = 0
