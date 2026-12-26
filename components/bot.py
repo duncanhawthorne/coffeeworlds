@@ -82,7 +82,7 @@ class Bot(Man, LegacyWallFollowerMixin):
         return self._target.pos if hasattr(self._target, "pos") else self._target
 
     def _has_line_of_sight(self, target_pos: Vector2) -> bool:
-        if world.collision_map is not None and hasattr(world.collision_map, "array"):
+        if world.collision_map is not None and world.collision_map.array is not None:
             return world.collision_map.has_terrain_los(self.pos, target_pos, step=8.0)
         dist = distance(self.pos, target_pos)
         if dist <= 1.0:
@@ -106,7 +106,7 @@ class Bot(Man, LegacyWallFollowerMixin):
         aspect = self.orig_size.y / self.orig_size.x if self.orig_size.x > 0 else 1.0
         half_w = max(scale, scale * aspect) * 0.55
         step = max(8.0, scale * 0.35)
-        if world.collision_map is not None and hasattr(world.collision_map, "array"):
+        if world.collision_map is not None and world.collision_map.array is not None:
             return world.collision_map.ray_free_distance(
                 self.pos, angle, max_dist, half_w, step
             )
@@ -560,8 +560,8 @@ class Bot(Man, LegacyWallFollowerMixin):
         steps = int(70 * self.scale / 32)
         if steps <= 0:
             return None
-        use_fast = world.collision_map is not None and hasattr(
-            world.collision_map, "array"
+        use_fast = (
+            world.collision_map is not None and world.collision_map.array is not None
         )
         if not use_fast:
             from .beam import Beam

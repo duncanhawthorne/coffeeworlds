@@ -83,7 +83,7 @@ class WaypointRoadmap:
 
         if config.DEBUG_PRINT_NAV:
             self.print_summary()
-            if getattr(config, "DEBUG_VERIFY_ROADMAP", False):
+            if config.DEBUG_VERIFY_ROADMAP:
                 self.verify_coverage()
 
     def _cell_to_world(self, gx: int, gy: int) -> Vector2:

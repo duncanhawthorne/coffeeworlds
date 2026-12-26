@@ -26,6 +26,7 @@ class Ground(Transformable):
         super().__init__(image_path, secondary_image_path)
         self._image1 = self.image
         self._image3: pygame.Surface | None = None
+        self.array: tuple[int, int, bytearray] | None = None
 
     def build_collision_array(self) -> None:
         """Build a flat row-major solid byte buffer (w, h, bytearray) with 1=solid, 0=empty."""
@@ -62,7 +63,7 @@ class Ground(Transformable):
 
     def is_solid_at_pixel(self, ix: int, iy: int) -> bool:
         """Return True if collision-image pixel (ix, iy) is in bounds and solid."""
-        arr = getattr(self, "array", None)
+        arr = self.array
         if arr is None:
             return False
         ow, oh, sbuf = arr
@@ -72,7 +73,7 @@ class Ground(Transformable):
 
     def clear_pixel(self, ix: int, iy: int) -> None:
         """Mark collision-image pixel (ix, iy) as empty."""
-        arr = getattr(self, "array", None)
+        arr = self.array
         if arr is None:
             return
         ow, oh, sbuf = arr
@@ -109,7 +110,7 @@ class Ground(Transformable):
 
     def has_terrain_los(self, a: Vector2, b: Vector2, step: float = 8.0) -> bool:
         """Fast 1-ray terrain line-of-sight check directly on self.array (zero Vector2 allocations)."""
-        arr = getattr(self, "array", None)
+        arr = self.array
         if arr is None:
             return True
         dx_total = b.x - a.x
@@ -148,7 +149,7 @@ class Ground(Transformable):
         step: float,
     ) -> float:
         """Fast 3-ray clearance distance check directly on self.array (zero Vector2 allocations)."""
-        arr = getattr(self, "array", None)
+        arr = self.array
         if arr is None:
             return max_dist
         ow, oh, sbuf = arr
@@ -187,7 +188,7 @@ class Ground(Transformable):
         step_size: float = 5.0,
     ) -> Vector2 | None:
         """Fast 1-ray terrain hit point directly on self.array (zero Vector2 allocations in loop)."""
-        arr = getattr(self, "array", None)
+        arr = self.array
         if arr is None or steps <= 0:
             return None
         ow, oh, sbuf = arr
@@ -213,7 +214,7 @@ class Ground(Transformable):
     def find_empty_position(self) -> Vector2:
         random.seed()
         cmap = world.collision_map
-        use_fast = cmap is not None and hasattr(cmap, "array")
+        use_fast = cmap is not None and cmap.array is not None
         while True:
             x = random.randint(int(-self.scale / 2), int(self.scale / 2))
             y = random.randint(

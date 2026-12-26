@@ -88,10 +88,9 @@ class Player(Transformable):
         return sprites
 
     def _update_color(self) -> None:
-        pos = getattr(self, "_position", None)
         n_players = runtime.number_of_players
-        if pos is not None and n_players > 0:
-            color_tmp_calc = pos / n_players * 0.8 + 0.2  # scale 0.2 to 1
+        if n_players > 0 and self not in world.clones:
+            color_tmp_calc = self._position / n_players * 0.8 + 0.2  # scale 0.2 to 1
         else:
             color_tmp_calc = (
                 0 if self in world.clones else 1
