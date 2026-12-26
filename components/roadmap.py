@@ -64,8 +64,11 @@ class WaypointRoadmap:
         self._place_waypoints()
         self._rebuild_edges()
         self._built = True
-        self.print_summary()
-        self.verify_coverage()
+        import config
+
+        if config.DEBUG_DRAW_ROADMAP:
+            self.print_summary()
+            self.verify_coverage()
 
     def _cell_to_world(self, gx: int, gy: int) -> Vector2:
         assert self._cmap is not None

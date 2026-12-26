@@ -913,24 +913,26 @@ class Bot(Man):
             self._stuck_anchor.update(self.pos)
 
     def _find_hook_angle(self, steer_pos: Vector2) -> float | None:
-        """Raycast upward/toward steer_pos to find a solid ceiling or wall anchor within hook range."""
+        """Raycast upward/toward steer_pos and pick the solid anchor that best pulls toward steer_pos."""
         from .beam import Beam
 
         steps = int(70 * self.scale / 32)
         if steps <= 0:
             return None
-        # Bias aim upward toward the waypoint so the hook pulls us up and across
         aim_target = Vector2(steer_pos.x, min(steer_pos.y, self.pos.y) - 80.0)
         base_angle = find_angle(self.pos, aim_target)
+        best: tuple[float, float] | None = None
         for offset in (0.0, 0.25, -0.25, 0.5, -0.5, 0.8, -0.8, 1.1, -1.1):
             cand = (base_angle + offset) % (2 * math.pi)
-            # Only hook upward or sideways-upward (cos(angle) < 0.25 in pygame y-down coords)
             if math.cos(cand) > 0.25:
                 continue
             hit, hit_pt, _, _ = Beam.raycast(self.pos, cand, steps, ignore=self)
             if hit is not None and hit_pt is not None and distance(self.pos, hit_pt) > self.scale * 1.2:
-                return cand
-        return None
+                # Prefer anchors closer to steer_pos and higher above the bot
+                score = distance(hit_pt, steer_pos) + (hit_pt.y - self.pos.y) * 0.5
+                if best is None or score < best[0]:
+                    best = (score, cand)
+        return best[1] if best is not None else None
 
     def _update_physics_roadmap_movement(self, steer_pos: Vector2, dt: float) -> None:
         """Follow the roadmap using real gravity, horizontal running, jumping, and the grappling hook."""
@@ -987,10 +989,18 @@ class Bot(Man):
                 self._hook_timer += dt
                 self.hook.update_input(aim_angle=self._hook_aim_angle)
                 anchor_dist = distance(self.pos, self._cross.pos)
+                swung_past_anchor = (
+                    self._hook_timer > 0.35
+                    and (steer_pos.x - self._cross.pos.x)
+                    * (self.pos.x - self._cross.pos.x)
+                    > 0.0
+                    and abs(self.pos.x - self._cross.pos.x) > self.scale
+                )
                 should_release = (
                     not self.hook._is_hooked
                     or (self.pos.y <= steer_pos.y + 15.0 and self._vel.y <= 40.0)
                     or anchor_dist < self.scale * 1.15
+                    or swung_past_anchor
                     or (self.last.hit_sides.top and self._hook_timer > 0.2)
                     or self._hook_timer > 1.5
                 )
