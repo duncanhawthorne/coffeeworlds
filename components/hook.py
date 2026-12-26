@@ -47,13 +47,17 @@ class Hook(Beam):
             self._elapsed = 0.0
             self._pressing_button3 = False
 
-    def update_input(self) -> None:
+    def update_input(self, aim_angle: float | None = None) -> None:
         man = self.parent
         if self._pressing_button3:
             if not self._setup_done:  # set it up, one time only, but on every click
-                tmpangle = find_angle(man.pos, display.real_pos(input_state.mouse_pos))
+                tmpangle = (
+                    aim_angle
+                    if aim_angle is not None
+                    else find_angle(man.pos, display.real_pos(input_state.mouse_pos))
+                )
                 steps = int(70 * man.scale / 32)
-                if steps > 0:
+                if steps > 0 and aim_angle is None:
                     hookfire.play(0)
                 hit, hit_point, _, _ = Beam.raycast(
                     man.pos, tmpangle, steps, ignore=man

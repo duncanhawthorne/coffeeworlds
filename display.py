@@ -149,10 +149,20 @@ class Display:
         if self.needs_mask:
             self._background.set_alpha(self.blur_alpha(self.DEFAULT_MASK_ALPHA))
             self.canvas.blit(self._background, (0, 0))
+        elif config.DEBUG_DRAW_ROADMAP:
+            self.canvas.fill((250, 250, 250))
+
+        from world import world
 
         for sprite in draw_list:
             sprite.render()
             self.canvas.blit(sprite.image, sprite.rect)
+            if (
+                config.DEBUG_DRAW_ROADMAP
+                and sprite is world.visual_map
+                and world.roadmap is not None
+            ):
+                world.roadmap.draw_debug(self.canvas)
 
         if self.renderer is not None and self.texture is not None:
             self.texture.update(self.canvas)

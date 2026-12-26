@@ -19,6 +19,7 @@ class World:
         self.clones = []
         self.visual_map = None
         self.collision_map = None
+        self.roadmap = None
         self.man = None
         self.cursor = None
         self.solids = []
@@ -68,14 +69,15 @@ class World:
         input_state.focused = self.man
         self.man.name = network.name
 
-        # bots_enabled = input("Bots on (experimental)? (y/N)  ")
-        bots_enabled = "n"
-        if bots_enabled == "y":  # ie bots turned on
-            all_bots = [Bot("man.png") for _ in range(config.NUM_BOTS)]
-            for bot, suffix in zip(all_bots, ["-", "1", "2", "3"], strict=False):
-                bot.scale = config.DEFAULT_BOT_SCALE
-                bot.name = f"{network.name}bot{suffix}"
-            self.bots = [all_bots[0]]
+        if config.BOTS_ENABLED:
+            bot = Bot("man.png")
+            bot.scale = (
+                config.DEFAULT_PLAYER_SCALE
+                if config.BOT_USE_PHYSICS
+                else config.DEFAULT_BOT_SCALE
+            )
+            bot.name = f"{network.name}bot-"
+            self.bots = [bot]
         else:
             self.bots = []
         self.man_and_bots = [self.man, *self.bots]
@@ -93,9 +95,15 @@ class World:
         """Build collision arrays for solid surfaces and create health pickups and the aiming cursor."""
         from components.cross import Cross
         from components.heart import Heart
+        from components.roadmap import WaypointRoadmap
 
         self.solids = [self.collision_map, self.man, *self.bots]
         self.collision_map.array = make_collision_array(self.collision_map.image)
+        if config.BOTS_ENABLED and config.USE_WAYPOINT_ROADMAP:
+            self.roadmap = WaypointRoadmap()
+            self.roadmap.build(self.collision_map)
+        else:
+            self.roadmap = None
 
         self.hearts = [Heart("heart.png", "heartempty.png") for _ in range(NUM_HEARTS)]
 
@@ -107,14 +115,18 @@ class World:
         self.draw_list = [self.visual_map, *self.hearts]
         self.draw_list.extend(self.man.sprites_to_draw())
         for bot in self.bots:
-            self.draw_list.extend(bot.sprites_to_draw(include_hook=False))
+            self.draw_list.extend(
+                bot.sprites_to_draw(include_hook=config.BOT_USE_PHYSICS)
+            )
         self.draw_list.append(self.cursor)
 
     def _setup_update_list(self) -> None:
         """Assemble self.update_list in physics update order (parents before children)."""
         self.update_list = list(self.man.sprites_to_update())
         for bot in self.bots:
-            self.update_list.extend(bot.sprites_to_update(include_hook=False))
+            self.update_list.extend(
+                bot.sprites_to_update(include_hook=config.BOT_USE_PHYSICS)
+            )
         self.update_list.extend([self.visual_map, *self.hearts, self.cursor])
 
     def _spawn_entities(self) -> None:

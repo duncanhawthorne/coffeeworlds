@@ -107,6 +107,9 @@ class Ground(Transformable):
                     )
                     imageq.fill(darken_color, rect, special_flags=pygame.BLEND_RGB_MULT)
 
+            if cleared_cells and world.roadmap is not None:
+                world.roadmap.on_terrain_destroyed(x, y, radius * max(scale_x, scale_y))
+
     def update(self, dt: float = 0.0) -> None:
         # blurring stuff
         if (

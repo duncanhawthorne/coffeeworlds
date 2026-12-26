@@ -236,6 +236,8 @@ class Man(Player, PhysicsBody):
         self._position = score_rank(self._score, scores)
 
     def take_damage(self, killer: Any) -> None:
+        if config.DEBUG_DRAW_ROADMAP and self is world.man:
+            return
         if not self.scale or self._last_health <= 0:
             return
         damage_multiplier = 0.1 if killer in world.bots else 1.0
@@ -302,7 +304,11 @@ class Man(Player, PhysicsBody):
         return list(self._flag_bag)
 
     def _apply_forces(self) -> None:
-        if self is world.man or self is world.man.clone:
+        if (
+            self is world.man
+            or self is world.man.clone
+            or (config.BOT_USE_PHYSICS and self in world.bots)
+        ):
             self._force.y += 22 * self.scale / 100  # gravity
 
     def _play_size_change_sound(self, scale_difference: float) -> None:
