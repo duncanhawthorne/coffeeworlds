@@ -97,6 +97,8 @@ class Bot(Man):
         return self._target.pos if hasattr(self._target, "pos") else self._target
 
     def _has_line_of_sight(self, target_pos: Vector2) -> bool:
+        if world.roadmap is not None and world.roadmap._built:
+            return world.roadmap.has_terrain_los(self.pos, target_pos, step=8.0)
         dist = distance(self.pos, target_pos)
         if dist <= 1.0:
             return True
@@ -119,6 +121,10 @@ class Bot(Man):
         aspect = self.orig_size.y / self.orig_size.x if self.orig_size.x > 0 else 1.0
         half_w = max(scale, scale * aspect) * 0.55
         step = max(8.0, scale * 0.35)
+        if world.roadmap is not None and world.roadmap._built:
+            return world.roadmap.ray_free_distance(
+                self.pos, angle, max_dist, half_w, step
+            )
         steps = max(1, int(max_dist / step))
         dx = math.sin(angle)
         dy = math.cos(angle)
@@ -764,6 +770,8 @@ class Bot(Man):
         if self.scale <= 0:
             return None
         v_b = 500.0 * (self.scale / 100.0)
+        if distance(self.pos, enemy.pos) > v_b * 22.0:
+            return None
         g_b = 44.0 * (self.scale / 100.0)
         g_e = (
             44.0 * (enemy.scale / 100.0)
@@ -778,8 +786,8 @@ class Bot(Man):
         best_theta: float | None = None
 
         t_prev = 0.25
-        for step in range(1, 60):
-            t_cur = 0.25 + step * 0.35  # up to ~21 physics units (~1.75s real time)
+        for step in range(1, 31):
+            t_cur = 0.25 + step * 0.70  # up to ~21.25 physics units (~1.77s real time)
             ex = enemy.pos.x + evx * t_cur
             ey = enemy.pos.y + evy * t_cur + 0.5 * g_e * t_cur * t_cur
             req_vx = (ex - self.pos.x) / t_cur - bvx
@@ -1134,6 +1142,8 @@ class Bot(Man):
                         self._hook_timer = 0.0
                         self.hook.start_firing()
                         self.hook.update_input(aim_angle=hook_angle)
+                    else:
+                        self._hook_cooldown = 0.15
 
         self._update_scale(desired_angle, direct_clear)
 

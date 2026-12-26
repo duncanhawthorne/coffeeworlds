@@ -71,7 +71,8 @@ class WaypointRoadmap:
 
         if config.DEBUG_DRAW_ROADMAP:
             self.print_summary()
-            self.verify_coverage()
+            if getattr(config, "DEBUG_VERIFY_ROADMAP", False):
+                self.verify_coverage()
 
     def _cell_to_world(self, gx: int, gy: int) -> Vector2:
         assert self._cmap is not None
@@ -432,6 +433,78 @@ class WaypointRoadmap:
                 p = cand
         return p
 
+    def has_terrain_los(self, a: Vector2, b: Vector2, step: float = 8.0) -> bool:
+        """Fast 1-ray terrain line-of-sight check directly on _solid_buf (zero Vector2 allocations)."""
+        if not self._built or self._cmap is None:
+            return True
+        dx_total = b.x - a.x
+        dy_total = b.y - a.y
+        dist = math.hypot(dx_total, dy_total)
+        if dist <= 1.0:
+            return True
+        w = self._cmap.width()
+        h = self._cmap.height()
+        x0 = self._cmap.pos.x - w / 2
+        y0 = self._cmap.pos.y - h / 2
+        sx = self._ow / w
+        sy = self._oh / h
+        ow = self._ow
+        sbuf = self._solid_buf
+        steps = max(1, int(dist / step))
+        inv_steps = 1.0 / steps
+        dx = dx_total * inv_steps
+        dy = dy_total * inv_steps
+        ax = a.x - x0
+        ay = a.y - y0
+        for i in range(1, steps + 1):
+            cx = ax + dx * i
+            cy = ay + dy * i
+            if not (0.0 <= cx < w and 0.0 <= cy < h):
+                return False
+            if sbuf[int(cy * sy) * ow + int(cx * sx)]:
+                return False
+        return True
+
+    def ray_free_distance(
+        self,
+        origin: Vector2,
+        angle: float,
+        max_dist: float,
+        half_w: float,
+        step: float,
+    ) -> float:
+        """Fast 3-ray clearance distance check directly on _solid_buf (zero Vector2 allocations)."""
+        if not self._built or self._cmap is None:
+            return max_dist
+        w = self._cmap.width()
+        h = self._cmap.height()
+        x0 = self._cmap.pos.x - w / 2
+        y0 = self._cmap.pos.y - h / 2
+        sx = self._ow / w
+        sy = self._oh / h
+        ow = self._ow
+        sbuf = self._solid_buf
+        steps = max(1, int(max_dist / step))
+        dx = math.sin(angle)
+        dy = math.cos(angle)
+        px = dy * half_w
+        py = -dx * half_w
+        ox = origin.x - x0
+        oy = origin.y - y0
+        cleared = 0.0
+        for i in range(steps + 1):
+            d = min(max_dist, i * step)
+            total = d + half_w
+            cx = ox + dx * total
+            cy = oy + dy * total
+            for tx, ty in ((cx, cy), (cx + px, cy + py), (cx - px, cy - py)):
+                if not (0.0 <= tx < w and 0.0 <= ty < h):
+                    return cleared
+                if sbuf[int(ty * sy) * ow + int(tx * sx)]:
+                    return cleared
+            cleared = d
+        return max_dist
+
     def _line_clear_grid(self, a: Vector2, b: Vector2) -> bool:
         """Pixel-accurate 3-ray clearance check (zero Vector2 allocations in inner loop)."""
         assert self._cmap is not None
@@ -739,16 +812,39 @@ class WaypointRoadmap:
         accepted: list[tuple[int, int]] = []
         self._connect_rectangle_edges(accepted)
         candidates: list[tuple[float, int, int]] = []
+        max_dist_sq = self.EDGE_MAX_DIST * self.EDGE_MAX_DIST
+        wps = self.waypoints
         for i in range(n):
+            wi = wps[i]
+            wix, wiy = wi.x, wi.y
+            edges_i = self.edges[i]
             for j in range(i + 1, n):
-                if j in self.edges[i]:
+                if j in edges_i:
                     continue
-                d = distance(self.waypoints[i], self.waypoints[j])
-                if d <= self.EDGE_MAX_DIST and self._line_clear_grid(
-                    self.waypoints[i], self.waypoints[j]
-                ):
-                    candidates.append((d, i, j))
+                wj = wps[j]
+                dx = wj.x - wix
+                dy = wj.y - wiy
+                dsq = dx * dx + dy * dy
+                if dsq <= max_dist_sq and self._line_clear_grid(wi, wj):
+                    candidates.append((math.sqrt(dsq), i, j))
         candidates.sort(key=lambda item: item[0])
+
+        accepted_boxes: list[tuple[int, int, float, float, float, float]] = [
+            (
+                u,
+                v,
+                min(wps[u].x, wps[v].x),
+                max(wps[u].x, wps[v].x),
+                min(wps[u].y, wps[v].y),
+                max(wps[u].y, wps[v].y),
+            )
+            for u, v in accepted
+        ]
+        wp_margins = [
+            (self.SAFE_DIAMETER if self.waypoint_is_safe[k] else self.FALLBACK_DIAMETER)
+            * 0.45
+            for k in range(n)
+        ]
 
         for d, i, j in candidates:
             if (
@@ -756,37 +852,46 @@ class WaypointRoadmap:
                 and len(self.edges[j]) >= self.EDGE_NEIGHBORS
             ):
                 continue
-            a = self.waypoints[i]
-            b = self.waypoints[j]
+            a = wps[i]
+            b = wps[j]
+            min_x = a.x if a.x < b.x else b.x
+            max_x = b.x if a.x < b.x else a.x
+            min_y = a.y if a.y < b.y else b.y
+            max_y = b.y if a.y < b.y else a.y
 
-            if any(
-                k != i
-                and k != j
-                and self._point_too_close_to_segment(
-                    a,
-                    b,
-                    self.waypoints[k],
-                    (self.SAFE_DIAMETER if self.waypoint_is_safe[k] else self.FALLBACK_DIAMETER)
-                    * 0.45,
-                )
-                for k in range(n)
-            ):
+            too_close = False
+            for k in range(n):
+                if k == i or k == j:
+                    continue
+                m = wp_margins[k]
+                wk = wps[k]
+                if (
+                    min_x - m <= wk.x <= max_x + m
+                    and min_y - m <= wk.y <= max_y + m
+                    and self._point_too_close_to_segment(a, b, wk, m)
+                ):
+                    too_close = True
+                    break
+            if too_close:
                 continue
 
-            if any(
-                u != i
-                and u != j
-                and v != i
-                and v != j
-                and self._segments_intersect(a, b, self.waypoints[u], self.waypoints[v])
-                for u, v in accepted
-            ):
+            intersects = False
+            for u, v, umin_x, umax_x, umin_y, umax_y in accepted_boxes:
+                if u == i or u == j or v == i or v == j:
+                    continue
+                if max_x < umin_x or min_x > umax_x or max_y < umin_y or min_y > umax_y:
+                    continue
+                if self._segments_intersect(a, b, wps[u], wps[v]):
+                    intersects = True
+                    break
+            if intersects:
                 continue
 
             pts = [a.copy(), b.copy()]
             self.edges[i][j] = (d, pts)
             self.edges[j][i] = (d, [b.copy(), a.copy()])
             accepted.append((i, j))
+            accepted_boxes.append((i, j, min_x, max_x, min_y, max_y))
 
         self._bridge_disconnected_components()
         self._stitch_dead_ends()
@@ -980,13 +1085,23 @@ class WaypointRoadmap:
         return False
 
     def _rects_containing(self, pos: Vector2, margin: float = 4.0) -> set[int]:
-        """Return indices of all blue super-rectangles containing pos (including their borders/corners)."""
+        """Return indices of all blue super-rectangles containing pos (O(1) via _rect_id grid)."""
+        if not self.super_rects or self._cmap is None:
+            return set()
+        rx0, ry0 = self._world_to_rect_cell(Vector2(pos.x - margin, pos.y - margin))
+        rx1, ry1 = self._world_to_rect_cell(Vector2(pos.x + margin, pos.y + margin))
+        candidates: set[int] = set()
+        for ry in range(ry0, ry1 + 1):
+            row = self._rect_id[ry]
+            for rx in range(rx0, rx1 + 1):
+                rid = row[rx]
+                if rid >= 0:
+                    candidates.add(rid)
         result: set[int] = set()
-        for rid, (tl, br) in enumerate(self.super_rects):
-            if (
-                tl.x - margin <= pos.x <= br.x + margin
-                and tl.y - margin <= pos.y <= br.y + margin
-            ):
+        px, py = pos.x, pos.y
+        for rid in candidates:
+            tl, br = self.super_rects[rid]
+            if tl.x - margin <= px <= br.x + margin and tl.y - margin <= py <= br.y + margin:
                 result.add(rid)
         return result
 
