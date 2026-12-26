@@ -10,7 +10,7 @@ from .base import Base
 
 
 class Heart(Base):
-    RESPAWN_SECONDS = 45.0
+    RESPAWN_SECONDS = 5.0
 
     def __init__(
         self, image_path: str | None = None, secondary_image_path: str | None = None
